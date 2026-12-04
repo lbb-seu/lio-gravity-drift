@@ -22,7 +22,7 @@
 
 ### 关卡 0：去伪存真与修复硬缺陷（约 2 周）
 
-1. 核查 Odyssey `refsys ↔ Ouster` 约 0.32° 俯仰偏差的来源；统一评测口径（`tilt_abs` 与 `tilt_drift` 成对报告、APE 的 XY/Z 分解统一在重力调平系）。
+1. 核查 Odyssey `refsys ↔ Ouster` 约 0.32° 俯仰偏差的来源（开发集已完成：刚性外参俯仰残差约 `0.30–0.40°`，见 `experiments/gt-pitch-offset/`；LiDAR 去地面手眼标定与 Boreas-RT 交叉检验待做）；统一评测口径（`tilt_abs` 与 `tilt_drift` 成对报告、APE 的 XY/Z 分解统一在重力调平系）。
 2. 修复 VAG 初始化：延迟锁定 `g`（先在线估计至收敛再锁），在 `ParkingGarage1` 验证首帧 APE 与首段 RPE 恢复。
 3. 重力因子扣除 `b_a`，并在开发集注入常值加速度计零偏（如 `±0.1 m/s²`）做敏感性测试。
 4. 在测试集已有结果上（只读诊断，不调参）定位 `HighwayTunnel2` RPE 与 XY 退化原因。

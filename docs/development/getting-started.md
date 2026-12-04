@@ -63,6 +63,17 @@ python3 scripts/step1/analyze_step1.py                                       # �
 python3 scripts/analysis/segment_analysis.py --seq Beltway1 --step1-root outputs/step1 --baseline-config C0_base --configs L050
 ```
 
+### 真值俯仰偏差核查（零里程计）
+
+```bash
+# 宿主机即可，无需容器；只允许开发集序列
+P=ws_rko/venv/bin/python; D=/mnt/sata/datasets/odyssey; O=outputs/analysis/gt-pitch-offset
+$P -I scripts/analysis/gt_pitch_offset.py ground $D/Beltway1 $O/Beltway1_ground.csv
+$P -I scripts/analysis/gt_pitch_offset.py ground $D/ParkingGarage1 $O/ParkingGarage1_ground.csv --vmin 1 --rings 3,7,11
+$P -I scripts/analysis/gt_pitch_offset.py summary $O/Beltway1_ground.csv
+$P -I scripts/analysis/gt_pitch_offset.py imu $D/Beltway1
+```
+
 ## 增加核心服务
 
 1. 在 `start.sh` 菜单第 `3` 项及以后登记（第 `1` 项固定为文档站，第 `2` 项为 `lio-lab` 容器终端）。

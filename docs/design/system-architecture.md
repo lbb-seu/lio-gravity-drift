@@ -29,6 +29,7 @@
 | `scripts/step1/` | 开发集消融矩阵调度（`run_matrix.py`）、官方口径指标（`metrics_step1.py`、`official_metrics_ref.py`）、统计与诊断绘图 | Python 3, NumPy, Matplotlib |
 | `scripts/rko/` | RKO-LIO Odyssey 离线适配（`odyssey_rko.py`）、机理矩阵（`run_mech_matrix.sh`）与 KF 镜像复算评测（`eval_mech_matrix.py`） | 宿主机 Python 3.12 venv |
 | `scripts/analysis/segment_analysis.py` | 50/100/200 m 分段误差分解（纵向/横向/竖直）与运动特征相关性分析 | Python 3, NumPy, Matplotlib |
+| `scripts/analysis/gt_pitch_offset.py` | 零里程计核查真值与 Ouster 系的刚性俯仰偏差：单帧地面法向 vs 真值速度、IMU 静止比力、陀螺旋转轴手眼标定 | Python 3, NumPy（宿主机 `ws_rko/venv`） |
 | `scripts/boreas/` | Boreas-RT 选择性下载（雷达/IMU/真值/标定）与 S3 体积统计 | Bash, aria2, Python 3 |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |
 
