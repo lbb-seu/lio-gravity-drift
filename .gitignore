@@ -1,0 +1,55 @@
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# C/C++ and CMake
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# ROS / robotics build outputs
+devel/
+install/
+log/
+logs/
+.catkin_tools/
+ws/
+ws_*/
+
+# Runtime outputs, trajectories, and local datasets
+*.log
+*.bag
+*.mcap
+*.pcd
+*.ply
+*.tar.gz
+*.zip
+*.bak_*
+outputs/
+runs/
+data/
+datasets/
+gt_reconstructed/
+Log/
+PCD/
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Node.js and VitePress
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

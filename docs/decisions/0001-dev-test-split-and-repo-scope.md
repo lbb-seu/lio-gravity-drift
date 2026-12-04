@@ -1,0 +1,30 @@
+# 0001 开发集/测试集冻结划分与独立仓库边界
+
+- 状态：已接受
+- 日期：2026-12-04
+
+## 背景
+
+1. **防过拟合与方法学严谨性需求**：在 `Highway1` 与 `HighwayTunnel2` 盲测中虽然验证了 VAG 对长距离 4-DoF Z 漂移的抑制效果，但也暴露了全序列 `100 m RPE` 退化与短序列首帧对齐 `APE` 恶化。若在修复过程中持续用全部 8 条 Odyssey 序列反复调参，将破坏“冻结参数”的实验可信度。
+2. **仓库治理需求**：早期实验散落在 `/home/lbb/container_home/lio/work/paper-*` 中，该目录位于通用 LIO 实验平台的 `.gitignore` 忽略范围内，缺乏版本控制；且其中混有数百 MB 的构建产物、轨迹日志与上游 `FAST_LIO/doc`、`direct_lidar_inertial_odometry/.git` 媒体资产。
+
+## 决策
+
+1. **建立独立论文仓库**：在 `/home/lbb/container_home/lio-gravity-drift`（远端 `git@github.com:lbb-seu/lio-gravity-drift.git`，主分支 `main`）按 `lbb-seu/moban` 规范独立管理本论文的源码、配置、脚本、实验汇总与设计文档；完整收录剔除了 `doc/`、`.git/`、`build/`、`devel/`、`Log/`、`PCD/` 的 VAG-FAST-LIO2 与 VAG-DLIO 源码，并通过 `.gitignore` 严格排除大体积运行产物与数据集。
+2. **冻结 Odyssey 开发集与测试集**：
+   - **开发集（Dev）**：`Beltway1`（1.76 km，含明显长期倾角漂移）与 `ParkingGarage1`（0.60 km，含明显 RPE 与首帧 APE 退化）。
+   - **测试集（Held-out Test）**：`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`。
+   - 后续所有参数扫描（如 Step 1 的 `lambda` 扫描）、消融分析与机制改动只允许在开发集上迭代；测试集仅在参数与方法完全冻结后用于最终评测。
+
+## 备选方案
+
+1. **直接提交 `/home/lbb/container_home/lio` 并放行 `/work/paper-*`**：未采用。`lio/` 是面向多种开源算法的通用容器实验平台，与单篇论文耦合过重且包含大量无关实验记录。
+2. **仅保存补丁文件而不收录完整算法源码**：未采用。完整收录去除大文档后的源码体积仅约 1.1 MB，能确保编译复现与 diff 审查自包含，无需依赖外部仓库 commit 漂移。
+3. **继续在全部 8 条 Odyssey 序列上边改边测**：未采用。会令“冻结参数泛化”结论失效，难以通过顶刊/顶会审稿。
+
+## 影响
+
+- **收益**：仓库体积轻量（< 2 MB），代码与文档变更可追溯；实验方法论清晰，避免测试集泄漏。
+- **代价与后续工作**：
+  - 历史迁入的 `scripts/` 中部分脚本仍含 `/workspace/work/paper-*` 绝对路径，需在启动 Step 1 实验前统一参数化并验收。
+  - 若未来需要新增其他公开数据集（如 Newer College / Hilti），需通过新 ADR 或更新本文明确其定位（开发/测试/泛化验证）。

@@ -1,0 +1,882 @@
+{
+  "bag_dir": "/mnt/nvme/学校数据集",
+  "bag_count": 13,
+  "bags": [
+    {
+      "file": "split_campus_part_000.bag",
+      "bytes": 5374106242,
+      "start_time": 1751273668.0037374,
+      "end_time": 1751273704.9514594,
+      "duration_s": 36.9477219581604,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 369,
+          "freq": 9.999830725674267
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3695,
+          "freq": 100.09316533027874
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 20.002642026825633
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 20.013188470108837
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 19.993679137578862
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 19.998207252996654
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 20.002832813904632
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 739,
+          "freq": 19.997682839903785
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 370,
+          "freq": 10.002131916507091
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_001.bag",
+      "bytes": 5372893781,
+      "start_time": 1751273704.9559934,
+      "end_time": 1751273741.2500455,
+      "duration_s": 36.29405212402344,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 363,
+          "freq": 10.000116826468586
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3630,
+          "freq": 100.08599995227527
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.99763516735005
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.004502356105842
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.994108029002227
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.998016554144257
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.002212769204355
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.980868537891347
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 363,
+          "freq": 10.00557972215894
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_002.bag",
+      "bytes": 5377522041,
+      "start_time": 1751273741.2557006,
+      "end_time": 1751273777.447749,
+      "duration_s": 36.19204831123352,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 362,
+          "freq": 10.00008106297401
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3620,
+          "freq": 100.11705733517927
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.991153816823
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.99696777546282
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.991725531691785
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.99363148411208
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.99830260378672
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 20.000782043517862
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 362,
+          "freq": 9.990386676638861
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_003.bag",
+      "bytes": 5370675698,
+      "start_time": 1751273777.4529948,
+      "end_time": 1751273813.5471978,
+      "duration_s": 36.09420299530029,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 361,
+          "freq": 9.999902249338097
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3610,
+          "freq": 100.10510990715768
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00011444157281
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.002975906602316
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.008892196429763
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00688789990603
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.003262098139555
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.002594330624547
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 361,
+          "freq": 9.995445895884744
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_004.bag",
+      "bytes": 5378796458,
+      "start_time": 1751273813.5518906,
+      "end_time": 1751273850.1465676,
+      "duration_s": 36.59467697143555,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 366,
+          "freq": 9.999985694905718
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3660,
+          "freq": 100.05973567441195
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 19.9923925737029
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 19.98591462049051
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 20.001735837899446
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 20.00183122234091
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 19.998016554144257
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 732,
+          "freq": 20.002308158194676
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 366,
+          "freq": 10.002728252678171
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_005.bag",
+      "bytes": 5369122618,
+      "start_time": 1751273850.153603,
+      "end_time": 1751273886.5517416,
+      "duration_s": 36.39813852310181,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 364,
+          "freq": 10.000033378712487
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3640,
+          "freq": 100.0955540176121
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 20.001354309230763
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 20.012615527022707
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 20.003452897047392
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 19.99229727926176
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 20.001258929337823
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 728,
+          "freq": 20.004025315610498
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 364,
+          "freq": 9.99946120304301
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_006.bag",
+      "bytes": 5371000777,
+      "start_time": 1751273886.5524275,
+      "end_time": 1751273922.6475775,
+      "duration_s": 36.095149993896484,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 361,
+          "freq": 9.999985694905718
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3610,
+          "freq": 100.07167227351896
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.014429959344163
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.006697035464715
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00011444157281
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.01013315267951
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.001545071745692
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 19.999256161699
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 361,
+          "freq": 10.018880183451175
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_007.bag",
+      "bytes": 5377968889,
+      "start_time": 1751273922.652731,
+      "end_time": 1751273958.9592776,
+      "duration_s": 36.306546688079834,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 363,
+          "freq": 10.000045299735236
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3631,
+          "freq": 100.11466762143453
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 727,
+          "freq": 20.003500597343074
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.993059660228422
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.006792467230163
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.003929910241613
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.004216129078415
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.99734913680075
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 363,
+          "freq": 10.010570721083564
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_008.bag",
+      "bytes": 5376053114,
+      "start_time": 1751273958.9593227,
+      "end_time": 1751273995.0497696,
+      "duration_s": 36.09044694900513,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 361,
+          "freq": 10.000033378712487
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3609,
+          "freq": 100.06928472586725
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 721,
+          "freq": 19.99844563167669
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.002975906602316
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.000209810550608
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.008987649138206
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00431153717747
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 19.988200477508947
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 361,
+          "freq": 9.994981424598645
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_009.bag",
+      "bytes": 5373460169,
+      "start_time": 1751273995.0547986,
+      "end_time": 1751274031.2517974,
+      "duration_s": 36.196998834609985,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 362,
+          "freq": 10.000033378712487
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3620,
+          "freq": 100.07883560009545
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.992869059535725
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 20.00440694618661
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 20.002021993953093
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.991249100363667
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.994584596609652
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 724,
+          "freq": 19.99839795548605
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 362,
+          "freq": 10.011538452357936
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_010.bag",
+      "bytes": 5371667207,
+      "start_time": 1751274031.2541916,
+      "end_time": 1751274067.3472044,
+      "duration_s": 36.09301280975342,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 361,
+          "freq": 10.000057220786404
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3610,
+          "freq": 100.07405993510211
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.006124463990155
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00879674463203
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00412072188943
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.004502356105842
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.00440694618661
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 722,
+          "freq": 20.006792467230163
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 361,
+          "freq": 10.014000439304372
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_011.bag",
+      "bytes": 5368926988,
+      "start_time": 1751274067.353304,
+      "end_time": 1751274104.1778703,
+      "duration_s": 36.82456636428833,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 368,
+          "freq": 9.999890328656408
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3683,
+          "freq": 100.1218371049365
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 737,
+          "freq": 19.99854098473994
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 737,
+          "freq": 19.993965063149943
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 737,
+          "freq": 19.997301465838035
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 736,
+          "freq": 20.000209810550608
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 736,
+          "freq": 19.999923706345726
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 737,
+          "freq": 19.999446884193762
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 368,
+          "freq": 9.998841419951892
+        }
+      }
+    },
+    {
+      "file": "split_campus_part_012.bag",
+      "bytes": 5375285662,
+      "start_time": 1751274104.1799815,
+      "end_time": 1751274140.447037,
+      "duration_s": 36.26705551147461,
+      "topics": {
+        "/gnss/gga/fix": {
+          "type": "sensor_msgs/NavSatFix",
+          "count": 363,
+          "freq": 9.999878408003138
+        },
+        "/hg4930/imu/ine": {
+          "type": "sensor_msgs/Imu",
+          "count": 3627,
+          "freq": 100.13856989375671
+        },
+        "/mvs_0/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 725,
+          "freq": 20.00106817228093
+        },
+        "/mvs_1/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 725,
+          "freq": 20.00884447041706
+        },
+        "/mvs_2/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 725,
+          "freq": 19.999685292427706
+        },
+        "/mvs_3/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 19.99677710024839
+        },
+        "/mvs_4/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 726,
+          "freq": 20.004884004884005
+        },
+        "/mvs_5/image/compressed": {
+          "type": "sensor_msgs/CompressedImage",
+          "count": 725,
+          "freq": 20.000877418862597
+        },
+        "/ouster/points/relayed": {
+          "type": "sensor_msgs/PointCloud2",
+          "count": 363,
+          "freq": 9.992040775244215
+        }
+      }
+    }
+  ],
+  "topics_union": {
+    "/gnss/gga/fix": {
+      "type": "sensor_msgs/NavSatFix",
+      "total_count": 4724,
+      "bags_present": 13
+    },
+    "/hg4930/imu/ine": {
+      "type": "sensor_msgs/Imu",
+      "total_count": 47245,
+      "bags_present": 13
+    },
+    "/mvs_0/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/mvs_1/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/mvs_2/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/mvs_3/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/mvs_4/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/mvs_5/image/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "total_count": 9449,
+      "bags_present": 13
+    },
+    "/ouster/points/relayed": {
+      "type": "sensor_msgs/PointCloud2",
+      "total_count": 4725,
+      "bags_present": 13
+    }
+  },
+  "continuity_gaps_s": [
+    0.004534006118774414,
+    0.005655050277709961,
+    0.00524592399597168,
+    0.004692792892456055,
+    0.007035493850708008,
+    0.0006859302520751953,
+    0.0051534175872802734,
+    4.506111145019531e-05,
+    0.005028963088989258,
+    0.0023941993713378906,
+    0.0060994625091552734,
+    0.002111196517944336
+  ],
+  "total_duration_s": 472.3946180343628,
+  "total_bytes": 69857479644,
+  "sample_lidar": {
+    "/ouster/points/relayed": {
+      "topic": "/ouster/points/relayed",
+      "msg_type": "sensor_msgs/PointCloud2",
+      "frame_id": "os_sensor",
+      "header_s": 1751273668.0289638,
+      "record_s": 1751273668.0570931,
+      "record_minus_header_s": 0.02812933921813965,
+      "width": 2048,
+      "height": 128,
+      "point_step": 48,
+      "fields": [
+        [
+          "x",
+          0,
+          7
+        ],
+        [
+          "y",
+          4,
+          7
+        ],
+        [
+          "z",
+          8,
+          7
+        ],
+        [
+          "intensity",
+          16,
+          7
+        ],
+        [
+          "t",
+          20,
+          6
+        ],
+        [
+          "reflectivity",
+          24,
+          4
+        ],
+        [
+          "ring",
+          26,
+          4
+        ],
+        [
+          "ambient",
+          28,
+          4
+        ],
+        [
+          "range",
+          32,
+          6
+        ]
+      ],
+      "time_field_sample": {
+        "name": "t",
+        "datatype": 6,
+        "min": 48360.0,
+        "max": 99784416.0
+      }
+    }
+  },
+  "sample_imu": {
+    "/hg4930/imu/ine": {
+      "frame_id": "hg_imu",
+      "samples_3s": 301,
+      "rate_hz": 100.00009536752259,
+      "orientation_cov0": 0.0,
+      "mean_acc": [
+        -0.2462135918710715,
+        -0.025699835681190955,
+        9.785910742623466
+      ],
+      "acc_norm_mean": 9.789086872622997,
+      "mean_gyr_rad_s": [
+        0.00024271317398865918,
+        6.276687604482214e-05,
+        6.945186221227205e-05
+      ],
+      "mean_gyr_deg_s": [
+        0.013906440501774604,
+        0.0035962770905890976,
+        0.003979298584087313
+      ],
+      "header_minus_record_median_s": 0.0024328231811523438
+    }
+  },
+  "sample_tf": [],
+  "gnss_summary": {
+    "/gnss/gga/fix": {
+      "valid_fixes": 4724,
+      "status_counts": {
+        "4": 2097,
+        "5": 2304,
+        "1": 323
+      },
+      "path_2d_m": 683.3316497790311,
+      "path_3d_m": 736.7920410716034,
+      "span_east_m": 206.33315084766343,
+      "span_north_m": 250.44517719857276,
+      "elev_min_m": -5.394784545891547,
+      "elev_max_m": 4.437198209702782,
+      "elev_span_m": 9.831982755594328,
+      "end_to_start_2d_m": 250.47806866828932
+    }
+  },
+  "odom_sample_count": 0
+}

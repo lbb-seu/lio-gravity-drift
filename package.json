@@ -1,0 +1,18 @@
+{
+  "name": "lio-gravity-drift",
+  "displayName": "LIO 长距离重力与倾角漂移研究",
+  "version": "0.1.0",
+  "private": true,
+  "description": "面向多公里级激光惯性里程计（LIO）的长期倾角与高程漂移机理分析、速度补偿重力锚定（VAG）原型与可复现实验基准。",
+  "scripts": {
+    "docs:dev": "vitepress dev docs --host 127.0.0.1",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs --host 127.0.0.1"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

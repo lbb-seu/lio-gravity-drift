@@ -1,0 +1,20 @@
+<launch>
+  <arg name="robot_namespace" default="robot"/>
+  <arg name="pointcloud_topic" default="/ouster/points"/>
+  <arg name="imu_topic" default="/imu/data"/>
+  <arg name="dlio_yaml" default="/workspace/work/paper-odyssey/configs/dlio_odyssey.yaml"/>
+  <arg name="params_yaml" default="/workspace/algorithms/dlio/src/direct_lidar_inertial_odometry/cfg/params.yaml"/>
+
+  <node ns="$(arg robot_namespace)" name="dlio_odom" pkg="direct_lidar_inertial_odometry" type="dlio_odom_node" output="screen" clear_params="true">
+    <rosparam file="$(arg dlio_yaml)" command="load"/>
+    <rosparam file="$(arg params_yaml)" command="load"/>
+    <remap from="~pointcloud" to="$(arg pointcloud_topic)"/>
+    <remap from="~imu" to="$(arg imu_topic)"/>
+    <remap from="~odom"     to="dlio/odom_node/odom"/>
+    <remap from="~pose"     to="dlio/odom_node/pose"/>
+    <remap from="~path"     to="dlio/odom_node/path"/>
+    <remap from="~kf_pose"  to="dlio/odom_node/keyframes"/>
+    <remap from="~kf_cloud" to="dlio/odom_node/pointcloud/keyframe"/>
+    <remap from="~deskewed" to="dlio/odom_node/pointcloud/deskewed"/>
+  </node>
+</launch>
