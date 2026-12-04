@@ -25,6 +25,7 @@ export default defineConfig({
           { text: '系统架构', link: '/design/system-architecture' },
           { text: '业务流程', link: '/design/workflow' },
           { text: '接口与数据契约', link: '/design/interfaces' },
+          { text: 'RKO-LIO 重力约束拆解', link: '/design/rko-lio-gravity' },
         ],
       },
       {
@@ -39,6 +40,7 @@ export default defineConfig({
         items: [
           { text: '决策记录', link: '/decisions/' },
           { text: 'ADR-0001 开发/测试集冻结与仓库边界', link: '/decisions/0001-dev-test-split-and-repo-scope' },
+          { text: 'ADR-0002 投稿关卡制与 Boreas-RT', link: '/decisions/0002-target-venue-and-gates' },
         ],
       },
     ],

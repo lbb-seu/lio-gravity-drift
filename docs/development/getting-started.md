@@ -47,7 +47,21 @@ pgrep -af "fastlio_mapping|dlio_odom_node|roscore" || true
 
 C++ 编译可使用 `local/curl-lio-noetic-tools:20261008` 将本仓库挂载到 `/project` 并在被 `.gitignore` 忽略的 `ws/` 或 `ws_dlio/` 中构建，避免污染宿主机或原 `lio/` 目录。
 
-> 完整的单命令编译与 Step 1 参数扫描脚本将在统一改造 `scripts/` 路径后补充到本页及 `start.sh`。
+### 开发集消融矩阵（Step 1）
+
+```bash
+# 容器内，先 source /opt/ros/noetic/setup.bash 与 /project/ws/devel/setup.bash
+python3 scripts/step1/run_matrix.py --max-parallel 4 --rate 1.5 --repeats 3   # 只允许开发集序列
+python3 scripts/step1/analyze_step1.py                                       # 汇总、出图
+```
+
+调度脚本对已有 `eval.json` 的运行自动跳过，可中断后续跑；输出位于被忽略的 `outputs/step1/`。
+
+### 分段误差分析
+
+```bash
+python3 scripts/analysis/segment_analysis.py --seq Beltway1 --step1-root outputs/step1 --baseline-config C0_base --configs L050
+```
 
 ## 增加核心服务
 
@@ -64,3 +78,28 @@ git diff --check
 ```
 
 改动 C++ 源码时，需在 `local/curl-lio-noetic-tools:20261008` 中执行对应包的 `catkin_make` / `catkin build` 验证；改动评测或运行脚本时，需执行 `python3 -m py_compile` 及开发集冒烟验证。
+
+## RKO-LIO 离线 Python 环境（宿主机 `ws_rko/venv`）
+
+RKO-LIO `v0.4.3` 源码位于 `algorithms/rko-lio/`，因其 Python 包要求 `Python >= 3.11`（`lio-lab` 容器为 Python 3.8），离线运行环境安装在被 `.gitignore` 忽略的宿主机虚拟环境 `ws_rko/venv`（Python 3.12）中。启动前仍须经全局闸门 `scripts/common/slot.sh`：
+
+```bash
+./scripts/common/slot.sh ./ws_rko/venv/bin/python ./scripts/rko/odyssey_rko.py \
+  --seq ParkingGarage1 --out outputs/rko/ParkingGarage1
+```
+
+## Boreas-RT 数据
+
+- 存放：`/mnt/sata/datasets/boreas-rt/`（只下载 `lidar/`、`imu/`、`applanix/`、`calib/`）。首批序列：`boreas-2024-12-04-14-28`（tunnel，11.5 GiB）、`boreas-2024-12-04-11-45`（skyway，18 GiB）、`boreas-2025-07-18-16-24`（freeway 57 km，约 132 GiB）。
+- 下载（宿主机，可断点续传、逐文件大小校验）：
+
+```bash
+# aria2 静态解包目录、代理与目标目录均可覆盖
+ARIA2_TOOLS=/home/lbb/container_home/lio/work/download-tools \
+BOREAS_PROXY=http://127.0.0.1:7890 BOREAS_DIR=/mnt/sata/datasets/boreas-rt \
+nohup bash scripts/boreas/get_boreas.sh > get_boreas.log 2>&1 &
+python3 scripts/boreas/s3size.py boreas-2024-12-04-14-28   # 统计各子目录对象数与体积
+```
+
+- 实测（2026-12-05）：直连 S3（us-west-2）多连接合计约 4 MB/s；经本机代理 7890 约 10 MB/s，但并发 20 时代理出现大量 TLS 握手失败，脚本使用 12 个连接并最多重试 40 轮。代理节点失效时下载会停滞，需更换节点后脚本自动恢复。
+- 回放适配脚本待开发（关卡 0）；Boreas-RT 只用于跨数据集冻结测试，见 ADR-0002。

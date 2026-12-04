@@ -6,37 +6,49 @@ LIO 长距离重力与倾角漂移研究
 
 ## 研究目标与目标期刊
 
-- **核心问题**：多公里级无回环驾驶中，纯 LiDAR 里程计（KISS-ICP）与主流 LIO（FAST-LIO2、DLIO，即使搭载导航级 RLG IMU）均出现系统性的 roll/pitch 累积与几十至上千米级高程漂移；标准 SE(3) 对齐评测与短距离数据集会掩盖该现象。
+- **核心问题**：多公里级无回环驾驶中，纯 LiDAR 里程计（KISS-ICP）与主流 LIO（FAST-LIO2、DLIO、RKO-LIO，即使搭载导航级 RLG IMU）均出现系统性的 roll/pitch 累积与几十至上千米级高程漂移；标准 SE(3) 对齐评测与 100 m RPE 会掩盖该现象。
+- **核心论点（工作表述，待机理实验坐实）**：重力本可锚定 roll/pitch，但现有 LIO 让它失效——要么只能经二次积分间接作用、强度不足以对抗与漂移姿态自洽的局部地图（FAST-LIO2 类，待验证），要么直接约束了却被一个由漂移姿态构造观测的慢变内部状态吸收（RKO-LIO 体加速度 KF，已实证）。有效锚定需要直接的姿态观测通道，并且运动加速度补偿必须来自与姿态误差解耦的开环来源（LiDAR 位姿差分速度）。
 - **研究目标**：
-  1. 厘清倾角漂移的产生来源（LiDAR 局部配准误差）与 IMU 未能抑制漂移的耦合机理（`(g, b_a)` 零空间吸收 + 局部地图棘轮效应）。
-  2. 设计并验证最小化、可迁移的在线重力锚定机制，在不恶化局部 `100 m RPE` 与短序列精度的前提下，将多公里级高程漂移和长期倾角限制在有界范围内。
-  3. 与现有带重力约束的 LIO 基线（如 RKO-LIO）在同一评测协议下进行对照。
-- **目标发表载体**：优先面向 **IEEE RA-L**；仅在理论推导、方法突破与完整对照全部成立后再评估更高档期刊。
+  1. 证实上述两类失效机理（倾角阶跃响应、同一代码库三路运动补偿对照）。
+  2. 把 VAG 打磨为无明显副作用的最小修复：竖直方向（Z、roll/pitch）漂移降低 1–2 个数量级，同时 `100 m RPE` 与水平 XY 不劣于基线。
+  3. 在至少 2–3 个数据集、多类 LIO 架构与重力约束基线上统一评测。
+- **目标发表载体**：按 [ADR-0002](../decisions/0002-target-venue-and-gates.md) 的关卡制推进——按 T-RO 标准打磨，根据关卡结果最终选择 **T-RO** 或 **RA-L**（或“纯会议 → T-RO”）。注意：已发表的 RA-L 不能再扩展投 T-RO。
 
-## 当前实证状态（截至 2026-12-04）
+## 当前实证状态（截至 2026-12-05）
 
 ### 已确认的实验事实
 
-- **Odyssey（IJRR 2026）基线复现**：在 8 条序列（`0.60 km ~ 19.46 km`）上，FAST-LIO2、DLIO 与 KISS-ICP 随行驶距离均出现严重 4-DoF 高程漂移（如 `Suburb1` 101 m、`Highway1` 381.7 m、`HighwayTunnel2` 924.3 m），且 `Beltway1` 使用导航级 RLG (`refsys`) 仍漂移 `8.15 m`（`3.01°`）。
-- **单锁重力不足**：仅锁定 `g`（`vag_A1_lockg.yaml`）在 `Beltway1` 上 `4-DoF Z` 基本不变（`7.15 m -> 7.16 m`），`b_a` 增大吸收倾角误差。
-- **VAG-FAST-LIO2 与 VAG-DLIO 原型大幅压低长期 Z 漂移**：`vag_v2_lam050.yaml` 在盲测长序列 `Highway1` 将 4-DoF Z 从 `381.7 m` 降至 `2.64 m`（首帧对齐 APE `655.7 m -> 57.5 m`，官方 RKO-LIO 为 `518.07 m`）；在 `HighwayTunnel2` 将 4-DoF Z 从 `924.3 m` 降至 `5.95 m`（首帧对齐 APE `1277.1 m -> 556.5 m`，官方 RKO-LIO 为 `590.45 m`，两者基本持平）。
-- **已暴露的关键缺陷**：在全部已测 Odyssey 序列上，当前 `vag_v2_lam050.yaml` 导致 `100 m RPE` 相比 FAST-LIO2 基线全面退化（如 `ParkingGarage1` `0.28 -> 0.67`，`Highway1` `0.53 -> 0.91`，`HighwayTunnel2` `0.64 -> 1.49`）；短序列首帧对齐 APE 在 `ParkingGarage1`（`0.40 -> 1.43 m`）与 `InnerCity1`（`12.68 -> 19.43 m`）也变差；`Auto-VAG` 在 `Highway1`/`HighwayTunnel2` 出现明显退化。
+- **Odyssey 基线复现**：8 条序列（`0.60 ~ 19.46 km`）上 FAST-LIO2、DLIO、KISS-ICP 均出现严重 4-DoF 高程漂移（如 `Highway1` 381.7 m、`HighwayTunnel2` 924.3 m）；`Beltway1` 使用导航级 RLG（`refsys`）仍漂移 `8.15 m`。
+- **逐项消融（Step 1，开发集，3 次重复，`experiments/step1-lambda-sweep/`）**：零偏随机游走 `b_acc_cov 1e-4→1e-6`、锁 `g`、`ba_max_norm=0.05` 三项合计对 Z 漂移的贡献约 1%（`Beltway1` 4-DoF Z `7.12 → 7.04 m`）；约 99% 的改善来自重力观测因子（`λ=0.5`：`0.95 m`）。因此 FAST-LIO2 的漂移**不能**归因于 `(g, b_a)` 零空间吸收。
+- **λ 扫描**：`λ ∈ {0, 0.02, 0.05, 0.15, 0.50}` 中不存在同时压低 Z 且 `100 m RPE` 不劣于基线的取值（`Beltway1` RPE `0.577 → 0.63~0.69`）。
+- **冻结参数盲测（`experiments/highway-blind/`）**：`Highway1` 4-DoF Z `381.7 → 2.64 m`（首帧 APE `655.7 → 57.5 m`，官方 RKO-LIO `518 m`）；`HighwayTunnel2` 4-DoF Z `924.3 → 5.95 m`（首帧 APE `1277 → 556 m`，官方 RKO-LIO `590 m`，基本持平，剩余误差几乎全在水平方向）。
+- **RKO-LIO 机理（`experiments/rko-mechanism/`）**：默认参数下体加速度 KF 用漂移姿态 `R_est` 构造观测，`Beltway1` 上吸收 91.5% 的低频倾角误差，约束开/关几乎无差别；冻结 KF 后 `ParkingGarage1` 螺旋坡道 RPE 恶化 2.5 倍。
+- **`ParkingGarage1` 首帧 APE 退化根因**：起步即在加速（0.5 s 时 `0.29 m/s`，2 s 时 `0.99 m/s`），静态初始化的 `g_init` 偏离真值 2.44° 并被 `lock_gravity` 锁死，整个世界系倾斜；退化集中在首个 100 m。**更正**：早期“前 0.5 s 平均速度仅 0.14 m/s，不能归因于动态起步”的判断有误（低速 ≠ 零加速度）。
+- **已知副作用（必须修复）**：`100 m RPE` 在全部 Odyssey 序列退化（如 `HighwayTunnel2` `0.64 → 1.49`）；`HighwayTunnel2` 水平 XY `119.5 → 140.7 m`；初始化锁错 `g`。
 
-### 尚未证实的假设（严格标为待验证）
+### 已核实的实现与评测事实
 
-- `100 m RPE` 退化的根因是否主要是权重 `lambda = 0.5` 偏强，还是存在不可调和的“频域两难”——**待通过开发集单参数扫 `lambda` 实验判定**。
-- `ParkingGarage1` 首帧对齐 APE 恶化的误差分解（XY / Z / 初始航向误差占比）——**待验证**（真值已确认该序列前 0.5 s 平均速度仅 `0.14 m/s`，不能归因于动态起步）。
-- `Auto-VAG` 在高速公路序列退化的日志级原因（匹配转弯对与在线偏置估计轨迹）——**待验证**。
-- 官方 `RKO-LIO` 在统一对齐方式与评测脚本下的实测对比结果——**待复跑验证**。
+- **VAG 重力因子未扣除 `b_a`**：`vag_gravity_anchor.hpp::prepareScan()` 只做 `acc_scale` 与 `b_g` 补偿，未减去滤波器 `b_a`。因此 `ba_max_norm` 不影响重力因子；在零偏较大的 IMU 上，直道中 `b_a` 与倾角耦合（`0.1 m/s² ≈ 0.58°`）会直接进入姿态。待修复与验证。
+- **倾角口径必须成对报告**：同一次运行 `tilt_abs`（相对重力）与 `tilt_drift`（相对首帧）可以给出相反结论（`ParkingGarage1`：VAG `0.48° / 2.40°`，基线 `2.59° / 0.47°`）。早期报告只引用 `tilt_abs`，夸大了 VAG 的倾角改善。
+- **真值异常**：`Beltway1` `refsys/lidar_poses_ref.txt` 第 438→439 帧（0-based）有 `dz = -1.085 m` 单帧跳变；`ParkingGarage1` 第 485→486 帧有 `-0.205 m` 跳变。比较 RPE 时须剔除或单独标注。
+
+### 尚未证实的假设（待验证）
+
+- **Odyssey 真值约 0.32° 俯仰偏差**：用真值竖直向量投影各算法位移，`Beltway1` 上全部算法（含 KISS-ICP）均上爬约 11 m；静止时 `m300` 与 `refsys` 比力方向相差约 0.30°。推测 `refsys` 相对 Ouster 存在俯仰外参残差——待用官方标定与独立方法核实，结论将影响 `Beltway1` 上 RPE 退化的归因。
+- **FAST-LIO2 “间接通道弱 + 地图棘轮”机理**——待倾角阶跃响应实验证实或证伪。
+- **`HighwayTunnel2` RPE 与 XY 退化根因**（推测为隧道纵向退化导致 LiDAR 速度差分失真，污染运动补偿）——只能在测试集已有结果上做诊断，不得据此调参。
+- **我们复跑的 RKO-LIO 指标优于 Odyssey 官方表 2–3 倍**（版本、参数或评测口径差异）——待查清，在此之前不得混用官方表数字与自跑数字下结论。
 
 ## 范围、数据与约束
 
-- **开发集 / 测试集划分（ADR-0001）**：
-  - 开发集（仅允许在此调参与诊断）：`Beltway1`（1.76 km）、`ParkingGarage1`（0.60 km）。
-  - 冻结测试集（最终冻结参数评测）：`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`。
-- **补充案例**：Bunker 实车数据（存在 `7°/s` 陀螺偏置与 20–40 ms 延迟尖峰）仅作为工程异常退化案例，不作为主评测基准。
-- **运行环境与资源约束**：宿主机 `9950x`（Ubuntu 24.04，30 GiB 内存，共享环境），算法构建使用 `local/curl-lio-noetic-tools:20261008`，运行使用 `local/lio-lab:noetic`。严禁并行运行多组重型 LIO 任务，启动前检查 `MemAvailable >= 4096 MiB`。
-- **业务技术栈**：C++14/17（ROS Noetic / Catkin / Eigen3 / PCL 1.10）、Python 3（评测与数据流回放）、Bash；Node.js 仅用于 VitePress 文档站。
+- **数据集与划分（ADR-0001、ADR-0002）**：
+  - Odyssey 开发集（仅允许在此调参与诊断）：`Beltway1`（1.76 km）、`ParkingGarage1`（0.60 km）。
+  - Odyssey 冻结测试集：`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`。
+  - **Boreas-RT（第二数据集，跨数据集冻结测试）**：下载中，见 [环境与启动](../development/getting-started.md#boreas-rt-数据)。
+  - **Newer College**：仅作非车载“不造成伤害”检验（`quad-hard`、`stairs`），不作主评测。
+  - **Bunker 实车**：存在 `7°/s` 陀螺偏置与 20–40 ms 延迟尖峰，仅作工程异常案例。
+- **运行环境与资源约束**：宿主机 `9950x`（Ubuntu 24.04，30 GiB 内存，共享环境），编译镜像 `local/curl-lio-noetic-tools:20261008`，运行容器 `lio-lab`。允许并行：每个重型任务经 `scripts/common/slot.sh` 全局闸门启动（`MemAvailable >= 6144 MiB`、全机 LIO 进程数上限），实时回放单批并行上限 `P = 4`，并校验 `eff_rate`。
+- **业务技术栈**：C++14/17（ROS Noetic / Catkin / Eigen3 / PCL 1.10）、Python 3（评测与回放；RKO-LIO 使用宿主机 Python 3.12 venv）、Bash；Node.js 仅用于 VitePress 文档站。
 
 ## 文档是设计基线
 

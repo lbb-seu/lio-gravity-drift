@@ -26,5 +26,5 @@
 
 - **收益**：仓库体积轻量（< 2 MB），代码与文档变更可追溯；实验方法论清晰，避免测试集泄漏。
 - **代价与后续工作**：
-  - 历史迁入的 `scripts/` 中部分脚本仍含 `/workspace/work/paper-*` 绝对路径，需在启动 Step 1 实验前统一参数化并验收。
-  - 若未来需要新增其他公开数据集（如 Newer College / Hilti），需通过新 ADR 或更新本文明确其定位（开发/测试/泛化验证）。
+  - 历史迁入脚本的旧绝对路径已于 2026-12-04 参数化（CLI 参数与环境变量，默认值保持旧路径），并通过回归验证（见 `experiments/step1-lambda-sweep/`）。
+  - 新增数据集的定位见 [ADR-0002](./0002-target-venue-and-gates.md)：Boreas-RT 为跨数据集冻结测试，Newer College 仅作“不造成伤害”检验。

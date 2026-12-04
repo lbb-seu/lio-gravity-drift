@@ -10,7 +10,8 @@
   - 各阶段实验报告（Markdown）与结构化汇总指标（JSON）。
   - VitePress 项目设计文档与 ADR。
 - **不在本仓库内（外部依赖或忽略产物）**：
-  - 原始 Odyssey / Bunker / Newer College 数据集（只读挂载自 `/mnt`）。
+  - 原始 Odyssey / Boreas-RT / Bunker / Newer College 数据集（只读挂载自 `/mnt`）。
+  - RKO-LIO 的 Python 虚拟环境 `ws_rko/`、Catkin 工作区 `ws/`、所有运行输出 `outputs/` 与全局闸门锁目录 `.slots/`。
   - Catkin 编译产物（`build/`、`devel/`、`logs/`）、单次运行的逐帧轨迹与 `states.csv`（`runs/`）、重建参考真值大文件（`gt_reconstructed/`）。
   - 宿主机通用实验平台 `/home/lbb/container_home/lio`（本仓库与其保持独立，不互相修改）。
 
@@ -20,9 +21,15 @@
 | --- | --- | --- |
 | `algorithms/vag-fast-lio2/` | 基于 FAST-LIO2 的 IESKF 重力锚定原型（核心头文件 `FAST_LIO/include/vag_gravity_anchor.hpp` 与 `src/laserMapping.cpp`），含 `livox_ros_driver` 消息包 | ROS Noetic, Eigen3, PCL 1.10, IKFoM |
 | `algorithms/vag-dlio/` | 基于 DLIO 的可迁移重力锚定原型（`include/dlio/vag_gravity_anchor.hpp` 与 `src/dlio/odom.cc`） | ROS Noetic, Eigen3, PCL 1.10, nano_gicp |
-| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`） | YAML / ROS launch |
+| `algorithms/rko-lio/` | 上游 RKO-LIO `v0.4.3`（commit `78d1fbb`）源码快照，供机理拆解与后续开环改造；运行使用宿主机 `ws_rko/venv` 中的官方预编译 wheel | Python ≥ 3.11 |
+| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`、`step1/` 逐项消融与 λ 扫描） | YAML / ROS launch |
 | `scripts/odyssey/` | Odyssey 原始数据流实时回放（`odyssey_player.py`）、ROS 隔离端口运行器（`run_odyssey_ros.py`）、KISS-ICP 运行器、6-DoF 评测器（`eval_odyssey.py`）与 `refsys` 真值重建脚本 | Python 3, NumPy, SciPy, ROS Noetic |
 | `scripts/online/` & `scripts/highway/` & `scripts/gate0/` | Bunker 在线 VAG 运行评测、Highway 批处理与 Gate-0 消融脚本 | Python 3, Bash |
+| `scripts/common/slot.sh` | 全局 LIO 并发闸门：槽位锁 + `MemAvailable` 与全机 LIO 进程数检查 | Bash, `flock` |
+| `scripts/step1/` | 开发集消融矩阵调度（`run_matrix.py`）、官方口径指标（`metrics_step1.py`、`official_metrics_ref.py`）、统计与诊断绘图 | Python 3, NumPy, Matplotlib |
+| `scripts/rko/` | RKO-LIO Odyssey 离线适配（`odyssey_rko.py`）、机理矩阵（`run_mech_matrix.sh`）与 KF 镜像复算评测（`eval_mech_matrix.py`） | 宿主机 Python 3.12 venv |
+| `scripts/analysis/segment_analysis.py` | 50/100/200 m 分段误差分解（纵向/横向/竖直）与运动特征相关性分析 | Python 3, NumPy, Matplotlib |
+| `scripts/boreas/` | Boreas-RT 选择性下载（雷达/IMU/真值/标定）与 S3 体积统计 | Bash, aria2, Python 3 |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |
 
 ## 核心数据流
@@ -34,5 +41,5 @@
 ## 运行与失败边界
 
 - **容器与编译边界**：使用已构建的 `local/curl-lio-noetic-tools:20261008` 执行 Catkin 编译，使用常驻容器 `lio-lab`（镜像 `local/lio-lab:noetic`）运行 ROS 节点与评测脚本。通过在 `/home/lbb/container_home/lio/compose.override.yaml` 追加挂载，将本仓库以读写方式映射到 `lio-lab` 容器内 `/project`，原平台 `/workspace` 与只读数据集 `/mnt` 保持不变。
-- **内存与进程边界**：宿主机总内存 30 GiB 且共享给其他容器。严禁并行运行多个 LIO 节点；运行器需在任务启动前确认 `MemAvailable >= 4096 MiB`，并在退出或异常中断时强制清理匹配运行目录标记的 `fastlio_mapping`、`dlio_odom_node` 与 `roscore` 进程，避免僵尸进程滞留内存。
-- **脚本路径迁移提示（待统一）**：当前 `scripts/` 中从历史 `lio/work/` 迁入的部分脚本仍包含旧绝对路径（`/workspace/work/paper-*`），后续在 Step 1 执行前需统一参数化为基于本仓库根目录或显式 CLI 参数，并同步更新本页与接口文档。
+- **内存与进程边界**：宿主机总内存 30 GiB 且共享给其他容器。允许多个任务并行，但每个重型任务必须经 `scripts/common/slot.sh` 启动（默认 6 个槽位、`MemAvailable >= 6144 MiB`、全机 LIO 进程数 < 8）；单批实时回放并行上限 `P = 4`（`ParkingGarage1` 1.5x 实测：`eff_rate` 保持 1.50x，单个 `fastlio_mapping` 峰值 RSS 约 0.37 GiB），使用独立端口与输出目录。运行器退出或异常中断时只清理匹配本运行目录标记的 `fastlio_mapping`、`dlio_odom_node` 与 `roscore` 进程。
+- **脚本路径**：`scripts/odyssey/` 已参数化（CLI 参数与环境变量，见 [接口与数据契约](./interfaces.md#脚本路径参数)），默认值仍指向原平台 `/workspace/work/paper-*`，以保证与历史结果可逐字节对比。

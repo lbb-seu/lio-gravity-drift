@@ -26,6 +26,14 @@ def main():
     p.add_argument("--max-scans", type=int, default=0)
     p.add_argument("--data-dir", type=pathlib.Path, default=pathlib.Path("/mnt/sata/datasets/odyssey"))
     p.add_argument("--config", type=pathlib.Path, default=None)
+    p.add_argument("--launch", type=pathlib.Path, default=None)
+    p.add_argument(
+        "--player",
+        type=pathlib.Path,
+        default=pathlib.Path(
+            os.environ.get("ODYSSEY_PLAYER_SCRIPT", "/workspace/work/paper-odyssey/scripts/odyssey_player.py")
+        ),
+    )
     args = p.parse_args()
 
     out = args.out
@@ -137,19 +145,29 @@ def main():
 
         if args.algo == "fastlio2":
             rospy.Subscriber("/Odometry", Odometry, odom_cb, queue_size=2000)
-            cfg = args.config or pathlib.Path("/workspace/work/paper-odyssey/configs/fastlio2_odyssey.yaml")
+            cfg = args.config or pathlib.Path(
+                os.environ.get("ODYSSEY_FASTLIO2_CONFIG", "/workspace/work/paper-odyssey/configs/fastlio2_odyssey.yaml")
+            )
+            launch_file = args.launch or pathlib.Path(
+                os.environ.get("ODYSSEY_FASTLIO2_LAUNCH", "/workspace/work/paper-odyssey/configs/fastlio2_odyssey.launch")
+            )
             launch_cmd = [
                 "roslaunch",
-                "/workspace/work/paper-odyssey/configs/fastlio2_odyssey.launch",
+                str(launch_file),
                 f"config_file:={cfg}",
             ]
         else:
             rospy.Subscriber("/robot/dlio/odom_node/odom", Odometry, odom_cb, queue_size=2000)
             rospy.Subscriber("/robot/dlio/odom_node/path", Path, path_cb, queue_size=10)
-            cfg = args.config or pathlib.Path("/workspace/work/paper-odyssey/configs/dlio_odyssey.yaml")
+            cfg = args.config or pathlib.Path(
+                os.environ.get("ODYSSEY_DLIO_CONFIG", "/workspace/work/paper-odyssey/configs/dlio_odyssey.yaml")
+            )
+            launch_file = args.launch or pathlib.Path(
+                os.environ.get("ODYSSEY_DLIO_LAUNCH", "/workspace/work/paper-odyssey/configs/dlio_odyssey.launch")
+            )
             launch_cmd = [
                 "roslaunch",
-                "/workspace/work/paper-odyssey/configs/dlio_odyssey.launch",
+                str(launch_file),
                 f"dlio_yaml:={cfg}",
             ]
 
@@ -172,7 +190,7 @@ def main():
 
         player_cmd = [
             "python3",
-            "/workspace/work/paper-odyssey/scripts/odyssey_player.py",
+            str(args.player),
             "--data-dir", str(args.data_dir),
             "--seq", args.seq,
             "--imu", args.imu,

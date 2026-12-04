@@ -5,6 +5,7 @@
 ## 已有决策
 
 - [ADR-0001：开发集/测试集冻结划分与独立仓库边界](./0001-dev-test-split-and-repo-scope.md)（已接受，2026-12-04）
+- [ADR-0002：投稿目标关卡制与第二数据集 Boreas-RT](./0002-target-venue-and-gates.md)（已接受，2026-12-05）
 
 ## 文件命名
 

@@ -11,7 +11,7 @@
 
 - **开发集/测试集冻结（ADR-0001）**：参数扫描、诊断和方案迭代只在开发集（`Beltway1`、`ParkingGarage1`）进行；其余 6 条 Odyssey 序列（`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`）仅用于冻结参数后的最终测试。
 - **诚实汇报正反结果**：所有评测同时报告正面与负面指标（`4-DoF Z`、首帧对齐 `APE`、`100 m RPE`、倾角及内部状态），不得隐瞒退化项。
-- **内存与进程安全**：在 `9950x`（30 GiB 内存，共享宿主机）上严禁并行启动多个重型 LIO 任务；运行前确认 `MemAvailable >= 4096 MiB`，结束后确认无残留 `fastlio_mapping`、`dlio_odom_node` 或 `roscore` 进程。
+- **内存与进程安全**：允许在 `9950x`（30 GiB 内存，共享宿主机）上并行运行多个 LIO 任务，单任务实时回放（`--rate 1.5`）实测并行上限 `P = 4`（`ParkingGarage1` 4 路实测：`eff_rate = 1.50x`、零丢帧、峰值 RSS `366–391 MiB`/进程、`MemAvailable` 最低 `21.2 GiB`、Z RMSE 最大偏差 `1.3 cm`）；每次启动前必须通过全局闸门 `scripts/common/slot.sh`（`MemAvailable >= 6144 MiB` 即 6 GiB，且全机 LIO 进程数低于上限），使用独立 ROS 端口与输出目录；结束后确认无本任务残留的 `fastlio_mapping`、`dlio_odom_node`、`roscore`、`rosmaster` 等进程。实时回放结果需检查 `eff_rate` 与覆盖率，确认未因 CPU 争用丢帧。
 - **不污染上游平台目录**：本仓库独立于 `/home/lbb/container_home/lio`，不得修改或覆盖 `/home/lbb/container_home/lio` 中的原有平台文件。
 
 ## 开发中

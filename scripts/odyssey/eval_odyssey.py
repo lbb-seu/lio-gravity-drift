@@ -2,8 +2,13 @@
 """Evaluate Odyssey LIO/LO runs against 6-DoF refsys GT + offline accel reintegration + state audit."""
 import argparse
 import json
+import os
 import pathlib
 import numpy as np
+
+DEFAULT_GT_FALLBACK_DIR = pathlib.Path(
+    os.environ.get("ODYSSEY_GT_FALLBACK_DIR", "/workspace/work/paper-odyssey/gt_reconstructed")
+)
 
 
 def quat_xyzw_to_R(q: np.ndarray) -> np.ndarray:
@@ -67,11 +72,11 @@ def align_yaw_xyz(src: np.ndarray, dst: np.ndarray):
     return R, t, float(np.degrees(yaw))
 
 
-def load_gt_leveled(seq_dir: pathlib.Path):
+def load_gt_leveled(seq_dir: pathlib.Path, gt_fallback_dir: pathlib.Path = DEFAULT_GT_FALLBACK_DIR):
     ts = np.loadtxt(seq_dir / "metadata/lidar_timestamps.txt", dtype=np.int64) * 1e-9
     gt_file = seq_dir / "refsys/lidar_poses_ref.txt"
     if not gt_file.exists():  # e.g. HighwayTunnel2 ships without it; rebuilt by make_gt_from_refsys.py (devkit logic)
-        gt_file = pathlib.Path("/workspace/work/paper-odyssey/gt_reconstructed") / f"{seq_dir.name}_lidar_poses_ref.txt"
+        gt_file = gt_fallback_dir / f"{seq_dir.name}_lidar_poses_ref.txt"
     gt_raw = np.loadtxt(gt_file)
     T_gt = gt_raw.reshape(-1, 3, 4)
     R_gt = T_gt[:, :, :3]
@@ -136,8 +141,8 @@ def load_states_csv_safe(path: pathlib.Path):
     return np.array(clean, dtype=np.float64) if clean else None
 
 
-def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str):
-    gt_t, p_gt, R_gt, p_gt_lvl, R_gt_lvl, R_level_gt, g_world_gt = load_gt_leveled(seq_dir)
+def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str, gt_fallback_dir: pathlib.Path = DEFAULT_GT_FALLBACK_DIR):
+    gt_t, p_gt, R_gt, p_gt_lvl, R_gt_lvl, R_level_gt, g_world_gt = load_gt_leveled(seq_dir, gt_fallback_dir=gt_fallback_dir)
     tum_file = run_dir / "trajectory_path.tum" if (algo == "dlio" and (run_dir / "trajectory_path.tum").exists()) else run_dir / "trajectory.tum"
     tum = np.loadtxt(tum_file)
     if tum.ndim == 1:
@@ -213,6 +218,20 @@ def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str):
             R_level_est = R_level_gt
     elif algo == "dlio":
         R_level_est = np.eye(3)
+    elif algo == "rko-lio":
+        init_phase = False
+        meta_file = run_dir / "run_meta.json"
+        if meta_file.exists():
+            try:
+                meta = json.loads(meta_file.read_text())
+                init_phase = bool(meta.get("config", {}).get("initialization_phase", False))
+            except Exception:
+                pass
+        R_level_est = np.eye(3) if init_phase else (R_g_lvl[0] @ R_e[0].T)
+        state_info = {
+            "initialization_phase": init_phase,
+            "leveling_mode": "world_z_up" if init_phase else "init_pose_gt_level",
+        }
     else:
         R_level_est = R_g_lvl[0] @ R_e[0].T
 
@@ -337,9 +356,10 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--seq-dir", type=pathlib.Path, required=True)
     p.add_argument("--run-dir", type=pathlib.Path, required=True)
-    p.add_argument("--algo", choices=["fastlio2", "dlio", "kiss-icp"], required=True)
+    p.add_argument("--algo", choices=["fastlio2", "dlio", "kiss-icp", "rko-lio"], required=True)
+    p.add_argument("--gt-fallback-dir", type=pathlib.Path, default=DEFAULT_GT_FALLBACK_DIR)
     args = p.parse_args()
-    res = eval_run(args.seq_dir, args.run_dir, args.algo)
+    res = eval_run(args.seq_dir, args.run_dir, args.algo, gt_fallback_dir=args.gt_fallback_dir)
     print(json.dumps(res, indent=2))
 
 

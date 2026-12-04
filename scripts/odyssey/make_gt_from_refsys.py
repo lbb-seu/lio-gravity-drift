@@ -1,5 +1,5 @@
 # Rebuild refsys/lidar_poses_ref.txt via odyssey-devkit logic (interpolate navsatfix + slerp refsys orientation, normalized to first pose).
-import numpy as np, sys, pathlib
+import numpy as np, os, sys, pathlib
 D=pathlib.Path('/mnt/sata/datasets/odyssey')
 def q2R(q):
     x,y,z,w=(q/np.linalg.norm(q,axis=-1,keepdims=True)).T
@@ -23,7 +23,8 @@ def build(seq):
     return np.concatenate([R,P[:,:,None]],2)
 seq=sys.argv[1]; T=build(seq)
 if len(sys.argv)>2 and sys.argv[2]=='write':
-    out=pathlib.Path("/workspace/work/paper-odyssey/gt_reconstructed")/f"{seq}_lidar_poses_ref.txt"; assert not out.exists(); np.savetxt(out,T.reshape(len(T),12),fmt='%.18e'); print('wrote',out,len(T))
+    out_dir=pathlib.Path(sys.argv[3] if len(sys.argv)>3 else os.environ.get("ODYSSEY_GT_FALLBACK_DIR", "/workspace/work/paper-odyssey/gt_reconstructed"))
+    out=out_dir/f"{seq}_lidar_poses_ref.txt"; assert not out.exists(); np.savetxt(out,T.reshape(len(T),12),fmt='%.18e'); print('wrote',out,len(T))
 else:
     ref=np.loadtxt(D/seq/'refsys/lidar_poses_ref.txt').reshape(-1,3,4)
     dp=np.linalg.norm(T[:,:,3]-ref[:,:,3],axis=1)

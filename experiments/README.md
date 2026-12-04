@@ -9,3 +9,13 @@
 - `odyssey-baselines/`：Odyssey 6 条基础序列的 FAST-LIO2 / DLIO / KISS-ICP 基线报告与 `ALL_SUMMARY.json`。
 - `vag-online/`：VAG-FAST-LIO2 与 VAG-DLIO 在线闭环原型阶段报告与汇总 JSON（注：`REPORT_TRO.md` 为历史阶段快照，保留原始数据，其中部分未验证推断已在 `ASSESSMENT_20261204.md` 中修正）。
 - `highway-blind/`：冻结参数在 `Highway1`（12.05 km）与 `HighwayTunnel2`（19.46 km）上的盲测报告与官方口径指标汇总 `official_metrics_ours.json`。
+- `rko-smoke/`：RKO-LIO `v0.4.3` 在 Odyssey 开发集（`ParkingGarage1`、`Beltway1`）的离线安装、适配与冒烟测试报告（Step 2 准备）。
+- `step1-lambda-sweep/`：开发集 10 组配置 × 3 次重复的逐项消融与 λ 扫描（`REPORT.md`、`summary.json`、`figures/`）。注意其 `Tilt RMS/End` 列为 `tilt_abs`，需与 `tilt_drift` 一并解读。
+- `rko-mechanism/`：RKO-LIO 体加速度 KF 吸收低频倾角误差的机理检验（9 组参数 × 2 序列）。其中 `E` 组“Z 降 61.9%”为未调平自身世界系口径，统一 `t0` 调平口径下为 −23.1%。
+- `segment-analysis/`：50/100/200 m 分段误差与运动特征相关性分析（基于单次旧结果，结论待在 Step 1 重复样本上复核）。
+
+## 已知勘误（2026-12-05）
+
+- `ParkingGarage1` 初始重力偏角精确值为 2.44°（`step1-lambda-sweep` §7.1 的 2.37° 偏小）。
+- `odyssey-baselines` 中 “FAST-LIO2 (refsys RLG)” 行的速度补偿重积分指标实际读取的是 `m300`（`eval_odyssey.py` 硬编码，待修复）。
+- `vag-online/REPORT_TRO.md` 为历史快照，未完整呈现 `100 m RPE` 退化与 VAG-DLIO 的失败案例，引用前以 `ASSESSMENT_20261204.md` 与 `docs/guide/overview.md` 为准。
