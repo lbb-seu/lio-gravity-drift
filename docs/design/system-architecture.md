@@ -22,7 +22,7 @@
 | `algorithms/vag-fast-lio2/` | 基于 FAST-LIO2 的 IESKF 重力锚定原型（核心头文件 `FAST_LIO/include/vag_gravity_anchor.hpp` 与 `src/laserMapping.cpp`），含 `livox_ros_driver` 消息包 | ROS Noetic, Eigen3, PCL 1.10, IKFoM |
 | `algorithms/vag-dlio/` | 基于 DLIO 的可迁移重力锚定原型（`include/dlio/vag_gravity_anchor.hpp` 与 `src/dlio/odom.cc`） | ROS Noetic, Eigen3, PCL 1.10, nano_gicp |
 | `algorithms/rko-lio/` | 上游 RKO-LIO `v0.4.3`（commit `78d1fbb`）源码快照，供机理拆解与后续开环改造；运行使用宿主机 `ws_rko/venv` 中的官方预编译 wheel | Python ≥ 3.11 |
-| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`、`step1/` 逐项消融与 λ 扫描） | YAML / ROS launch |
+| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`、`step1/` 逐项消融与 λ 扫描；`boreas/` 为冻结配置副本，仅改外参） | YAML / ROS launch |
 | `scripts/odyssey/` | Odyssey 原始数据流实时回放（`odyssey_player.py`）、ROS 隔离端口运行器（`run_odyssey_ros.py`）、KISS-ICP 运行器、6-DoF 评测器（`eval_odyssey.py`）与 `refsys` 真值重建脚本 | Python 3, NumPy, SciPy, ROS Noetic |
 | `scripts/online/` & `scripts/highway/` & `scripts/gate0/` | Bunker 在线 VAG 运行评测、Highway 批处理与 Gate-0 消融脚本 | Python 3, Bash |
 | `scripts/common/slot.sh` | 全局 LIO 并发闸门：槽位锁 + `MemAvailable` 与全机 LIO 进程数检查 | Bash, `flock` |
@@ -30,7 +30,8 @@
 | `scripts/rko/` | RKO-LIO Odyssey 离线适配（`odyssey_rko.py`）、机理矩阵（`run_mech_matrix.sh`）与 KF 镜像复算评测（`eval_mech_matrix.py`） | 宿主机 Python 3.12 venv |
 | `scripts/analysis/segment_analysis.py` | 50/100/200 m 分段误差分解（纵向/横向/竖直）与运动特征相关性分析 | Python 3, NumPy, Matplotlib |
 | `scripts/analysis/gt_pitch_offset.py` | 零里程计核查真值与 Ouster 系的刚性俯仰偏差：单帧地面法向 vs 真值速度、IMU 静止比力、陀螺旋转轴手眼标定 | Python 3, NumPy（宿主机 `ws_rko/venv`） |
-| `scripts/boreas/` | Boreas-RT 选择性下载（雷达/IMU/真值/标定）与 S3 体积统计 | Bash, aria2, Python 3 |
+| `scripts/boreas/` | Boreas-RT 选择性下载（aria2 / curl 并发）与 S3 体积统计；Odyssey 布局视图生成（`make_view.py`）、Stage 0 检查（`check_view.py`）、四算法冒烟（`run_smoke.sh`） | Bash, aria2/curl, Python 3, NumPy |
+| `scripts/common/scan_io.py` | 统一读点云：Odyssey 原样，Boreas-RT 视图转为 Odyssey 列布局；播放器、KISS-ICP、RKO-LIO、T1 工具共用 | Python 3, NumPy |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |
 
 ## 核心数据流

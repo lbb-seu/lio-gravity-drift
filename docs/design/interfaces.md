@@ -61,10 +61,18 @@
 - 放行条件：取得空闲槽位（`SLOT_MAX`，默认 6），且 `MemAvailable >= SLOT_MIN_MEM_MIB`（默认 6144）、全机 `fastlio_mapping|dlio_odom_node|rko_lio_node|lio_sam_mapOpt` 进程数 < `SLOT_MAX_PROCS`（默认 8）；不满足时每 10 s 重试。
 - 注意：以 Python 进程运行的 RKO-LIO 不计入进程数（单进程约 0.1 GiB），由内存条件约束。
 
-## Boreas-RT 数据契约（待适配脚本验证）
+## Boreas-RT 数据契约（2026-12-05 已在 tunnel 上实测）
 
 - 目录：`/mnt/sata/datasets/boreas-rt/<seq>/`，仅含 `lidar/`、`imu/`、`applanix/`、`calib/`；`_lists/` 保存 S3 清单与校验依据，`<seq>/.download_ok` 表示逐文件大小校验通过。
-- 雷达：`lidar/<t_us>.bin`，每点 `[x, y, z, i, d, t]`（`d` 为线束号，`t` 为逐点时间戳），文件名时间戳为扫描中点（微秒）；第 69 线已剔除。具体 dtype 与 `t` 单位以 `pyboreas` 为准（待确认）。
+- 雷达：`lidar/<t_us>.bin`，`float32` × 6 每点 `[x, y, z, intensity, ring, dt]`，`dt` 单位秒、相对扫描中点（约 `±51.7 ms`）、帧内已按时间升序；文件名时间戳为扫描中点（微秒）；单帧时长 `103.3–113.8 ms`。
 - IMU：`imu/dmu_imu.csv`（DMU41，约 200 Hz，纳秒时间戳，IMU 系角速度与比力）与等间隔重采样的 `dmu_imu_infilled.csv`；`applanix/imu.csv` 为真值系统内部 IMU，禁止用作算法输入。
 - 真值：`applanix/<sensor>_poses.csv`，列 `[t, x, y, z, vx, vy, vz, r, p, y, wz, wy, wx]`（`t` 微秒、ENU 位置与速度、传感器系角速度），由 Applanix 后处理解插值到传感器时间戳。
-- 外参：`calib/` 下 `T_*.txt`，所有外感受传感器相对 Velodyne 标定。
+- 外参：`calib/` 下 `T_*.txt`，所有外感受传感器相对 Velodyne 标定。`T_applanix_lidar` 的旋转为纯偏航（roll/pitch 未标定）；DMU 倒装（z 朝下），`T_lidar_dmu = T_applanix_lidar⁻¹ · T_applanix_dmu`，平移 `[0, 0, −0.28]` m。
+- 真值欧拉角约定（实测确定）：`R_enu_lidar = (Rz(heading) · Ry(pitch) · Rx(roll))ᵀ`；`angvel_*` 列为 LiDAR 轴向角速度。
+- IMU 断档：`dmu_imu.csv` 有最长 `0.3 s` 的断档，`dmu_imu_infilled.csv` 无断档（数值保留 `1e-4`），适配默认使用后者。
+
+### Boreas-RT 视图（`scripts/boreas/make_view.py`）
+
+- 位置：`/mnt/sata/datasets/boreas-rt-view/<seq>/`，Odyssey 目录布局，不复制点云：`metadata/lidar_timestamps.txt`（帧起点 ns）、`metadata/boreas_scans.txt`（帧起点 → 原始 `.bin`）、`metadata/boreas_view.json`（来源、外参、丢弃帧）、`m300/imu.txt`（DMU 旋转到 LiDAR 轴向、原点在 DMU，Odyssey 20 列格式）、`refsys/lidar_poses_ref.txt`（真值插值到帧起点、相对首帧）、`refsys/gravity_up.txt`（首帧系下的 ENU 上方向 × 9.81）。
+- 读点云统一经 `scripts/common/scan_io.py::load_scan(seq_dir, ts_ns)`，返回 Odyssey 列布局 `[x, y, z, t_rel_ns(帧起点), intensity, ring]`。
+- 算法外参：FAST-LIO2/VAG `extrinsic_R = I`、`extrinsic_T = [0, 0, 0.28]`；RKO-LIO 只传 `extrinsic_lidar2base`（同一平移）。LIO 输出为 IMU 原点位姿，真值为 LiDAR 原点（杆臂影响 Z 毫米级、XY < 3 cm，评测尚未修正）。

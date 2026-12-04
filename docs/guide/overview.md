@@ -44,7 +44,7 @@ LIO 长距离重力与倾角漂移研究
 - **数据集与划分（ADR-0001、ADR-0002）**：
   - Odyssey 开发集（仅允许在此调参与诊断）：`Beltway1`（1.76 km）、`ParkingGarage1`（0.60 km）。
   - Odyssey 冻结测试集：`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`。
-  - **Boreas-RT（第二数据集，跨数据集冻结测试）**：下载中，见 [环境与启动](../development/getting-started.md#boreas-rt-数据)。
+  - **Boreas-RT（第二数据集，跨数据集冻结测试）**：tunnel、skyway 已下载，freeway 下载中；tunnel 适配与冒烟已通过（冻结参数：三个基线 2 km 高程终点误差 `−12 ~ −21 m`，VAG 4-DoF Z RMSE `5.3 → 1.4 m`，但水平 XY `1.24 → 2.58 m` 变差，单次、待正式评测），见 `experiments/boreas-adapter/` 与 [环境与启动](../development/getting-started.md#boreas-rt-数据)。
   - **Newer College**：仅作非车载“不造成伤害”检验（`quad-hard`、`stairs`），不作主评测。
   - **Bunker 实车**：存在 `7°/s` 陀螺偏置与 20–40 ms 延迟尖峰，仅作工程异常案例。
 - **运行环境与资源约束**：宿主机 `9950x`（Ubuntu 24.04，30 GiB 内存，共享环境），编译镜像 `local/curl-lio-noetic-tools:20261008`，运行容器 `lio-lab`。允许并行：每个重型任务经 `scripts/common/slot.sh` 全局闸门启动（`MemAvailable >= 6144 MiB`、全机 LIO 进程数上限），实时回放单批并行上限 `P = 4`，并校验 `eff_rate`。

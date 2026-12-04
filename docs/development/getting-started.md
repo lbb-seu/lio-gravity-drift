@@ -110,7 +110,16 @@ ARIA2_TOOLS=/home/lbb/container_home/lio/work/download-tools \
 BOREAS_PROXY=http://127.0.0.1:7890 BOREAS_DIR=/mnt/sata/datasets/boreas-rt \
 nohup bash scripts/boreas/get_boreas.sh > get_boreas.log 2>&1 &
 python3 scripts/boreas/s3size.py boreas-2024-12-04-14-28   # 统计各子目录对象数与体积
+# aria2 在部分代理节点上 TLS 握手全部失败时，改用 curl 并发版（同样断点续传、逐文件校验，BOREAS_PAR 默认 8）
+BOREAS_PAR=12 nohup bash scripts/boreas/get_boreas_curl.sh > get_boreas.log 2>&1 &
 ```
 
 - 实测（2026-12-05）：直连 S3（us-west-2）多连接合计约 4 MB/s；经本机代理 7890 约 10 MB/s，但并发 20 时代理出现大量 TLS 握手失败，脚本使用 12 个连接并最多重试 40 轮。代理节点失效时下载会停滞，需更换节点后脚本自动恢复。
-- 回放适配脚本待开发（关卡 0）；Boreas-RT 只用于跨数据集冻结测试，见 ADR-0002。
+- Boreas-RT 只用于跨数据集冻结测试（ADR-0002），不得据其结果调参。适配与冒烟（每条新序列先生成视图并通过 Stage 0）：
+
+```bash
+P=ws_rko/venv/bin/python; S=/mnt/sata/datasets/boreas-rt; V=/mnt/sata/datasets/boreas-rt-view
+$P -I scripts/boreas/make_view.py $S/<seq> $V/<seq>          # 默认 --imu infilled
+$P -I scripts/boreas/check_view.py $V/<seq>                  # Stage 0，失败则退出码 1
+scripts/boreas/run_smoke.sh <seq> <max_scans|0> outputs/boreas-smoke/<tag> 1.0   # 宿主机：FAST-LIO2/VAG/KISS-ICP/RKO-LIO + 评测，经 slot.sh，ROS 端口 11600–11601
+```

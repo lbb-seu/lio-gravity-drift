@@ -16,6 +16,8 @@
 
 - `gt-pitch-offset/`：零里程计核查 Odyssey 真值与 Ouster 系的刚性俯仰偏差（开发集，关卡 0 · T1）。结论：约 `0.30–0.40°` 外参俯仰残差，`segment-analysis` 中的 `+0.35°` 航迹俯仰偏置由此得到独立证实。
 
+- `boreas-adapter/`：Boreas-RT 视图适配、Stage 0 检查与 tunnel 四算法冒烟（关卡 0 · T2，冻结参数，不调参）。
+
 ## 已知勘误（2026-12-05）
 
 - `ParkingGarage1` 初始重力偏角精确值为 2.44°（`step1-lambda-sweep` §7.1 的 2.37° 偏小）。

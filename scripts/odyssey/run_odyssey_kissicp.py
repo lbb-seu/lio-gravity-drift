@@ -3,10 +3,13 @@
 import argparse
 import json
 import pathlib
+import sys
 import time
 import numpy as np
 from kiss_icp.config import KISSConfig
 from kiss_icp.kiss_icp import KissICP
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "common"))
+from scan_io import load_scan  # noqa: E402  (Odyssey bins and Boreas-RT views)
 
 
 def rot_to_quat_xyzw(R: np.ndarray) -> np.ndarray:
@@ -64,7 +67,7 @@ def main():
     t0 = time.monotonic()
     rows = []
     for k, ts_ns in enumerate(ts):
-        pc = np.fromfile(str(seq_dir / "ouster" / f"{int(ts_ns)}.bin"), dtype=np.float32).reshape(-1, 6)
+        pc = load_scan(seq_dir, int(ts_ns))
         valid = np.all(np.isfinite(pc[:, :4]), axis=1) & (pc[:, 3] >= 0.0) & (pc[:, 3] <= 1.5e8)
         pts = pc[valid, :3].astype(np.float64)
         # Normalize per-point timestamp to [0, 1] for KISS-ICP deskewing

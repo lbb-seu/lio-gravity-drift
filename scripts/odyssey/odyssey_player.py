@@ -8,6 +8,8 @@ import numpy as np
 import rospy
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import Imu, PointCloud2, PointField
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "common"))
+from scan_io import is_boreas_view, load_scan  # noqa: E402  (Odyssey bins and Boreas-RT views)
 
 # Exact 48-byte memory layout matching ouster_ros::Point and dlio::Point
 OUSTER_DTYPE = np.dtype([
@@ -44,12 +46,17 @@ def ns_to_rostime(ts_ns: int) -> rospy.Time:
     return rospy.Time(int(ts_ns // 1_000_000_000), int(ts_ns % 1_000_000_000))
 
 
-def build_cloud_msg(bin_path: pathlib.Path, ts_ns: int, seq_id: int, ring_grid: np.ndarray) -> PointCloud2:
-    raw = np.fromfile(str(bin_path), dtype=np.float32)
-    n_cols = raw.size // (128 * 6)
-    pc = raw.reshape((128, n_cols, 6))
-    if ring_grid.shape[1] != n_cols:
-        ring_grid = np.broadcast_to(np.arange(128, dtype=np.uint8)[:, None], (128, n_cols))
+def build_cloud_msg(seq_dir: pathlib.Path, ts_ns: int, seq_id: int, ring_grid: np.ndarray) -> PointCloud2:
+    raw = load_scan(seq_dir, ts_ns)
+    if not is_boreas_view(seq_dir):  # Odyssey: unchanged 128 x n_cols grid path
+        n_cols = raw.size // (128 * 6)
+        pc = raw.reshape((128, n_cols, 6))
+        if ring_grid.shape[1] != n_cols:
+            ring_grid = np.broadcast_to(np.arange(128, dtype=np.uint8)[:, None], (128, n_cols))
+    else:  # Boreas-RT view: flat scan, column 5 is the ring index (no NIR channel)
+        ring_grid = np.clip(raw[:, 5], 0, 255).astype(np.uint8)[None, :]
+        pc = raw[None, :, :].copy()
+        pc[0, :, 5] = 0.0
 
     xyz = pc[:, :, :3]
     t_rel = pc[:, :, 3]
@@ -180,11 +187,11 @@ def main():
             break
         scan_ts = int(lidar_ts[k])
         # Build cloud ahead of its publish timestamp (end of 100ms revolution)
-        bin_path = seq_dir / "ouster" / f"{scan_ts}.bin"
-        cloud_msg = build_cloud_msg(bin_path, scan_ts, k, ring_grid)
+        cloud_msg = build_cloud_msg(seq_dir, scan_ts, k, ring_grid)
 
         # Publish time is end of 100ms scan so IMU spans [scan_ts, scan_ts + 0.1s]
-        t_pub = scan_ts + 100_000_000
+        # Boreas scans last ~103.6 ms: publish after the IMU that covers the whole scan (Odyssey: 100 ms, unchanged)
+        t_pub = scan_ts + max(100_000_000, int(np.frombuffer(cloud_msg.data, dtype=OUSTER_DTYPE)["t"].max(initial=0)))
 
         while imu_idx < n_imu and imu_ts[imu_idx] <= t_pub:
             ts_i = int(imu_ts[imu_idx])

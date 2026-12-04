@@ -82,6 +82,13 @@ def load_gt_leveled(seq_dir: pathlib.Path, gt_fallback_dir: pathlib.Path = DEFAU
     R_gt = T_gt[:, :, :3]
     p_gt = T_gt[:, :, 3]
 
+    g_file = seq_dir / "refsys/gravity_up.txt"
+    if g_file.exists():  # Boreas-RT view: gravity known exactly from the ENU-referenced GT
+        g_world_gt = np.loadtxt(g_file).reshape(3)
+        R_level_gt = align_vec_to_z(g_world_gt)
+        p_gt_lvl = (R_level_gt @ p_gt.T).T
+        R_gt_lvl = np.einsum("ij,njk->nik", R_level_gt, R_gt)
+        return ts, p_gt, R_gt, p_gt_lvl, R_gt_lvl, R_level_gt, g_world_gt
     # Compute exact true gravity vector in GT world frame using refsys navigation-grade RLG IMU
     ref_imu = np.loadtxt(seq_dir / "refsys/imu.txt")
     ref_t = ref_imu[:, 0] * 1e-9

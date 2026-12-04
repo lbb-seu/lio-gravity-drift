@@ -12,6 +12,8 @@ import numpy as np
 
 from rko_lio.config import LIOConfig
 from rko_lio.lio import LIO
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "common"))
+from scan_io import load_scan  # noqa: E402  (Odyssey bins and Boreas-RT views)
 
 RSS_ABORT_MIB = 8192.0
 
@@ -102,6 +104,14 @@ def main():
     )
     lio = LIO(cfg)
 
+    # Boreas-RT view: base = IMU (LiDAR axes, DMU origin); LiDAR sits at fastlio_extrinsic_T in it.
+    # Only lidar2base is passed, so RKO-LIO never differentiates the gyro for an IMU lever arm.
+    lidar2base, extr_note = None, "identity (m300 already in Ouster frame)"
+    view_meta = seq_dir / "metadata" / "boreas_view.json"
+    if view_meta.exists():
+        lidar2base = np.eye(4)
+        lidar2base[:3, 3] = json.loads(view_meta.read_text())["fastlio_extrinsic_T"]
+        extr_note = f"boreas view: lidar2base t={lidar2base[:3, 3].tolist()}, imu2base identity"
     n_scans = len(lidar_ts)
     n_imu = len(imu_ts)
     imu_idx = 0
@@ -126,8 +136,7 @@ def main():
 
         for k in range(n_scans):
             ts_ns = int(lidar_ts[k])
-            bin_path = seq_dir / "ouster" / f"{ts_ns}.bin"
-            pc = np.fromfile(str(bin_path), dtype=np.float32).reshape(-1, 6)
+            pc = load_scan(seq_dir, ts_ns)
             valid = (
                 np.all(np.isfinite(pc[:, :4]), axis=1)
                 & (pc[:, 3] >= 0.0)
@@ -168,6 +177,7 @@ def main():
                 lio.register_scan(
                     pts,
                     t_abs_ns,
+                    extrinsic_lidar2base=lidar2base,
                     start_time_ns=start_ns,
                     end_time_ns=end_ns,
                 )
@@ -212,7 +222,7 @@ def main():
         "rko_lio_version": rko_ver,
         "seq": args.seq,
         "imu": args.imu,
-        "extrinsics": "identity (m300 already in Ouster frame)",
+        "extrinsics": extr_note,
         "timestamp_convention": "scan_end_ns (timestamps.max, matches lidar_timestamps[k+1] within ~0.05 ms)",
         "config": cfg.to_dict(),
         "n_scans": n_scans,

@@ -18,7 +18,12 @@ Dev-set only (ADR-0001). Needs numpy only.
 """
 import argparse
 import os
+import pathlib
+import sys
 import numpy as np
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "common"))
+from scan_io import load_scan  # noqa: E402  (Odyssey bins and Boreas-RT views)
 
 rng = np.random.default_rng(0)
 
@@ -82,7 +87,7 @@ def cmd_ground(a):
         s_len = np.linalg.norm(p[i + k] - p[i - k])
         kappa = (path_pitch(i + k) - path_pitch(i - k)) / max(s_len, 1e-3)
         fpG = np.degrees(np.arctan2(v_b[2], np.linalg.norm(v_b[:2])))
-        pc = np.fromfile(f"{seq}/ouster/{ts[i]}.bin", np.float32).reshape(-1, 6)[:, :3].astype(np.float64)
+        pc = load_scan(seq, int(ts[i]))[:, :3].astype(np.float64)
         pc = pc[np.isfinite(pc).all(1)]
         hd = v_b[:2] / np.linalg.norm(v_b[:2])
         Rz = np.array([[hd[0], hd[1], 0], [-hd[1], hd[0], 0], [0, 0, 1]])  # LiDAR -> travel-aligned (about z)

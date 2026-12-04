@@ -26,7 +26,7 @@
 2. 修复 VAG 初始化：延迟锁定 `g`（先在线估计至收敛再锁），在 `ParkingGarage1` 验证首帧 APE 与首段 RPE 恢复。
 3. 重力因子扣除 `b_a`，并在开发集注入常值加速度计零偏（如 `±0.1 m/s²`）做敏感性测试。
 4. 在测试集已有结果上（只读诊断，不调参）定位 `HighwayTunnel2` RPE 与 XY 退化原因。
-5. Boreas-RT 适配与基线跑通：确认调好参数的基线在 Boreas-RT 上确实漂移、VAG 收益可复现。
+5. Boreas-RT 适配与基线跑通：确认调好参数的基线在 Boreas-RT 上确实漂移、VAG 收益可复现（tunnel 适配与冒烟已完成，见 `experiments/boreas-adapter/`；skyway/freeway、Boreas 上的 T1 偏差核查待做）。
 
 ### 关卡 1：机理坐实
 
