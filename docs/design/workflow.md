@@ -40,7 +40,7 @@
    - 地图棘轮递推可以免参数地复现倾角漂移，漂移以弹道项为主。
    - 常值闭式不成立。
    - 仅修正重力状态治标不治本。
-   - 见 `experiments/e3-drift-law/REPORT.md`；E3-A、E3-D 待并入测试集预注册。
+   - 见 `experiments/e3-drift-law/REPORT.md`；E3+ 补强已完成；E3-A、E3-D 已并入测试集预注册（`prelock/PREREG_TEST_E3.md`）。E4 暂停，等待用户指示。
 4. **E4（T3）**：在已有 `states.csv` 和原始 IMU 上离线运行规范不变观测器，检验不变性和 `b_eff` 的可观性（注入零偏、按航向变化 `Δψ` 分组）。
 5. 原计划的"倾角阶跃响应"和"三路运动补偿对照"合并进 E5 和 E1/T2A：T2A 的定量检验直接复用 `experiments/rko-mechanism/` 已有的扫描数据。
 

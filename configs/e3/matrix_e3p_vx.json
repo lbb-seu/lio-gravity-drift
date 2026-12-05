@@ -1,0 +1,31 @@
+{
+  "description": "E3+ VX voxel ablation (dev-set only, Beltway1)",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 11850,
+  "max_parallel": 1,
+  "configs": {
+    "VX025": {
+      "description": "E3+ VX: filter_size_surf=filter_size_map=0.25m",
+      "overrides": {
+        "filter_size_surf": 0.25,
+        "filter_size_map": 0.25
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "VX100": {
+      "description": "E3+ VX: filter_size_surf=filter_size_map=1.0m",
+      "overrides": {
+        "filter_size_surf": 1.0,
+        "filter_size_map": 1.0
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    }
+  }
+}

@@ -38,6 +38,13 @@
 | `scripts/analysis/{e2_verdict,e2_final_v5,e2_g1_bound,e2_g1_refine,e2_g1_corr,e2_g2_nees,e2_g3_temporal,e2_g4_ablation,e2_g5_holdout,e2_g6_blocks}.py` | E2 判定与 v6 补救检验（见 `experiments/e2-common-mode/`） | Python 3, NumPy |
 | `scripts/e3/run_e3_batch.py`、`configs/e3/matrix_e3.json`、`/project/ws_e3` | E3 运行器：使用 `ws_e3` 构建并检查 `rospack` 指向；按 JSON 矩阵经 `slot.sh` 调度；做健康检查。FAST-LIO2 新增参数均默认关闭：`preprocess/max_range`、`preprocess/cone_delta_deg`、`mapping/grav_proc_noise`、`mapping/map_stats_file`（逐帧记录入图数、`L_eff` 与匹配点年龄直方图）。`fastlio2_odyssey.launch` 不再硬编码体素大小 | Python 3, C++ |
 | `scripts/analysis/{e3_predict,e3_selftest,e3_nees_g,e3_sg_heading_check,e3a2_formula,e3d_diff,e3l_linearity}.py`、`scripts/e3/{gt_z_check_h,run_e3_e2beta}.*` | E3 分析：地图棘轮递推的免参数预测（含合成自测）、重力 NEES 与 σ_g 坍缩、常值闭式、锥形畸变差分、线性前提、PG1 真值 Z 核查 | Python 3, NumPy |
+| `scripts/analysis/{e3_predict_v2,e3_predict_dg_v2,e3_predict_x,e3p_sg_check,e3d_diff_*_v2}.py`、`scripts/e2/{run_e2_dg_v2,run_e2_vx}.py`、`scripts/e3/run_e3{dg_e2beta,p_mu,p_vx_e2}.sh` | E3+ 补强分析：
+- IMU 恢复项 κ；
+- SO(3) 非线性递推；
+- 用 LIO 位姿建图的 E2（`--lio-states`）；
+- 手眼标定扰动；
+- 体素消融（`--filter-size-surf`）；
+- σ_g 信息泛函检验。 | Python 3, NumPy |
 | `scripts/e1v2/run_e1v2_batch.py`、`scripts/common/run_lio_matrix.py` | LIO 批量运行：前者为 E1-v2 专用（盲测、健康检查、资源采样）；后者为通用矩阵运行器（JSON 矩阵 → 配置与 diff → `slot.sh` 调度 → 评测与健康汇总，**尚未实跑验证**） | Python 3 |
 | `scripts/boreas/` | Boreas-RT 选择性下载（aria2 / curl 并发）与 S3 体积统计；Odyssey 布局视图生成（`make_view.py`）、Stage 0 检查（`check_view.py`）、四算法冒烟（`run_smoke.sh`） | Bash, aria2/curl, Python 3, NumPy |
 | `scripts/common/scan_io.py` | 统一读点云：Odyssey 原样，Boreas-RT 视图转为 Odyssey 列布局；播放器、KISS-ICP、RKO-LIO、T1 工具共用 | Python 3, NumPy |

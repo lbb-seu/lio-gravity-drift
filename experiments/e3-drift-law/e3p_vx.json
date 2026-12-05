@@ -1,0 +1,81 @@
+{
+  "seq": "Beltway1",
+  "configs": {
+    "VX025": {
+      "frames": [
+        300,
+        2144
+      ],
+      "n_missing_beta": 6,
+      "n_missing_w": 14,
+      "X_hand_eye_deg": [
+        0.11935935222750663,
+        -0.31183215063067365,
+        0.43256302557752513
+      ],
+      "roll": {
+        "pred_end_deg": -3.8366332933837857,
+        "meas_end_deg": -2.476814086147,
+        "ratio": 1.5490194903373464,
+        "corr10s": 0.9921235496521374
+      },
+      "pitch": {
+        "pred_end_deg": -2.0450013837762415,
+        "meas_end_deg": -1.5595344059739469,
+        "ratio": 1.3112896874494506,
+        "corr10s": 0.9973437850766874
+      },
+      "mean_age_frames": 88.63266769525688,
+      "verdict_A": "SUPPORT",
+      "voxel_size_m": 0.25,
+      "e2csv": "/project/outputs/e2/Beltway1/E3P_VX025/registrations.csv",
+      "rundir": "/project/outputs/e3/VX025/Beltway1/rep1",
+      "e2_full_stats": {
+        "full_total": 2000,
+        "failed": 0,
+        "gt_jump_pm2": 6,
+        "unconverged": 7
+      },
+      "in_range_1_3_to_3": true
+    },
+    "VX100": {
+      "frames": [
+        300,
+        2299
+      ],
+      "n_missing_beta": 539,
+      "n_missing_w": 14,
+      "X_hand_eye_deg": [
+        0.11661278846834915,
+        -0.2865075323904345,
+        0.4751852643284739
+      ],
+      "roll": {
+        "pred_end_deg": -2.0837308508810723,
+        "meas_end_deg": -1.8131572053851104,
+        "ratio": 1.1492279018566913,
+        "corr10s": 0.9415021552263753
+      },
+      "pitch": {
+        "pred_end_deg": -0.48175532313762287,
+        "meas_end_deg": -1.727939780994347,
+        "ratio": 0.2788033057844155,
+        "corr10s": 0.22349897327409124
+      },
+      "mean_age_frames": 89.36893868162103,
+      "verdict_A": "PARTIAL",
+      "voxel_size_m": 1.0,
+      "e2csv": "/project/outputs/e2/Beltway1/E3P_VX100/registrations.csv",
+      "rundir": "/project/outputs/e3/VX100/Beltway1/rep1",
+      "e2_full_stats": {
+        "full_total": 2000,
+        "failed": 533,
+        "gt_jump_pm2": 6,
+        "unconverged": 186
+      },
+      "in_range_1_3_to_3": false
+    }
+  },
+  "both_in_range_1_3_to_3": false,
+  "verdict_VX": "PARTIAL_OR_OUT_OF_RANGE"
+}

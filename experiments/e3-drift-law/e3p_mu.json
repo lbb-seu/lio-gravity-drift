@@ -1,0 +1,75 @@
+{
+  "seq": "Beltway1",
+  "filter": "e2_verdict.load(csv, \"real\", keep_low_speed=False), FULL variant",
+  "points": [
+    {
+      "cone_delta_deg": 0.0,
+      "condition": "M_GT_v4",
+      "csv": "/project/outputs/e2/Beltway1/M_GT_v4/registrations.csv",
+      "n_frames": 279,
+      "mu_roll_deg": 0.0029157612970542764,
+      "mu_pitch_deg": 0.07426785753670972,
+      "mu_yaw_deg": 0.015241908781607293,
+      "se_roll_deg": 0.0013613540470138424,
+      "se_pitch_deg": 0.0016403225171850394,
+      "se_yaw_deg": 0.0012184477084076647
+    },
+    {
+      "cone_delta_deg": 0.05,
+      "condition": "E3P_MU_c005",
+      "csv": "/project/outputs/e2/Beltway1/E3P_MU_c005/registrations.csv",
+      "n_frames": 279,
+      "mu_roll_deg": -0.0001306556303839992,
+      "mu_pitch_deg": 0.06526644293662794,
+      "mu_yaw_deg": 0.01519854993991164,
+      "se_roll_deg": 0.0012499647911030207,
+      "se_pitch_deg": 0.0015754823324007907,
+      "se_yaw_deg": 0.0011885170527323728
+    },
+    {
+      "cone_delta_deg": 0.1,
+      "condition": "E3P_MU_c010",
+      "csv": "/project/outputs/e2/Beltway1/E3P_MU_c010/registrations.csv",
+      "n_frames": 279,
+      "mu_roll_deg": -0.001483013851592418,
+      "mu_pitch_deg": 0.05533747934482864,
+      "mu_yaw_deg": 0.015424639032909823,
+      "se_roll_deg": 0.0012227850198108586,
+      "se_pitch_deg": 0.001539129811192106,
+      "se_yaw_deg": 0.0011786823028229379
+    },
+    {
+      "cone_delta_deg": 0.2,
+      "condition": "E3P_MU_c020",
+      "csv": "/project/outputs/e2/Beltway1/E3P_MU_c020/registrations.csv",
+      "n_frames": 279,
+      "mu_roll_deg": -0.0060994771189820055,
+      "mu_pitch_deg": 0.03544086735871562,
+      "mu_yaw_deg": 0.01561947896846102,
+      "se_roll_deg": 0.0013738997878939658,
+      "se_pitch_deg": 0.0015327564846130703,
+      "se_yaw_deg": 0.0011788277434139
+    }
+  ],
+  "linear_fit_mu_vs_delta": {
+    "roll": {
+      "slope_deg_per_deg": -0.043655240063233375,
+      "intercept_deg": 0.0026204871795568806,
+      "r2": 0.9886401324916734
+    },
+    "pitch": {
+      "slope_deg_per_deg": -0.19506802628204725,
+      "intercept_deg": 0.07464661409389957,
+      "r2": 0.9995691933744262
+    },
+    "yaw": {
+      "slope_deg_per_deg": 0.002120536261756063,
+      "intercept_deg": 0.015185597257818786,
+      "r2": 0.8859898652558212
+    }
+  },
+  "abs_mu_pitch_0_deg": 0.07426785753670972,
+  "abs_mu_pitch_010_deg": 0.05533747934482864,
+  "abs_mu_pitch_drop_pct_at_010": 25.48932851943928,
+  "verdict_MU": "INCONCLUSIVE_20_TO_50_PCT"
+}

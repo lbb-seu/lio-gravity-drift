@@ -1,0 +1,390 @@
+{
+ "orig": {
+  "Beltway1/CONE_p015": {
+   "roll": {
+    "pred_end": 1.9693909242441605,
+    "meas_end": 3.8767790039424996,
+    "ratio": 0.507996695772801,
+    "sign_ok": true,
+    "corr": 0.9949603327416361
+   },
+   "pitch": {
+    "pred_end": 0.43778945625714805,
+    "meas_end": 3.057003040673376,
+    "ratio": 0.1432087081472823,
+    "sign_ok": true,
+    "corr": 0.9235637409920252
+   },
+   "norm_pred": 2.017463808970361,
+   "norm_meas": 4.937072314246133,
+   "norm_ratio": 0.4086356610878239,
+   "sign_ok_2d": true,
+   "slope_s": 0.8300232045650532
+  },
+  "Beltway1/CONE_m015": {
+   "roll": {
+    "pred_end": -1.763658333489536,
+    "meas_end": -4.15250736511044,
+    "ratio": 0.4247213017146882,
+    "sign_ok": true,
+    "corr": 0.9942298996963388
+   },
+   "pitch": {
+    "pred_end": -0.5636156077129404,
+    "meas_end": -3.0638870754702543,
+    "ratio": 0.18395443233704525,
+    "sign_ok": true,
+    "corr": 0.9522398357141797
+   },
+   "norm_pred": 1.851527280529432,
+   "norm_meas": 5.160496238592769,
+   "norm_ratio": 0.3587886115840539,
+   "sign_ok_2d": true,
+   "slope_s": 0.7894339905629764
+  },
+  "ParkingGarage1/CONE_p015": {
+   "roll": {
+    "pred_end": -0.17285859873020448,
+    "meas_end": 0.02003441928829569,
+    "ratio": -8.628081315598212,
+    "sign_ok": false,
+    "corr": 0.8761191959357397
+   },
+   "pitch": {
+    "pred_end": 0.042307443825017,
+    "meas_end": 0.13099563638904932,
+    "ratio": 0.3229683445284115,
+    "sign_ok": true,
+    "corr": 0.5464569064259832
+   },
+   "norm_pred": 0.17796071183825046,
+   "norm_meas": 0.13251880888836595,
+   "norm_ratio": 1.3429090808397233,
+   "sign_ok_2d": true,
+   "slope_s": 0.014086231231618986
+  },
+  "ParkingGarage1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.27065111404582154,
+    "meas_end": 0.053154286535643525,
+    "ratio": 5.091802217387149,
+    "sign_ok": true,
+    "corr": 0.8774521650635311
+   },
+   "pitch": {
+    "pred_end": 0.008023854676196762,
+    "meas_end": -0.15877854814313852,
+    "ratio": -0.05053487873540243,
+    "sign_ok": false,
+    "corr": 0.5608551319244932
+   },
+   "norm_pred": 0.27077002747370144,
+   "norm_meas": 0.1674395578337337,
+   "norm_ratio": 1.6171210135574663,
+   "sign_ok_2d": true,
+   "slope_s": 0.137809622411033
+  },
+  "_summary": {
+   "variant": "orig",
+   "pose_src": "gt",
+   "nonlinear": false,
+   "bw_pitch_ratio_in_1_3_to_3": false,
+   "pg1_per_axis_signs_ok": false,
+   "dg_explained": false,
+   "wall_s": 9.286
+  }
+ },
+ "a": {
+  "Beltway1/CONE_p015": {
+   "roll": {
+    "pred_end": -0.016174897054186843,
+    "meas_end": 3.8767790039424996,
+    "ratio": -0.004172251510271219,
+    "sign_ok": false,
+    "corr": 0.47752810908852916
+   },
+   "pitch": {
+    "pred_end": -0.6201938655145574,
+    "meas_end": 3.057003040673376,
+    "ratio": -0.20287643069466663,
+    "sign_ok": false,
+    "corr": -0.9766640765871951
+   },
+   "norm_pred": 0.6204047534606761,
+   "norm_meas": 4.937072314246133,
+   "norm_ratio": 0.1256624805090401,
+   "sign_ok_2d": false,
+   "slope_s": 0.8300232045650532
+  },
+  "Beltway1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.23281634542843754,
+    "meas_end": -4.15250736511044,
+    "ratio": -0.05606644972735541,
+    "sign_ok": false,
+    "corr": 0.10966062021203819
+   },
+   "pitch": {
+    "pred_end": 0.7075290239939775,
+    "meas_end": -3.0638870754702543,
+    "ratio": -0.23092529410059406,
+    "sign_ok": false,
+    "corr": -0.9427789053866004
+   },
+   "norm_pred": 0.7448494951951864,
+   "norm_meas": 5.160496238592769,
+   "norm_ratio": 0.1443367964547343,
+   "sign_ok_2d": false,
+   "slope_s": 0.7894339905629764
+  },
+  "ParkingGarage1/CONE_p015": {
+   "roll": {
+    "pred_end": 0.22585563854892932,
+    "meas_end": 0.02003441928829569,
+    "ratio": 11.273380840186192,
+    "sign_ok": true,
+    "corr": -0.8074015398400958
+   },
+   "pitch": {
+    "pred_end": 0.1399891458476143,
+    "meas_end": 0.13099563638904932,
+    "ratio": 1.0686550308580873,
+    "sign_ok": true,
+    "corr": -0.3998797084287912
+   },
+   "norm_pred": 0.26572115162231486,
+   "norm_meas": 0.13251880888836595,
+   "norm_ratio": 2.0051580138043557,
+   "sign_ok_2d": true,
+   "slope_s": 0.014086231231618986
+  },
+  "ParkingGarage1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.05731408810686389,
+    "meas_end": 0.053154286535643525,
+    "ratio": 1.078259004914513,
+    "sign_ok": true,
+    "corr": -0.0894803939503513
+   },
+   "pitch": {
+    "pred_end": 0.09687475795462636,
+    "meas_end": -0.15877854814313852,
+    "ratio": -0.6101249765005659,
+    "sign_ok": false,
+    "corr": 0.2884364811671073
+   },
+   "norm_pred": 0.1125594217481984,
+   "norm_meas": 0.1674395578337337,
+   "norm_ratio": 0.6722391244007531,
+   "sign_ok_2d": false,
+   "slope_s": 0.137809622411033
+  },
+  "_summary": {
+   "variant": "a",
+   "pose_src": "lio",
+   "nonlinear": false,
+   "bw_pitch_ratio_in_1_3_to_3": false,
+   "pg1_per_axis_signs_ok": false,
+   "dg_explained": false,
+   "wall_s": 9.378
+  }
+ },
+ "b": {
+  "Beltway1/CONE_p015": {
+   "roll": {
+    "pred_end": 1.961779866720356,
+    "meas_end": 3.8767790039424996,
+    "ratio": 0.5060334532160125,
+    "sign_ok": true,
+    "corr": 0.99503037648328
+   },
+   "pitch": {
+    "pred_end": 0.43969382143502433,
+    "meas_end": 3.057003040673376,
+    "ratio": 0.1438316598266031,
+    "sign_ok": true,
+    "corr": 0.9263600605516826
+   },
+   "norm_pred": 2.0104504226857904,
+   "norm_meas": 4.937072314246133,
+   "norm_ratio": 0.4072151053742012,
+   "sign_ok_2d": true,
+   "slope_s": 0.8300232045650532,
+   "yaw_pred_diff_deg": -0.08333078009696737
+  },
+  "Beltway1/CONE_m015": {
+   "roll": {
+    "pred_end": -1.7544936693595892,
+    "meas_end": -4.15250736511044,
+    "ratio": 0.4225142823588771,
+    "sign_ok": true,
+    "corr": 0.9943512564539075
+   },
+   "pitch": {
+    "pred_end": -0.564147174113053,
+    "meas_end": -3.0638870754702543,
+    "ratio": 0.1841279264597133,
+    "sign_ok": true,
+    "corr": 0.9539874345651651
+   },
+   "norm_pred": 1.8429623083184905,
+   "norm_meas": 5.160496238592769,
+   "norm_ratio": 0.35712889286419736,
+   "sign_ok_2d": true,
+   "slope_s": 0.7894339905629764,
+   "yaw_pred_diff_deg": 0.12621684311838832
+  },
+  "ParkingGarage1/CONE_p015": {
+   "roll": {
+    "pred_end": -0.1731204080208812,
+    "meas_end": 0.02003441928829569,
+    "ratio": -8.641149290612075,
+    "sign_ok": false,
+    "corr": 0.8759924506834996
+   },
+   "pitch": {
+    "pred_end": 0.041910572624261816,
+    "meas_end": 0.13099563638904932,
+    "ratio": 0.31993869245987616,
+    "sign_ok": true,
+    "corr": 0.5494282129892623
+   },
+   "norm_pred": 0.17812122773832967,
+   "norm_meas": 0.13251880888836595,
+   "norm_ratio": 1.3441203496507372,
+   "sign_ok_2d": true,
+   "slope_s": 0.014086231231618986,
+   "yaw_pred_diff_deg": -0.0010052947823208924
+  },
+  "ParkingGarage1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.270840623207988,
+    "meas_end": 0.053154286535643525,
+    "ratio": 5.09536748322962,
+    "sign_ok": true,
+    "corr": 0.8774105065854505
+   },
+   "pitch": {
+    "pred_end": 0.0086365918775545,
+    "meas_end": -0.15877854814313852,
+    "ratio": -0.05439394665435932,
+    "sign_ok": false,
+    "corr": 0.564231442647007
+   },
+   "norm_pred": 0.2709782904569124,
+   "norm_meas": 0.1674395578337337,
+   "norm_ratio": 1.618364823478523,
+   "sign_ok_2d": true,
+   "slope_s": 0.137809622411033,
+   "yaw_pred_diff_deg": -0.017401067203029863
+  },
+  "_summary": {
+   "variant": "b",
+   "pose_src": "gt",
+   "nonlinear": true,
+   "bw_pitch_ratio_in_1_3_to_3": false,
+   "pg1_per_axis_signs_ok": false,
+   "dg_explained": false,
+   "wall_s": 10.676
+  }
+ },
+ "c": {
+  "Beltway1/CONE_p015": {
+   "roll": {
+    "pred_end": 0.0025644593432128104,
+    "meas_end": 3.8767790039424996,
+    "ratio": 0.0006614922698985104,
+    "sign_ok": true,
+    "corr": 0.520789786472707
+   },
+   "pitch": {
+    "pred_end": -0.6172520137823811,
+    "meas_end": 3.057003040673376,
+    "ratio": -0.2019140987332538,
+    "sign_ok": false,
+    "corr": -0.9747312652059231
+   },
+   "norm_pred": 0.6172573409609057,
+   "norm_meas": 4.937072314246133,
+   "norm_ratio": 0.1250249746554822,
+   "sign_ok_2d": false,
+   "slope_s": 0.8300232045650532,
+   "yaw_pred_diff_deg": 0.07253673110677461
+  },
+  "Beltway1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.21119724337366375,
+    "meas_end": -4.15250736511044,
+    "ratio": -0.05086017309641708,
+    "sign_ok": false,
+    "corr": 0.1758534630079522
+   },
+   "pitch": {
+    "pred_end": 0.6912484499949025,
+    "meas_end": -3.0638870754702543,
+    "ratio": -0.22561159499940373,
+    "sign_ok": false,
+    "corr": -0.9398969250932129
+   },
+   "norm_pred": 0.7227922905157399,
+   "norm_meas": 5.160496238592769,
+   "norm_ratio": 0.1400625554399862,
+   "sign_ok_2d": false,
+   "slope_s": 0.7894339905629764,
+   "yaw_pred_diff_deg": 0.06656175535110798
+  },
+  "ParkingGarage1/CONE_p015": {
+   "roll": {
+    "pred_end": 0.2252560589502215,
+    "meas_end": 0.02003441928829569,
+    "ratio": 11.243453364371701,
+    "sign_ok": true,
+    "corr": -0.8066863859449303
+   },
+   "pitch": {
+    "pred_end": 0.13990646096607512,
+    "meas_end": 0.13099563638904932,
+    "ratio": 1.0680238275308742,
+    "sign_ok": true,
+    "corr": -0.4006130356620866
+   },
+   "norm_pred": 0.2651680786102233,
+   "norm_meas": 0.13251880888836595,
+   "norm_ratio": 2.0009844703147106,
+   "sign_ok_2d": true,
+   "slope_s": 0.014086231231618986,
+   "yaw_pred_diff_deg": -0.01078494784138051
+  },
+  "ParkingGarage1/CONE_m015": {
+   "roll": {
+    "pred_end": 0.05635031076936714,
+    "meas_end": 0.053154286535643525,
+    "ratio": 1.0601273094236805,
+    "sign_ok": true,
+    "corr": -0.10126794218264198
+   },
+   "pitch": {
+    "pred_end": 0.09661239811521205,
+    "meas_end": -0.15877854814313852,
+    "ratio": -0.6084726132406513,
+    "sign_ok": false,
+    "corr": 0.2887430250053859
+   },
+   "norm_pred": 0.11184504009287351,
+   "norm_meas": 0.1674395578337337,
+   "norm_ratio": 0.6679726197314426,
+   "sign_ok_2d": false,
+   "slope_s": 0.137809622411033,
+   "yaw_pred_diff_deg": -0.05352865932279427
+  },
+  "_summary": {
+   "variant": "c",
+   "pose_src": "lio",
+   "nonlinear": true,
+   "bw_pitch_ratio_in_1_3_to_3": false,
+   "pg1_per_axis_signs_ok": false,
+   "dg_explained": false,
+   "wall_s": 10.657
+  }
+ }
+}

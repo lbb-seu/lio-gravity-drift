@@ -1,0 +1,1322 @@
+{
+  "description": "E3+ SG check per prelock/ADDENDUM_SG.md on Beltway1 C0 rep1..3",
+  "prelock_criteria": "experiments/e3-drift-law/prelock/ADDENDUM_SG.md",
+  "column_verification": {
+    "source_files": [
+      "algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp",
+      "algorithms/vag-fast-lio2/FAST_LIO/include/use-ikfom.hpp",
+      "algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp",
+      "algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp"
+    ],
+    "post_quat_xyzw_cols": [
+      38,
+      39,
+      40,
+      41
+    ],
+    "P_pre_ba_cols": [
+      79,
+      80,
+      81
+    ],
+    "P_post_start_col": 84,
+    "P_post_state_order": [
+      "pos(0..2)",
+      "rot(3..5)",
+      "offR(6..8)",
+      "offT(9..11)",
+      "vel(12..14)",
+      "bg(15..17)",
+      "ba(18..20)",
+      "grav(21..22)"
+    ],
+    "P_post_ba_cols": [
+      102,
+      103,
+      104
+    ],
+    "P_post_grav_cols": [
+      105,
+      106
+    ],
+    "total_cols": 110
+  },
+  "synthetic_selftest": {
+    "passed": true,
+    "tau_true": 250.0,
+    "exact_slope": 0.9999999999999984,
+    "exact_spread": 1.0000000000000027,
+    "exact_p2_median_dIg": 4.760389026539542,
+    "noisy_slope": 0.9997647524216856,
+    "noisy_spread": 1.0033157608989,
+    "tau_inf_control_slope": 0.858595201585347
+  },
+  "reps": {
+    "rep1": {
+      "states_csv": "/project/outputs/e3/C0/Beltway1/rep1/states.csv",
+      "n_frames": 2297,
+      "sg_deg_at_100": 0.1306929018226354,
+      "Ig_at_100": 58.545834167752446,
+      "sg_deg_min": 0.011251331489536085,
+      "tau_derivation": {
+        "config_source": "/project/outputs/e3/C0/Beltway1/rep1/config_resolved.yaml",
+        "b_acc_cov": 0.0001,
+        "dt_frame_median_s": 0.09999322891235352,
+        "n_imu_median": 25.0,
+        "dt_imu_s": 0.003999729156494141,
+        "discretization_formula": "q_ba_frame = b_acc_cov * sum(dt_i^2) ~= b_acc_cov * dt_frame^2 / N_imu (from esekfom.hpp:381 (dt*f_w)*Q*(dt*f_w)^T)",
+        "q_ba_frame_theory": 3.999458331327333e-08,
+        "q_ba_frame_empirical_Ppre_minus_Ppost": 3.9581064072529244e-08,
+        "q_ba_emp_over_theory_ratio": 0.9896606188516822,
+        "straight_segment_frames": [
+          1500,
+          2000
+        ],
+        "sigma2_ba_xy": 1.6818634627142308e-05,
+        "sigma_ba_xy": 0.0041010528681232955,
+        "sigma2_ba_xyz": 1.5404250406846852e-05,
+        "sigma2_ba_z": 1.2574711827999453e-05,
+        "tau_primary_xy_theory": 420.5228116868659,
+        "tau_xy_empirical_q": 424.91618204916017,
+        "tau_xyz_theory": 385.1584172333287,
+        "tau_z_theory": 314.41037226224034
+      },
+      "P1_primary_zero_dof": {
+        "tau_frames": 420.5228116868659,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.1233791766815633,
+        "intercept": 0.814699953826247,
+        "r_log_log": 0.9945495706060822,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.4253005064652,
+            "dX_tau": 266.65374469201885,
+            "ratio_dI_over_dX": 3.6205203179183445,
+            "dpsi_deg": 72.39626357711985
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.824074020673,
+            "dX_tau": 561.4688203640662,
+            "ratio_dI_over_dX": 5.861098523488526,
+            "dpsi_deg": -261.82330529843546
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1368.9152293754278,
+            "dX_tau": 213.91408548059394,
+            "ratio_dI_over_dX": 6.399369290245332,
+            "dpsi_deg": -97.0013006458134
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 171.89328360044965,
+            "dX_tau": 38.539261420491584,
+            "ratio_dI_over_dX": 4.46021219049758,
+            "dpsi_deg": 8.874286995141626
+          }
+        ],
+        "segment_ratio_min": 3.6205203179183445,
+        "segment_ratio_max": 6.399369290245332,
+        "segment_ratio_spread": 1.7675275176814131,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_aux_tau_215": {
+        "tau_frames": 215.0,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.1752296394339934,
+        "intercept": 0.9277290247977915,
+        "r_log_log": 0.9992720971314126,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.4253005064652,
+            "dX_tau": 159.73073738056326,
+            "ratio_dI_over_dX": 6.044079657669836,
+            "dpsi_deg": 72.39626357711985
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.824074020673,
+            "dX_tau": 381.19577461436563,
+            "ratio_dI_over_dX": 8.632897563856302,
+            "dpsi_deg": -261.82330529843546
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1368.9152293754278,
+            "dX_tau": 165.25389126285904,
+            "ratio_dI_over_dX": 8.283709502476889,
+            "dpsi_deg": -97.0013006458134
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 171.89328360044965,
+            "dX_tau": 6.911205511540743,
+            "ratio_dI_over_dX": 24.871678799510736,
+            "dpsi_deg": 8.874286995141626
+          }
+        ],
+        "segment_ratio_min": 6.044079657669836,
+        "segment_ratio_max": 24.871678799510736,
+        "segment_ratio_spread": 4.115048147644612,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_sensitivity": {
+        "tau_xy_empirical_q": {
+          "tau_frames": 424.91618204916017,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1221613103726555,
+          "intercept": 0.8167294306482031,
+          "r_log_log": 0.994436204572116,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 268.36926459132457,
+              "ratio_dI_over_dX": 3.597376554936813,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 564.7825435854095,
+              "ratio_dI_over_dX": 5.826709963678289,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 214.45963950078908,
+              "ratio_dI_over_dX": 6.3830902288278395,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89328360044965,
+              "dX_tau": 39.155492885906824,
+              "ratio_dI_over_dX": 4.390017106956631,
+              "dpsi_deg": 8.874286995141626
+            }
+          ],
+          "segment_ratio_min": 3.597376554936813,
+          "segment_ratio_max": 6.3830902288278395,
+          "segment_ratio_spread": 1.7743736668512193,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_xyz_theory": {
+          "tau_frames": 385.1584172333287,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1332420848273852,
+          "intercept": 0.8016717706128501,
+          "r_log_log": 0.9954893020940098,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 252.11556115816663,
+              "ratio_dI_over_dX": 3.829296756104627,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 534.09675234275,
+              "ratio_dI_over_dX": 6.161475537130446,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 209.3196060823842,
+              "ratio_dI_over_dX": 6.539832818320176,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89328360044965,
+              "dX_tau": 33.33439131090654,
+              "ratio_dI_over_dX": 5.156634839893075,
+              "dpsi_deg": 8.874286995141626
+            }
+          ],
+          "segment_ratio_min": 3.829296756104627,
+          "segment_ratio_max": 6.539832818320176,
+          "segment_ratio_spread": 1.7078417356645026,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_z_theory": {
+          "tau_frames": 314.41037226224034,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1527617006835869,
+          "intercept": 0.801895940679112,
+          "r_log_log": 0.9974268528274742,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 218.65048082685323,
+              "ratio_dI_over_dX": 4.415381557157308,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 475.33473466185956,
+              "ratio_dI_over_dX": 6.923171891407594,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 197.5784474843391,
+              "ratio_dI_over_dX": 6.92846434823785,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89328360044965,
+              "dX_tau": 21.926824299660325,
+              "ratio_dI_over_dX": 7.839406256523545,
+              "dpsi_deg": 8.874286995141626
+            }
+          ],
+          "segment_ratio_min": 4.415381557157308,
+          "segment_ratio_max": 7.839406256523545,
+          "segment_ratio_spread": 1.7754765143265847,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_inf_unwindowed": {
+          "tau_frames": Infinity,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 0.8996645613927554,
+          "intercept": 2.3064205675876215,
+          "r_log_log": 0.9981306807937571,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 167.81682320264918,
+              "ratio_dI_over_dX": 5.752851722980446,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 704.3267368564001,
+              "ratio_dI_over_dX": 4.6722975315526245,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 233.45869494055216,
+              "ratio_dI_over_dX": 5.863629237386116,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89328360044965,
+              "dX_tau": 115.84849518912415,
+              "ratio_dI_over_dX": 1.4837765766385802,
+              "dpsi_deg": 8.874286995141626
+            }
+          ],
+          "segment_ratio_min": 1.4837765766385802,
+          "segment_ratio_max": 5.863629237386116,
+          "segment_ratio_spread": 3.95182760646476,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        }
+      },
+      "P2_turn_reactivation": {
+        "first_k_sg_le_0p014": 1263,
+        "first_sg_deg": 0.013994661064824134,
+        "n_segments": 4,
+        "total_turning_frames": 217,
+        "pooled_median_dIg_per_frame": 6.211940403856715,
+        "first_segment_median_dIg_per_frame": 3.2327936390593095,
+        "min_segment_median_dIg_per_frame": 3.2327936390593095,
+        "max_segment_median_dIg_per_frame": 10.296292107242607,
+        "segments": [
+          {
+            "k_start": 1977,
+            "k_end": 2086,
+            "n_frames": 109,
+            "median_dIg_per_frame": 3.2327936390593095,
+            "mean_dIg_per_frame": 5.532821577405613,
+            "median_abs_dpsi_mrad": 23.426920938155682,
+            "sg_deg_start": 0.013069374517936676,
+            "sg_deg_end": 0.012444140919375075
+          },
+          {
+            "k_start": 2109,
+            "k_end": 2153,
+            "n_frames": 44,
+            "median_dIg_per_frame": 10.296292107242607,
+            "mean_dIg_per_frame": 10.267915268832832,
+            "median_abs_dpsi_mrad": 12.895562408574035,
+            "sg_deg_start": 0.012129984067667207,
+            "sg_deg_end": 0.011745864382412286
+          },
+          {
+            "k_start": 2157,
+            "k_end": 2185,
+            "n_frames": 28,
+            "median_dIg_per_frame": 6.292927771820359,
+            "mean_dIg_per_frame": 6.31387555567624,
+            "median_abs_dpsi_mrad": 3.866471880858091,
+            "sg_deg_start": 0.011724601112831193,
+            "sg_deg_end": 0.011584678052136574
+          },
+          {
+            "k_start": 2214,
+            "k_end": 2250,
+            "n_frames": 36,
+            "median_dIg_per_frame": 4.188023305176557,
+            "mean_dIg_per_frame": 4.246161319853526,
+            "median_abs_dpsi_mrad": 4.3796826284472345,
+            "sg_deg_start": 0.011455544785974119,
+            "sg_deg_end": 0.011342346043543878
+          }
+        ],
+        "verdict": "supported"
+      },
+      "overall_verdict_primary": "inconclusive_p1_not_supported"
+    },
+    "rep2": {
+      "states_csv": "/project/outputs/e3/C0/Beltway1/rep2/states.csv",
+      "n_frames": 2297,
+      "sg_deg_at_100": 0.13069290180525503,
+      "Ig_at_100": 58.54583418332404,
+      "sg_deg_min": 0.011250854788892893,
+      "tau_derivation": {
+        "config_source": "/project/outputs/e3/C0/Beltway1/rep2/config_resolved.yaml",
+        "b_acc_cov": 0.0001,
+        "dt_frame_median_s": 0.09999322891235352,
+        "n_imu_median": 25.0,
+        "dt_imu_s": 0.003999729156494141,
+        "discretization_formula": "q_ba_frame = b_acc_cov * sum(dt_i^2) ~= b_acc_cov * dt_frame^2 / N_imu (from esekfom.hpp:381 (dt*f_w)*Q*(dt*f_w)^T)",
+        "q_ba_frame_theory": 3.999458331327333e-08,
+        "q_ba_frame_empirical_Ppre_minus_Ppost": 3.9581064072529244e-08,
+        "q_ba_emp_over_theory_ratio": 0.9896606188516822,
+        "straight_segment_frames": [
+          1500,
+          2000
+        ],
+        "sigma2_ba_xy": 1.681745297861709e-05,
+        "sigma_ba_xy": 0.0041009087991099105,
+        "sigma2_ba_xyz": 1.5403341700421503e-05,
+        "sigma2_ba_z": 1.2574584853750985e-05,
+        "tau_primary_xy_theory": 420.4932664728062,
+        "tau_xy_empirical_q": 424.8863281644073,
+        "tau_xyz_theory": 385.135696495917,
+        "tau_z_theory": 314.40719747610814
+      },
+      "P1_primary_zero_dof": {
+        "tau_frames": 420.4932664728062,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.123407694502243,
+        "intercept": 0.8145541759910988,
+        "r_log_log": 0.9945515745136669,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.3812985470333,
+            "dX_tau": 266.6362102698743,
+            "ratio_dI_over_dX": 3.620593382908976,
+            "dpsi_deg": 72.38661158017385
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.704887676546,
+            "dX_tau": 561.4555813714887,
+            "ratio_dI_over_dX": 5.861024445848801,
+            "dpsi_deg": -261.82819542592955
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1369.758228836732,
+            "dX_tau": 213.99600719012028,
+            "ratio_dI_over_dX": 6.40085881424787,
+            "dpsi_deg": -97.02703558339182
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 172.04410266559717,
+            "dX_tau": 38.558532489680374,
+            "ratio_dI_over_dX": 4.461894464257483,
+            "dpsi_deg": 8.881460091158035
+          }
+        ],
+        "segment_ratio_min": 3.620593382908976,
+        "segment_ratio_max": 6.40085881424787,
+        "segment_ratio_spread": 1.7679032515673114,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_aux_tau_215": {
+        "tau_frames": 215.0,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.1752254312767303,
+        "intercept": 0.9277194945123992,
+        "r_log_log": 0.9992727424539902,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.3812985470333,
+            "dX_tau": 159.72856082227233,
+            "ratio_dI_over_dX": 6.04388653837055,
+            "dpsi_deg": 72.38661158017385
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.704887676546,
+            "dX_tau": 381.2029743748783,
+            "ratio_dI_over_dX": 8.632421856290236,
+            "dpsi_deg": -261.82819542592955
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1369.758228836732,
+            "dX_tau": 165.34189985284968,
+            "ratio_dI_over_dX": 8.284398752256893,
+            "dpsi_deg": -97.02703558339182
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 172.04410266559717,
+            "dX_tau": 6.91582808870487,
+            "ratio_dI_over_dX": 24.876862243956662,
+            "dpsi_deg": 8.881460091158035
+          }
+        ],
+        "segment_ratio_min": 6.04388653837055,
+        "segment_ratio_max": 24.876862243956662,
+        "segment_ratio_spread": 4.116037269399756,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_sensitivity": {
+        "tau_xy_empirical_q": {
+          "tau_frames": 424.8863281644073,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1221904981098967,
+          "intercept": 0.8165797091355115,
+          "r_log_log": 0.9944382127930496,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.3812985470333,
+              "dX_tau": 268.3516803294359,
+              "ratio_dI_over_dX": 3.597448308733915,
+              "dpsi_deg": 72.38661158017385
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.704887676546,
+              "dX_tau": 564.7692177401282,
+              "ratio_dI_over_dX": 5.826636410610333,
+              "dpsi_deg": -261.82819542592955
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1369.758228836732,
+              "dX_tau": 214.54081753811545,
+              "ratio_dI_over_dX": 6.38460431238629,
+              "dpsi_deg": -97.02703558339182
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 172.04410266559717,
+              "dX_tau": 39.17507018827246,
+              "ratio_dI_over_dX": 4.391673118612578,
+              "dpsi_deg": 8.881460091158035
+            }
+          ],
+          "segment_ratio_min": 3.597448308733915,
+          "segment_ratio_max": 6.38460431238629,
+          "segment_ratio_spread": 1.7747591527265851,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_xyz_theory": {
+          "tau_frames": 385.135696495917,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1332638819465823,
+          "intercept": 0.8015594797471038,
+          "r_log_log": 0.9954911238740878,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.3812985470333,
+              "dX_tau": 252.10035704204336,
+              "ratio_dI_over_dX": 3.829353158694791,
+              "dpsi_deg": 72.38661158017385
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.704887676546,
+              "dX_tau": 534.0876859322896,
+              "ratio_dI_over_dX": 6.161356972558499,
+              "dpsi_deg": -261.82819542592955
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1369.758228836732,
+              "dX_tau": 209.40728775879768,
+              "ratio_dI_over_dX": 6.541120146756619,
+              "dpsi_deg": -97.02703558339182
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 172.04410266559717,
+              "dX_tau": 33.35160000521205,
+              "ratio_dI_over_dX": 5.158496223230994,
+              "dpsi_deg": 8.881460091158035
+            }
+          ],
+          "segment_ratio_min": 3.829353158694791,
+          "segment_ratio_max": 6.541120146756619,
+          "segment_ratio_spread": 1.708152754703386,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_z_theory": {
+          "tau_frames": 314.40719747610814,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1527683785781073,
+          "intercept": 0.8018412207277281,
+          "r_log_log": 0.9974279732773683,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.3812985470333,
+              "dX_tau": 218.64457781996944,
+              "ratio_dI_over_dX": 4.415299515645534,
+              "dpsi_deg": 72.38661158017385
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.704887676546,
+              "dX_tau": 475.3403506874525,
+              "ratio_dI_over_dX": 6.92283935693114,
+              "dpsi_deg": -261.82819542592955
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1369.758228836732,
+              "dX_tau": 197.67422558533042,
+              "ratio_dI_over_dX": 6.929371923834582,
+              "dpsi_deg": -97.02703558339182
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 172.04410266559717,
+              "dX_tau": 21.94023571416801,
+              "ratio_dI_over_dX": 7.841488346203084,
+              "dpsi_deg": 8.881460091158035
+            }
+          ],
+          "segment_ratio_min": 4.415299515645534,
+          "segment_ratio_max": 7.841488346203084,
+          "segment_ratio_spread": 1.7759810672904321,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_inf_unwindowed": {
+          "tau_frames": Infinity,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 0.8997023008390614,
+          "intercept": 2.3061996930490825,
+          "r_log_log": 0.9981303689194919,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.3812985470333,
+              "dX_tau": 167.81306597040899,
+              "ratio_dI_over_dX": 5.752718317638402,
+              "dpsi_deg": 72.38661158017385
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.704887676546,
+              "dX_tau": 704.3389898682051,
+              "ratio_dI_over_dX": 4.672047032767983,
+              "dpsi_deg": -261.82819542592955
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1369.758228836732,
+              "dX_tau": 233.4952359427266,
+              "ratio_dI_over_dX": 5.866321954306239,
+              "dpsi_deg": -97.02703558339182
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 172.04410266559717,
+              "dX_tau": 115.9137417064012,
+              "ratio_dI_over_dX": 1.484242507686181,
+              "dpsi_deg": 8.881460091158035
+            }
+          ],
+          "segment_ratio_min": 1.484242507686181,
+          "segment_ratio_max": 5.866321954306239,
+          "segment_ratio_spread": 3.9524012578317675,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        }
+      },
+      "P2_turn_reactivation": {
+        "first_k_sg_le_0p014": 1263,
+        "first_sg_deg": 0.01399421716723517,
+        "n_segments": 4,
+        "total_turning_frames": 217,
+        "pooled_median_dIg_per_frame": 6.217836243429701,
+        "first_segment_median_dIg_per_frame": 3.213056179128216,
+        "min_segment_median_dIg_per_frame": 3.213056179128216,
+        "max_segment_median_dIg_per_frame": 10.216267575529855,
+        "segments": [
+          {
+            "k_start": 1977,
+            "k_end": 2086,
+            "n_frames": 109,
+            "median_dIg_per_frame": 3.213056179128216,
+            "mean_dIg_per_frame": 5.532025340201113,
+            "median_abs_dpsi_mrad": 23.451377284190222,
+            "sg_deg_start": 0.013068449060212643,
+            "sg_deg_end": 0.012443425630816456
+          },
+          {
+            "k_start": 2109,
+            "k_end": 2153,
+            "n_frames": 44,
+            "median_dIg_per_frame": 10.216267575529855,
+            "mean_dIg_per_frame": 10.264731140838524,
+            "median_abs_dpsi_mrad": 12.956692551590487,
+            "sg_deg_start": 0.01212917846917133,
+            "sg_deg_end": 0.011745246413293157
+          },
+          {
+            "k_start": 2157,
+            "k_end": 2185,
+            "n_frames": 28,
+            "median_dIg_per_frame": 6.297767079402547,
+            "mean_dIg_per_frame": 6.311218790127408,
+            "median_abs_dpsi_mrad": 3.8319341053931755,
+            "sg_deg_start": 0.01172397766597794,
+            "sg_deg_end": 0.011584134478496592
+          },
+          {
+            "k_start": 2214,
+            "k_end": 2250,
+            "n_frames": 36,
+            "median_dIg_per_frame": 4.1918131531592735,
+            "mean_dIg_per_frame": 4.245504222195702,
+            "median_abs_dpsi_mrad": 4.424611641526965,
+            "sg_deg_start": 0.011454993276837354,
+            "sg_deg_end": 0.011341827978362829
+          }
+        ],
+        "verdict": "supported"
+      },
+      "overall_verdict_primary": "inconclusive_p1_not_supported"
+    },
+    "rep3": {
+      "states_csv": "/project/outputs/e3/C0/Beltway1/rep3/states.csv",
+      "n_frames": 2297,
+      "sg_deg_at_100": 0.1306929018226354,
+      "Ig_at_100": 58.545834167752446,
+      "sg_deg_min": 0.011251393788919158,
+      "tau_derivation": {
+        "config_source": "/project/outputs/e3/C0/Beltway1/rep3/config_resolved.yaml",
+        "b_acc_cov": 0.0001,
+        "dt_frame_median_s": 0.09999322891235352,
+        "n_imu_median": 25.0,
+        "dt_imu_s": 0.003999729156494141,
+        "discretization_formula": "q_ba_frame = b_acc_cov * sum(dt_i^2) ~= b_acc_cov * dt_frame^2 / N_imu (from esekfom.hpp:381 (dt*f_w)*Q*(dt*f_w)^T)",
+        "q_ba_frame_theory": 3.999458331327333e-08,
+        "q_ba_frame_empirical_Ppre_minus_Ppost": 3.9581064072529244e-08,
+        "q_ba_emp_over_theory_ratio": 0.9896606188516822,
+        "straight_segment_frames": [
+          1500,
+          2000
+        ],
+        "sigma2_ba_xy": 1.6818634627142308e-05,
+        "sigma_ba_xy": 0.0041010528681232955,
+        "sigma2_ba_xyz": 1.5404250406846852e-05,
+        "sigma2_ba_z": 1.2574711827999453e-05,
+        "tau_primary_xy_theory": 420.5228116868659,
+        "tau_xy_empirical_q": 424.91618204916017,
+        "tau_xyz_theory": 385.1584172333287,
+        "tau_z_theory": 314.41037226224034
+      },
+      "P1_primary_zero_dof": {
+        "tau_frames": 420.5228116868659,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.1233791767770167,
+        "intercept": 0.8146999532979365,
+        "r_log_log": 0.9945495706028126,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.4253005064652,
+            "dX_tau": 266.65374469201885,
+            "ratio_dI_over_dX": 3.6205203179183445,
+            "dpsi_deg": 72.39626357711985
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.824074020673,
+            "dX_tau": 561.4688203640662,
+            "ratio_dI_over_dX": 5.861098523488526,
+            "dpsi_deg": -261.82330529843546
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1368.9152293754278,
+            "dX_tau": 213.91408548059394,
+            "ratio_dI_over_dX": 6.399369290245332,
+            "dpsi_deg": -97.0013006458134
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 171.89319904719287,
+            "dX_tau": 38.539246045677146,
+            "ratio_dI_over_dX": 4.460211775898863,
+            "dpsi_deg": 8.874544851144586
+          }
+        ],
+        "segment_ratio_min": 3.6205203179183445,
+        "segment_ratio_max": 6.399369290245332,
+        "segment_ratio_spread": 1.7675275176814131,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_aux_tau_215": {
+        "tau_frames": 215.0,
+        "n_fit_points": 1801,
+        "slope_log_dI_vs_log_dX": 1.1752296392432908,
+        "intercept": 0.9277290257895604,
+        "r_log_log": 0.9992720971353751,
+        "segments": [
+          {
+            "range": [
+              100,
+              500
+            ],
+            "dI_g": 965.4253005064652,
+            "dX_tau": 159.73073738056326,
+            "ratio_dI_over_dX": 6.044079657669836,
+            "dpsi_deg": 72.39626357711985
+          },
+          {
+            "range": [
+              500,
+              1000
+            ],
+            "dI_g": 3290.824074020673,
+            "dX_tau": 381.19577461436563,
+            "ratio_dI_over_dX": 8.632897563856302,
+            "dpsi_deg": -261.82330529843546
+          },
+          {
+            "range": [
+              1000,
+              1500
+            ],
+            "dI_g": 1368.9152293754278,
+            "dX_tau": 165.25389126285904,
+            "ratio_dI_over_dX": 8.283709502476889,
+            "dpsi_deg": -97.0013006458134
+          },
+          {
+            "range": [
+              1500,
+              2000
+            ],
+            "dI_g": 171.89319904719287,
+            "dX_tau": 6.911213785873429,
+            "ratio_dI_over_dX": 24.871636788105704,
+            "dpsi_deg": 8.874544851144586
+          }
+        ],
+        "segment_ratio_min": 6.044079657669836,
+        "segment_ratio_max": 24.871636788105704,
+        "segment_ratio_spread": 4.11504119680885,
+        "slope_in_support_band": false,
+        "slope_in_non_falsified_band": true,
+        "spread_lt_1p5": false,
+        "verdict": "inconclusive"
+      },
+      "P1_sensitivity": {
+        "tau_xy_empirical_q": {
+          "tau_frames": 424.91618204916017,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.1221613104692632,
+          "intercept": 0.816729430113037,
+          "r_log_log": 0.9944362045687717,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 268.36926459132457,
+              "ratio_dI_over_dX": 3.597376554936813,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 564.7825435854095,
+              "ratio_dI_over_dX": 5.826709963678289,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 214.45963950078908,
+              "ratio_dI_over_dX": 6.3830902288278395,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89319904719287,
+              "dX_tau": 39.15547719477627,
+              "ratio_dI_over_dX": 4.3900167067846425,
+              "dpsi_deg": 8.874544851144586
+            }
+          ],
+          "segment_ratio_min": 3.597376554936813,
+          "segment_ratio_max": 6.3830902288278395,
+          "segment_ratio_spread": 1.7743736668512193,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_xyz_theory": {
+          "tau_frames": 385.1584172333287,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.133242084906679,
+          "intercept": 0.8016717701770227,
+          "r_log_log": 0.9954893020913379,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 252.11556115816663,
+              "ratio_dI_over_dX": 3.829296756104627,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 534.09675234275,
+              "ratio_dI_over_dX": 6.161475537130446,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 209.3196060823842,
+              "ratio_dI_over_dX": 6.539832818320176,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89319904719287,
+              "dX_tau": 33.33437890178516,
+              "ratio_dI_over_dX": 5.156634222993951,
+              "dpsi_deg": 8.874544851144586
+            }
+          ],
+          "segment_ratio_min": 3.829296756104627,
+          "segment_ratio_max": 6.539832818320176,
+          "segment_ratio_spread": 1.7078417356645026,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_z_theory": {
+          "tau_frames": 314.41037226224034,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 1.152761700688276,
+          "intercept": 0.8018959406555635,
+          "r_log_log": 0.9974268528261011,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 218.65048082685323,
+              "ratio_dI_over_dX": 4.415381557157308,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 475.33473466185956,
+              "ratio_dI_over_dX": 6.923171891407594,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 197.5784474843391,
+              "ratio_dI_over_dX": 6.92846434823785,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89319904719287,
+              "dX_tau": 21.92681982619115,
+              "ratio_dI_over_dX": 7.8394039997478275,
+              "dpsi_deg": 8.874544851144586
+            }
+          ],
+          "segment_ratio_min": 4.415381557157308,
+          "segment_ratio_max": 7.8394039997478275,
+          "segment_ratio_spread": 1.775476003209779,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        },
+        "tau_inf_unwindowed": {
+          "tau_frames": Infinity,
+          "n_fit_points": 1801,
+          "slope_log_dI_vs_log_dX": 0.8996645616149292,
+          "intercept": 2.30642056637884,
+          "r_log_log": 0.9981306808045247,
+          "segments": [
+            {
+              "range": [
+                100,
+                500
+              ],
+              "dI_g": 965.4253005064652,
+              "dX_tau": 167.81682320264918,
+              "ratio_dI_over_dX": 5.752851722980446,
+              "dpsi_deg": 72.39626357711985
+            },
+            {
+              "range": [
+                500,
+                1000
+              ],
+              "dI_g": 3290.824074020673,
+              "dX_tau": 704.3267368564001,
+              "ratio_dI_over_dX": 4.6722975315526245,
+              "dpsi_deg": -261.82330529843546
+            },
+            {
+              "range": [
+                1000,
+                1500
+              ],
+              "dI_g": 1368.9152293754278,
+              "dX_tau": 233.45869494055216,
+              "ratio_dI_over_dX": 5.863629237386116,
+              "dpsi_deg": -97.0013006458134
+            },
+            {
+              "range": [
+                1500,
+                2000
+              ],
+              "dI_g": 171.89319904719287,
+              "dX_tau": 115.84844965257707,
+              "ratio_dI_over_dX": 1.483776430005674,
+              "dpsi_deg": 8.874544851144586
+            }
+          ],
+          "segment_ratio_min": 1.483776430005674,
+          "segment_ratio_max": 5.863629237386116,
+          "segment_ratio_spread": 3.9518279970006622,
+          "slope_in_support_band": false,
+          "slope_in_non_falsified_band": true,
+          "spread_lt_1p5": false,
+          "verdict": "inconclusive"
+        }
+      },
+      "P2_turn_reactivation": {
+        "first_k_sg_le_0p014": 1263,
+        "first_sg_deg": 0.013994661064824134,
+        "n_segments": 4,
+        "total_turning_frames": 217,
+        "pooled_median_dIg_per_frame": 6.220561112109863,
+        "first_segment_median_dIg_per_frame": 3.229930635819983,
+        "min_segment_median_dIg_per_frame": 3.229930635819983,
+        "max_segment_median_dIg_per_frame": 10.263014139582083,
+        "segments": [
+          {
+            "k_start": 1977,
+            "k_end": 2086,
+            "n_frames": 109,
+            "median_dIg_per_frame": 3.229930635819983,
+            "mean_dIg_per_frame": 5.532629397286805,
+            "median_abs_dpsi_mrad": 23.44670265306359,
+            "sg_deg_start": 0.013069374614339963,
+            "sg_deg_end": 0.01244416118629421
+          },
+          {
+            "k_start": 2109,
+            "k_end": 2153,
+            "n_frames": 44,
+            "median_dIg_per_frame": 10.263014139582083,
+            "mean_dIg_per_frame": 10.267556529118275,
+            "median_abs_dpsi_mrad": 12.896632842286593,
+            "sg_deg_start": 0.012129997062043287,
+            "sg_deg_end": 0.011745888970652695
+          },
+          {
+            "k_start": 2157,
+            "k_end": 2185,
+            "n_frames": 28,
+            "median_dIg_per_frame": 6.300535200450668,
+            "mean_dIg_per_frame": 6.313651856200489,
+            "median_abs_dpsi_mrad": 3.865323899668205,
+            "sg_deg_start": 0.01172460530221716,
+            "sg_deg_end": 0.01158468696238091
+          },
+          {
+            "k_start": 2214,
+            "k_end": 2250,
+            "n_frames": 36,
+            "median_dIg_per_frame": 4.199889738606089,
+            "mean_dIg_per_frame": 4.245421579653187,
+            "median_abs_dpsi_mrad": 4.369186951233894,
+            "sg_deg_start": 0.011455575638591611,
+            "sg_deg_end": 0.011342395420199627
+          }
+        ],
+        "verdict": "supported"
+      },
+      "overall_verdict_primary": "inconclusive_p1_not_supported"
+    }
+  }
+}
