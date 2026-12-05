@@ -4,7 +4,7 @@
 #define RETURN0AND1 0x10
 
 Preprocess::Preprocess()
-  :feature_enabled(0), lidar_type(AVIA), blind(0.01), point_filter_num(1)
+  :feature_enabled(0), lidar_type(AVIA), blind(0.01), max_range(150.0), cone_delta_deg(0.0), point_filter_num(1)
 {
   inf_bound = 10;
   N_SCANS   = 6;
@@ -196,6 +196,8 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
   int plsize = pl_orig.size();
   pl_corn.reserve(plsize);
   pl_surf.reserve(plsize);
+  const double max_range_sq = (max_range > 0.0) ? (max_range * max_range) : -1.0;
+  const double tan_cone_delta = (cone_delta_deg != 0.0) ? std::tan(cone_delta_deg * M_PI / 180.0) : 0.0;
   if (feature_enabled)
   {
     for (int i = 0; i < N_SCANS; i++)
@@ -208,11 +210,17 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
     {
       double range = pl_orig.points[i].x * pl_orig.points[i].x + pl_orig.points[i].y * pl_orig.points[i].y + pl_orig.points[i].z * pl_orig.points[i].z;
       if (range < (blind * blind)) continue;
+      if (max_range_sq > 0.0 && range > max_range_sq) continue;
       Eigen::Vector3d pt_vec;
       PointType added_pt;
       added_pt.x = pl_orig.points[i].x;
       added_pt.y = pl_orig.points[i].y;
       added_pt.z = pl_orig.points[i].z;
+      if (tan_cone_delta != 0.0) {
+        double rho_h = std::sqrt(static_cast<double>(added_pt.x) * added_pt.x +
+                                 static_cast<double>(added_pt.y) * added_pt.y);
+        added_pt.z += static_cast<float>(rho_h * tan_cone_delta);
+      }
       added_pt.intensity = pl_orig.points[i].intensity;
       added_pt.normal_x = 0;
       added_pt.normal_y = 0;
@@ -262,12 +270,18 @@ void Preprocess::oust64_handler(const sensor_msgs::PointCloud2::ConstPtr &msg)
       double range = pl_orig.points[i].x * pl_orig.points[i].x + pl_orig.points[i].y * pl_orig.points[i].y + pl_orig.points[i].z * pl_orig.points[i].z;
       
       if (range < (blind * blind)) continue;
+      if (max_range_sq > 0.0 && range > max_range_sq) continue;
       
       Eigen::Vector3d pt_vec;
       PointType added_pt;
       added_pt.x = pl_orig.points[i].x;
       added_pt.y = pl_orig.points[i].y;
       added_pt.z = pl_orig.points[i].z;
+      if (tan_cone_delta != 0.0) {
+        double rho_h = std::sqrt(static_cast<double>(added_pt.x) * added_pt.x +
+                                 static_cast<double>(added_pt.y) * added_pt.y);
+        added_pt.z += static_cast<float>(rho_h * tan_cone_delta);
+      }
       added_pt.intensity = pl_orig.points[i].intensity;
       added_pt.normal_x = 0;
       added_pt.normal_y = 0;

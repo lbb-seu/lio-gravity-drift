@@ -36,7 +36,9 @@
 #include <mutex>
 #include <math.h>
 #include <thread>
+#include <array>
 #include <fstream>
+#include <sstream>
 #include <csignal>
 #include <unistd.h>
 #include <Python.h>
@@ -74,6 +76,13 @@ double kdtree_incremental_time = 0.0, kdtree_search_time = 0.0, kdtree_delete_ti
 double T1[MAXN], s_plot[MAXN], s_plot2[MAXN], s_plot3[MAXN], s_plot4[MAXN], s_plot5[MAXN], s_plot6[MAXN], s_plot7[MAXN], s_plot8[MAXN], s_plot9[MAXN], s_plot10[MAXN], s_plot11[MAXN];
 double match_time = 0, solve_time = 0, solve_const_H_time = 0;
 int    kdtree_size_st = 0, kdtree_size_end = 0, add_point_size = 0, kdtree_delete_counter = 0;
+double grav_proc_noise = 0.0;
+double last_grav_noise_time = -1.0;
+string map_stats_file = "";
+std::ofstream map_stats_log;
+int map_scan_idx = 0;
+int last_added_ds = 0;
+int last_added_nods = 0;
 bool   runtime_pos_log = false, pcd_save_en = false, time_sync_en = false, extrinsic_est_en = true, path_en = true;
 /**************************/
 
@@ -438,6 +447,7 @@ void map_incremental()
     {
         /* transform to world frame */
         pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
+        feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
         /* decide if need add to map */
         if (!Nearest_Points[i].empty() && flg_EKF_inited)
         {
@@ -471,9 +481,9 @@ void map_incremental()
     }
 
     double st_time = omp_get_wtime();
-    add_point_size = ikdtree.Add_Points(PointToAdd, true);
-    ikdtree.Add_Points(PointNoNeedDownsample, false); 
-    add_point_size = PointToAdd.size() + PointNoNeedDownsample.size();
+    last_added_ds = ikdtree.Add_Points(PointToAdd, true);
+    last_added_nods = ikdtree.Add_Points(PointNoNeedDownsample, false);
+    add_point_size = last_added_ds + last_added_nods;
     kdtree_incremental_time = omp_get_wtime() - st_time;
 }
 
@@ -823,6 +833,10 @@ int main(int argc, char** argv)
     nh.param<double>("mapping/b_gyr_cov",b_gyr_cov,0.0001);
     nh.param<double>("mapping/b_acc_cov",b_acc_cov,0.0001);
     nh.param<double>("preprocess/blind", p_pre->blind, 0.01);
+    nh.param<double>("preprocess/max_range", p_pre->max_range, 150.0);
+    nh.param<double>("preprocess/cone_delta_deg", p_pre->cone_delta_deg, 0.0);
+    nh.param<double>("mapping/grav_proc_noise", grav_proc_noise, 0.0);
+    nh.param<string>("mapping/map_stats_file", map_stats_file, "");
     nh.param<int>("preprocess/lidar_type", lidar_type, AVIA);
     nh.param<int>("preprocess/scan_line", p_pre->N_SCANS, 16);
     nh.param<int>("preprocess/timestamp_unit", p_pre->time_unit, US);
@@ -901,6 +915,19 @@ int main(int argc, char** argv)
 
     p_pre->lidar_type = lidar_type;
     cout<<"p_pre->lidar_type "<<p_pre->lidar_type<<endl;
+    ROS_INFO("[FASTLIO_PARAMS] filter_size_surf=%.4f filter_size_map=%.4f cube_side_length=%.1f det_range=%.1f blind=%.2f max_range=%.2f cone_delta_deg=%.4f grav_proc_noise=%.3e map_stats_file=%s",
+             filter_size_surf_min, filter_size_map_min, cube_len, DET_RANGE,
+             p_pre->blind, p_pre->max_range, p_pre->cone_delta_deg,
+             grav_proc_noise, map_stats_file.empty() ? "<off>" : map_stats_file.c_str());
+    if (!map_stats_file.empty()) {
+        map_stats_log.open(map_stats_file);
+        if (map_stats_log.is_open()) {
+            map_stats_log << "lidar_end_time,feats_down_size,n_match,added_ds,added_nods,validnum,L_eff_rms,age_hist\n";
+            map_stats_log.flush();
+        } else {
+            ROS_WARN("[F3] Failed to open map_stats_file: %s", map_stats_file.c_str());
+        }
+    }
     
     path.header.stamp    = ros::Time::now();
     path.header.frame_id ="camera_init";
@@ -1028,8 +1055,10 @@ int main(int argc, char** argv)
                     for(int i = 0; i < feats_down_size; i++)
                     {
                         pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
+                        feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
                     }
                     ikdtree.Build(feats_down_world->points);
+                    map_scan_idx++;
                 }
                 continue;
             }
@@ -1094,6 +1123,20 @@ int main(int argc, char** argv)
                 }
                 V3D bg_cur(state_point.bg[0], state_point.bg[1], state_point.bg[2]);
                 vag_anchor.prepareScan(Measures.imu, bg_cur, p_imu->get_acc_scale(), Measures.lidar_beg_time, Measures.lidar_end_time);
+            }
+            if (p_imu->is_imu_inited()) {
+                if (grav_proc_noise > 0.0) {
+                    double dt_grav = (last_grav_noise_time > 0.0)
+                        ? (Measures.lidar_end_time - last_grav_noise_time)
+                        : (Measures.lidar_end_time - Measures.lidar_beg_time);
+                    if (dt_grav > 0.0 && dt_grav < 1.0) {
+                        auto P_g = kf.get_P();
+                        P_g(21, 21) += grav_proc_noise * dt_grav;
+                        P_g(22, 22) += grav_proc_noise * dt_grav;
+                        kf.change_P(P_g);
+                    }
+                }
+                last_grav_noise_time = Measures.lidar_end_time;
             }
             const auto covariance_pre = kf.get_x();
             const auto covariance_Ppre = kf.get_P();
@@ -1172,10 +1215,66 @@ int main(int argc, char** argv)
             /******* Publish odometry *******/
             publish_odometry(pubOdomAftMapped);
 
+            int stats_n_match = 0;
+            double stats_L_eff_rms = 0.0;
+            std::string stats_age_hist;
+            if (map_stats_log.is_open()) {
+                std::array<int, 2001> age_counts{};
+                double sum_rho_h_sq = 0.0;
+                for (int i = 0; i < feats_down_size; i++) {
+                    if (!point_selected_surf[i]) continue;
+                    stats_n_match++;
+                    const PointType &pb = feats_down_body->points[i];
+                    V3D p_b = state_point.offset_R_L_I * V3D(pb.x, pb.y, pb.z) + state_point.offset_T_L_I;
+                    sum_rho_h_sq += p_b.x() * p_b.x() + p_b.y() * p_b.y();
+                    const PointVector &pts_near = Nearest_Points[i];
+                    const int cnt_near = std::min<int>(NUM_MATCH_POINTS, static_cast<int>(pts_near.size()));
+                    if (cnt_near > 0) {
+                        double sum_age = 0.0;
+                        for (int j = 0; j < cnt_near; j++) {
+                            int birth = static_cast<int>(std::lround(pts_near[j].normal_x));
+                            int a = map_scan_idx - birth;
+                            if (a < 0) a = 0;
+                            sum_age += a;
+                        }
+                        int age_int = static_cast<int>(std::lround(sum_age / cnt_near));
+                        if (age_int < 0) age_int = 0;
+                        if (age_int > 2000) age_int = 2000;
+                        age_counts[age_int]++;
+                    }
+                }
+                if (stats_n_match > 0) {
+                    stats_L_eff_rms = std::sqrt(sum_rho_h_sq / static_cast<double>(stats_n_match));
+                }
+                std::ostringstream oss;
+                bool first_tok = true;
+                for (int a = 0; a <= 2000; a++) {
+                    if (age_counts[a] > 0) {
+                        if (!first_tok) oss << ';';
+                        oss << a << ':' << age_counts[a];
+                        first_tok = false;
+                    }
+                }
+                stats_age_hist = oss.str();
+            }
+
             /*** add the feature points to map kdtree ***/
             t3 = omp_get_wtime();
             map_incremental();
             t5 = omp_get_wtime();
+
+            if (map_stats_log.is_open()) {
+                map_stats_log << std::fixed << std::setprecision(6) << lidar_end_time << ','
+                              << feats_down_size << ','
+                              << stats_n_match << ','
+                              << last_added_ds << ','
+                              << last_added_nods << ','
+                              << ikdtree.validnum() << ','
+                              << std::setprecision(4) << stats_L_eff_rms << ','
+                              << stats_age_hist << '\n';
+                map_stats_log.flush();
+            }
+            map_scan_idx++;
             
             /******* Publish points *******/
             if (path_en)                         publish_path(pubPath);
@@ -1234,6 +1333,7 @@ int main(int argc, char** argv)
     fout_out.close();
     fout_pre.close();
     vag_anchor.closeDiagLog();
+    if (map_stats_log.is_open()) map_stats_log.close();
 
     if (runtime_pos_log)
     {

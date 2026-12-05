@@ -1,0 +1,125 @@
+{
+  "description": "E3 drift-law LIO experiment matrix (SYNTHESIS_E3.md, dev-set only)",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 11800,
+  "max_parallel": 4,
+  "configs": {
+    "C0": {
+      "description": "E3-A / E3-B(150m) / E3-C / E3-D baseline with map_stats instrumentation (3 reps)",
+      "overrides": {},
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "MR25": {
+      "description": "E3-B scale law: max_range=25m (3 reps for determinism check)",
+      "overrides": {
+        "preprocess": {
+          "max_range": 25.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 3
+    },
+    "MR40": {
+      "description": "E3-B scale law: max_range=40m",
+      "overrides": {
+        "preprocess": {
+          "max_range": 40.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "MR70": {
+      "description": "E3-B scale law: max_range=70m",
+      "overrides": {
+        "preprocess": {
+          "max_range": 70.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "QG_1e-7": {
+      "description": "E3-C covariance collapse: grav_proc_noise=1e-7 rad^2/s",
+      "overrides": {
+        "mapping": {
+          "grav_proc_noise": 1e-07
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "QG_1e-6": {
+      "description": "E3-C covariance collapse: grav_proc_noise=1e-6 rad^2/s",
+      "overrides": {
+        "mapping": {
+          "grav_proc_noise": 1e-06
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "QG_1e-5": {
+      "description": "E3-C covariance collapse: grav_proc_noise=1e-5 rad^2/s",
+      "overrides": {
+        "mapping": {
+          "grav_proc_noise": 1e-05
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "C3_lockg": {
+      "description": "E3-C control: lock_gravity=true (from step1/C3_lockg.yaml)",
+      "base_yaml": "/project/configs/step1/C3_lockg.yaml",
+      "overrides": {},
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "CONE_p015": {
+      "description": "E3-D cone distortion differential: cone_delta_deg=+0.15",
+      "overrides": {
+        "preprocess": {
+          "cone_delta_deg": 0.15
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 1
+    },
+    "CONE_m015": {
+      "description": "E3-D cone distortion differential: cone_delta_deg=-0.15",
+      "overrides": {
+        "preprocess": {
+          "cone_delta_deg": -0.15
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 1
+    }
+  }
+}

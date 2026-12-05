@@ -296,6 +296,12 @@ def cmd_run(args):
         cmd.append("--intra-half-maps")
     if args.shared_translation:
         cmd.append("--shared-translation")
+    if args.max_range is not None:
+        cmd.extend(["--max-range", str(args.max_range)])
+    if args.cone_delta_deg is not None:
+        cmd.extend(["--cone-delta-deg", str(args.cone_delta_deg)])
+    if args.map_tilt_deg is not None:
+        cmd.extend(["--map-tilt-deg", str(args.map_tilt_deg[0]), str(args.map_tilt_deg[1])])
     t0 = time.monotonic()
     subprocess.run(cmd, check=True)
     wall_s = time.monotonic() - t0
@@ -324,6 +330,9 @@ def cmd_run(args):
         "corner_filter": bool(args.corner_filter),
         "intra_half_maps": bool(args.intra_half_maps),
         "shared_translation": bool(args.shared_translation),
+        "max_range": args.max_range,
+        "cone_delta_deg": args.cone_delta_deg,
+        "map_tilt_deg": list(args.map_tilt_deg) if args.map_tilt_deg is not None else None,
         "gt_timestamp_convention": "scan_start (t_rel=0), verified via refsys gyro cross-correlation (lag ~0 ms, r>0.999)",
         "t_err_frame": "body_frame: R_ref^T * (t_est - p_ref)",
         "gt_jump_edges": gt["jump_edges"],
@@ -718,6 +727,9 @@ def main():
     pr.add_argument("--corner-filter", action="store_true")
     pr.add_argument("--intra-half-maps", action="store_true")
     pr.add_argument("--shared-translation", action="store_true")
+    pr.add_argument("--max-range", type=float, default=None)
+    pr.add_argument("--cone-delta-deg", type=float, default=None)
+    pr.add_argument("--map-tilt-deg", type=float, nargs=2, metavar=("ROLL_DEG", "PITCH_DEG"), default=None)
     pr.set_defaults(func=cmd_run)
 
     pc = sub.add_parser("calibrate")

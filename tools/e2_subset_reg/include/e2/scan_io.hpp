@@ -19,9 +19,33 @@ struct FilterConfig {
   int point_filter_num = 4;
   float blind = 2.0f;
   float det_range = 150.0f;
+  float max_range = 0.0f;        // F6: <= 0 disables (uses det_range only)
+  double cone_delta_deg = 0.0;   // F6: 0.0 disables; z += rho_h * tan(delta)
   float filter_size_surf = 0.5f;
   float filter_size_map = 0.5f;
 };
+
+inline float apply_cone_delta_z(float x, float y, float z, double tan_cone_delta) {
+  if (tan_cone_delta == 0.0) return z;
+  const double rho_h = std::sqrt(static_cast<double>(x) * x + static_cast<double>(y) * y);
+  return z + static_cast<float>(rho_h * tan_cone_delta);
+}
+
+inline void apply_map_tilt_around(std::vector<MapPoint>& pts,
+                                  const Eigen::Vector3d& p_ref,
+                                  double roll_deg,
+                                  double pitch_deg) {
+  if (roll_deg == 0.0 && pitch_deg == 0.0) return;
+  const Eigen::Matrix3d R_tilt = euler_zyx_to_rot(
+      roll_deg * M_PI / 180.0, pitch_deg * M_PI / 180.0, 0.0);
+  for (auto& mp : pts) {
+    const Eigen::Vector3d pw(mp.x, mp.y, mp.z);
+    const Eigen::Vector3d pw_t = R_tilt * (pw - p_ref) + p_ref;
+    mp.x = static_cast<float>(pw_t.x());
+    mp.y = static_cast<float>(pw_t.y());
+    mp.z = static_cast<float>(pw_t.z());
+  }
+}
 
 struct RawPoint {
   float x = 0.0f;
@@ -48,6 +72,8 @@ inline std::vector<RawPoint> load_odyssey_scan(const std::string& bin_path,
 
   const float blind_sq = cfg.blind * cfg.blind;
   const float det_sq = cfg.det_range * cfg.det_range;
+  const float max_range_sq = (cfg.max_range > 0.0f) ? (cfg.max_range * cfg.max_range) : -1.0f;
+  const double tan_cone_delta = (cfg.cone_delta_deg != 0.0) ? std::tan(cfg.cone_delta_deg * M_PI / 180.0) : 0.0;
   size_t valid_idx = 0;
 
   for (size_t i = 0; i < npts; ++i) {
@@ -67,8 +93,10 @@ inline std::vector<RawPoint> load_odyssey_scan(const std::string& bin_path,
       continue;
     }
     if (r2 < blind_sq || r2 > det_sq) continue;
+    if (max_range_sq > 0.0f && r2 > max_range_sq) continue;
 
-    out.push_back({x, y, z, t_ns * 1e-9f});
+    const float z_out = apply_cone_delta_z(x, y, z, tan_cone_delta);
+    out.push_back({x, y, z_out, t_ns * 1e-9f});
   }
   return out;
 }

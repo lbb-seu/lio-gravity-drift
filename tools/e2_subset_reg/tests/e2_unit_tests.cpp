@@ -11,7 +11,9 @@
 #include <vector>
 
 #include "e2/esti_plane.hpp"
+#include <fstream>
 #include "e2/registration.hpp"
+#include "e2/scan_io.hpp"
 #include "e2/so3.hpp"
 #include "e2/subsets.hpp"
 #include "e2/voxel_map.hpp"
@@ -515,6 +517,146 @@ bool test_shared_translation_9dof_recovery() {
   return true;
 }
 
+
+bool test_f6_max_range_filter() {
+  const std::string tmp_bin = "/tmp/e2_test_f6_max_range.bin";
+  std::vector<float> buf;
+  // 5 valid points at radii 5, 20, 25.0, 25.1, 60 m
+  const std::vector<float> radii = {5.0f, 20.0f, 25.0f, 25.1f, 60.0f};
+  for (size_t i = 0; i < radii.size(); ++i) {
+    buf.push_back(radii[i]);  // x
+    buf.push_back(0.0f);      // y
+    buf.push_back(0.0f);      // z
+    buf.push_back(static_cast<float>(i) * 1e6f);  // t_ns
+    buf.push_back(0.0f);
+    buf.push_back(0.0f);
+  }
+  {
+    std::ofstream ofs(tmp_bin, std::ios::binary);
+    ofs.write(reinterpret_cast<const char*>(buf.data()),
+              static_cast<std::streamsize>(buf.size() * sizeof(float)));
+  }
+
+  e2::FilterConfig cfg;
+  cfg.point_filter_num = 1;
+  cfg.blind = 2.0f;
+  cfg.det_range = 150.0f;
+  cfg.max_range = 25.0f;
+  auto pts = e2::load_odyssey_scan(tmp_bin, cfg);
+  if (pts.size() != 3 || std::abs(pts[0].x - 5.0f) > 1e-6f ||
+      std::abs(pts[1].x - 20.0f) > 1e-6f || std::abs(pts[2].x - 25.0f) > 1e-6f) {
+    std::cerr << "[FAIL] test_f6_max_range_filter: got size=" << pts.size() << "\n";
+    return false;
+  }
+  // Disabled (max_range=0) keeps all 5
+  cfg.max_range = 0.0f;
+  auto pts_all = e2::load_odyssey_scan(tmp_bin, cfg);
+  if (pts_all.size() != 5) {
+    std::cerr << "[FAIL] test_f6_max_range_filter (disabled): got size=" << pts_all.size() << "\n";
+    return false;
+  }
+  std::cout << "[PASS] test_f6_max_range_filter (kept 3/5 at 25m, 5/5 when disabled)\n";
+  return true;
+}
+
+bool test_f6_cone_delta_deg() {
+  const std::string tmp_bin = "/tmp/e2_test_f6_cone.bin";
+  std::vector<float> buf = {
+      30.0f, 40.0f, 2.0f, 1e6f, 0.0f, 0.0f,  // rho_h = 50.0
+      -6.0f,  8.0f, -1.0f, 2e6f, 0.0f, 0.0f, // rho_h = 10.0
+  };
+  {
+    std::ofstream ofs(tmp_bin, std::ios::binary);
+    ofs.write(reinterpret_cast<const char*>(buf.data()),
+              static_cast<std::streamsize>(buf.size() * sizeof(float)));
+  }
+  const double delta_deg = 0.15;
+  const double tan_d = std::tan(delta_deg * M_PI / 180.0);
+  e2::FilterConfig cfg;
+  cfg.point_filter_num = 1;
+  cfg.blind = 2.0f;
+  cfg.det_range = 150.0f;
+  cfg.cone_delta_deg = delta_deg;
+  auto pts = e2::load_odyssey_scan(tmp_bin, cfg);
+  if (pts.size() != 2) {
+    std::cerr << "[FAIL] test_f6_cone_delta_deg: size=" << pts.size() << "\n";
+    return false;
+  }
+  const double exp_z0 = 2.0 + 50.0 * tan_d;
+  const double exp_z1 = -1.0 + 10.0 * tan_d;
+  const double err0 = std::abs(static_cast<double>(pts[0].z) - exp_z0);
+  const double err1 = std::abs(static_cast<double>(pts[1].z) - exp_z1);
+  if (err0 > 1e-5 || err1 > 1e-5 || std::abs(pts[0].x - 30.0f) > 1e-6f) {
+    std::cerr << "[FAIL] test_f6_cone_delta_deg: err=(" << err0 << "," << err1 << ")\n";
+    return false;
+  }
+  std::cout << "[PASS] test_f6_cone_delta_deg (max_z_err=" << std::max(err0, err1) << " m)\n";
+  return true;
+}
+
+bool test_f6_map_tilt_deg() {
+  // Build synthetic 3-plane box room centered at p_ref
+  const Eigen::Vector3d p_ref(10.0, -5.0, 2.0);
+  const Eigen::Matrix3d R_ref = e2::euler_zyx_to_rot(0.0, 0.0, 0.4);  // non-zero yaw
+  std::vector<e2::MapPoint> map_pts;
+  for (int ix = -12; ix <= 12; ++ix) {
+    for (int iy = -12; iy <= 12; ++iy) {
+      float x = static_cast<float>(p_ref.x() + ix * 0.5);
+      float y = static_cast<float>(p_ref.y() + iy * 0.5);
+      map_pts.push_back({x, y, static_cast<float>(p_ref.z() - 2.0), 0});  // floor
+    }
+  }
+  for (int iy = -10; iy <= 10; ++iy) {
+    for (int iz = -4; iz <= 6; ++iz) {
+      float y = static_cast<float>(p_ref.y() + iy * 0.5);
+      float z = static_cast<float>(p_ref.z() + iz * 0.5);
+      map_pts.push_back({static_cast<float>(p_ref.x() + 8.0), y, z, 0});  // +x wall
+    }
+  }
+  for (int ix = -10; ix <= 10; ++ix) {
+    for (int iz = -4; iz <= 6; ++iz) {
+      float x = static_cast<float>(p_ref.x() + ix * 0.5);
+      float z = static_cast<float>(p_ref.z() + iz * 0.5);
+      map_pts.push_back({x, static_cast<float>(p_ref.y() + 8.0), z, 0});  // +y wall
+    }
+  }
+
+  // Scan points in body frame from UNTILLED map
+  std::vector<e2::BodyPoint> scan_pts;
+  for (size_t i = 0; i < map_pts.size(); i += 3) {
+    Eigen::Vector3d pw(map_pts[i].x, map_pts[i].y, map_pts[i].z);
+    Eigen::Vector3d pb = R_ref.transpose() * (pw - p_ref);
+    if (pb.norm() > 2.0) {
+      scan_pts.push_back({static_cast<float>(pb.x()), static_cast<float>(pb.y()),
+                          static_cast<float>(pb.z()), 0.0f});
+    }
+  }
+
+  // Tilt ONLY the map around p_ref by (roll=0.6 deg, pitch=-0.8 deg)
+  const double roll_deg = 0.6;
+  const double pitch_deg = -0.8;
+  e2::apply_map_tilt_around(map_pts, p_ref, roll_deg, pitch_deg);
+  e2::MapKdTree tree;
+  tree.build(map_pts);
+
+  e2::RegConfig rcfg;
+  auto res = e2::register_subset(scan_pts, R_ref, p_ref, tree, rcfg);
+
+  // Expected R_est = R_tilt * R_ref => e_rot = log_so3(R_ref^T * R_tilt * R_ref), t_err = 0
+  const Eigen::Matrix3d R_tilt = e2::euler_zyx_to_rot(
+      roll_deg * M_PI / 180.0, pitch_deg * M_PI / 180.0, 0.0);
+  const Eigen::Vector3d exp_e_rot = e2::log_so3(R_ref.transpose() * R_tilt * R_ref);
+  const double rot_err = (res.e_rot - exp_e_rot).norm();
+  if (res.failed || !res.converged || rot_err > 1e-4 || res.t_err_norm > 1e-3) {
+    std::cerr << "[FAIL] test_f6_map_tilt_deg: failed=" << res.failed
+              << " rot_err=" << rot_err << " t_err=" << res.t_err_norm << "\n";
+    return false;
+  }
+  std::cout << "[PASS] test_f6_map_tilt_deg (rot_err=" << rot_err
+            << " rad, t_err=" << res.t_err_norm << " m, iters=" << res.n_iters << ")\n";
+  return true;
+}
+
 }  // namespace
 
 int main() {
@@ -527,10 +669,13 @@ int main() {
   ok &= test_corner_filter_l_wall();
   ok &= test_intra_half_maps_disjoint_union();
   ok &= test_shared_translation_9dof_recovery();
+  ok &= test_f6_max_range_filter();
+  ok &= test_f6_cone_delta_deg();
+  ok &= test_f6_map_tilt_deg();
   if (!ok) {
     std::cerr << "UNIT TESTS FAILED\n";
     return 1;
   }
-  std::cout << "ALL 8 UNIT TESTS PASSED\n";
+  std::cout << "ALL 11 UNIT TESTS PASSED\n";
   return 0;
 }

@@ -51,6 +51,8 @@ struct CliArgs {
   bool corner_filter = false;
   bool intra_half_maps = false;
   bool shared_translation = false;
+  double map_tilt_roll_deg = 0.0;
+  double map_tilt_pitch_deg = 0.0;
   e2::FilterConfig fcfg;
 };
 
@@ -91,6 +93,12 @@ CliArgs parse_args(int argc, char** argv) {
     else if (k == "--corner-filter") a.corner_filter = true;
     else if (k == "--intra-half-maps") a.intra_half_maps = true;
     else if (k == "--shared-translation") a.shared_translation = true;
+    else if (k == "--max-range") a.fcfg.max_range = std::stof(next());
+    else if (k == "--cone-delta-deg") a.fcfg.cone_delta_deg = std::stod(next());
+    else if (k == "--map-tilt-deg") {
+      a.map_tilt_roll_deg = std::stod(next());
+      a.map_tilt_pitch_deg = std::stod(next());
+    }
     else throw std::runtime_error("Unknown arg: " + k);
   }
   return a;
@@ -221,22 +229,34 @@ int run_registration(const CliArgs& args) {
                                     [&](const e2::FrameWorldCloud& fw) { return fw.frame_idx < need_begin; });
     window.erase(erase_end, window.end());
 
+    const std::string bin_path = args.seq_dir + "/ouster/" + std::to_string(ts_ns[k]) + ".bin";
+    auto raw_k = e2::load_odyssey_scan(bin_path, args.fcfg);
+    Eigen::Matrix3d R_ref;
+    Eigen::Vector3d p_ref;
+    std::vector<e2::BodyPoint> body_raw;
+    e2::deskew_scan(raw_k, static_cast<double>(ts_ns[k]) * 1e-9, dt_s, R_ext, traj,
+                    R_ref, p_ref, nullptr, &body_raw);
+
+    const bool has_map_tilt = (args.map_tilt_roll_deg != 0.0 || args.map_tilt_pitch_deg != 0.0);
     e2::MapKdTree map_all, map_odd, map_even;
     #pragma omp parallel sections
     {
       #pragma omp section
       {
         auto pts_all = e2::build_voxel_map_earliest(window, args.fcfg.filter_size_map, e2::MapParity::kAll);
+        if (has_map_tilt) e2::apply_map_tilt_around(pts_all, p_ref, args.map_tilt_roll_deg, args.map_tilt_pitch_deg);
         map_all.build(pts_all);
       }
       #pragma omp section
       {
         auto pts_odd = e2::build_voxel_map_earliest(window, args.fcfg.filter_size_map, e2::MapParity::kOdd);
+        if (has_map_tilt) e2::apply_map_tilt_around(pts_odd, p_ref, args.map_tilt_roll_deg, args.map_tilt_pitch_deg);
         map_odd.build(pts_odd);
       }
       #pragma omp section
       {
         auto pts_even = e2::build_voxel_map_earliest(window, args.fcfg.filter_size_map, e2::MapParity::kEven);
+        if (has_map_tilt) e2::apply_map_tilt_around(pts_even, p_ref, args.map_tilt_roll_deg, args.map_tilt_pitch_deg);
         map_even.build(pts_even);
       }
     }
@@ -244,6 +264,10 @@ int run_registration(const CliArgs& args) {
     if (args.intra_half_maps) {
       std::vector<e2::MapPoint> pts_ih1, pts_ih2;
       e2::build_intra_half_maps(window, args.fcfg.filter_size_map, args.seed, pts_ih1, pts_ih2);
+      if (has_map_tilt) {
+        e2::apply_map_tilt_around(pts_ih1, p_ref, args.map_tilt_roll_deg, args.map_tilt_pitch_deg);
+        e2::apply_map_tilt_around(pts_ih2, p_ref, args.map_tilt_roll_deg, args.map_tilt_pitch_deg);
+      }
       #pragma omp parallel sections
       {
         #pragma omp section
@@ -252,14 +276,6 @@ int run_registration(const CliArgs& args) {
         { map_ih2.build(pts_ih2); }
       }
     }
-
-    const std::string bin_path = args.seq_dir + "/ouster/" + std::to_string(ts_ns[k]) + ".bin";
-    auto raw_k = e2::load_odyssey_scan(bin_path, args.fcfg);
-    Eigen::Matrix3d R_ref;
-    Eigen::Vector3d p_ref;
-    std::vector<e2::BodyPoint> body_raw;
-    e2::deskew_scan(raw_k, static_cast<double>(ts_ns[k]) * 1e-9, dt_s, R_ext, traj,
-                    R_ref, p_ref, nullptr, &body_raw);
     auto body_down = e2::downsample_body_voxel(body_raw, args.fcfg.filter_size_surf);
 
     Eigen::Vector3d inj_rad = Eigen::Vector3d::Zero();
