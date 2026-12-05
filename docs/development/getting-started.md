@@ -101,7 +101,7 @@ RKO-LIO `v0.4.3` 源码位于 `algorithms/rko-lio/`，因其 Python 包要求 `P
 
 ## Boreas-RT 数据
 
-- 存放：`/mnt/sata/datasets/boreas-rt/`（只下载 `lidar/`、`imu/`、`applanix/`、`calib/`）。首批序列：`boreas-2024-12-04-14-28`（tunnel，11.5 GiB）、`boreas-2024-12-04-11-45`（skyway，18 GiB）、`boreas-2025-07-18-16-24`（freeway 57 km，约 132 GiB）。
+- 存放：`/mnt/sata/datasets/boreas-rt/`（只下载 `lidar/`、`imu/`、`applanix/`、`calib/`）。首批序列：`boreas-2024-12-04-14-28`（tunnel，11.5 GiB）、`boreas-2024-12-04-11-45`（skyway，18 GiB）、`boreas-2025-07-18-16-24`（freeway 57 km，约 132 GiB）。2026-12-05 三条序列均已下载完成，日志逐条记为 `VERIFIED OK`（freeway 实际 118 GiB），合计约 148 GB。
 - 下载（宿主机，可断点续传、逐文件大小校验）：
 
 ```bash

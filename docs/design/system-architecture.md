@@ -30,6 +30,7 @@
 | `scripts/rko/` | RKO-LIO Odyssey 离线适配（`odyssey_rko.py`）、机理矩阵（`run_mech_matrix.sh`）与 KF 镜像复算评测（`eval_mech_matrix.py`） | 宿主机 Python 3.12 venv |
 | `scripts/analysis/segment_analysis.py` | 50/100/200 m 分段误差分解（纵向/横向/竖直）与运动特征相关性分析 | Python 3, NumPy, Matplotlib |
 | `scripts/analysis/gt_pitch_offset.py` | 零里程计核查真值与 Ouster 系的刚性俯仰偏差：单帧地面法向 vs 真值速度、IMU 静止比力、陀螺旋转轴手眼标定 | Python 3, NumPy（宿主机 `ws_rko/venv`） |
+| `scripts/analysis/{rot_update_spectrum,vag_gmeas_replay,tilt_xy_attribution,map_gravity_tracking}.py` | VAG 闭环诊断与地图规范漂移证据：每帧姿态更新频谱（2.1 Hz 振铃）、重力观测回放（后验速度 vs GT 速度）、倾角偏离与去航向反事实 XY 归因、FAST-LIO2 在线地图系重力跟踪与 NEES（见 `experiments/vag-xy-degradation/`） | Python 3, NumPy（`lio-lab` 容器） |
 | `scripts/boreas/` | Boreas-RT 选择性下载（aria2 / curl 并发）与 S3 体积统计；Odyssey 布局视图生成（`make_view.py`）、Stage 0 检查（`check_view.py`）、四算法冒烟（`run_smoke.sh`） | Bash, aria2/curl, Python 3, NumPy |
 | `scripts/common/scan_io.py` | 统一读点云：Odyssey 原样，Boreas-RT 视图转为 Odyssey 列布局；播放器、KISS-ICP、RKO-LIO、T1 工具共用 | Python 3, NumPy |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |
