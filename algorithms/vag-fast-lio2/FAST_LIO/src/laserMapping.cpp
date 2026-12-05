@@ -841,13 +841,22 @@ int main(int argc, char** argv)
     nh.param<double>("vag/grav_weight_ratio", vag_anchor.cfg.grav_weight_ratio, 0.02);
     nh.param<double>("vag/const_pitch_deg", vag_anchor.cfg.const_pitch_deg, 0.0);
     nh.param<double>("vag/const_roll_deg", vag_anchor.cfg.const_roll_deg, 0.0);
+    int raw_vel_window = 5;
+    nh.param<int>("vag/vel_window", raw_vel_window, 5);
+    vag_anchor.cfg.vel_window = raw_vel_window;
+    const int eff_vel_window = vag_anchor.effectiveVelWindow();
+    if (raw_vel_window != eff_vel_window) {
+        ROS_WARN("[VAG] Invalid vag/vel_window=%d, using %d", raw_vel_window, eff_vel_window);
+        vag_anchor.cfg.vel_window = eff_vel_window;
+    }
     vag_anchor.reset();
     if (vag_anchor.cfg.enable) {
-        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f",
+        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f vel_win=%d",
                  vag_anchor.cfg.lock_gravity, vag_anchor.cfg.grav_factor_enable, vag_anchor.cfg.vel_comp_enable,
                  vag_anchor.cfg.lock_ba, vag_anchor.cfg.ba_max_norm, vag_anchor.cfg.gyro_comp_alpha,
                  vag_anchor.cfg.norm_gate_sigma, vag_anchor.cfg.grav_weight_ratio,
-                 vag_anchor.cfg.const_pitch_deg, vag_anchor.cfg.const_roll_deg);
+                 vag_anchor.cfg.const_pitch_deg, vag_anchor.cfg.const_roll_deg,
+                 vag_anchor.effectiveVelWindow());
     }
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);

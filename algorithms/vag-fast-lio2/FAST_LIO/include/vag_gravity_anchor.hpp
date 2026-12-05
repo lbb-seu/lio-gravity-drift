@@ -12,15 +12,15 @@
  * Velocity-Compensated Gravity Anchor (VAG) with Online Turn-Pair Self-Calibration.
  *
  * Architecture-agnostic header-only module shared by VAG-FAST-LIO2 (IESKF) and VAG-DLIO (Geometric Observer):
- *  1. 5-scan ring buffer of scan-averaged IMU (f_b, omega_b), gyro delta-rotation dR_gyro,
- *     and LiDAR-anchored posterior poses (R_post, p_post, t).
+ *  1. Configurable odd W-scan (default W=5, valid odd in [3, 9]) ring buffer of scan-averaged IMU (f_b, omega_b),
+ *     gyro delta-rotation dR_gyro, and LiDAR-anchored posterior poses (R_post, p_post, t).
  *  2. Zero-phase central least-squares dynamic acceleration (dv_b/dt + omega_b x v_b) at window midpoint t_c.
  *  3. Optional online turn-pair constant pitch/roll bias self-identification (ZERO GNSS / ZERO GT):
  *     Across quasi-straight endpoints spanning a turn (|dyaw| >= 40 deg, dt in [4s, 14s]),
  *     true world gravity cancels identically:
  *         (dR_gyro - I)_{xy} * b_xy = (dR_gyro * g_raw(t2) - g_raw(t1))_{xy}
  *     Solved online via Huber-weighted recursive least squares.
- *  4. Norm-gated complementary filter on S^2 at t_c, gyro-propagated forward ~0.3s to current scan end t_k.
+ *  4. Norm-gated complementary filter on S^2 at t_c, gyro-propagated forward (W+1)/2 scans to current scan end t_k.
  */
 class VagGravityAnchor {
 public:
@@ -47,6 +47,7 @@ public:
     double const_pitch_deg = 0.0;      // optional manual pitch offset (deg), 0 when auto_bias_enable=true
     double const_roll_deg = 0.0;       // optional manual roll offset (deg)
     double g_mag = 9.81;
+    int vel_window = 5;                // odd sliding window length W in [3, 9] for central velocity slope
   };
 
   struct ScanRecord {
@@ -116,6 +117,14 @@ public:
   const Eigen::Vector3d &autoBias() const { return b_auto_; }
   int autoPairs() const { return auto_pairs_; }
   double currentGate() const { return cur_gate_; }
+
+  int effectiveVelWindow() const {
+    int w = cfg.vel_window;
+    if (w < 3) return 3;
+    if (w > 9) return 9;
+    if (w % 2 == 0) return w + 1;
+    return w;
+  }
 
   static Eigen::Matrix3d expSO3(const Eigen::Vector3d &w) {
     double ang = w.norm();
@@ -198,7 +207,7 @@ public:
     pending_.has_vel = false;
     has_pending_ = true;
 
-    const int W = 5;
+    const int W = effectiveVelWindow();
     if (static_cast<int>(buf_.size()) < W) {
       u_b_cur_ = (pending_.dR_gyro.transpose() * u_b_cur_).normalized();
       cur_gate_ = 0.0;
@@ -216,8 +225,8 @@ public:
       }
     }
 
-    // Centered 5-scan window [N-5 .. N-1], midpoint mid = N-3
-    const int mid = N - 3;
+    // Centered W-scan window [N-W .. N-1], midpoint mid = N-(W+1)/2
+    const int mid = N - (W + 1) / 2;
     double t_mean = 0.0;
     Eigen::Vector3d v_mean = Eigen::Vector3d::Zero();
     for (int i = N - W; i < N; ++i) {
@@ -278,8 +287,12 @@ public:
       u_b_mid_ = u_pred_mid;
     }
 
-    // Step D: Forward gyro-propagate ~0.3s from t_{N-3} to current scan end t_k
-    Eigen::Matrix3d dR_fwd = buf_[N - 2].dR_gyro * buf_[N - 1].dR_gyro * pending_.dR_gyro;
+    // Step D: Forward gyro-propagate (W+1)/2 scans from t_{mid} to current scan end t_k
+    Eigen::Matrix3d dR_fwd = buf_[mid + 1].dR_gyro;
+    for (int i = mid + 2; i < N; ++i) {
+      dR_fwd = dR_fwd * buf_[i].dR_gyro;
+    }
+    dR_fwd = dR_fwd * pending_.dR_gyro;
     u_b_cur_ = (dR_fwd.transpose() * u_b_mid_).normalized();
     cur_gate_ = gate;
     ready_ = true;
@@ -302,7 +315,8 @@ public:
     }
 
     buf_.push_back(pending_);
-    while (buf_.size() > 6) {
+    const size_t max_buf = static_cast<size_t>(effectiveVelWindow() + 1);
+    while (buf_.size() > max_buf) {
       buf_.pop_front();
     }
     last_t_end_ = t_end;

@@ -17,6 +17,7 @@
 | `vag/grav_factor_enable` | 是否在 IESKF 量测中追加 3 行重力方向因子 | `true` |
 | `vag/grav_weight_ratio`（λ） | 重力因子信息量与 LiDAR 俯仰/横滚信息量之比 | `0.50`（Step 1 扫描 `{0, 0.02, 0.05, 0.15, 0.50}`，`λ=0` 时仍追加权重 `1e-5` 的极弱行） |
 | `vag/vel_comp_enable` | 用 LiDAR 后验位姿差分速度补偿运动加速度（开环） | `true` |
+| `vag/vel_window` | 中心最小二乘速度斜率滑窗帧数 `W`（非法值钳位至 `[3, 9]` 合法奇数并 `ROS_WARN`；当前仅 `vag-fast-lio2` 实现，`vag-dlio` 未同步） | `5`（合法奇数 `{3, 5, 7, 9}`；E1 扫描全部 4 档） |
 | `vag/gyro_comp_alpha`、`vag/norm_gate_sigma` | 补偿平滑系数；按 `| ‖g_comp‖ − G |` 的高斯门控 | `0.15`、`0.6 m/s²` |
 | `vag/ba_max_norm` | 滤波器 `b_a` 范数硬限幅（`m/s²`）。**注意：重力因子不读取 `b_a`**，该限幅只影响滤波器传播 | `0.05`；Step 1 证实对 Z 漂移贡献约 1% |
 | `vag/lock_ba` | 锁定 `b_a = 0` | `false` |

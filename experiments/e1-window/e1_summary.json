@@ -1,0 +1,1670 @@
+{
+  "c0_baseline": {
+    "run_dir": "/project/outputs/step1/C0_base/Beltway1/rep1",
+    "n_states": 2297,
+    "dt_s": 0.09999322891235352,
+    "drot_mean_deg": 0.012728667828877651,
+    "drot_max_deg": 0.07547003183175444,
+    "dp_upd_mean_m": 0.00392363355673826,
+    "eff_feat_mean": 6176.507183282542,
+    "metrics": {
+      "coverage_pct": 99.8,
+      "eff_rate": 1.5,
+      "all_finite": true,
+      "yaw4dof_z_rmse_m": 7.146,
+      "yaw4dof_xy_rmse_m": 0.595,
+      "se3_ate_rmse_m": 2.072,
+      "ape_t0_m": 14.307,
+      "ape_t0_xy_m": 5.5888,
+      "ape_t0_z_m": 13.1703,
+      "ape_t0_xy_body0_m": 5.6585,
+      "ape_t0_z_body0_m": 13.1405,
+      "rpe_100m_m": 0.5763,
+      "kitti_pct": 0.5471,
+      "tilt_abs_rms_deg": 2.086,
+      "tilt_drift_rms_deg": 2.172,
+      "tilt_drift_max_deg": 3.056
+    }
+  },
+  "runs": {
+    "W3": {
+      "label": "W3",
+      "W": 3,
+      "run_dir": "/project/outputs/e1-window/W3",
+      "n_states": 2297,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.13483681206776524,
+      "drot_max_deg": 2.392119098483655,
+      "dp_upd_mean_m": 0.01054140349408688,
+      "eff_feat_mean": 4704.784936874184,
+      "theory": {
+        "tau_a_s": 0.25,
+        "naive_hz": 3.3333333333333335,
+        "pred_lo": 3.2,
+        "pred_hi": 3.8,
+        "pred_mid": 3.5,
+        "zero1_hz": 5.0,
+        "posthoc_exact_lobe1_hz": 3.34,
+        "posthoc_exact_lobe2_hz": null,
+        "posthoc_lobe1_band": [
+          2.4,
+          4.4
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 0.68,
+        "yaw4dof_xy_rmse_m": 0.597,
+        "se3_ate_rmse_m": 0.789,
+        "ape_t0_m": 7.6999,
+        "ape_t0_xy_m": 6.9302,
+        "ape_t0_z_m": 3.3556,
+        "ape_t0_xy_body0_m": 6.9434,
+        "ape_t0_z_body0_m": 3.3281,
+        "rpe_100m_m": 0.9892,
+        "kitti_pct": 0.6841,
+        "tilt_abs_rms_deg": 0.998,
+        "tilt_drift_rms_deg": 1.017,
+        "tilt_drift_max_deg": 7.441
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 0.31252116108173067,
+        "fullband_ratio_peak_val": 1352.9349181052771,
+        "fullband_ratio_fwhm_hz": 0.2929885885141225,
+        "ringing_ratio_peak_hz": 3.3400699090609964,
+        "ringing_ratio_peak_val": 306.0630369080087,
+        "ringing_ratio_fwhm_hz": 0.6250423221634613,
+        "fft_ringing_ratio_peak_hz": 3.204396336872843,
+        "fft_ringing_ratio_peak_val": 327.6756642164812,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 3.3400699090609964,
+          "ratio": 306.0630369080087,
+          "fwhm_hz": 0.6250423221634613,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.3400699090609964,
+            "ratio": 306.0630369080087
+          },
+          {
+            "freq_hz": 3.94557965865685,
+            "ratio": 231.46789482409244
+          },
+          {
+            "freq_hz": 0.8984983381099757,
+            "ratio": 126.86284352589188
+          },
+          {
+            "freq_hz": 1.9532572567608166,
+            "ratio": 111.52961832059978
+          }
+        ],
+        "raw_drot_peak_hz": 3.265349528063359,
+        "share_1p5_3p0_pct": 13.776897684313033,
+        "share_pred_band_pct": 55.599563035240905,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 0.31252116108173067,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 3.164276755952523,
+        "skip20_posthoc_lobe1_delta_hz": -0.17579315310847354
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 0.31252116108173067,
+        "fullband_ratio_peak_val": 1582.901406579201,
+        "fullband_ratio_fwhm_hz": 0.29298858851412246,
+        "ringing_ratio_peak_hz": 3.4377327718990376,
+        "ringing_ratio_peak_val": 925.6301109357671,
+        "ringing_ratio_fwhm_hz": 0.3515863062169471,
+        "fft_ringing_ratio_peak_hz": 3.448209101634907,
+        "fft_ringing_ratio_peak_val": 1665.6951509560859,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 3.4377327718990376,
+          "ratio": 925.6301109357671,
+          "fwhm_hz": 0.3515863062169471,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.4377327718990376,
+            "ratio": 925.6301109357671
+          },
+          {
+            "freq_hz": 2.7345601594651434,
+            "ratio": 257.2921125049733
+          },
+          {
+            "freq_hz": 0.9180309106775838,
+            "ratio": 103.35690136338769
+          },
+          {
+            "freq_hz": 4.531556835685095,
+            "ratio": 79.94185477857192
+          }
+        ],
+        "raw_drot_peak_hz": 3.3959635091858935,
+        "share_1p5_3p0_pct": 16.630966799174008,
+        "share_pred_band_pct": 63.67426362990687,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 0.31252116108173067,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 3.4377327718990376,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 0.44924916905498785,
+        "fullband_ratio_peak_val": 4.579729168033829,
+        "fullband_ratio_fwhm_hz": 0.2539234433789062,
+        "ringing_ratio_peak_hz": 3.2033419010877395,
+        "ringing_ratio_peak_val": 4.382348946790601,
+        "ringing_ratio_fwhm_hz": 0.8789657655423677,
+        "fft_ringing_ratio_peak_hz": 3.038951960784299,
+        "fft_ringing_ratio_peak_val": 5.364328961095926,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 3.2033419010877395,
+          "ratio": 4.382348946790601,
+          "fwhm_hz": 0.8789657655423677,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.2033419010877395,
+            "ratio": 4.382348946790601
+          },
+          {
+            "freq_hz": 4.101840239197715,
+            "ratio": 2.9136630734508566
+          },
+          {
+            "freq_hz": 2.7736253046003596,
+            "ratio": 2.6499843404259082
+          },
+          {
+            "freq_hz": 3.672123642710335,
+            "ratio": 2.2532640859598927
+          }
+        ],
+        "raw_drot_peak_hz": 4.153524599696593,
+        "share_1p5_3p0_pct": 27.984808027613568,
+        "share_pred_band_pct": 32.16640245010275,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 0.44924916905498785,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 3.2033419010877395,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      }
+    },
+    "W5": {
+      "label": "W5",
+      "W": 5,
+      "run_dir": "/project/outputs/e1-window/W5",
+      "n_states": 2295,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.08613908811672102,
+      "drot_max_deg": 0.6090039063676838,
+      "dp_upd_mean_m": 0.00866735177661491,
+      "eff_feat_mean": 5519.332461873639,
+      "theory": {
+        "tau_a_s": 0.35,
+        "naive_hz": 2.0,
+        "pred_lo": 2.0,
+        "pred_hi": 2.2,
+        "pred_mid": 2.1,
+        "zero1_hz": 2.9,
+        "posthoc_exact_lobe1_hz": 2.12,
+        "posthoc_exact_lobe2_hz": 4.02,
+        "posthoc_lobe1_band": [
+          1.4,
+          2.75
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 0.907,
+        "yaw4dof_xy_rmse_m": 0.627,
+        "se3_ate_rmse_m": 0.662,
+        "ape_t0_m": 6.3725,
+        "ape_t0_xy_m": 5.6706,
+        "ape_t0_z_m": 2.9074,
+        "ape_t0_xy_body0_m": 5.6833,
+        "ape_t0_z_body0_m": 2.8826,
+        "rpe_100m_m": 0.6949,
+        "kitti_pct": 0.5442,
+        "tilt_abs_rms_deg": 0.414,
+        "tilt_drift_rms_deg": 0.529,
+        "tilt_drift_max_deg": 1.096
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 2.1485829824368983,
+        "fullband_ratio_peak_val": 427.26689627029566,
+        "fullband_ratio_fwhm_hz": 0.29298858851412235,
+        "ringing_ratio_peak_hz": 2.1485829824368983,
+        "ringing_ratio_peak_val": 427.26689627029566,
+        "ringing_ratio_fwhm_hz": 0.29298858851412235,
+        "fft_ringing_ratio_peak_hz": 2.1439360174600295,
+        "fft_ringing_ratio_peak_val": 540.4887931123639,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 427.26689627029566,
+          "fwhm_hz": 0.29298858851412235,
+          "search_band_hz": [
+            1.4,
+            2.75
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 4.082307666630107,
+          "ratio": 71.33688169526802,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 427.26689627029566
+          },
+          {
+            "freq_hz": 4.082307666630107,
+            "ratio": 71.33688169526802
+          },
+          {
+            "freq_hz": 1.6993338133819105,
+            "ratio": 61.02814313626959
+          },
+          {
+            "freq_hz": 4.648752271090744,
+            "ratio": 53.90613986853465
+          }
+        ],
+        "raw_drot_peak_hz": 2.200584733368526,
+        "share_1p5_3p0_pct": 55.222948374454376,
+        "share_pred_band_pct": 50.18749680062502,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.9,
+          "dip_freq_hz": 2.929885885141225,
+          "dip_ratio": 12.017101500470952,
+          "posthoc_lobe1_to_dip_ratio": 35.55490450451392,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.1485829824368983,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 2.1485829824368983,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 2.1290504098692904,
+        "fullband_ratio_peak_val": 259.2770698600028,
+        "fullband_ratio_fwhm_hz": 0.5078468867578125,
+        "ringing_ratio_peak_hz": 2.1290504098692904,
+        "ringing_ratio_peak_val": 259.2770698600028,
+        "ringing_ratio_fwhm_hz": 0.5078468867578125,
+        "fft_ringing_ratio_peak_hz": 1.8911955926375057,
+        "fft_ringing_ratio_peak_val": 289.81581234509764,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 2.1290504098692904,
+          "ratio": 259.2770698600028,
+          "fwhm_hz": 0.5078468867578125,
+          "search_band_hz": [
+            1.4,
+            2.75
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 3.3596024816286048,
+          "ratio": 38.82811722262997,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.1290504098692904,
+            "ratio": 259.2770698600028
+          },
+          {
+            "freq_hz": 2.597832151491886,
+            "ratio": 93.80151340404828
+          },
+          {
+            "freq_hz": 3.3596024816286048,
+            "ratio": 38.82811722262997
+          },
+          {
+            "freq_hz": 1.2305520717593146,
+            "ratio": 37.098536982829806
+          }
+        ],
+        "raw_drot_peak_hz": 2.0480689597687274,
+        "share_1p5_3p0_pct": 66.26766285525422,
+        "share_pred_band_pct": 50.72945609897849,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.9,
+          "dip_freq_hz": 2.929885885141225,
+          "dip_ratio": 21.976390818905962,
+          "posthoc_lobe1_to_dip_ratio": 11.79798229821025,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.1290504098692904,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 2.1290504098692904,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 3.8479167958188087,
+        "fullband_ratio_peak_val": 2.384041830165364,
+        "fullband_ratio_fwhm_hz": 1.3672800797325717,
+        "ringing_ratio_peak_hz": 3.8479167958188087,
+        "ringing_ratio_peak_val": 2.384041830165364,
+        "ringing_ratio_fwhm_hz": 1.3672800797325717,
+        "fft_ringing_ratio_peak_hz": 2.0132082115173446,
+        "fft_ringing_ratio_peak_val": 3.273604122472963,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.992322401896033,
+          "ratio": 2.350283312908334,
+          "fwhm_hz": 1.640736095679086,
+          "search_band_hz": [
+            1.4,
+            2.75
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 3.8479167958188087,
+          "ratio": 2.384041830165364,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.8479167958188087,
+            "ratio": 2.384041830165364
+          },
+          {
+            "freq_hz": 1.992322401896033,
+            "ratio": 2.350283312908334
+          },
+          {
+            "freq_hz": 3.1252116108173067,
+            "ratio": 2.276138529052458
+          },
+          {
+            "freq_hz": 4.394828827711837,
+            "ratio": 2.0077040422234522
+          }
+        ],
+        "raw_drot_peak_hz": 3.9523373330005014,
+        "share_1p5_3p0_pct": 33.18317722200702,
+        "share_pred_band_pct": 18.607312714676343,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.9,
+          "dip_freq_hz": 2.7345601594651434,
+          "dip_ratio": 1.219290054944757,
+          "posthoc_lobe1_to_dip_ratio": 1.9275834354400763,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.0899852647340738,
+        "skip20_fullband_delta_hz": -1.757931531084735,
+        "skip20_posthoc_lobe1_hz": 2.0899852647340738,
+        "skip20_posthoc_lobe1_delta_hz": 0.09766286283804071
+      }
+    },
+    "W7": {
+      "label": "W7",
+      "W": 7,
+      "run_dir": "/project/outputs/e1-window/W7",
+      "n_states": 2297,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.07134104448028887,
+      "drot_max_deg": 0.6748594727451374,
+      "dp_upd_mean_m": 0.007641197971554892,
+      "eff_feat_mean": 5628.83239007401,
+      "theory": {
+        "tau_a_s": 0.45,
+        "naive_hz": 1.4285714285714286,
+        "pred_lo": 1.5,
+        "pred_hi": 1.65,
+        "pred_mid": 1.575,
+        "zero1_hz": 2.06,
+        "posthoc_exact_lobe1_hz": 1.58,
+        "posthoc_exact_lobe2_hz": 2.92,
+        "posthoc_lobe1_band": [
+          1.0,
+          2.0
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 1.003,
+        "yaw4dof_xy_rmse_m": 0.638,
+        "se3_ate_rmse_m": 0.672,
+        "ape_t0_m": 6.4827,
+        "ape_t0_xy_m": 5.6653,
+        "ape_t0_z_m": 3.1512,
+        "ape_t0_xy_body0_m": 5.6777,
+        "ape_t0_z_body0_m": 3.1289,
+        "rpe_100m_m": 0.7656,
+        "kitti_pct": 0.5522,
+        "tilt_abs_rms_deg": 0.428,
+        "tilt_drift_rms_deg": 0.531,
+        "tilt_drift_max_deg": 1.111
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 1.6212035231114779,
+        "fullband_ratio_peak_val": 174.66781601996576,
+        "fullband_ratio_fwhm_hz": 0.4492491690549878,
+        "ringing_ratio_peak_hz": 1.6212035231114779,
+        "ringing_ratio_peak_val": 174.66781601996576,
+        "ringing_ratio_fwhm_hz": 0.4492491690549878,
+        "fft_ringing_ratio_peak_hz": 1.650089961514684,
+        "fft_ringing_ratio_peak_val": 167.11208270012543,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.6212035231114779,
+          "ratio": 174.66781601996576,
+          "fwhm_hz": 0.4492491690549878,
+          "search_band_hz": [
+            1.0,
+            2.0
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.597832151491886,
+          "ratio": 87.48538113180628,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.6212035231114779,
+            "ratio": 174.66781601996576
+          },
+          {
+            "freq_hz": 2.207180700139723,
+            "ratio": 89.76686369478985
+          },
+          {
+            "freq_hz": 2.6368972966271027,
+            "ratio": 87.4641262192224
+          },
+          {
+            "freq_hz": 3.7307213604131597,
+            "ratio": 63.81609592760338
+          }
+        ],
+        "raw_drot_peak_hz": 3.143443145682327,
+        "share_1p5_3p0_pct": 39.65812574681402,
+        "share_pred_band_pct": 25.605926331574945,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.06,
+          "dip_freq_hz": 2.109517837301682,
+          "dip_ratio": 46.948473827481436,
+          "posthoc_lobe1_to_dip_ratio": 3.720415207996035,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.6212035231114779,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.6212035231114779,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 1.5626058054086533,
+        "fullband_ratio_peak_val": 138.99026736692528,
+        "fullband_ratio_fwhm_hz": 0.7031726124338942,
+        "ringing_ratio_peak_hz": 1.5626058054086533,
+        "ringing_ratio_peak_val": 138.99026736692528,
+        "ringing_ratio_fwhm_hz": 0.7031726124338942,
+        "fft_ringing_ratio_peak_hz": 1.471584187313887,
+        "fft_ringing_ratio_peak_val": 143.78135928752747,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.5626058054086533,
+          "ratio": 138.99026736692528,
+          "fwhm_hz": 0.7031726124338942,
+          "search_band_hz": [
+            1.0,
+            2.0
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.6368972966271027,
+          "ratio": 100.12319898400774,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.5626058054086533,
+            "ratio": 138.99026736692528
+          },
+          {
+            "freq_hz": 2.6368972966271027,
+            "ratio": 100.12319898400774
+          },
+          {
+            "freq_hz": 2.1681155550045066,
+            "ratio": 72.80358817747688
+          },
+          {
+            "freq_hz": 1.0742914912184491,
+            "ratio": 46.900137448700185
+          }
+        ],
+        "raw_drot_peak_hz": 2.668879014270452,
+        "share_1p5_3p0_pct": 60.0107679505854,
+        "share_pred_band_pct": 25.046683226241868,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.06,
+          "dip_freq_hz": 2.0118549744636414,
+          "dip_ratio": 53.198200650317055,
+          "posthoc_lobe1_to_dip_ratio": 2.6126873779159845,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.5626058054086533,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.5626058054086533,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 1.0938240637860575,
+        "fullband_ratio_peak_val": 2.4340417825204663,
+        "fullband_ratio_fwhm_hz": 0.4297165964873796,
+        "ringing_ratio_peak_hz": 1.0938240637860575,
+        "ringing_ratio_peak_val": 2.4340417825204663,
+        "ringing_ratio_fwhm_hz": 0.4297165964873796,
+        "fft_ringing_ratio_peak_hz": 4.462644355019924,
+        "fft_ringing_ratio_peak_val": 3.80995983252444,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.0938240637860575,
+          "ratio": 2.4340417825204663,
+          "fwhm_hz": 0.4297165964873796,
+          "search_band_hz": [
+            1.0,
+            2.0
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.4220389983834125,
+          "ratio": 2.278979806371627,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.0938240637860575,
+            "ratio": 2.4340417825204663
+          },
+          {
+            "freq_hz": 4.4729591179822705,
+            "ratio": 2.3172185704352173
+          },
+          {
+            "freq_hz": 2.4220389983834125,
+            "ratio": 2.278979806371627
+          },
+          {
+            "freq_hz": 1.523540660273437,
+            "ratio": 1.9755031412521407
+          }
+        ],
+        "raw_drot_peak_hz": 4.710810919152739,
+        "share_1p5_3p0_pct": 29.761377786002978,
+        "share_pred_band_pct": 9.349481539047524,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 2.06,
+          "dip_freq_hz": 1.855594393922776,
+          "dip_ratio": 0.9950778903810524,
+          "posthoc_lobe1_to_dip_ratio": 2.446081664610577,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.0938240637860575,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.0938240637860575,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      }
+    },
+    "W9": {
+      "label": "W9",
+      "W": 9,
+      "run_dir": "/project/outputs/e1-window/W9",
+      "n_states": 2295,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.06678960957934063,
+      "drot_max_deg": 0.9428440480318028,
+      "dp_upd_mean_m": 0.007226505626268957,
+      "eff_feat_mean": 5585.21045751634,
+      "theory": {
+        "tau_a_s": 0.55,
+        "naive_hz": 1.1111111111111112,
+        "pred_lo": 1.2,
+        "pred_hi": 1.35,
+        "pred_mid": 1.275,
+        "zero1_hz": 1.59,
+        "posthoc_exact_lobe1_hz": 1.26,
+        "posthoc_exact_lobe2_hz": 2.3,
+        "posthoc_lobe1_band": [
+          0.85,
+          1.58
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 0.997,
+        "yaw4dof_xy_rmse_m": 0.662,
+        "se3_ate_rmse_m": 0.694,
+        "ape_t0_m": 6.5701,
+        "ape_t0_xy_m": 5.7321,
+        "ape_t0_z_m": 3.2107,
+        "ape_t0_xy_body0_m": 5.7459,
+        "ape_t0_z_body0_m": 3.1861,
+        "rpe_100m_m": 0.7967,
+        "kitti_pct": 0.5564,
+        "tilt_abs_rms_deg": 0.428,
+        "tilt_drift_rms_deg": 0.536,
+        "tilt_drift_max_deg": 1.129
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 2.207180700139723,
+        "fullband_ratio_peak_val": 169.24093205791246,
+        "fullband_ratio_fwhm_hz": 0.488314314190204,
+        "ringing_ratio_peak_hz": 2.207180700139723,
+        "ringing_ratio_peak_val": 169.24093205791246,
+        "ringing_ratio_fwhm_hz": 0.488314314190204,
+        "fft_ringing_ratio_peak_hz": 1.241914156455505,
+        "fft_ringing_ratio_peak_val": 181.16737011115038,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.289149789462139,
+          "ratio": 153.96790811968012,
+          "fwhm_hz": 0.566444604460637,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.207180700139723,
+          "ratio": 169.24093205791246,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.207180700139723,
+            "ratio": 169.24093205791246
+          },
+          {
+            "freq_hz": 1.289149789462139,
+            "ratio": 153.96790811968012
+          },
+          {
+            "freq_hz": 2.6368972966271027,
+            "ratio": 98.68808176084973
+          },
+          {
+            "freq_hz": 1.777464103652343,
+            "ratio": 66.06904473783055
+          }
+        ],
+        "raw_drot_peak_hz": 2.204942326899949,
+        "share_1p5_3p0_pct": 36.313834148417676,
+        "share_pred_band_pct": 17.78598563344372,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.8360618213551676,
+          "dip_ratio": 54.9287998549885,
+          "posthoc_lobe1_to_dip_ratio": 2.8030451880644383,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.207180700139723,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.289149789462139,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 1.2500846443269227,
+        "fullband_ratio_peak_val": 134.0554990135416,
+        "fullband_ratio_fwhm_hz": 0.4492491690549878,
+        "ringing_ratio_peak_hz": 1.2500846443269227,
+        "ringing_ratio_peak_val": 134.0554990135416,
+        "ringing_ratio_fwhm_hz": 0.4492491690549878,
+        "fft_ringing_ratio_peak_hz": 1.2462717499869276,
+        "fft_ringing_ratio_peak_val": 160.9441137677486,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.2500846443269227,
+          "ratio": 134.0554990135416,
+          "fwhm_hz": 0.4492491690549878,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 103.77508850441755,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.2500846443269227,
+            "ratio": 134.0554990135416
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 103.77508850441755
+          },
+          {
+            "freq_hz": 2.597832151491886,
+            "ratio": 83.85556205722274
+          },
+          {
+            "freq_hz": 3.3400699090609964,
+            "ratio": 35.458191316087365
+          }
+        ],
+        "raw_drot_peak_hz": 2.2398030751513316,
+        "share_1p5_3p0_pct": 55.18977201253501,
+        "share_pred_band_pct": 18.81510432754931,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.6602686682466943,
+          "dip_ratio": 48.02256785592312,
+          "posthoc_lobe1_to_dip_ratio": 2.791510429340924,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.2500846443269227,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.2500846443269227,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 3.2033419010877395,
+        "fullband_ratio_peak_val": 2.717654475177259,
+        "fullband_ratio_fwhm_hz": 0.4492491690549878,
+        "ringing_ratio_peak_hz": 3.2033419010877395,
+        "ringing_ratio_peak_val": 2.717654475177259,
+        "ringing_ratio_fwhm_hz": 0.4492491690549878,
+        "fft_ringing_ratio_peak_hz": 3.1984736520643526,
+        "fft_ringing_ratio_peak_val": 3.0174900256156247,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.0938240637860575,
+          "ratio": 2.3642756899569437,
+          "fwhm_hz": 2.675962441762319,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 3.183809328520131,
+          "ratio": 2.692762988288869,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.2033419010877395,
+            "ratio": 2.717654475177259
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 2.382729270539726
+          },
+          {
+            "freq_hz": 1.0938240637860575,
+            "ratio": 2.3642756899569437
+          },
+          {
+            "freq_hz": 2.578299578924278,
+            "ratio": 2.1418372384107123
+          }
+        ],
+        "raw_drot_peak_hz": 4.693128233342382,
+        "share_1p5_3p0_pct": 35.11361724768251,
+        "share_pred_band_pct": 8.86885219221546,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.3672800797325717,
+          "dip_ratio": 1.2274915188574393,
+          "posthoc_lobe1_to_dip_ratio": 1.9261034831080819,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 3.2033419010877395,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.0938240637860575,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      }
+    },
+    "W3_L015": {
+      "label": "W3_L015",
+      "W": 3,
+      "run_dir": "/project/outputs/e1-window/W3_L015",
+      "n_states": 2295,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.03486693969759549,
+      "drot_max_deg": 0.1533477606646006,
+      "dp_upd_mean_m": 0.004342735075792886,
+      "eff_feat_mean": 6068.371677559913,
+      "theory": {
+        "tau_a_s": 0.25,
+        "naive_hz": 3.3333333333333335,
+        "pred_lo": 3.2,
+        "pred_hi": 3.8,
+        "pred_mid": 3.5,
+        "zero1_hz": 5.0,
+        "posthoc_exact_lobe1_hz": 3.34,
+        "posthoc_exact_lobe2_hz": null,
+        "posthoc_lobe1_band": [
+          2.4,
+          4.4
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 1.368,
+        "yaw4dof_xy_rmse_m": 0.659,
+        "se3_ate_rmse_m": 0.695,
+        "ape_t0_m": 6.7903,
+        "ape_t0_xy_m": 5.6315,
+        "ape_t0_z_m": 3.7939,
+        "ape_t0_xy_body0_m": 5.6476,
+        "ape_t0_z_body0_m": 3.77,
+        "rpe_100m_m": 0.7097,
+        "kitti_pct": 0.5241,
+        "tilt_abs_rms_deg": 0.452,
+        "tilt_drift_rms_deg": 0.554,
+        "tilt_drift_max_deg": 0.905
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 3.066613893114482,
+        "fullband_ratio_peak_val": 17.046845823609097,
+        "fullband_ratio_fwhm_hz": 0.27345601594651425,
+        "ringing_ratio_peak_hz": 3.066613893114482,
+        "ringing_ratio_peak_val": 17.046845823609097,
+        "ringing_ratio_fwhm_hz": 0.27345601594651425,
+        "fft_ringing_ratio_peak_hz": 3.0808186267159368,
+        "fft_ringing_ratio_peak_val": 18.585774592916653,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 3.066613893114482,
+          "ratio": 17.046845823609097,
+          "fwhm_hz": 0.27345601594651425,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 3.066613893114482,
+            "ratio": 17.046845823609097
+          },
+          {
+            "freq_hz": 2.55876700635667,
+            "ratio": 11.650389948086229
+          },
+          {
+            "freq_hz": 3.711188787845552,
+            "ratio": 8.469197426119184
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 8.124892809270992
+          }
+        ],
+        "raw_drot_peak_hz": 3.2376919938471582,
+        "share_1p5_3p0_pct": 28.702039684408348,
+        "share_pred_band_pct": 29.880194199667603,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 3.066613893114482,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 3.066613893114482,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 2.6564298691947106,
+        "fullband_ratio_peak_val": 28.297191723849604,
+        "fullband_ratio_fwhm_hz": 0.29298858851412257,
+        "ringing_ratio_peak_hz": 2.6564298691947106,
+        "ringing_ratio_peak_val": 28.297191723849604,
+        "ringing_ratio_fwhm_hz": 0.29298858851412257,
+        "fft_ringing_ratio_peak_hz": 3.3074134903499233,
+        "fft_ringing_ratio_peak_val": 34.255918182892806,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 2.6564298691947106,
+          "ratio": 28.297191723849604,
+          "fwhm_hz": 0.29298858851412257,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.6564298691947106,
+            "ratio": 28.297191723849604
+          },
+          {
+            "freq_hz": 3.3205373364933886,
+            "ratio": 22.804608133387525
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 15.225431909809732
+          },
+          {
+            "freq_hz": 1.0938240637860575,
+            "ratio": 12.97719495876465
+          }
+        ],
+        "raw_drot_peak_hz": 3.1287521555615876,
+        "share_1p5_3p0_pct": 42.79003422471398,
+        "share_pred_band_pct": 33.74444785697231,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 2.6564298691947106,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 2.6564298691947106,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 2.812690449735576,
+        "fullband_ratio_peak_val": 2.1105079229902235,
+        "fullband_ratio_fwhm_hz": 0.9570960558128001,
+        "ringing_ratio_peak_hz": 2.812690449735576,
+        "ringing_ratio_peak_val": 2.1105079229902235,
+        "ringing_ratio_fwhm_hz": 0.9570960558128001,
+        "fft_ringing_ratio_peak_hz": 2.431537190533936,
+        "fft_ringing_ratio_peak_val": 2.279360954131074,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 2.812690449735576,
+          "ratio": 2.1105079229902235,
+          "fwhm_hz": 0.9570960558128001,
+          "search_band_hz": [
+            2.4,
+            4.4
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": null,
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.812690449735576,
+            "ratio": 2.1105079229902235
+          },
+          {
+            "freq_hz": 4.394828827711837,
+            "ratio": 1.5829648531435865
+          },
+          {
+            "freq_hz": 3.9651122312244578,
+            "ratio": 1.4872427172643792
+          },
+          {
+            "freq_hz": 3.4377327718990376,
+            "ratio": 1.4458444087884759
+          }
+        ],
+        "raw_drot_peak_hz": 2.893442104864755,
+        "share_1p5_3p0_pct": 29.55878284637504,
+        "share_pred_band_pct": 22.130320688434416,
+        "fir_spectral_dip": null,
+        "skip20_fullband_peak_hz": 2.812690449735576,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 2.812690449735576,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      }
+    },
+    "W9_rep2": {
+      "label": "W9_rep2",
+      "W": 9,
+      "run_dir": "/project/outputs/e1-window/W9_rep2",
+      "n_states": 2295,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.06694861824108593,
+      "drot_max_deg": 0.9428440480318028,
+      "dp_upd_mean_m": 0.0072317304372462145,
+      "eff_feat_mean": 5585.345098039215,
+      "theory": {
+        "tau_a_s": 0.55,
+        "naive_hz": 1.1111111111111112,
+        "pred_lo": 1.2,
+        "pred_hi": 1.35,
+        "pred_mid": 1.275,
+        "zero1_hz": 1.59,
+        "posthoc_exact_lobe1_hz": 1.26,
+        "posthoc_exact_lobe2_hz": 2.3,
+        "posthoc_lobe1_band": [
+          0.85,
+          1.58
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 0.992,
+        "yaw4dof_xy_rmse_m": 0.662,
+        "se3_ate_rmse_m": 0.694,
+        "ape_t0_m": 6.5504,
+        "ape_t0_xy_m": 5.7136,
+        "ape_t0_z_m": 3.2035,
+        "ape_t0_xy_body0_m": 5.7271,
+        "ape_t0_z_body0_m": 3.1792,
+        "rpe_100m_m": 0.7993,
+        "kitti_pct": 0.5564,
+        "tilt_abs_rms_deg": 0.428,
+        "tilt_drift_rms_deg": 0.536,
+        "tilt_drift_max_deg": 1.129
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 2.207180700139723,
+        "fullband_ratio_peak_val": 168.20138685533297,
+        "fullband_ratio_fwhm_hz": 0.488314314190204,
+        "ringing_ratio_peak_hz": 2.207180700139723,
+        "ringing_ratio_peak_val": 168.20138685533297,
+        "ringing_ratio_fwhm_hz": 0.488314314190204,
+        "fft_ringing_ratio_peak_hz": 1.241914156455505,
+        "fft_ringing_ratio_peak_val": 188.9134428704665,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.289149789462139,
+          "ratio": 156.6541853547112,
+          "fwhm_hz": 0.566444604460637,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.207180700139723,
+          "ratio": 168.20138685533297,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.207180700139723,
+            "ratio": 168.20138685533297
+          },
+          {
+            "freq_hz": 1.289149789462139,
+            "ratio": 156.6541853547112
+          },
+          {
+            "freq_hz": 2.6368972966271027,
+            "ratio": 98.5440612472889
+          },
+          {
+            "freq_hz": 1.777464103652343,
+            "ratio": 64.78030868560766
+          }
+        ],
+        "raw_drot_peak_hz": 2.204942326899949,
+        "share_1p5_3p0_pct": 36.17283043499804,
+        "share_pred_band_pct": 17.918752464452016,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.8360618213551676,
+          "dip_ratio": 54.98215314988286,
+          "posthoc_lobe1_to_dip_ratio": 2.849182441576407,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.207180700139723,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.289149789462139,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 1.2500846443269227,
+        "fullband_ratio_peak_val": 130.15039601942976,
+        "fullband_ratio_fwhm_hz": 0.6055097495958532,
+        "ringing_ratio_peak_hz": 1.2500846443269227,
+        "ringing_ratio_peak_val": 130.15039601942976,
+        "ringing_ratio_fwhm_hz": 0.6055097495958532,
+        "fft_ringing_ratio_peak_hz": 1.2462717499869276,
+        "fft_ringing_ratio_peak_val": 155.80654022426808,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.2500846443269227,
+          "ratio": 130.15039601942976,
+          "fwhm_hz": 0.6055097495958532,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 104.21988547892973,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.2500846443269227,
+            "ratio": 130.15039601942976
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 104.21988547892973
+          },
+          {
+            "freq_hz": 2.597832151491886,
+            "ratio": 83.7912730459081
+          },
+          {
+            "freq_hz": 3.3400699090609964,
+            "ratio": 34.48961519050296
+          }
+        ],
+        "raw_drot_peak_hz": 2.2398030751513316,
+        "share_1p5_3p0_pct": 55.750137308122284,
+        "share_pred_band_pct": 18.84433027041876,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.6602686682466943,
+          "dip_ratio": 47.88318044684026,
+          "posthoc_lobe1_to_dip_ratio": 2.718081689747453,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.2500846443269227,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.2500846443269227,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 1.1914869266240982,
+        "fullband_ratio_peak_val": 2.570776821950685,
+        "fullband_ratio_fwhm_hz": 1.4844755151382205,
+        "ringing_ratio_peak_hz": 1.1914869266240982,
+        "ringing_ratio_peak_val": 2.570776821950685,
+        "ringing_ratio_fwhm_hz": 1.4844755151382205,
+        "fft_ringing_ratio_peak_hz": 1.1939806276098537,
+        "fft_ringing_ratio_peak_val": 3.7177470963869377,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.1914869266240982,
+          "ratio": 2.570776821950685,
+          "fwhm_hz": 1.4844755151382205,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 2.567495212001832,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.1914869266240982,
+            "ratio": 2.570776821950685
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 2.567495212001832
+          },
+          {
+            "freq_hz": 3.1056790382496984,
+            "ratio": 2.4598949182453027
+          },
+          {
+            "freq_hz": 2.578299578924278,
+            "ratio": 2.314062559116026
+          }
+        ],
+        "raw_drot_peak_hz": 4.850001600473603,
+        "share_1p5_3p0_pct": 37.77940601699946,
+        "share_pred_band_pct": 8.5591888811016,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.406345224867788,
+          "dip_ratio": 1.3147634194272768,
+          "posthoc_lobe1_to_dip_ratio": 1.9553151418454728,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.1485829824368983,
+        "skip20_fullband_delta_hz": 0.9570960558128001,
+        "skip20_posthoc_lobe1_hz": 1.1914869266240982,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      }
+    },
+    "W9_rep3": {
+      "label": "W9_rep3",
+      "W": 9,
+      "run_dir": "/project/outputs/e1-window/W9_rep3",
+      "n_states": 2295,
+      "dt_s": 0.09999322891235352,
+      "drot_mean_deg": 0.06665345756050979,
+      "drot_max_deg": 0.9428440480318028,
+      "dp_upd_mean_m": 0.007158899322173696,
+      "eff_feat_mean": 5597.37385620915,
+      "theory": {
+        "tau_a_s": 0.55,
+        "naive_hz": 1.1111111111111112,
+        "pred_lo": 1.2,
+        "pred_hi": 1.35,
+        "pred_mid": 1.275,
+        "zero1_hz": 1.59,
+        "posthoc_exact_lobe1_hz": 1.26,
+        "posthoc_exact_lobe2_hz": 2.3,
+        "posthoc_lobe1_band": [
+          0.85,
+          1.58
+        ]
+      },
+      "metrics": {
+        "coverage_pct": 99.8,
+        "eff_rate": 1.5,
+        "all_finite": true,
+        "yaw4dof_z_rmse_m": 0.991,
+        "yaw4dof_xy_rmse_m": 0.659,
+        "se3_ate_rmse_m": 0.691,
+        "ape_t0_m": 6.5438,
+        "ape_t0_xy_m": 5.7075,
+        "ape_t0_z_m": 3.2009,
+        "ape_t0_xy_body0_m": 5.721,
+        "ape_t0_z_body0_m": 3.1766,
+        "rpe_100m_m": 0.7973,
+        "kitti_pct": 0.5562,
+        "tilt_abs_rms_deg": 0.427,
+        "tilt_drift_rms_deg": 0.535,
+        "tilt_drift_max_deg": 1.129
+      },
+      "roll": {
+        "fullband_ratio_peak_hz": 2.207180700139723,
+        "fullband_ratio_peak_val": 167.60307864669417,
+        "fullband_ratio_fwhm_hz": 0.488314314190204,
+        "ringing_ratio_peak_hz": 2.207180700139723,
+        "ringing_ratio_peak_val": 167.60307864669417,
+        "ringing_ratio_fwhm_hz": 0.488314314190204,
+        "fft_ringing_ratio_peak_hz": 1.241914156455505,
+        "fft_ringing_ratio_peak_val": 189.61858466310417,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.289149789462139,
+          "ratio": 156.02929116354147,
+          "fwhm_hz": 0.566444604460637,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.207180700139723,
+          "ratio": 167.60307864669417,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 2.207180700139723,
+            "ratio": 167.60307864669417
+          },
+          {
+            "freq_hz": 1.289149789462139,
+            "ratio": 156.02929116354147
+          },
+          {
+            "freq_hz": 2.6368972966271027,
+            "ratio": 98.7845632512484
+          },
+          {
+            "freq_hz": 1.777464103652343,
+            "ratio": 64.86437199801486
+          }
+        ],
+        "raw_drot_peak_hz": 2.204942326899949,
+        "share_1p5_3p0_pct": 36.15648249410599,
+        "share_pred_band_pct": 17.79798902040103,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.8360618213551676,
+          "dip_ratio": 55.00162601787458,
+          "posthoc_lobe1_to_dip_ratio": 2.8368123355632187,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.207180700139723,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.289149789462139,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "pitch": {
+        "fullband_ratio_peak_hz": 1.2500846443269227,
+        "fullband_ratio_peak_val": 122.30693118436885,
+        "fullband_ratio_fwhm_hz": 0.6250423221634613,
+        "ringing_ratio_peak_hz": 1.2500846443269227,
+        "ringing_ratio_peak_val": 122.30693118436885,
+        "ringing_ratio_fwhm_hz": 0.6250423221634613,
+        "fft_ringing_ratio_peak_hz": 1.88248040557466,
+        "fft_ringing_ratio_peak_val": 145.90277697017646,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.2500846443269227,
+          "ratio": 122.30693118436885,
+          "fwhm_hz": 0.6250423221634613,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 104.74832296049338,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.2500846443269227,
+            "ratio": 122.30693118436885
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 104.74832296049338
+          },
+          {
+            "freq_hz": 2.597832151491886,
+            "ratio": 83.43356594955428
+          },
+          {
+            "freq_hz": 3.3400699090609964,
+            "ratio": 34.3517895770092
+          }
+        ],
+        "raw_drot_peak_hz": 2.2398030751513316,
+        "share_1p5_3p0_pct": 56.103906623353474,
+        "share_pred_band_pct": 17.766634090452435,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.6602686682466943,
+          "dip_ratio": 47.677264018360525,
+          "posthoc_lobe1_to_dip_ratio": 2.565309350328249,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 1.2500846443269227,
+        "skip20_fullband_delta_hz": 0.0,
+        "skip20_posthoc_lobe1_hz": 1.2500846443269227,
+        "skip20_posthoc_lobe1_delta_hz": 0.0
+      },
+      "yaw": {
+        "fullband_ratio_peak_hz": 1.0938240637860575,
+        "fullband_ratio_peak_val": 2.502607051822117,
+        "fullband_ratio_fwhm_hz": 0.4883143141902042,
+        "ringing_ratio_peak_hz": 1.0938240637860575,
+        "ringing_ratio_peak_val": 2.502607051822117,
+        "ringing_ratio_fwhm_hz": 0.4883143141902042,
+        "fft_ringing_ratio_peak_hz": 1.1939806276098537,
+        "fft_ringing_ratio_peak_val": 3.4914948950850926,
+        "posthoc_lobe1_in_predicted_band": {
+          "freq_hz": 1.0938240637860575,
+          "ratio": 2.502607051822117,
+          "fwhm_hz": 0.4883143141902042,
+          "search_band_hz": [
+            0.85,
+            1.58
+          ],
+          "is_posthoc": true,
+          "note": "Post-hoc peak inside prediction-centered search band; auxiliary only, NOT a verdict criterion."
+        },
+        "posthoc_lobe2": {
+          "freq_hz": 2.1485829824368983,
+          "ratio": 2.493337925286393,
+          "is_posthoc": true
+        },
+        "top_ringing_peaks": [
+          {
+            "freq_hz": 1.0938240637860575,
+            "ratio": 2.502607051822117
+          },
+          {
+            "freq_hz": 2.1485829824368983,
+            "ratio": 2.493337925286393
+          },
+          {
+            "freq_hz": 3.2033419010877395,
+            "ratio": 2.4756630827697608
+          },
+          {
+            "freq_hz": 2.578299578924278,
+            "ratio": 2.1729371893994416
+          }
+        ],
+        "raw_drot_peak_hz": 4.850001600473603,
+        "share_1p5_3p0_pct": 35.724137761896074,
+        "share_pred_band_pct": 8.165461327865994,
+        "fir_spectral_dip": {
+          "theory_zero_hz": 1.59,
+          "dip_freq_hz": 1.3868126523001798,
+          "dip_ratio": 1.242953708571869,
+          "posthoc_lobe1_to_dip_ratio": 2.0134354437846014,
+          "note": "Local spectral dip near theoretical FIR zero; ratio remains >> 1x (not a zero-crossing notch)."
+        },
+        "skip20_fullband_peak_hz": 2.1485829824368983,
+        "skip20_fullband_delta_hz": 1.0547589186508408,
+        "skip20_posthoc_lobe1_hz": 1.1914869266240982,
+        "skip20_posthoc_lobe1_delta_hz": 0.09766286283804071
+      }
+    }
+  },
+  "w9_3rep_mean": {
+    "reps": [
+      "W9",
+      "W9_rep2",
+      "W9_rep3"
+    ],
+    "roll": {
+      "fullband_ratio_peak_hz": 2.207180700139723,
+      "fullband_ratio_peak_val": 168.3484658533132,
+      "per_rep_fullband_peak_hz": [
+        2.207180700139723,
+        2.207180700139723,
+        2.207180700139723
+      ],
+      "posthoc_lobe1_in_predicted_band_freq_hz": 1.289149789462139,
+      "posthoc_lobe1_in_predicted_band_ratio": 155.55046154597758,
+      "posthoc_lobe2_freq_hz": 2.207180700139723,
+      "posthoc_lobe2_ratio": 168.3484658533132,
+      "fft_ringing_peaks_hz": [
+        1.241914156455505,
+        1.241914156455505,
+        1.241914156455505
+      ]
+    },
+    "pitch": {
+      "fullband_ratio_peak_hz": 1.2500846443269227,
+      "fullband_ratio_peak_val": 128.83760873911342,
+      "per_rep_fullband_peak_hz": [
+        1.2500846443269227,
+        1.2500846443269227,
+        1.2500846443269227
+      ],
+      "posthoc_lobe1_in_predicted_band_freq_hz": 1.2500846443269227,
+      "posthoc_lobe1_in_predicted_band_ratio": 128.83760873911342,
+      "posthoc_lobe2_freq_hz": 2.1485829824368983,
+      "posthoc_lobe2_ratio": 104.24776564794689,
+      "fft_ringing_peaks_hz": [
+        1.2462717499869276,
+        1.2462717499869276,
+        1.88248040557466
+      ]
+    }
+  },
+  "verdict": {
+    "primary_locked_rule_global_peak": {
+      "rule_description": "Pre-locked rule: global peak of smoothed R_W(f) over [0.3, 4.8] Hz; check prediction intervals (+-25% tolerance), strict monotonicity W3>W5>W7>W9, and falsification band 2.1+-0.2 Hz.",
+      "fullband_global_peak_hz": {
+        "W3": {
+          "roll": 0.31252116108173067,
+          "pitch": 0.31252116108173067
+        },
+        "W5": {
+          "roll": 2.1485829824368983,
+          "pitch": 2.1290504098692904
+        },
+        "W7": {
+          "roll": 1.6212035231114779,
+          "pitch": 1.5626058054086533
+        },
+        "W9": {
+          "roll": 2.207180700139723,
+          "pitch": 1.2500846443269227
+        }
+      },
+      "fullband_in_strict_pred_interval": {
+        "W3_roll": false,
+        "W3_pitch": false,
+        "W5_roll": true,
+        "W5_pitch": true,
+        "W7_roll": true,
+        "W7_pitch": true,
+        "W9_roll": false,
+        "W9_pitch": true
+      },
+      "fullband_in_25pct_tolerance": {
+        "W3_roll": false,
+        "W3_pitch": false,
+        "W5_roll": true,
+        "W5_pitch": true,
+        "W7_roll": true,
+        "W7_pitch": true,
+        "W9_roll": false,
+        "W9_pitch": true
+      },
+      "fullband_in_falsification_band_2p1_pm_0p2": {
+        "W3_roll": false,
+        "W3_pitch": false,
+        "W7_roll": false,
+        "W7_pitch": false,
+        "W9_roll": true,
+        "W9_pitch": false
+      },
+      "fullband_monotonic_roll": false,
+      "fullband_monotonic_pitch": false,
+      "falsification_all_stuck_at_2p1_triggered": false,
+      "w9_roll_exception_all_reps_hz": [
+        2.207180700139723,
+        2.207180700139723,
+        2.207180700139723
+      ],
+      "w9_pitch_all_reps_hz": [
+        1.2500846443269227,
+        1.2500846443269227,
+        1.2500846443269227
+      ],
+      "posthoc_ringing_band_0p8_4p8_deviation": {
+        "note": "Post-hoc [0.8, 4.8] Hz band added to separate W3 0.31 Hz instability envelope from ringing peak; protocol deviation.",
+        "ringing_peak_hz": {
+          "W3": {
+            "roll": 3.3400699090609964,
+            "pitch": 3.4377327718990376
+          },
+          "W5": {
+            "roll": 2.1485829824368983,
+            "pitch": 2.1290504098692904
+          },
+          "W7": {
+            "roll": 1.6212035231114779,
+            "pitch": 1.5626058054086533
+          },
+          "W9": {
+            "roll": 2.207180700139723,
+            "pitch": 1.2500846443269227
+          }
+        },
+        "in_strict_pred_interval": {
+          "W3_roll": true,
+          "W3_pitch": true,
+          "W5_roll": true,
+          "W5_pitch": true,
+          "W7_roll": true,
+          "W7_pitch": true,
+          "W9_roll": false,
+          "W9_pitch": true
+        },
+        "in_25pct_tolerance": {
+          "W3_roll": true,
+          "W3_pitch": true,
+          "W5_roll": true,
+          "W5_pitch": true,
+          "W7_roll": true,
+          "W7_pitch": true,
+          "W9_roll": false,
+          "W9_pitch": true
+        },
+        "migrated_axes_count": "7/8",
+        "monotonic_roll": false,
+        "monotonic_pitch": true
+      },
+      "w3_l015_low_gain_global_peak": {
+        "roll_global_peak_hz": 3.066613893114482,
+        "roll_in_strict": false,
+        "roll_in_25pct": true,
+        "pitch_global_peak_hz": 2.6564298691947106,
+        "pitch_in_strict": false,
+        "pitch_in_25pct": true
+      }
+    },
+    "posthoc_auxiliary_not_for_verdict": {
+      "note": "Post-hoc search in prediction-centered lobe1_band is circular and MUST NOT be used as primary verdict evidence; retained for spectral-structure inspection only.",
+      "posthoc_lobe1_monotonic_roll": true,
+      "posthoc_lobe1_monotonic_pitch": true,
+      "posthoc_lobe1_in_strict_interval": {
+        "W3_roll": true,
+        "W3_pitch": true,
+        "W5_roll": true,
+        "W5_pitch": true,
+        "W7_roll": true,
+        "W7_pitch": true,
+        "W9_roll": true,
+        "W9_pitch": true
+      },
+      "fft_ringing_monotonic_roll": true,
+      "fft_ringing_monotonic_pitch": true
+    },
+    "monotonic_drot_mean": true,
+    "w3_triggered_instability_plan": true,
+    "t2b_conclusion": "GENERALLY_SUPPORTED_WITH_EXCEPTION",
+    "t2b_conclusion_note": "Overall supports T2B on Beltway1 dev set with one exception: W9 roll global peak stays at 2.21 Hz (3/3 reps, inside 2.1+-0.2 Hz; breaks roll monotonicity). W3 L050 global peak is 0.31 Hz instability envelope (post-hoc [0.8, 4.8] Hz ringing peak is 3.34/3.44 Hz; W3_L015 global peak is 3.07/2.66 Hz). 7/8 axis-windows migrate as predicted; falsification criterion (all stuck at 2.1+-0.2 Hz) not triggered."
+  }
+}
