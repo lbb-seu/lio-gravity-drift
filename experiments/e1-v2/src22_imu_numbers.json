@@ -1,0 +1,180 @@
+{
+ "Beltway1": {
+  "time_lag_ms": 0,
+  "rot_m300_to_refsys_deg": 0.43,
+  "gyr_x(roll rate)": {
+   "prom_m300": 1.45,
+   "pk_m300": 2.34,
+   "prom_ref": 1.43,
+   "pk_ref": 2.05,
+   "coh_band": 1.0,
+   "coh_ref_bands": [
+    1.0,
+    1.0
+   ],
+   "psd_ratio_m300_over_ref_band": 1.01
+  },
+  "gyr_y(pitch rate)": {
+   "prom_m300": 1.33,
+   "pk_m300": 1.95,
+   "prom_ref": 1.34,
+   "pk_ref": 1.95,
+   "coh_band": 1.0,
+   "coh_ref_bands": [
+    1.0,
+    1.0
+   ],
+   "psd_ratio_m300_over_ref_band": 1.01
+  },
+  "acc_x(long.)": {
+   "prom_m300": 1.92,
+   "pk_m300": 2.25,
+   "prom_ref": 1.44,
+   "pk_ref": 2.25,
+   "coh_band": 0.83,
+   "coh_ref_bands": [
+    0.79,
+    0.66
+   ],
+   "psd_ratio_m300_over_ref_band": 13.09
+  },
+  "acc_y(lat.)": {
+   "prom_m300": 2.0,
+   "pk_m300": 2.34,
+   "prom_ref": 1.17,
+   "pk_ref": 2.34,
+   "coh_band": 0.85,
+   "coh_ref_bands": [
+    0.91,
+    0.63
+   ],
+   "psd_ratio_m300_over_ref_band": 3.77
+  },
+  "acc_z": {
+   "prom_m300": 1.91,
+   "pk_m300": 2.25,
+   "prom_ref": 1.8,
+   "pk_ref": 2.25,
+   "coh_band": 0.74,
+   "coh_ref_bands": [
+    0.9,
+    0.8
+   ],
+   "psd_ratio_m300_over_ref_band": 0.28
+  },
+  "scan f_x": {
+   "prom_m300": 2.42,
+   "prom_ref": 1.8,
+   "coh_band": 0.82,
+   "psd_ratio": 13.23
+  },
+  "scan f_y": {
+   "prom_m300": 2.83,
+   "prom_ref": 1.8,
+   "coh_band": 0.83,
+   "psd_ratio": 3.66
+  },
+  "lever_arm_fit": {
+   "r_m": [
+    1.166,
+    -0.388,
+    0.973
+   ],
+   "explained_pct": 99.5,
+   "lever_share_of_m300_band_var": [
+    0.59,
+    0.283,
+    1.49
+   ]
+  }
+ },
+ "ParkingGarage1": {
+  "time_lag_ms": 0,
+  "rot_m300_to_refsys_deg": 1.16,
+  "gyr_x(roll rate)": {
+   "prom_m300": 2.07,
+   "pk_m300": 1.95,
+   "prom_ref": 2.06,
+   "pk_ref": 1.95,
+   "coh_band": 1.0,
+   "coh_ref_bands": [
+    1.0,
+    1.0
+   ],
+   "psd_ratio_m300_over_ref_band": 1.01
+  },
+  "gyr_y(pitch rate)": {
+   "prom_m300": 1.7,
+   "pk_m300": 2.25,
+   "prom_ref": 1.62,
+   "pk_ref": 2.25,
+   "coh_band": 1.0,
+   "coh_ref_bands": [
+    1.0,
+    1.0
+   ],
+   "psd_ratio_m300_over_ref_band": 1.05
+  },
+  "acc_x(long.)": {
+   "prom_m300": 1.54,
+   "pk_m300": 2.25,
+   "prom_ref": 0.96,
+   "pk_ref": 2.15,
+   "coh_band": 0.56,
+   "coh_ref_bands": [
+    0.88,
+    0.33
+   ],
+   "psd_ratio_m300_over_ref_band": 5.27
+  },
+  "acc_y(lat.)": {
+   "prom_m300": 3.21,
+   "pk_m300": 2.05,
+   "prom_ref": 1.46,
+   "pk_ref": 2.05,
+   "coh_band": 0.9,
+   "coh_ref_bands": [
+    0.87,
+    0.79
+   ],
+   "psd_ratio_m300_over_ref_band": 3.99
+  },
+  "acc_z": {
+   "prom_m300": 2.88,
+   "pk_m300": 2.25,
+   "prom_ref": 2.13,
+   "pk_ref": 2.25,
+   "coh_band": 0.83,
+   "coh_ref_bands": [
+    0.72,
+    0.84
+   ],
+   "psd_ratio_m300_over_ref_band": 0.46
+  },
+  "scan f_x": {
+   "prom_m300": 2.14,
+   "prom_ref": 1.67,
+   "coh_band": 0.58,
+   "psd_ratio": 5.3
+  },
+  "scan f_y": {
+   "prom_m300": 4.85,
+   "prom_ref": 1.83,
+   "coh_band": 0.88,
+   "psd_ratio": 3.92
+  },
+  "lever_arm_fit": {
+   "r_m": [
+    1.172,
+    -0.38,
+    0.99
+   ],
+   "explained_pct": 99.3,
+   "lever_share_of_m300_band_var": [
+    0.525,
+    0.294,
+    0.578
+   ]
+  }
+ }
+}
