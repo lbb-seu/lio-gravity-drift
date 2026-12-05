@@ -1,8 +1,13 @@
 #ifndef VAG_GRAVITY_ANCHOR_HPP
 #define VAG_GRAVITY_ANCHOR_HPP
 
+#include <algorithm>
 #include <cmath>
 #include <deque>
+#include <fstream>
+#include <iomanip>
+#include <sstream>
+#include <string>
 #include <vector>
 #include <Eigen/Core>
 #include <Eigen/Geometry>
@@ -48,6 +53,15 @@ public:
     double const_roll_deg = 0.0;       // optional manual roll offset (deg)
     double g_mag = 9.81;
     int vel_window = 5;                // odd sliding window length W in [3, 9] for central velocity slope
+    std::string vel_source = "posterior"; // "posterior" (default) or "exog_csv"
+    std::string vel_exog_file = "";       // CSV path: t,vbx,vby,vbz (used when vel_source == "exog_csv")
+    int extra_delay_scans = 0;            // integer d in [0, 3], shifts central window back by d scans
+    std::string diag_log_file = "";       // default empty = disabled; append-only per-scan CSV
+  };
+
+  struct ExogVelSample {
+    double t = 0.0;
+    Eigen::Vector3d v_b = Eigen::Vector3d::Zero();
   };
 
   struct ScanRecord {
@@ -83,6 +97,9 @@ public:
     u_w_ref_ = Eigen::Vector3d(0.0, 0.0, 1.0);
     u_b_mid_ = Eigen::Vector3d(0.0, 0.0, 1.0);
     u_b_cur_ = Eigen::Vector3d(0.0, 0.0, 1.0);
+    last_a_dyn_.setZero();
+    last_v_b_mid_.setZero();
+    last_g_meas_mid_.setZero();
     cur_gate_ = 0.0;
     has_pending_ = false;
     last_t_end_ = -1.0;
@@ -103,6 +120,9 @@ public:
     u_w_ref_ = (R_const_comp_ * (-g_init_world) - b_auto_).normalized();
     u_b_mid_ = u_w_ref_;
     u_b_cur_ = u_w_ref_;
+    last_a_dyn_.setZero();
+    last_v_b_mid_.setZero();
+    last_g_meas_mid_.setZero();
     R_gyro_cum_ = Eigen::Matrix3d::Identity();
     initialized_ = true;
     mid_inited_ = false;
@@ -114,6 +134,10 @@ public:
   const Eigen::Vector3d &gInit() const { return g_init_; }
   const Eigen::Vector3d &uWRef() const { return u_w_ref_; }
   const Eigen::Vector3d &uBMeas() const { return u_b_cur_; }
+  const Eigen::Vector3d &uBMid() const { return u_b_mid_; }
+  const Eigen::Vector3d &lastADyn() const { return last_a_dyn_; }
+  const Eigen::Vector3d &lastVBMid() const { return last_v_b_mid_; }
+  const Eigen::Vector3d &lastGMeasMid() const { return last_g_meas_mid_; }
   const Eigen::Vector3d &autoBias() const { return b_auto_; }
   int autoPairs() const { return auto_pairs_; }
   double currentGate() const { return cur_gate_; }
@@ -124,6 +148,161 @@ public:
     if (w > 9) return 9;
     if (w % 2 == 0) return w + 1;
     return w;
+  }
+
+  int effectiveExtraDelayScans() const {
+    int d = cfg.extra_delay_scans;
+    if (d < 0) return 0;
+    if (d > 3) return 3;
+    return d;
+  }
+
+  bool isExogVelSource() const {
+    return cfg.vel_source == "exog_csv";
+  }
+
+  size_t exogVelocitySize() const {
+    return exog_vel_.size();
+  }
+
+  void clearExogVelocity() {
+    exog_vel_.clear();
+  }
+
+  void setExogVelocitySamples(const std::vector<ExogVelSample> &samples) {
+    exog_vel_.clear();
+    exog_vel_.reserve(samples.size());
+    for (const auto &s : samples) {
+      if (std::isfinite(s.t) && s.v_b.allFinite()) {
+        exog_vel_.push_back(s);
+      }
+    }
+    std::stable_sort(exog_vel_.begin(), exog_vel_.end(),
+                     [](const ExogVelSample &a, const ExogVelSample &b) { return a.t < b.t; });
+  }
+
+  bool loadExogVelocityCsv(const std::string &path) {
+    exog_vel_.clear();
+    if (path.empty()) return false;
+    std::ifstream ifs(path);
+    if (!ifs.is_open()) return false;
+    std::string line;
+    std::vector<ExogVelSample> tmp;
+    while (std::getline(ifs, line)) {
+      size_t pos = line.find_first_not_of(" \t\r\n");
+      if (pos == std::string::npos || line[pos] == '#') continue;
+      std::stringstream ss(line.substr(pos));
+      std::string tok[4];
+      bool ok = true;
+      for (int i = 0; i < 4; ++i) {
+        if (!std::getline(ss, tok[i], ',')) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      try {
+        size_t idx0 = 0, idx1 = 0, idx2 = 0, idx3 = 0;
+        double t = std::stod(tok[0], &idx0);
+        double vx = std::stod(tok[1], &idx1);
+        double vy = std::stod(tok[2], &idx2);
+        double vz = std::stod(tok[3], &idx3);
+        auto trailing_ok = [](const std::string &s, size_t idx) {
+          return s.find_first_not_of(" \t\r\n", idx) == std::string::npos;
+        };
+        if (!trailing_ok(tok[0], idx0) || !trailing_ok(tok[1], idx1) ||
+            !trailing_ok(tok[2], idx2) || !trailing_ok(tok[3], idx3)) {
+          continue;
+        }
+        if (std::isfinite(t) && std::isfinite(vx) && std::isfinite(vy) && std::isfinite(vz)) {
+          tmp.push_back({t, Eigen::Vector3d(vx, vy, vz)});
+        }
+      } catch (...) {
+        continue;
+      }
+    }
+    setExogVelocitySamples(tmp);
+    return !exog_vel_.empty();
+  }
+
+  bool interpolateExogVelocity(double t_query, Eigen::Vector3d &v_out) const {
+    if (exog_vel_.empty() || !std::isfinite(t_query)) return false;
+    if (t_query < exog_vel_.front().t || t_query > exog_vel_.back().t) return false;
+    if (exog_vel_.size() == 1) {
+      v_out = exog_vel_[0].v_b;
+      return true;
+    }
+    auto it = std::lower_bound(
+        exog_vel_.begin(), exog_vel_.end(), t_query,
+        [](const ExogVelSample &s, double t) { return s.t < t; });
+    if (it == exog_vel_.end()) {
+      v_out = exog_vel_.back().v_b;
+      return true;
+    }
+    if (it->t == t_query || it == exog_vel_.begin()) {
+      v_out = it->v_b;
+      return true;
+    }
+    const ExogVelSample &s1 = *it;
+    const ExogVelSample &s0 = *(it - 1);
+    double dt = s1.t - s0.t;
+    if (dt <= 0.0) {
+      v_out = s1.v_b;
+      return true;
+    }
+    double alpha = (t_query - s0.t) / dt;
+    v_out = (1.0 - alpha) * s0.v_b + alpha * s1.v_b;
+    return v_out.allFinite();
+  }
+
+  bool openDiagLog() {
+    if (diag_log_.is_open()) {
+      diag_log_.close();
+    }
+    diag_log_open_failed_ = false;
+    if (cfg.diag_log_file.empty()) {
+      return true;
+    }
+    diag_log_.open(cfg.diag_log_file, std::ios::out | std::ios::app);
+    if (!diag_log_.is_open()) {
+      diag_log_open_failed_ = true;
+      return false;
+    }
+    diag_log_.seekp(0, std::ios::end);
+    if (diag_log_.tellp() == std::streampos(0)) {
+      diag_log_ << "# t_end,ready,gate,"
+                << "u_b_cur_x,u_b_cur_y,u_b_cur_z,"
+                << "u_b_mid_x,u_b_mid_y,u_b_mid_z,"
+                << "a_dyn_x,a_dyn_y,a_dyn_z,"
+                << "v_b_mid_x,v_b_mid_y,v_b_mid_z,"
+                << "g_meas_x,g_meas_y,g_meas_z,"
+                << "w_roll,w_pitch\n";
+    }
+    diag_log_ << std::setprecision(17);
+    return true;
+  }
+
+  void closeDiagLog() {
+    if (diag_log_.is_open()) {
+      diag_log_.flush();
+      diag_log_.close();
+    }
+  }
+
+  void writeDiagLogRow(double t_end, double w_roll, double w_pitch) {
+    if (cfg.diag_log_file.empty()) return;
+    if (!diag_log_.is_open()) {
+      if (diag_log_open_failed_) return;
+      if (!openDiagLog()) return;
+    }
+    diag_log_ << t_end << "," << (isReady() ? 1 : 0) << "," << cur_gate_
+              << "," << u_b_cur_[0] << "," << u_b_cur_[1] << "," << u_b_cur_[2]
+              << "," << u_b_mid_[0] << "," << u_b_mid_[1] << "," << u_b_mid_[2]
+              << "," << last_a_dyn_[0] << "," << last_a_dyn_[1] << "," << last_a_dyn_[2]
+              << "," << last_v_b_mid_[0] << "," << last_v_b_mid_[1] << "," << last_v_b_mid_[2]
+              << "," << last_g_meas_mid_[0] << "," << last_g_meas_mid_[1] << "," << last_g_meas_mid_[2]
+              << "," << w_roll << "," << w_pitch << "\n";
+    diag_log_.flush();
   }
 
   static Eigen::Matrix3d expSO3(const Eigen::Vector3d &w) {
@@ -169,6 +348,9 @@ public:
   void prepareScanFromSamples(const std::vector<ImuSample> &samples,
                               double t_beg,
                               double t_end) {
+    last_a_dyn_.setZero();
+    last_v_b_mid_.setZero();
+    last_g_meas_mid_.setZero();
     if (!initialized_ || samples.empty()) {
       ready_ = false;
       return;
@@ -208,7 +390,8 @@ public:
     has_pending_ = true;
 
     const int W = effectiveVelWindow();
-    if (static_cast<int>(buf_.size()) < W) {
+    const int d = effectiveExtraDelayScans();
+    if (static_cast<int>(buf_.size()) < W + d) {
       u_b_cur_ = (pending_.dR_gyro.transpose() * u_b_cur_).normalized();
       cur_gate_ = 0.0;
       ready_ = false;
@@ -216,7 +399,9 @@ public:
     }
 
     int N = static_cast<int>(buf_.size());
-    for (int i = N - W; i < N; ++i) {
+    const int win_beg = N - W - d;
+    const int win_end = N - d;
+    for (int i = win_beg; i < win_end; ++i) {
       if (!buf_[i].has_vel) {
         u_b_cur_ = (pending_.dR_gyro.transpose() * u_b_cur_).normalized();
         cur_gate_ = 0.0;
@@ -225,11 +410,11 @@ public:
       }
     }
 
-    // Centered W-scan window [N-W .. N-1], midpoint mid = N-(W+1)/2
-    const int mid = N - (W + 1) / 2;
+    // Centered W-scan window [N-W-d .. N-1-d], midpoint mid = N-(W+1)/2-d
+    const int mid = N - (W + 1) / 2 - d;
     double t_mean = 0.0;
     Eigen::Vector3d v_mean = Eigen::Vector3d::Zero();
-    for (int i = N - W; i < N; ++i) {
+    for (int i = win_beg; i < win_end; ++i) {
       t_mean += buf_[i].t_end;
       v_mean += buf_[i].v_b;
     }
@@ -238,7 +423,7 @@ public:
 
     double denom = 0.0;
     Eigen::Vector3d numer = Eigen::Vector3d::Zero();
-    for (int i = N - W; i < N; ++i) {
+    for (int i = win_beg; i < win_end; ++i) {
       double tau = buf_[i].t_end - t_mean;
       denom += tau * tau;
       numer += tau * (buf_[i].v_b - v_mean);
@@ -287,7 +472,7 @@ public:
       u_b_mid_ = u_pred_mid;
     }
 
-    // Step D: Forward gyro-propagate (W+1)/2 scans from t_{mid} to current scan end t_k
+    // Step D: Forward gyro-propagate (W+1)/2 + d scans from t_{mid} to current scan end t_k
     Eigen::Matrix3d dR_fwd = buf_[mid + 1].dR_gyro;
     for (int i = mid + 2; i < N; ++i) {
       dR_fwd = dR_fwd * buf_[i].dR_gyro;
@@ -295,6 +480,9 @@ public:
     dR_fwd = dR_fwd * pending_.dR_gyro;
     u_b_cur_ = (dR_fwd.transpose() * u_b_mid_).normalized();
     cur_gate_ = gate;
+    last_a_dyn_ = a_dyn;
+    last_v_b_mid_ = buf_[mid].v_b;
+    last_g_meas_mid_ = g_meas_mid;
     ready_ = true;
   }
 
@@ -308,14 +496,25 @@ public:
     if (!buf_.empty() && buf_.back().has_post) {
       double dt = t_end - buf_.back().t_end;
       if (dt > 1e-3 && dt < 1.0) {
-        Eigen::Vector3d dp_w = p_post - buf_.back().p_post;
-        pending_.v_b = R_post.transpose() * (dp_w / dt);
-        pending_.has_vel = true;
+        if (isExogVelSource()) {
+          Eigen::Vector3d v_exog = Eigen::Vector3d::Zero();
+          if (interpolateExogVelocity(t_end, v_exog)) {
+            pending_.v_b = v_exog;
+            pending_.has_vel = true;
+          } else {
+            pending_.v_b.setZero();
+            pending_.has_vel = false;
+          }
+        } else {
+          Eigen::Vector3d dp_w = p_post - buf_.back().p_post;
+          pending_.v_b = R_post.transpose() * (dp_w / dt);
+          pending_.has_vel = true;
+        }
       }
     }
 
     buf_.push_back(pending_);
-    const size_t max_buf = static_cast<size_t>(effectiveVelWindow() + 1);
+    const size_t max_buf = static_cast<size_t>(effectiveVelWindow() + 1 + effectiveExtraDelayScans());
     while (buf_.size() > max_buf) {
       buf_.pop_front();
     }
@@ -414,6 +613,9 @@ private:
   Eigen::Vector3d u_w_ref_ = Eigen::Vector3d(0.0, 0.0, 1.0);
   Eigen::Vector3d u_b_mid_ = Eigen::Vector3d(0.0, 0.0, 1.0);
   Eigen::Vector3d u_b_cur_ = Eigen::Vector3d(0.0, 0.0, 1.0);
+  Eigen::Vector3d last_a_dyn_ = Eigen::Vector3d::Zero();
+  Eigen::Vector3d last_v_b_mid_ = Eigen::Vector3d::Zero();
+  Eigen::Vector3d last_g_meas_mid_ = Eigen::Vector3d::Zero();
   Eigen::Matrix3d R_const_comp_ = Eigen::Matrix3d::Identity();
   Eigen::Matrix3d R_gyro_cum_ = Eigen::Matrix3d::Identity();
 
@@ -428,6 +630,9 @@ private:
   std::deque<TurnAnchor> turn_buf_;
   std::deque<Eigen::Vector3d> g_smooth_buf_;
   ScanRecord pending_;
+  std::vector<ExogVelSample> exog_vel_;
+  std::ofstream diag_log_;
+  bool diag_log_open_failed_ = false;
 };
 
 #endif  // VAG_GRAVITY_ANCHOR_HPP

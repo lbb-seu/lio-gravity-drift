@@ -1,0 +1,5 @@
+roll: drot vs diff(dy): K=0.336 r=0.629 | drot vs dy: K=0.167 r=0.352 | std dy 0.169 deg  std drot 0.080
+pitch: drot vs diff(dy): K=0.294 r=0.705 | drot vs dy: K=0.147 r=0.390 | std dy 0.202 deg  std drot 0.076
+gate mean closed 0.9220695621523624 open 0.9581871437679554
+roll: dy vs C*drot gain 0.373 r 0.282 | lag+1 gain 0.467 r 0.352 | lag-1 r -0.313
+pitch: dy vs C*drot gain 0.299 r 0.236 | lag+1 gain 0.484 r 0.382 | lag-1 r -0.366

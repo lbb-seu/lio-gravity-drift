@@ -1,0 +1,332 @@
+{
+ "Beltway1/O_W5_a": {
+  "mid_lag_scans": 4,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 1.81,
+    "pk": 2.07,
+    "band_psd": 10.659190877114378
+   },
+   "a_gt_pos": {
+    "prom": 2.07,
+    "pk": 1.95,
+    "band_psd": 11.475968616886378
+   },
+   "a_dyn_vag": {
+    "prom": 1.38,
+    "pk": 2.07,
+    "band_psd": 1.4820712029384426
+   },
+   "meas_err": {
+    "prom": 2.22,
+    "pk": 2.34,
+    "band_psd": 6.279811123661742
+   },
+   "coh_aimu_agt": 0.23,
+   "coh_aimu_adyn": 0.58,
+   "coh_err_drot": 0.93,
+   "gain_adyn_over_aimu": 0.373
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.35,
+    "pk": 2.23,
+    "band_psd": 9.598136777417466
+   },
+   "a_gt_pos": {
+    "prom": 4.45,
+    "pk": 2.3,
+    "band_psd": 49.162593053076876
+   },
+   "a_dyn_vag": {
+    "prom": 1.75,
+    "pk": 1.95,
+    "band_psd": 1.7429716654372343
+   },
+   "meas_err": {
+    "prom": 2.5,
+    "pk": 2.23,
+    "band_psd": 6.349584255945799
+   },
+   "coh_aimu_agt": 0.17,
+   "coh_aimu_adyn": 0.38,
+   "coh_err_drot": 0.96,
+   "gain_adyn_over_aimu": 0.426
+  }
+ },
+ "Beltway1/O_W7": {
+  "mid_lag_scans": 5,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 1.82,
+    "pk": 2.07,
+    "band_psd": 10.60660784779512
+   },
+   "a_gt_pos": {
+    "prom": 2.06,
+    "pk": 1.95,
+    "band_psd": 11.449787743990004
+   },
+   "a_dyn_vag": {
+    "prom": 0.57,
+    "pk": 2.34,
+    "band_psd": 0.12153071562741001
+   },
+   "meas_err": {
+    "prom": 2.56,
+    "pk": 2.34,
+    "band_psd": 11.324441924750941
+   },
+   "coh_aimu_agt": 0.23,
+   "coh_aimu_adyn": 0.24,
+   "coh_err_drot": 0.92,
+   "gain_adyn_over_aimu": 0.107
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.35,
+    "pk": 2.23,
+    "band_psd": 9.574542548119958
+   },
+   "a_gt_pos": {
+    "prom": 4.47,
+    "pk": 2.3,
+    "band_psd": 48.98552931816259
+   },
+   "a_dyn_vag": {
+    "prom": 0.21,
+    "pk": 2.34,
+    "band_psd": 0.040853925478787266
+   },
+   "meas_err": {
+    "prom": 3.19,
+    "pk": 2.23,
+    "band_psd": 10.01324810176135
+   },
+   "coh_aimu_agt": 0.17,
+   "coh_aimu_adyn": 0.38,
+   "coh_err_drot": 0.92,
+   "gain_adyn_over_aimu": 0.065
+  }
+ },
+ "Beltway1/O_W9": {
+  "mid_lag_scans": 6,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 1.82,
+    "pk": 2.07,
+    "band_psd": 10.552077866730368
+   },
+   "a_gt_pos": {
+    "prom": 2.06,
+    "pk": 1.95,
+    "band_psd": 11.426553227096209
+   },
+   "a_dyn_vag": {
+    "prom": 2.41,
+    "pk": 1.95,
+    "band_psd": 0.21810802207871116
+   },
+   "meas_err": {
+    "prom": 2.46,
+    "pk": 2.07,
+    "band_psd": 12.675541019296567
+   },
+   "coh_aimu_agt": 0.23,
+   "coh_aimu_adyn": 0.44,
+   "coh_err_drot": 0.92,
+   "gain_adyn_over_aimu": 0.144
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.36,
+    "pk": 2.23,
+    "band_psd": 9.552052959124406
+   },
+   "a_gt_pos": {
+    "prom": 4.5,
+    "pk": 2.3,
+    "band_psd": 48.817532866386735
+   },
+   "a_dyn_vag": {
+    "prom": 37.46,
+    "pk": 2.15,
+    "band_psd": 0.1636155992329006
+   },
+   "meas_err": {
+    "prom": 2.84,
+    "pk": 2.23,
+    "band_psd": 11.26515408791127
+   },
+   "coh_aimu_agt": 0.17,
+   "coh_aimu_adyn": 0.38,
+   "coh_err_drot": 0.88,
+   "gain_adyn_over_aimu": 0.131
+  }
+ },
+ "Beltway1/W5_reg": {
+  "mid_lag_scans": 4,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 1.81,
+    "pk": 2.07,
+    "band_psd": 10.659190877114376
+   },
+   "a_gt_pos": {
+    "prom": 2.07,
+    "pk": 1.95,
+    "band_psd": 11.475968616886378
+   },
+   "a_dyn_vag": {
+    "prom": 18.22,
+    "pk": 2.07,
+    "band_psd": 16.769236819058165
+   },
+   "meas_err": {
+    "prom": 8.93,
+    "pk": 2.07,
+    "band_psd": 31.89120208229987
+   },
+   "coh_aimu_agt": 0.23,
+   "coh_aimu_adyn": 0.2,
+   "coh_err_drot": 0.93,
+   "gain_adyn_over_aimu": 1.254
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.35,
+    "pk": 2.23,
+    "band_psd": 9.598136777417464
+   },
+   "a_gt_pos": {
+    "prom": 4.45,
+    "pk": 2.3,
+    "band_psd": 49.162593053076876
+   },
+   "a_dyn_vag": {
+    "prom": 11.82,
+    "pk": 2.11,
+    "band_psd": 19.461069432247662
+   },
+   "meas_err": {
+    "prom": 6.75,
+    "pk": 2.11,
+    "band_psd": 30.039104254477298
+   },
+   "coh_aimu_agt": 0.17,
+   "coh_aimu_adyn": 0.08,
+   "coh_err_drot": 0.95,
+   "gain_adyn_over_aimu": 1.424
+  }
+ },
+ "ParkingGarage1/PG_O_W5": {
+  "mid_lag_scans": 4,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 3.79,
+    "pk": 1.99,
+    "band_psd": 13.537564126280255
+   },
+   "a_gt_pos": {
+    "prom": 1.93,
+    "pk": 1.95,
+    "band_psd": 14.81643461299226
+   },
+   "a_dyn_vag": {
+    "prom": 3.82,
+    "pk": 1.95,
+    "band_psd": 1.4912098826024534
+   },
+   "meas_err": {
+    "prom": 3.25,
+    "pk": 1.99,
+    "band_psd": 7.616628195581824
+   },
+   "coh_aimu_agt": 0.32,
+   "coh_aimu_adyn": 0.66,
+   "coh_err_drot": 0.93,
+   "gain_adyn_over_aimu": 0.332
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.21,
+    "pk": 2.23,
+    "band_psd": 4.56244367068507
+   },
+   "a_gt_pos": {
+    "prom": 1.68,
+    "pk": 2.03,
+    "band_psd": 7.936430690682696
+   },
+   "a_dyn_vag": {
+    "prom": 1.36,
+    "pk": 1.99,
+    "band_psd": 0.8641106675177653
+   },
+   "meas_err": {
+    "prom": 1.77,
+    "pk": 2.19,
+    "band_psd": 2.8767640522640616
+   },
+   "coh_aimu_agt": 0.2,
+   "coh_aimu_adyn": 0.45,
+   "coh_err_drot": 0.91,
+   "gain_adyn_over_aimu": 0.435
+  }
+ },
+ "ParkingGarage1/PG_O_W9": {
+  "mid_lag_scans": 6,
+  "roll(y)": {
+   "a_imu": {
+    "prom": 3.81,
+    "pk": 1.99,
+    "band_psd": 13.56294599241009
+   },
+   "a_gt_pos": {
+    "prom": 1.91,
+    "pk": 1.95,
+    "band_psd": 15.019686639688631
+   },
+   "a_dyn_vag": {
+    "prom": 9.01,
+    "pk": 1.99,
+    "band_psd": 0.1606344525942361
+   },
+   "meas_err": {
+    "prom": 4.26,
+    "pk": 1.99,
+    "band_psd": 16.115529587391777
+   },
+   "coh_aimu_agt": 0.31,
+   "coh_aimu_adyn": 0.67,
+   "coh_err_drot": 0.94,
+   "gain_adyn_over_aimu": 0.109
+  },
+  "pitch(x)": {
+   "a_imu": {
+    "prom": 2.19,
+    "pk": 2.23,
+    "band_psd": 4.569310943185595
+   },
+   "a_gt_pos": {
+    "prom": 1.67,
+    "pk": 2.03,
+    "band_psd": 8.08007114330852
+   },
+   "a_dyn_vag": {
+    "prom": 22.92,
+    "pk": 2.23,
+    "band_psd": 0.08464067239210117
+   },
+   "meas_err": {
+    "prom": 2.58,
+    "pk": 2.23,
+    "band_psd": 5.485427802518696
+   },
+   "coh_aimu_agt": 0.2,
+   "coh_aimu_adyn": 0.47,
+   "coh_err_drot": 0.87,
+   "gain_adyn_over_aimu": 0.136
+  }
+ }
+}

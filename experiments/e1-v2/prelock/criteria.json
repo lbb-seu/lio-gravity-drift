@@ -1,0 +1,35 @@
+{
+ "author": "Claude", "locked_before_viewing_any_new_run": true,
+ "metric_definitions": {
+  "drot": "states.csv cols 107/108 (roll/pitch attitude update, rad), first 20 scans dropped",
+  "psd": "Welch, Hann, nperseg=256, 50% overlap, fs=10 Hz, no smoothing",
+  "band_power(X, b)": "sum of PSD_X over band b",
+  "CO(W, b)": "band_power(closed W) / band_power(open-loop v_C0 same W), same sequence",
+  "global_peak": "argmax of PSD in [0.8, 4.8] Hz",
+  "prom(X, b)": "max PSD_X in b / median PSD_X in [b_lo-0.5, b_lo-0.2] U [b_hi+0.2, b_hi+0.5]",
+  "closed_bands_Hz": {"W3": [3.0, 3.6], "W5": [1.95, 2.35], "W7": [1.45, 1.80], "W9": [1.10, 1.45]},
+  "closed_runs": "Beltway1: e1-window W3/W5/W7/W9 (+ new W3_r2/r3, W7_r2/r3); PG1: step1 L050 (W5) + new PG_W3/7/9"
+ },
+ "hypotheses": {
+  "H_CL (T2B, closed-loop delay resonance dominates)": [
+   "C1: CO(W, band_W) >= 4 for W in {5,7,9}, both axes, on Beltway1",
+   "C2: open-loop O_W5, O_W7, O_W9: prom(open drot, band_W) < 1.8 on both axes",
+   "C3: pure delay D1, D2, D3 (W=5): global peak strictly decreasing with d, each step >= 0.15 Hz, both axes",
+   "C4: NV_W5 (no velocity compensation): prom(drot, [1.95,2.35]) < 1.8 both axes",
+   "C5: G_W5 (GT velocity, diagnostic) and O_W5: band power in [1.95,2.35] within factor 2 of each other",
+   "C6: ParkingGarage1: CO(W, band_W) >= 4 for W in {5,7,9} (PG1 W5 open = PG_O_W5)"
+  ],
+  "H_OL (open-loop compensation-error shaping by the W window dominates)": [
+   "O1: CO(W, band_W) <= 2 for W in {5,7,9}, both axes (Beltway1)",
+   "O2: open-loop O_W5/O_W7/O_W9 keep a peak in band_W with prom >= 2.5",
+   "O3: D1, D2, D3 global peaks all within 2.13 +- 0.15 Hz (a pure delay does not change open-loop magnitude)"
+  ],
+  "verdict_rule": "H_CL supported if C1, C2, C3 all hold (C4-C6 reported as supporting/contradicting). H_OL supported if O1 and O3 hold. Anything else: MIXED, report per item. No re-definition of bands/metrics after viewing data; any extra analysis goes to a post-hoc section."
+ },
+ "exploratory_quantitative_model": {
+  "status": "EXPLORATORY - retro-check on existing W5 fails on magnitude (predicts weak |S|^2 at 2.1 Hz) and the VAG-side chain check gives gain ~0.3-0.5 with r ~0.3 (see model_checks_stdout.txt); filter-side gain K_g check passes (0.29-0.34 vs 0.32). Numbers below are recorded to be scored, not used for the verdict.",
+  "file": "predictions.json (scripts/analysis/e1v2_model.py)",
+  "headline": {"D1_peak_Hz": 1.91, "D2_peak_Hz": 1.55, "D3_peak_Hz": 1.30, "A005": "no resonance (|S|^2 ~1.4)", "A100": "unstable", "A035": "near-unstable", "W3_lambda_crit": "roll 0.36 [0.29,0.51], pitch 0.30 [0.22,0.42] -> W3_L025 stable, W3_L035 marginal", "PG_W7_peak_Hz": 1.67, "PG_W9_peak_Hz": 1.32, "PG_W3": "pitch likely unstable"}
+ },
+ "stability_criteria": {"unstable": "tilt_drift_max > 3 deg or max|drot| > 1 deg"}
+}

@@ -32,6 +32,8 @@
 | `scripts/analysis/gt_pitch_offset.py` | 零里程计核查真值与 Ouster 系的刚性俯仰偏差：单帧地面法向 vs 真值速度、IMU 静止比力、陀螺旋转轴手眼标定 | Python 3, NumPy（宿主机 `ws_rko/venv`） |
 | `scripts/analysis/{rot_update_spectrum,vag_gmeas_replay,tilt_xy_attribution,map_gravity_tracking}.py` | VAG 闭环诊断与地图规范漂移证据：每帧姿态更新频谱（2.1 Hz 振铃）、重力观测回放（后验速度 vs GT 速度）、倾角偏离与去航向反事实 XY 归因、FAST-LIO2 在线地图系重力跟踪与 NEES（见 `experiments/vag-xy-degradation/`） | Python 3, NumPy（`lio-lab` 容器） |
 | `scripts/analysis/{e1_window_analysis,psd_ratio_check,roll_mode_check}.py` | E1：VAG 滑窗长度 `W` 扫描的相对功率谱比（相对 C0）、全局峰判定、事后主瓣/旁瓣与谱谷、轨迹指标汇总与出图（`experiments/e1-window/`）；独立 Welch 复核与横滚 `2.2–2.3 Hz` 固定峰 6 模块归因诊断（双 IMU 全采样率谱、杠杆臂、混叠核算、精确 VAG 离线回放与车速 STFT，见 `experiments/e1-roll-mode/`） | Python 3, NumPy, Matplotlib（`lio-lab` 容器） |
+| `scripts/analysis/{make_exog_velocity,e1v2_model,e1v2_verdict,e1v2_bootstrap,e1v2_src22}.py` | E1-v2：生成开环外部速度 CSV、探索性闭环模型与事前锁定预测、按锁定判据的判定、`CO` 自助置信区间、约 2.2 Hz 开环成分的溯源（见 `experiments/e1-v2/`） | Python 3, NumPy（`lio-lab` 容器） |
+| `scripts/e1v2/run_e1v2_batch.py`、`scripts/common/run_lio_matrix.py` | LIO 批量运行：前者为 E1-v2 专用（盲测、健康检查、资源采样）；后者为通用矩阵运行器（JSON 矩阵 → 配置与 diff → `slot.sh` 调度 → 评测与健康汇总，**尚未实跑验证**） | Python 3 |
 | `scripts/boreas/` | Boreas-RT 选择性下载（aria2 / curl 并发）与 S3 体积统计；Odyssey 布局视图生成（`make_view.py`）、Stage 0 检查（`check_view.py`）、四算法冒烟（`run_smoke.sh`） | Bash, aria2/curl, Python 3, NumPy |
 | `scripts/common/scan_io.py` | 统一读点云：Odyssey 原样，Boreas-RT 视图转为 Odyssey 列布局；播放器、KISS-ICP、RKO-LIO、T1 工具共用 | Python 3, NumPy |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |

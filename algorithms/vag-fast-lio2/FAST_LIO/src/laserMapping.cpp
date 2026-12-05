@@ -46,6 +46,8 @@
 #include "IMU_Processing.hpp"
 #include "vag_gravity_anchor.hpp"
 VagGravityAnchor vag_anchor;
+double vag_last_w_roll = 0.0;
+double vag_last_w_pitch = 0.0;
 #include <nav_msgs/Odometry.h>
 #include <nav_msgs/Path.h>
 #include <visualization_msgs/Marker.h>
@@ -781,6 +783,8 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
         double gate = vag_anchor.currentGate();
         double w_pitch = std::sqrt(std::max(1e-10, vag_anchor.cfg.grav_weight_ratio * vag_info_pitch_sum * gate));
         double w_roll  = std::sqrt(std::max(1e-10, vag_anchor.cfg.grav_weight_ratio * vag_info_roll_sum * gate));
+        vag_last_w_roll = w_roll;
+        vag_last_w_pitch = w_pitch;
         double w_z     = 0.5 * (w_pitch + w_roll);
         V3D u_pred = s.rot.conjugate() * vag_anchor.uWRef();
         V3D res_g = u_pred - vag_anchor.uBMeas();
@@ -849,14 +853,46 @@ int main(int argc, char** argv)
         ROS_WARN("[VAG] Invalid vag/vel_window=%d, using %d", raw_vel_window, eff_vel_window);
         vag_anchor.cfg.vel_window = eff_vel_window;
     }
+    std::string raw_vel_source = "posterior";
+    nh.param<std::string>("vag/vel_source", raw_vel_source, "posterior");
+    if (raw_vel_source != "posterior" && raw_vel_source != "exog_csv") {
+        ROS_WARN("[VAG] Invalid vag/vel_source='%s', falling back to posterior", raw_vel_source.c_str());
+        raw_vel_source = "posterior";
+    }
+    vag_anchor.cfg.vel_source = raw_vel_source;
+    nh.param<std::string>("vag/vel_exog_file", vag_anchor.cfg.vel_exog_file, "");
+    int raw_extra_delay = 0;
+    nh.param<int>("vag/extra_delay_scans", raw_extra_delay, 0);
+    vag_anchor.cfg.extra_delay_scans = raw_extra_delay;
+    const int eff_extra_delay = vag_anchor.effectiveExtraDelayScans();
+    if (raw_extra_delay != eff_extra_delay) {
+        ROS_WARN("[VAG] Invalid vag/extra_delay_scans=%d, clamping to %d", raw_extra_delay, eff_extra_delay);
+        vag_anchor.cfg.extra_delay_scans = eff_extra_delay;
+    }
+    nh.param<std::string>("vag/diag_log_file", vag_anchor.cfg.diag_log_file, "");
     vag_anchor.reset();
+    if (vag_anchor.cfg.enable && vag_anchor.isExogVelSource()) {
+        if (!vag_anchor.loadExogVelocityCsv(vag_anchor.cfg.vel_exog_file)) {
+            ROS_WARN("[VAG] Failed to load vag/vel_exog_file='%s' (loaded=%zu); exog velocities unavailable",
+                     vag_anchor.cfg.vel_exog_file.c_str(), vag_anchor.exogVelocitySize());
+        }
+    }
+    if (vag_anchor.cfg.enable && !vag_anchor.cfg.diag_log_file.empty()) {
+        if (!vag_anchor.openDiagLog()) {
+            ROS_WARN("[VAG] Failed to open vag/diag_log_file='%s'", vag_anchor.cfg.diag_log_file.c_str());
+        }
+    }
     if (vag_anchor.cfg.enable) {
-        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f vel_win=%d",
+        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f vel_win=%d vel_src=%s delay=%d exog_n=%zu diag_log=%d",
                  vag_anchor.cfg.lock_gravity, vag_anchor.cfg.grav_factor_enable, vag_anchor.cfg.vel_comp_enable,
                  vag_anchor.cfg.lock_ba, vag_anchor.cfg.ba_max_norm, vag_anchor.cfg.gyro_comp_alpha,
                  vag_anchor.cfg.norm_gate_sigma, vag_anchor.cfg.grav_weight_ratio,
                  vag_anchor.cfg.const_pitch_deg, vag_anchor.cfg.const_roll_deg,
-                 vag_anchor.effectiveVelWindow());
+                 vag_anchor.effectiveVelWindow(),
+                 vag_anchor.cfg.vel_source.c_str(),
+                 vag_anchor.effectiveExtraDelayScans(),
+                 vag_anchor.exogVelocitySize(),
+                 vag_anchor.cfg.diag_log_file.empty() ? 0 : 1);
     }
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);
@@ -1062,6 +1098,8 @@ int main(int argc, char** argv)
             const auto covariance_pre = kf.get_x();
             const auto covariance_Ppre = kf.get_P();
             covariance_callbacks=0;
+            vag_last_w_roll = 0.0;
+            vag_last_w_pitch = 0.0;
             kf.update_iterated_dyn_share_modified(LASER_POINT_COV, solve_H_time);
             if (vag_anchor.cfg.enable && vag_anchor.isInitialized()) {
                 auto x_post = kf.get_x();
@@ -1095,6 +1133,7 @@ int main(int argc, char** argv)
                 }
                 if (changed_x) kf.change_x(x_post);
                 if (changed_P) kf.change_P(P_post);
+                vag_anchor.writeDiagLogRow(Measures.lidar_end_time, vag_last_w_roll, vag_last_w_pitch);
                 vag_anchor.pushPosterior(x_post.rot.toRotationMatrix(), V3D(x_post.pos[0], x_post.pos[1], x_post.pos[2]), Measures.lidar_end_time);
                 if (vag_anchor.cfg.auto_bias_enable && vag_anchor.autoPairs() > 0) {
                     const auto &ba_id = vag_anchor.autoBias();
@@ -1194,6 +1233,7 @@ int main(int argc, char** argv)
 
     fout_out.close();
     fout_pre.close();
+    vag_anchor.closeDiagLog();
 
     if (runtime_pos_log)
     {

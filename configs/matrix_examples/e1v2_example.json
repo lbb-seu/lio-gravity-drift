@@ -1,0 +1,39 @@
+{
+  "base_config": "/project/configs/e1v2/O_W3.yaml",
+  "ws_setup": "/project/ws_e1/devel/setup.bash",
+  "expect_pkg_path": "/project/ws_e1/src/FAST_LIO",
+  "out_root": "/project/outputs/matrix_dryrun",
+  "rate": 1.5,
+  "port_base": 11411,
+  "runs": [
+    {
+      "name": "O_W7",
+      "seq": "Beltway1",
+      "overrides": {
+        "vag/vel_window": 7
+      }
+    },
+    {
+      "name": "O_W9",
+      "seq": "Beltway1",
+      "overrides": {
+        "vag/vel_window": 9
+      }
+    },
+    {
+      "name": "D2",
+      "seq": "Beltway1",
+      "base_config": "/project/configs/e1v2/D1.yaml",
+      "overrides": {
+        "vag/extra_delay_scans": 2
+      }
+    },
+    {
+      "name": "PG_O_W7",
+      "seq": "ParkingGarage1",
+      "overrides": {
+        "vag/vel_window": 7
+      }
+    }
+  ]
+}

@@ -16,8 +16,11 @@
 | `vag/lock_gravity` | 初始化后把 `g` 锁定为静态初始化值 `g_init`（协方差置零） | `true`；动态起步会锁错 `g`，待改为延迟锁定 |
 | `vag/grav_factor_enable` | 是否在 IESKF 量测中追加 3 行重力方向因子 | `true` |
 | `vag/grav_weight_ratio`（λ） | 重力因子信息量与 LiDAR 俯仰/横滚信息量之比 | `0.50`（Step 1 扫描 `{0, 0.02, 0.05, 0.15, 0.50}`，`λ=0` 时仍追加权重 `1e-5` 的极弱行） |
-| `vag/vel_comp_enable` | 用 LiDAR 后验位姿差分速度补偿运动加速度（开环） | `true` |
+| `vag/vel_comp_enable` | 用滤波器后验位姿差分速度补偿运动加速度（构成延迟闭环，见 E1） | `true` |
 | `vag/vel_window` | 中心最小二乘速度斜率滑窗帧数 `W`（非法值钳位至 `[3, 9]` 合法奇数并 `ROS_WARN`；当前仅 `vag-fast-lio2` 实现，`vag-dlio` 未同步） | `5`（合法奇数 `{3, 5, 7, 9}`；E1 扫描全部 4 档） |
+| `vag/vel_source`、`vag/vel_exog_file` | **诊断用**：速度来源 `posterior`（默认）或 `exog_csv`（从 CSV 按时间插值体速度，用于切断回路；超出时间范围的帧不做速度补偿）。真值速度 CSV 只作诊断，不属于方法 | `posterior`、空 |
+| `vag/extra_delay_scans` | **诊断用**：斜率窗口整体后移的帧数 `d`（窗口 `[N−W−d, N−1−d]`），用于纯延迟实验 | `0`（取值 `0–3`） |
+| `vag/diag_log_file` | **诊断用**：逐帧写出 `ready/gate/u_b/a_dyn/v_b_mid/g_meas_mid/w_roll/w_pitch` 的 CSV 路径，空则不写 | 空 |
 | `vag/gyro_comp_alpha`、`vag/norm_gate_sigma` | 补偿平滑系数；按 `| ‖g_comp‖ − G |` 的高斯门控 | `0.15`、`0.6 m/s²` |
 | `vag/ba_max_norm` | 滤波器 `b_a` 范数硬限幅（`m/s²`）。**注意：重力因子不读取 `b_a`**，该限幅只影响滤波器传播 | `0.05`；Step 1 证实对 Z 漂移贡献约 1% |
 | `vag/lock_ba` | 锁定 `b_a = 0` | `false` |
