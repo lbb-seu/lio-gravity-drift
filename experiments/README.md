@@ -22,7 +22,8 @@
 
 - `mlite/`：M-lite（开机调平 + 观测器 + 入图修正）开发集预注册评测（`prelock/PRELOCK_MLITE.md`、`REPORT.md`）。结论：**FAIL**，`L0 ∈ {100, 300}` 均未通过 M1/M2（且收益主要来自开机调平），不进入测试集。
 
-- `vag-stable/`：VAG 稳定化迭代与预注册确认（VS-1 至 VS-4、VS-B/L/M、VS-2D/2E；`prelock/PRELOCK_VS*.md`、`REPORT.md`）。通过匹配核（`vag/matched_kernel: true`）、动态起步延迟初始化（`vag/init_from_meas: true, init_meas_T: 5.0`）、`α=0.05` 与 `W=7`（`vag/vel_window: 7`），在开发集同构建同批验证全部门限 **PASS**，定型为 `VAG-final`（测试集待运行）。
+- `vag-stable/`：VAG 稳定化迭代与预注册确认（VS-1 至 VS-4、VS-B/L/M、VS-2D/2E；`prelock/PRELOCK_VS*.md`、`REPORT.md`）。通过匹配核（`vag/matched_kernel: true`）、动态起步延迟初始化（`vag/init_from_meas: true, init_meas_T: 5.0`）、`α=0.05` 与 `W=7`（`vag/vel_window: 7`），在开发集同构建同批验证全部门限 **PASS**，定型为 `VAG-final`。
+- `vag-final-test/`：VAG-final 冻结后的测试集一次性评测（HighwayTunnel2、Boreas-RT tunnel）与只读诊断。结论：**稳定且有效**（不失控；Z 降至 C0 的 0.7% / 26%）；Boreas 隧道的 XY（1.28×）与 RPE（1.69×）退化，根因是几何退化段的后验速度闭环。
 
 ## 已知勘误（2026-12-05）
 

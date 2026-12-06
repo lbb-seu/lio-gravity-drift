@@ -1,0 +1,36 @@
+{
+  "host": "9950x",
+  "frozen_utc": "2026-12-06T12:12:53Z",
+  "git_commit": "9149a5e8d126c00abd7bc675d2db29e8f1e8c578",
+  "prelock_md": "experiments/vag-stable/prelock/PREREG_TEST_VAGFINAL.md",
+  "prelock_sha256": "18fae6808d193b53872a42c3508f93fb1a17e8362d127490d2106a901950a6a9",
+  "prelock_match": true,
+  "source_diff_vs_wt_vs2": {
+    "vag_gravity_anchor.hpp": "identical",
+    "laserMapping.cpp": "identical"
+  },
+  "workspace": "/project/ws_final",
+  "fast_lio_symlink": "/project/algorithms/vag-fast-lio2/FAST_LIO",
+  "build_type": "Release",
+  "binary_path": "/project/ws_final/devel/lib/fast_lio/fastlio_mapping",
+  "binary_sha256": "b3f8126909710267cb6acae5810755597687914163371794be8ebc6f07358b35",
+  "configs": {
+    "configs/final/c0.yaml": {
+      "sha256": "553affa6c396159fc3a90102b6cc5c9526ba6f3af30dbc0db669d25f6524670e",
+      "diff_vs_vs4": "identical to configs/vs4/C0_rep1.yaml"
+    },
+    "configs/final/c0_boreas.yaml": {
+      "sha256": "739d1c2725fcdffb4da7dfed33706da855549811dcee817a11bec2e19bd52afa",
+      "diff_vs_vs4": "only extrinsic_T [0,0,0] -> [0,0,0.28] vs configs/vs4/C0_rep1.yaml"
+    },
+    "configs/final/vag_final.yaml": {
+      "sha256": "0972324f637044128b8f9245d5dcd2d4f61a7d0ae2593acaa89fa6da28b9f7d7",
+      "diff_vs_vs4": "only removed diag_log_file vs configs/vs4/V7_rep1.yaml"
+    },
+    "configs/final/vag_final_boreas.yaml": {
+      "sha256": "e77cc49e8e2e2d36f0dcc7b0785d81100058b3fdeb4ef1328de9d9c51e4dac5a",
+      "diff_vs_vs4": "only removed diag_log_file and extrinsic_T [0,0,0] -> [0,0,0.28] vs configs/vs4/V7_rep1.yaml"
+    }
+  },
+  "ht2_eval_cal": "outputs/final/ht2_eval_cal.json"
+}
