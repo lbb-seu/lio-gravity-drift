@@ -1,0 +1,42 @@
+{
+  "description": "E5-0 prime same-batch rerun OFF_R and Z0_R (ws_e5, dev-set only)",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 12700,
+  "max_parallel": 4,
+  "configs": {
+    "OFF_R": {
+      "description": "E5-0 prime same-batch smoke check: gauge/enable=false",
+      "gauge_mode": "none",
+      "overrides": {
+        "gauge": {
+          "enable": false,
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "Z0_R": {
+      "description": "E5-0 prime same-batch equivalence control: zero oracle (delta == 0)",
+      "gauge_mode": "zero",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    }
+  }
+}

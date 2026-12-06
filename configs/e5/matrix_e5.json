@@ -1,0 +1,181 @@
+{
+  "description": "E5 insertion hook experiment matrix (PRELOCK_E5.md, dev-set only)",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 11900,
+  "max_parallel": 4,
+  "configs": {
+    "Z0": {
+      "description": "E5-0 equivalence control: gauge hook enabled with zero oracle (delta == 0)",
+      "gauge_mode": "zero",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "SMOKE_OFF": {
+      "description": "E5-0 smoke check: gauge/enable=false (identical to C0 code path)",
+      "gauge_mode": "none",
+      "overrides": {
+        "gauge": {
+          "enable": false,
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    },
+    "A_MAP": {
+      "description": "E5-2/3/4/5/6 diagnostic: oracle_gt + MAP closed-form K + trust region ON",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "A_FULL": {
+      "description": "E5-1 diagnostic upper bound: oracle_gt + K=I + trust region OFF",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "full",
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "A_MAP_STEP": {
+      "description": "E5-7 step response: A_MAP + 2 deg initial pitch offset on R_0 (grav untouched)",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 2.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 3
+    },
+    "A_MAP_STEP_NOTR": {
+      "description": "E5-7 step response without trust region (tests Sigma_geo directly)",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 2.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 3
+    },
+    "C0_STEP": {
+      "description": "E5-7 baseline control: hook OFF + 2 deg initial pitch offset on R_0",
+      "gauge_mode": "none",
+      "overrides": {
+        "gauge": {
+          "enable": false,
+          "init_pitch_offset_deg": 2.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 3
+    },
+    "A_MAP_CONE": {
+      "description": "E5-8 map tilt feedback: A_MAP + cone_delta_deg=-0.15 (same as E3 CONE_m015)",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "preprocess": {
+          "cone_delta_deg": -0.15
+        },
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 3
+    },
+    "B_MAP": {
+      "description": "E5-B reportable: observer_e4 + MAP closed-form K + trust region ON (run only after E4 passes)",
+      "gauge_mode": "observer_e4",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "B_FULL": {
+      "description": "E5-B diagnostic: observer_e4 + K=I + trust region ON",
+      "gauge_mode": "observer_e4",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "full",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    }
+  }
+}
