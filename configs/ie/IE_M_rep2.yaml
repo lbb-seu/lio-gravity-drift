@@ -1,0 +1,63 @@
+common:
+    lid_topic: "/ouster/points"
+    imu_topic: "/imu/data"
+    time_sync_en: false
+    time_offset_lidar_to_imu: 0.0
+
+preprocess:
+    lidar_type: 3
+    scan_line: 128
+    timestamp_unit: 3
+    scan_rate: 10
+    blind: 2.0
+
+mapping:
+    acc_cov: 0.1
+    gyr_cov: 0.1
+    b_acc_cov: 0.0001
+    b_gyr_cov: 0.0001
+    fov_degree: 360
+    det_range: 150.0
+    extrinsic_est_en: false
+    extrinsic_T: [ 0.0, 0.0, 0.0 ]
+    extrinsic_R: [ 1.0, 0.0, 0.0,
+                   0.0, 1.0, 0.0,
+                   0.0, 0.0, 1.0 ]
+
+vag:
+    enable: false
+
+ie:
+    enable: true
+    no_theta: false
+    map_level: false
+    map_level_L0: 50.0
+    vel_window: 7
+    norm_gate_sigma: 0.6
+    sigma_vsm_deg: 0.3182
+    sigma_gz: 0.30
+    grav_start_T: 1.0
+    ba_freeze_T: 5.0
+    q_theta_deg2_per_m: 0.0025
+    v_static_thresh: 0.05
+    gyr_cov: 1.9039e-9
+    acc_cov: 0.25
+    b_gyr_cov_xy: 1.4e-12
+    b_gyr_cov_z: 3.92e-14
+    b_acc_cov: 3.208e-9
+    init_sigma_rot_xy_deg: 2.0
+    init_sigma_theta_deg: 2.0
+    init_sigma_ba_mg: 0.51
+    init_sigma_bg_static_dph: 30.0
+    init_sigma_bg_dynamic_dph: 300.0
+    diag_log_file: "/project/outputs/ie/IE_M/rep2/ie_diag.csv"
+
+publish:
+    path_en: true
+    scan_publish_en: false
+    dense_publish_en: false
+    scan_bodyframe_pub_en: false
+
+pcd_save:
+    pcd_save_en: false
+    interval: -1
