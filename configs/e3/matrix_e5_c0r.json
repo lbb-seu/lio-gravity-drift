@@ -1,0 +1,18 @@
+{
+  "description": "E5-0 prime same-batch baseline control C0_R (ws_e3, dev-set only)",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 12600,
+  "max_parallel": 4,
+  "configs": {
+    "C0_R": {
+      "description": "E5-0 prime same-batch C0 rerun on ws_e3 (3 reps)",
+      "overrides": {},
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    }
+  }
+}
