@@ -1,0 +1,127 @@
+{
+  "description": "M-lite official experiment matrix (dev-set only: Beltway1, ParkingGarage1; 5 configs x 2 seqs x 3 reps = 30 runs; locked per PRELOCK_MLITE.md)",
+  "host": "9950x",
+  "ws": "/project/ws_mlite",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 12200,
+  "max_parallel": 4,
+  "configs": {
+    "LV": {
+      "description": "Startup leveling only (gauge insertion OFF, no observer node)",
+      "gauge_mode": "none",
+      "overrides": {
+        "gauge": {
+          "enable": false,
+          "startup_level": true,
+          "k_mode": "lite",
+          "lite_L0": 100.0,
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "LV_VAG050": {
+      "description": "Startup leveling + VAG lambda=0.50 (identical to Step 1 L050.yaml except gauge.startup_level=true)",
+      "base_yaml": "/project/configs/step1/L050.yaml",
+      "gauge_mode": "none",
+      "overrides": {
+        "gauge": {
+          "enable": false,
+          "startup_level": true,
+          "k_mode": "lite",
+          "lite_L0": 100.0,
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "ML_L50": {
+      "description": "M-lite full (startup_level + observer_mlite + lite insertion, L0=50 m, diagnostic only)",
+      "gauge_mode": "observer_mlite",
+      "observer": {
+        "window_s": 3.0,
+        "d_theta": 0.01,
+        "q_b": 1e-08
+      },
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "startup_level": true,
+          "k_mode": "lite",
+          "lite_L0": 50.0,
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "ML_L100": {
+      "description": "M-lite full (startup_level + observer_mlite + lite insertion, L0=100 m)",
+      "gauge_mode": "observer_mlite",
+      "observer": {
+        "window_s": 3.0,
+        "d_theta": 0.01,
+        "q_b": 1e-08
+      },
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "startup_level": true,
+          "k_mode": "lite",
+          "lite_L0": 100.0,
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    },
+    "ML_L300": {
+      "description": "M-lite full (startup_level + observer_mlite + lite insertion, L0=300 m)",
+      "gauge_mode": "observer_mlite",
+      "observer": {
+        "window_s": 3.0,
+        "d_theta": 0.01,
+        "q_b": 1e-08
+      },
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "startup_level": true,
+          "k_mode": "lite",
+          "lite_L0": 300.0,
+          "trust_region": false,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1",
+        "ParkingGarage1"
+      ],
+      "reps": 3
+    }
+  }
+}

@@ -109,6 +109,8 @@ struct GaugeTiltMsg {
 bool gauge_enable = false;
 string gauge_k_mode = "map";
 bool gauge_trust_region = true;
+double gauge_lite_L0 = 100.0;
+bool gauge_startup_level = false;
 string gauge_topic = "/gauge/tilt_err";
 double gauge_init_pitch_offset_deg = 0.0;
 string gauge_insert_log_path = "";
@@ -119,6 +121,7 @@ std::deque<GaugeTiltMsg> gauge_msg_buf;
 bool gauge_has_prev_frame = false;
 V3D gauge_prev_pos_lid = V3D::Zero();
 int gauge_prev_feats_down_size = 0;
+bool gauge_startup_level_applied = false;
 bool gauge_init_pitch_applied = false;
 
 inline const char* gaugeSourceName(int source_id)
@@ -144,6 +147,23 @@ inline M3D gaugeExpSO3(const V3D &w)
     return M3D::Identity()
          + (std::sin(theta) / theta) * K
          + ((1.0 - std::cos(theta)) / (theta * theta)) * (K * K);
+}
+
+inline M3D gaugeAlignVecToZ(const V3D &v)
+{
+    const double n = v.norm();
+    if (n < 1e-12) return M3D::Identity();
+    const V3D u = v / n;
+    const V3D ez(0.0, 0.0, 1.0);
+    const double c = std::max(-1.0, std::min(1.0, u.dot(ez)));
+    const V3D axis = u.cross(ez);
+    const double s = axis.norm();
+    if (s < 1e-12) {
+        if (c > 0.0) return M3D::Identity();
+        return gaugeExpSO3(V3D(M_PI, 0.0, 0.0));
+    }
+    const double angle = std::atan2(s, c);
+    return gaugeExpSO3((axis / s) * angle);
 }
 
 void gauge_tilt_cbk(const std_msgs::Float64MultiArray::ConstPtr &msg)
@@ -645,7 +665,14 @@ void map_incremental()
     int tr_clipped = 0;
 
     if (msg_valid == 1 && ds > 0.0) {
-        if (gauge_k_mode == "full") {
+        if (gauge_k_mode == "lite") {
+            const double gain = (gauge_lite_L0 > 0.0) ? (ds / gauge_lite_L0) : 0.0;
+            K_xx = gain;
+            K_xy = 0.0;
+            K_yy = gain;
+            delta_x = gain * theta_x;
+            delta_y = gain * theta_y;
+        } else if (gauge_k_mode == "full") {
             K_xx = 1.0;
             K_xy = 0.0;
             K_yy = 1.0;
@@ -664,14 +691,16 @@ void map_incremental()
                 delta_y = K_xy * theta_x + K_yy * theta_y;
             }
         }
-        const double delta_norm = std::hypot(delta_x, delta_y);
-        const double kappa_max = 8.0 * sigma_lidar / (R_eff * R_eff);
-        const double delta_max = kappa_max * ds;
-        if (gauge_trust_region && delta_norm > delta_max && delta_norm > 0.0) {
-            const double scale = delta_max / delta_norm;
-            delta_x *= scale;
-            delta_y *= scale;
-            tr_clipped = 1;
+        if (gauge_k_mode != "lite") {
+            const double delta_norm = std::hypot(delta_x, delta_y);
+            const double kappa_max = 8.0 * sigma_lidar / (R_eff * R_eff);
+            const double delta_max = kappa_max * ds;
+            if (gauge_trust_region && delta_norm > delta_max && delta_norm > 0.0) {
+                const double scale = delta_max / delta_norm;
+                delta_x *= scale;
+                delta_y *= scale;
+                tr_clipped = 1;
+            }
         }
     }
 
@@ -768,7 +797,8 @@ void map_incremental()
                              << K_xx << ',' << K_xy << ',' << K_yy << ','
                              << eta << ',' << ds << ',' << R_eff << ','
                              << tr_clipped << ','
-                             << pt_ins_shift_med << ',' << pt_ins_shift_max << '\n';
+                             << pt_ins_shift_med << ',' << pt_ins_shift_max << ','
+                             << gauge_k_mode << '\n';
         gauge_insert_log_ofs.flush();
     }
 }
@@ -1125,11 +1155,17 @@ int main(int argc, char** argv)
     nh.param<string>("mapping/map_stats_file", map_stats_file, "");
     nh.param<bool>("gauge/enable", gauge_enable, false);
     nh.param<string>("gauge/k_mode", gauge_k_mode, "map");
-    if (gauge_k_mode != "map" && gauge_k_mode != "full") {
+    if (gauge_k_mode != "map" && gauge_k_mode != "full" && gauge_k_mode != "lite") {
         ROS_WARN("[GAUGE] Invalid gauge/k_mode='%s', falling back to map", gauge_k_mode.c_str());
         gauge_k_mode = "map";
     }
     nh.param<bool>("gauge/trust_region", gauge_trust_region, true);
+    nh.param<double>("gauge/lite_L0", gauge_lite_L0, 100.0);
+    if (gauge_lite_L0 <= 0.0) {
+        ROS_WARN("[GAUGE] Invalid gauge/lite_L0=%.4f, falling back to 100.0", gauge_lite_L0);
+        gauge_lite_L0 = 100.0;
+    }
+    nh.param<bool>("gauge/startup_level", gauge_startup_level, false);
     nh.param<string>("gauge/topic", gauge_topic, "/gauge/tilt_err");
     nh.param<double>("gauge/init_pitch_offset_deg", gauge_init_pitch_offset_deg, 0.0);
     nh.param<string>("gauge/insert_log", gauge_insert_log_path, "");
@@ -1225,14 +1261,15 @@ int main(int argc, char** argv)
             ROS_WARN("[F3] Failed to open map_stats_file: %s", map_stats_file.c_str());
         }
     }
-    ROS_INFO("[GAUGE_PARAMS] enable=%d k_mode=%s trust_region=%d topic=%s init_pitch_offset_deg=%.4f insert_log=%s",
+    ROS_INFO("[GAUGE_PARAMS] enable=%d k_mode=%s trust_region=%d lite_L0=%.2f startup_level=%d topic=%s init_pitch_offset_deg=%.4f insert_log=%s",
              gauge_enable ? 1 : 0, gauge_k_mode.c_str(), gauge_trust_region ? 1 : 0,
+             gauge_lite_L0, gauge_startup_level ? 1 : 0,
              gauge_topic.c_str(), gauge_init_pitch_offset_deg,
              gauge_insert_log_path.empty() ? "<off>" : gauge_insert_log_path.c_str());
     if (gauge_enable && !gauge_insert_log_path.empty()) {
         gauge_insert_log_ofs.open(gauge_insert_log_path);
         if (gauge_insert_log_ofs.is_open()) {
-            gauge_insert_log_ofs << "lidar_end_time,msg_stamp,lag,valid,source,theta_x,theta_y,delta_x,delta_y,K_xx,K_xy,K_yy,eta,ds,R_eff,tr_clipped,pt_ins_shift_med,pt_ins_shift_max\n";
+            gauge_insert_log_ofs << "lidar_end_time,msg_stamp,lag,valid,source,theta_x,theta_y,delta_x,delta_y,K_xx,K_xy,K_yy,eta,ds,R_eff,tr_clipped,pt_ins_shift_med,pt_ins_shift_max,mode\n";
             gauge_insert_log_ofs.flush();
         } else {
             ROS_WARN("[GAUGE] Failed to open gauge/insert_log: %s", gauge_insert_log_path.c_str());
@@ -1340,6 +1377,21 @@ int main(int argc, char** argv)
             t0 = omp_get_wtime();
 
             p_imu->Process(Measures, kf, feats_undistort);
+            if (!gauge_startup_level_applied && p_imu->is_imu_inited()) {
+                gauge_startup_level_applied = true;
+                if (gauge_startup_level) {
+                    state_ikfom x0 = kf.get_x();
+                    const V3D g0(x0.grav[0], x0.grav[1], x0.grav[2]);
+                    const V3D up0 = -g0;
+                    const M3D R_lvl = gaugeAlignVecToZ(up0);
+                    const double tilt_deg = std::acos(std::max(-1.0, std::min(1.0, up0.normalized().z()))) * 180.0 / M_PI;
+                    x0.rot = SO3(R_lvl * x0.rot.toRotationMatrix());
+                    x0.grav = S2(V3D(0.0, 0.0, -G_m_s2));
+                    kf.change_x(x0);
+                    ROS_INFO("[GAUGE] Applied startup_level: tilt0=%.4f deg, g0=(%.4f,%.4f,%.4f) -> (0,0,-%.4f)",
+                             tilt_deg, g0(0), g0(1), g0(2), G_m_s2);
+                }
+            }
             if (!gauge_init_pitch_applied && p_imu->is_imu_inited()) {
                 gauge_init_pitch_applied = true;
                 if (std::abs(gauge_init_pitch_offset_deg) > 0.0) {
