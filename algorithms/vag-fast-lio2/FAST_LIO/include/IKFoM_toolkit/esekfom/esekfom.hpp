@@ -382,6 +382,113 @@ public:
 	#endif
 	}
 
+	// IE-IESKF propagation: fixes upstream IKFoM integer division bug (1/2 == 0 -> 0.5)
+	void predict_ie(double &dt, processnoisecovariance &Q, const input &i_in){
+		flatted_state f_ = f(x_, i_in);
+		cov_ f_x_ = f_x(x_, i_in);
+		cov f_x_final;
+
+		Matrix<scalar_type, m, process_noise_dof> f_w_ = f_w(x_, i_in);
+		Matrix<scalar_type, n, process_noise_dof> f_w_final;
+		state x_before = x_;
+		x_.oplus(f_, dt);
+
+		F_x1 = cov::Identity();
+		for (std::vector<std::pair<std::pair<int, int>, int> >::iterator it = x_.vect_state.begin(); it != x_.vect_state.end(); it++) {
+			int idx = (*it).first.first;
+			int dim = (*it).first.second;
+			int dof = (*it).second;
+			for(int i = 0; i < n; i++){
+				for(int j=0; j<dof; j++)
+				{f_x_final(idx+j, i) = f_x_(dim+j, i);}	
+			}
+			for(int i = 0; i < process_noise_dof; i++){
+				for(int j=0; j<dof; j++)
+				{f_w_final(idx+j, i) = f_w_(dim+j, i);}
+			}
+		}
+		Matrix<scalar_type, 3, 3> res_temp_SO3;
+		MTK::vect<3, scalar_type> seg_SO3;
+		for (std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
+			int idx = (*it).first;
+			int dim = (*it).second;
+			for(int i = 0; i < 3; i++){
+				seg_SO3(i) = -1 * f_(dim + i) * dt;
+			}
+			MTK::SO3<scalar_type> res;
+			res.w() = MTK::exp<scalar_type, 3>(res.vec(), seg_SO3, scalar_type(0.5));
+		#ifdef USE_sparse
+			res_temp_SO3 = res.toRotationMatrix();
+			for(int i = 0; i < 3; i++){
+				for(int j = 0; j < 3; j++){
+					f_x_1.coeffRef(idx + i, idx + j) = res_temp_SO3(i, j);
+				}
+			}
+		#else
+			F_x1.template block<3, 3>(idx, idx) = res.toRotationMatrix();
+		#endif			
+			res_temp_SO3 = MTK::A_matrix(seg_SO3);
+			for(int i = 0; i < n; i++){
+				f_x_final. template block<3, 1>(idx, i) = res_temp_SO3 * (f_x_. template block<3, 1>(dim, i));	
+			}
+			for(int i = 0; i < process_noise_dof; i++){
+				f_w_final. template block<3, 1>(idx, i) = res_temp_SO3 * (f_w_. template block<3, 1>(dim, i));
+			}
+		}
+		
+		
+		Matrix<scalar_type, 2, 3> res_temp_S2;
+		Matrix<scalar_type, 2, 2> res_temp_S2_;
+		MTK::vect<3, scalar_type> seg_S2;
+		for (std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
+			int idx = (*it).first;
+			int dim = (*it).second;
+			for(int i = 0; i < 3; i++){
+				seg_S2(i) = f_(dim + i) * dt;
+			}
+			MTK::vect<2, scalar_type> vec = MTK::vect<2, scalar_type>::Zero();
+			MTK::SO3<scalar_type> res;
+			res.w() = MTK::exp<scalar_type, 3>(res.vec(), seg_S2, scalar_type(0.5));
+			Eigen::Matrix<scalar_type, 2, 3> Nx;
+			Eigen::Matrix<scalar_type, 3, 2> Mx;
+			x_.S2_Nx_yy(Nx, idx);
+			x_before.S2_Mx(Mx, vec, idx);
+		#ifdef USE_sparse
+			res_temp_S2_ = Nx * res.toRotationMatrix() * Mx;
+			for(int i = 0; i < 2; i++){
+				for(int j = 0; j < 2; j++){
+					f_x_1.coeffRef(idx + i, idx + j) = res_temp_S2_(i, j);
+				}
+			}
+		#else
+			F_x1.template block<2, 2>(idx, idx) = Nx * res.toRotationMatrix() * Mx;
+		#endif
+
+			Eigen::Matrix<scalar_type, 3, 3> x_before_hat;
+			x_before.S2_hat(x_before_hat, idx);
+			res_temp_S2 = -Nx * res.toRotationMatrix() * x_before_hat*MTK::A_matrix(seg_S2).transpose();
+			
+			for(int i = 0; i < n; i++){
+				f_x_final. template block<2, 1>(idx, i) = res_temp_S2 * (f_x_. template block<3, 1>(dim, i));
+				
+			}
+			for(int i = 0; i < process_noise_dof; i++){
+				f_w_final. template block<2, 1>(idx, i) = res_temp_S2 * (f_w_. template block<3, 1>(dim, i));
+			}
+		}
+	
+	#ifdef USE_sparse
+		f_x_1.makeCompressed();
+		spMt f_x2 = f_x_final.sparseView();
+		spMt f_w1 = f_w_final.sparseView();
+		spMt xp = f_x_1 + f_x2 * dt;
+		P_ = xp * P_ * xp.transpose() + (f_w1 * dt) * Q * (f_w1 * dt).transpose();
+	#else
+		F_x1 += f_x_final * dt;
+		P_ = (F_x1) * P_ * (F_x1).transpose() + (dt * f_w_final) * Q * (dt * f_w_final).transpose();
+	#endif
+	}
+
 	//iterated error state EKF update for measurement as a manifold.
 	void update_iterated(measurement& z, measurementnoisecovariance &R) {
 		
@@ -1923,6 +2030,172 @@ public:
 				//{
 					P_ = L_ - K_x.template block<n, 12>(0, 0) * P_.template block<12, n>(0, 0);
 				//}
+				solve_time += omp_get_wtime() - solve_start;
+				return;
+			}
+			solve_time += omp_get_wtime() - solve_start;
+		}
+	}
+
+	// Full-DOF (n columns) iterated error state EKF update for IE-IESKF (PRELOCK_IE.md / Carbon #3).
+	void update_iterated_dyn_share_ie(double R, double &solve_time) {
+		dyn_share_datastruct<scalar_type> dyn_share;
+		dyn_share.valid = true;
+		dyn_share.converge = true;
+		int t = 0;
+		state x_propagated = x_;
+		cov P_propagated = P_;
+		int dof_Measurement;
+
+		Matrix<scalar_type, n, 1> K_h;
+		Matrix<scalar_type, n, n> K_x;
+
+		vectorized_state dx_new = vectorized_state::Zero();
+		for(int i=-1; i<maximum_iter; i++)
+		{
+			dyn_share.valid = true;
+			h_dyn_share(x_, dyn_share);
+
+			if(! dyn_share.valid)
+			{
+				continue;
+			}
+
+			Eigen::Matrix<scalar_type, Eigen::Dynamic, n> h_x_ = dyn_share.h_x;
+			double solve_start = omp_get_wtime();
+			dof_Measurement = h_x_.rows();
+			vectorized_state dx;
+			x_.boxminus(dx, x_propagated);
+			dx_new = dx;
+
+			P_ = P_propagated;
+
+			Matrix<scalar_type, 3, 3> res_temp_SO3;
+			MTK::vect<3, scalar_type> seg_SO3;
+			for (typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
+				int idx = (*it).first;
+				for(int j = 0; j < 3; j++){
+					seg_SO3(j) = dx(idx+j);
+				}
+				res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
+				dx_new.template block<3, 1>(idx, 0) = res_temp_SO3 * dx_new.template block<3, 1>(idx, 0);
+				for(int j = 0; j < n; j++){
+					P_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
+				}
+				for(int j = 0; j < n; j++){
+					P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
+				}
+			}
+
+			Matrix<scalar_type, 2, 2> res_temp_S2;
+			MTK::vect<2, scalar_type> seg_S2;
+			for (typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
+				int idx = (*it).first;
+				for(int j = 0; j < 2; j++){
+					seg_S2(j) = dx(idx + j);
+				}
+				Eigen::Matrix<scalar_type, 2, 3> Nx;
+				Eigen::Matrix<scalar_type, 3, 2> Mx;
+				x_.S2_Nx_yy(Nx, idx);
+				x_propagated.S2_Mx(Mx, seg_S2, idx);
+				res_temp_S2 = Nx * Mx;
+				dx_new.template block<2, 1>(idx, 0) = res_temp_S2 * dx_new.template block<2, 1>(idx, 0);
+				for(int j = 0; j < n; j++){
+					P_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
+				}
+				for(int j = 0; j < n; j++){
+					P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+				}
+			}
+
+			if(n > dof_Measurement)
+			{
+				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> S =
+					h_x_ * P_ * h_x_.transpose() / R +
+					Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement);
+				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> K_ =
+					P_ * h_x_.transpose() * S.ldlt().solve(Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement)) / R;
+				K_h = K_ * dyn_share.h;
+				K_x = K_ * h_x_;
+			}
+			else
+			{
+				cov P_sym = 0.5 * (P_ + P_.transpose());
+				cov P_temp = (P_sym / R).ldlt().solve(cov::Identity());
+				cov HTH = h_x_.transpose() * h_x_;
+				P_temp += HTH;
+				cov P_inv = P_temp.ldlt().solve(cov::Identity());
+				K_h = P_inv * (h_x_.transpose() * dyn_share.h);
+				K_x = P_inv * HTH;
+			}
+
+			Matrix<scalar_type, n, 1> dx_ = K_h + (K_x - Matrix<scalar_type, n, n>::Identity()) * dx_new;
+			x_.boxplus(dx_);
+			dyn_share.converge = true;
+			for(int j = 0; j < n; j++)
+			{
+				if(std::fabs(dx_[j]) > limit[j])
+				{
+					dyn_share.converge = false;
+					break;
+				}
+			}
+			if(dyn_share.converge) t++;
+
+			if(!t && i == maximum_iter - 2)
+			{
+				dyn_share.converge = true;
+			}
+
+			if(t > 1 || i == maximum_iter - 1)
+			{
+				L_ = P_;
+				Matrix<scalar_type, 3, 3> res_temp_SO3;
+				MTK::vect<3, scalar_type> seg_SO3;
+				for(typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
+					int idx = (*it).first;
+					for(int j = 0; j < 3; j++){
+						seg_SO3(j) = dx_(j + idx);
+					}
+					res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
+					for(int j = 0; j < n; j++){
+						L_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
+					}
+					for(int j = 0; j < n; j++){
+						K_x.template block<3, 1>(idx, j) = res_temp_SO3 * (K_x.template block<3, 1>(idx, j));
+					}
+					for(int j = 0; j < n; j++){
+						L_.template block<1, 3>(j, idx) = (L_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
+						P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
+					}
+				}
+
+				Matrix<scalar_type, 2, 2> res_temp_S2;
+				MTK::vect<2, scalar_type> seg_S2;
+				for(typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
+					int idx = (*it).first;
+					for(int j = 0; j < 2; j++){
+						seg_S2(j) = dx_(j + idx);
+					}
+					Eigen::Matrix<scalar_type, 2, 3> Nx;
+					Eigen::Matrix<scalar_type, 3, 2> Mx;
+					x_.S2_Nx_yy(Nx, idx);
+					x_propagated.S2_Mx(Mx, seg_S2, idx);
+					res_temp_S2 = Nx * Mx;
+					for(int j = 0; j < n; j++){
+						L_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
+					}
+					for(int j = 0; j < n; j++){
+						K_x.template block<2, 1>(idx, j) = res_temp_S2 * (K_x.template block<2, 1>(idx, j));
+					}
+					for(int j = 0; j < n; j++){
+						L_.template block<1, 2>(j, idx) = (L_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+						P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+					}
+				}
+
+				P_ = L_ - K_x * P_;
+				P_ = 0.5 * (P_ + P_.transpose());
 				solve_time += omp_get_wtime() - solve_start;
 				return;
 			}
