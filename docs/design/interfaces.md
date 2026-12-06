@@ -13,22 +13,30 @@
 | 参数名（ROS param） | 含义 | 当前实验常用值 / 范围 |
 | --- | --- | --- |
 | `vag/enable` | 是否启用 VAG 逻辑（`false` 时与基线 FAST-LIO2 结果一致，Step 1 `C1` 已验证） | `true` |
-| `vag/lock_gravity` | 初始化后把 `g` 锁定为静态初始化值 `g_init`（协方差置零） | `true`；动态起步会锁错 `g`，待改为延迟锁定 |
+| `vag/lock_gravity` | 初始化后把 `g` 锁定为重力锚点 `g_init`（协方差置零）；配合 `vag/init_from_meas=true` 时延迟至观测累积完成后锁定 | `true`（VAG-final 配合 `init_from_meas: true`） |
 | `vag/grav_factor_enable` | 是否在 IESKF 量测中追加 3 行重力方向因子 | `true` |
 | `vag/grav_weight_ratio`（λ） | 重力因子信息量与 LiDAR 俯仰/横滚信息量之比 | `0.50`（Step 1 扫描 `{0, 0.02, 0.05, 0.15, 0.50}`，`λ=0` 时仍追加权重 `1e-5` 的极弱行） |
 | `vag/vel_comp_enable` | 用滤波器后验位姿差分速度补偿运动加速度（构成延迟闭环，见 E1） | `true` |
-| `vag/vel_window` | 中心最小二乘速度斜率滑窗帧数 `W`（非法值钳位至 `[3, 9]` 合法奇数并 `ROS_WARN`；当前仅 `vag-fast-lio2` 实现，`vag-dlio` 未同步） | `5`（合法奇数 `{3, 5, 7, 9}`；E1 扫描全部 4 档） |
+| `vag/vel_window` | 中心最小二乘速度斜率滑窗帧数 `W`（非法值钳位至 `[3, 9]` 合法奇数并 `ROS_WARN`；当前仅 `vag-fast-lio2` 实现，`vag-dlio` 未同步） | 代码默认 `5`，**VAG-final 推荐 `7`**（合法奇数 `{3, 5, 7, 9}`；VS-4 确认 `W=7`） |
+| `vag/matched_kernel` | 是否启用匹配核（Matched Kernel）比力加权：对 `W` 帧窗口内的 `f_b` 按与最小二乘速度斜率精确匹配的抛物线核加权并经 `dR_gyro` 旋至中点，抑制 1.5–3.0 Hz 漏入（当前仅 `vag-fast-lio2` 实现） | 代码默认 `false`，**VAG-final 推荐 `true`** |
+| `vag/init_from_meas`、`vag/init_meas_T` | 动态起步延迟初始化：为 `true` 时跳过起始 `1.0 s`（代码固定 `init_meas_skip_T=1.0`），在 `[1.0, init_meas_T)` 秒内用有效重力观测加权平均初始化 `u_w_ref` / `g_init`，此前不锁定重力也不激活重力因子 | 代码默认 `false`、`5.0 s`，**VAG-final 推荐 `true`、`5.0 s`** |
 | `vag/vel_source`、`vag/vel_exog_file` | **诊断用**：速度来源 `posterior`（默认）或 `exog_csv`（从 CSV 按时间插值体速度，用于切断回路；超出时间范围的帧不做速度补偿）。真值速度 CSV 只作诊断，不属于方法 | `posterior`、空 |
 | `vag/extra_delay_scans` | **诊断用**：斜率窗口整体后移的帧数 `d`（窗口 `[N−W−d, N−1−d]`），用于纯延迟实验 | `0`（取值 `0–3`） |
 | `vag/diag_log_file` | **诊断用**：逐帧写出 `ready/gate/u_b/a_dyn/v_b_mid/g_meas_mid/w_roll/w_pitch` 的 CSV 路径，空则不写 | 空 |
-| `vag/gyro_comp_alpha`、`vag/norm_gate_sigma` | 补偿平滑系数；按 `| ‖g_comp‖ − G |` 的高斯门控 | `0.15`、`0.6 m/s²` |
+| `vag/gyro_comp_alpha`、`vag/norm_gate_sigma` | 补偿平滑系数；按 `| ‖g_comp‖ − G |` 的高斯门控 | VAG-final `0.05`（历史 step1 为 `0.15`）、`0.6 m/s²` |
 | `vag/ba_max_norm` | 滤波器 `b_a` 范数硬限幅（`m/s²`）。**注意：重力因子不读取 `b_a`**，该限幅只影响滤波器传播 | `0.05`；Step 1 证实对 Z 漂移贡献约 1% |
 | `vag/lock_ba` | 锁定 `b_a = 0` | `false` |
 | `vag/auto_bias_enable` | 基于转弯对的在线零偏自标定（Auto-VAG） | 默认关闭；Highway 上不稳定 |
 
 > **已知实现缺口（待修复）**：`prepareScan()` 只对加速度做 `acc_scale` 缩放、对陀螺扣 `b_g`，未扣除 `b_a`；在零偏较大的 IMU 上，`b_a` 会直接转化为倾角误差。
 
-> 完整参数名与默认值以 `configs/vag/vag_v2_lam050.yaml`、`configs/vag/dlio_vag_odyssey.yaml`、`laserMapping.cpp` 中的 `nh.param` 及 `vag_gravity_anchor.hpp` 为准；修改参数语义时同步更新本表。
+> 完整参数名与默认值以 `configs/vs4/V7_rep1.yaml`（VAG-final）、`configs/vag/vag_v2_lam050.yaml`、`configs/vag/dlio_vag_odyssey.yaml`、`laserMapping.cpp` 中的 `nh.param` 及 `vag_gravity_anchor.hpp` 为准；修改参数语义时同步更新本表。
+
+### FAST-LIO2 预处理关键参数（`preprocess.cpp` / `laserMapping.cpp`）
+
+| 参数名（ROS param） | 含义 | 默认值 / 说明 |
+| --- | --- | --- |
+| `preprocess/max_range` | 点云距离上限截断（`m`），在预处理回调中丢弃 `range > max_range` 的点；`<= 0` 关闭上限过滤 | `150.0 m`（`ecdab64` 引入；跨构建对比时须注意与无上限旧构建 `ws_e1` 的差异，见 VS-2E） |
 
 ## 评测指标契约（`scripts/odyssey/eval_odyssey.py`）
 

@@ -20,6 +20,10 @@
 
 - `vag-xy-degradation/`：VAG 让水平 XY 变差的机理诊断（关卡 0 第 4 项，只读诊断）。根因是后验差分速度闭环：开发集上表现为 2.1 Hz 振铃，开阔路段失控，留下永久航向误差。另附原版 FAST-LIO2 地图系重力过度自信（NEES 约 2.3×10⁴）的证据。`reviews/` 下照存 Gemini 4 Neon 的四轮评审原文及任务说明（其中数字未经复算的部分均待验证）。
 
+- `mlite/`：M-lite（开机调平 + 观测器 + 入图修正）开发集预注册评测（`prelock/PRELOCK_MLITE.md`、`REPORT.md`）。结论：**FAIL**，`L0 ∈ {100, 300}` 均未通过 M1/M2（且收益主要来自开机调平），不进入测试集。
+
+- `vag-stable/`：VAG 稳定化迭代与预注册确认（VS-1 至 VS-4、VS-B/L/M、VS-2D/2E；`prelock/PRELOCK_VS*.md`、`REPORT.md`）。通过匹配核（`vag/matched_kernel: true`）、动态起步延迟初始化（`vag/init_from_meas: true, init_meas_T: 5.0`）、`α=0.05` 与 `W=7`（`vag/vel_window: 7`），在开发集同构建同批验证全部门限 **PASS**，定型为 `VAG-final`（测试集待运行）。
+
 ## 已知勘误（2026-12-05）
 
 - `ParkingGarage1` 初始重力偏角精确值为 2.44°（`step1-lambda-sweep` §7.1 的 2.37° 偏小）。

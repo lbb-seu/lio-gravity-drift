@@ -57,6 +57,10 @@ public:
     std::string vel_exog_file = "";       // CSV path: t,vbx,vby,vbz (used when vel_source == "exog_csv")
     int extra_delay_scans = 0;            // integer d in [0, 3], shifts central window back by d scans
     std::string diag_log_file = "";       // default empty = disabled; append-only per-scan CSV
+    bool matched_kernel = false;          // use matched-kernel weighted specific force over W-scan window
+    bool init_from_meas = false;          // initialize u_w_ref from first init_meas_T seconds of valid obs
+    double init_meas_T = 5.0;             // accumulation duration (s) when init_from_meas=true
+    double init_meas_skip_T = 1.0;        // initial transient skip duration (s) before accumulating
   };
 
   struct ExogVelSample {
@@ -111,6 +115,11 @@ public:
     b_auto_.setZero();
     auto_pairs_ = 0;
     turn_stride_cnt_ = 0;
+    init_meas_done_ = !cfg.init_from_meas;
+    init_meas_t0_ = -1.0;
+    init_meas_sum_.setZero();
+    init_meas_wsum_ = 0.0;
+    init_meas_cnt_ = 0;
   }
 
   void initFromStaticGravity(const Eigen::Vector3d &g_init_world, double g_mag) {
@@ -127,6 +136,11 @@ public:
     initialized_ = true;
     mid_inited_ = false;
     ready_ = false;
+    init_meas_done_ = !cfg.init_from_meas;
+    init_meas_t0_ = -1.0;
+    init_meas_sum_.setZero();
+    init_meas_wsum_ = 0.0;
+    init_meas_cnt_ = 0;
   }
 
   bool isInitialized() const { return initialized_; }
@@ -141,6 +155,71 @@ public:
   const Eigen::Vector3d &autoBias() const { return b_auto_; }
   int autoPairs() const { return auto_pairs_; }
   double currentGate() const { return cur_gate_; }
+  bool isInitMeasDone() const { return init_meas_done_; }
+  int initMeasCount() const { return init_meas_cnt_; }
+  double initMeasWeightSum() const { return init_meas_wsum_; }
+  bool shouldLockGravity() const { return cfg.lock_gravity && (!cfg.init_from_meas || init_meas_done_); }
+
+  static std::vector<double> matchedKernelWeights(const std::vector<double> &t_win) {
+    const int W = static_cast<int>(t_win.size());
+    std::vector<double> w(W, 0.0);
+    if (W <= 0) return w;
+    const double t0 = t_win[0];
+    double s_mean = 0.0;
+    for (int i = 0; i < W; ++i) s_mean += (t_win[i] - t0);
+    s_mean /= static_cast<double>(W);
+    std::vector<double> tau(W, 0.0);
+    double D = 0.0;
+    for (int i = 0; i < W; ++i) {
+      tau[i] = (t_win[i] - t0) - s_mean;
+      D += tau[i] * tau[i];
+    }
+    if (D <= 1e-12) {
+      w[W / 2] = 1.0;
+      return w;
+    }
+    std::vector<double> w_tilde(W + 1, 0.0);
+    for (int j = 1; j < W; ++j) {
+      double dt_j = t_win[j] - t_win[j - 1];
+      double tail_sum = 0.0;
+      for (int m = j; m < W; ++m) tail_sum += tau[m];
+      w_tilde[j] = (dt_j / D) * tail_sum;
+    }
+    double w_sum = 0.0;
+    for (int i = 0; i < W; ++i) {
+      w[i] = 0.5 * (w_tilde[i] + w_tilde[i + 1]);
+      w_sum += w[i];
+    }
+    if (w_sum > 1e-12) {
+      for (int i = 0; i < W; ++i) w[i] /= w_sum;
+    }
+    return w;
+  }
+
+  static Eigen::Vector3d computeMatchedSpecificForce(
+      const std::vector<double> &t_win,
+      const std::vector<Eigen::Vector3d> &f_win,
+      const std::vector<Eigen::Matrix3d> &dR_win) {
+    const int W = static_cast<int>(t_win.size());
+    const int half = W / 2;
+    const std::vector<double> w_k = matchedKernelWeights(t_win);
+    Eigen::Vector3d f_rot_sum = w_k[half] * f_win[half];
+
+    Eigen::Matrix3d R_rel = Eigen::Matrix3d::Identity();
+    for (int step = 1; step <= half; ++step) {
+      int k = half + step;
+      R_rel = R_rel * dR_win[k];
+      f_rot_sum += w_k[k] * (R_rel * f_win[k]);
+    }
+
+    R_rel = Eigen::Matrix3d::Identity();
+    for (int step = 1; step <= half; ++step) {
+      int k = half - step;
+      R_rel = dR_win[k + 1] * R_rel;
+      f_rot_sum += w_k[k] * (R_rel.transpose() * f_win[k]);
+    }
+    return f_rot_sum;
+  }
 
   int effectiveVelWindow() const {
     int w = cfg.vel_window;
@@ -388,6 +467,9 @@ public:
     pending_.has_post = false;
     pending_.has_vel = false;
     has_pending_ = true;
+    if (cfg.init_from_meas && init_meas_t0_ < 0.0) {
+      init_meas_t0_ = t_end;
+    }
 
     const int W = effectiveVelWindow();
     const int d = effectiveExtraDelayScans();
@@ -438,7 +520,20 @@ public:
       a_dyn = dv_b + buf_[mid].omega_b.cross(v_mean);
     }
 
-    Eigen::Vector3d g_raw_mid = buf_[mid].f_b - a_dyn;
+    Eigen::Vector3d g_raw_mid;
+    if (cfg.matched_kernel) {
+      std::vector<double> t_win(W);
+      std::vector<Eigen::Vector3d> f_win(W);
+      std::vector<Eigen::Matrix3d> dR_win(W);
+      for (int i = 0; i < W; ++i) {
+        t_win[i] = buf_[win_beg + i].t_end;
+        f_win[i] = buf_[win_beg + i].f_b;
+        dR_win[i] = buf_[win_beg + i].dR_gyro;
+      }
+      g_raw_mid = computeMatchedSpecificForce(t_win, f_win, dR_win) - a_dyn;
+    } else {
+      g_raw_mid = buf_[mid].f_b - a_dyn;
+    }
 
     // Step A: Online turn-pair self-calibration of constant horizontal bias b_xy (ZERO GT!)
     R_gyro_cum_ = R_gyro_cum_ * buf_[mid].dR_gyro;
@@ -454,6 +549,31 @@ public:
     double gate = std::exp(-0.5 * (e_norm * e_norm) / (sig * sig));
     if (g_norm < 0.5 * cfg.g_mag || g_norm > 1.5 * cfg.g_mag) {
       gate = 0.0;
+    }
+
+    if (cfg.init_from_meas && !init_meas_done_) {
+      const double elapsed = t_end - init_meas_t0_;
+      if (elapsed < cfg.init_meas_T) {
+        if (elapsed >= cfg.init_meas_skip_T && gate > 0.0 && g_norm > 1e-3 && buf_[mid].has_post) {
+          init_meas_sum_ += gate * (buf_[mid].R_post * g_raw_mid);
+          init_meas_wsum_ += gate;
+          init_meas_cnt_++;
+        }
+        u_b_cur_ = (pending_.dR_gyro.transpose() * u_b_cur_).normalized();
+        cur_gate_ = 0.0;
+        last_a_dyn_ = a_dyn;
+        last_v_b_mid_ = buf_[mid].v_b;
+        last_g_meas_mid_ = g_meas_mid;
+        ready_ = false;
+        return;
+      } else {
+        if (init_meas_wsum_ >= 1e-3 && init_meas_sum_.norm() > 1e-6) {
+          u_w_ref_ = (init_meas_sum_ / init_meas_wsum_).normalized();
+          g_init_ = -cfg.g_mag * u_w_ref_;
+        }
+        init_meas_done_ = true;
+        mid_inited_ = false;
+      }
     }
 
     // Step C: Gyro-propagated complementary filter on S^2 at midpoint t_mid
@@ -633,6 +753,11 @@ private:
   std::vector<ExogVelSample> exog_vel_;
   std::ofstream diag_log_;
   bool diag_log_open_failed_ = false;
+  bool init_meas_done_ = true;
+  double init_meas_t0_ = -1.0;
+  Eigen::Vector3d init_meas_sum_ = Eigen::Vector3d::Zero();
+  double init_meas_wsum_ = 0.0;
+  int init_meas_cnt_ = 0;
 };
 
 #endif  // VAG_GRAVITY_ANCHOR_HPP

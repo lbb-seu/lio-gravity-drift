@@ -884,6 +884,9 @@ int main(int argc, char** argv)
         vag_anchor.cfg.extra_delay_scans = eff_extra_delay;
     }
     nh.param<std::string>("vag/diag_log_file", vag_anchor.cfg.diag_log_file, "");
+    nh.param<bool>("vag/matched_kernel", vag_anchor.cfg.matched_kernel, false);
+    nh.param<bool>("vag/init_from_meas", vag_anchor.cfg.init_from_meas, false);
+    nh.param<double>("vag/init_meas_T", vag_anchor.cfg.init_meas_T, 5.0);
     vag_anchor.reset();
     if (vag_anchor.cfg.enable && vag_anchor.isExogVelSource()) {
         if (!vag_anchor.loadExogVelocityCsv(vag_anchor.cfg.vel_exog_file)) {
@@ -897,7 +900,7 @@ int main(int argc, char** argv)
         }
     }
     if (vag_anchor.cfg.enable) {
-        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f vel_win=%d vel_src=%s delay=%d exog_n=%zu diag_log=%d",
+        ROS_INFO("[VAG] Enabled: lock_g=%d grav_factor=%d vel_comp=%d lock_ba=%d ba_max=%.3f alpha=%.3f gate_sig=%.3f w_ratio=%.4f pitch_comp=%.3f roll_comp=%.3f vel_win=%d vel_src=%s delay=%d exog_n=%zu diag_log=%d matched_k=%d init_meas=%d init_T=%.2f",
                  vag_anchor.cfg.lock_gravity, vag_anchor.cfg.grav_factor_enable, vag_anchor.cfg.vel_comp_enable,
                  vag_anchor.cfg.lock_ba, vag_anchor.cfg.ba_max_norm, vag_anchor.cfg.gyro_comp_alpha,
                  vag_anchor.cfg.norm_gate_sigma, vag_anchor.cfg.grav_weight_ratio,
@@ -906,7 +909,10 @@ int main(int argc, char** argv)
                  vag_anchor.cfg.vel_source.c_str(),
                  vag_anchor.effectiveExtraDelayScans(),
                  vag_anchor.exogVelocitySize(),
-                 vag_anchor.cfg.diag_log_file.empty() ? 0 : 1);
+                 vag_anchor.cfg.diag_log_file.empty() ? 0 : 1,
+                 vag_anchor.cfg.matched_kernel ? 1 : 0,
+                 vag_anchor.cfg.init_from_meas ? 1 : 0,
+                 vag_anchor.cfg.init_meas_T);
     }
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);
@@ -1103,7 +1109,7 @@ int main(int argc, char** argv)
                 if (!vag_anchor.isInitialized()) {
                     V3D g0(state_point.grav[0], state_point.grav[1], state_point.grav[2]);
                     vag_anchor.initFromStaticGravity(g0, G_m_s2);
-                    if (vag_anchor.cfg.lock_gravity) {
+                    if (vag_anchor.shouldLockGravity()) {
                         auto P_init = kf.get_P();
                         P_init.block<2, 23>(21, 0).setZero();
                         P_init.block<23, 2>(0, 21).setZero();
@@ -1148,7 +1154,7 @@ int main(int argc, char** argv)
                 auto x_post = kf.get_x();
                 auto P_post = kf.get_P();
                 bool changed_x = false, changed_P = false;
-                if (vag_anchor.cfg.lock_gravity) {
+                if (vag_anchor.shouldLockGravity()) {
                     x_post.grav = S2(vag_anchor.gInit());
                     P_post.block<2, 23>(21, 0).setZero();
                     P_post.block<23, 2>(0, 21).setZero();
