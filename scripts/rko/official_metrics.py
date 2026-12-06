@@ -1,10 +1,41 @@
 #!/usr/bin/env python3
 """Odyssey official-style metrics (APE, 100 m RPE, KITTI %) adapted from scripts/step1/official_metrics_ref.py."""
 import argparse
+import hashlib
 import json
 import os
 import pathlib
+from typing import Optional, Tuple
 import numpy as np
+
+DEFAULT_GT_CAL_PATH = pathlib.Path(__file__).resolve().parents[2] / "configs/eval/odyssey_gt_cal.json"
+
+
+def load_gt_cal(
+    gt_cal: str,
+    cal_path: Optional[pathlib.Path] = None,
+    seq: Optional[str] = None,
+) -> Tuple[Optional[np.ndarray], Optional[str]]:
+    if gt_cal == "none":
+        return None, None
+    if gt_cal != "odyssey":
+        raise ValueError(f"Unsupported gt_cal mode: {gt_cal!r}")
+    if not seq:
+        raise ValueError("gt_cal='odyssey' requires seq to be specified (no fallback)")
+    path = DEFAULT_GT_CAL_PATH if cal_path is None else pathlib.Path(cal_path)
+    raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    cfg = json.loads(raw.decode("utf-8"))
+    per_seq = cfg.get("per_seq")
+    if not isinstance(per_seq, dict) or seq not in per_seq:
+        raise KeyError(f"Sequence {seq!r} not found in per_seq of {path} (no fallback)")
+    entry = per_seq[seq]
+    if entry.get("qualified") is not True:
+        raise ValueError(f"Sequence {seq!r} is not qualified in {path}")
+    dR = np.array(entry["dR_cal"], dtype=np.float64)
+    if dR.shape != (3, 3):
+        raise ValueError(f"Invalid dR_cal shape {dR.shape} for seq {seq!r} in {path}")
+    return dR, sha256
 
 
 def q2R(q):
@@ -16,7 +47,13 @@ def q2R(q):
     ])
 
 
-def load(seq: str, traj_path: pathlib.Path, data_dir: pathlib.Path, gt_fallback_dir: pathlib.Path):
+def load(
+    seq: str,
+    traj_path: pathlib.Path,
+    data_dir: pathlib.Path,
+    gt_fallback_dir: pathlib.Path,
+    gt_cal: str = "odyssey",
+):
     lt = np.loadtxt(data_dir / seq / "metadata/lidar_timestamps.txt", dtype=np.int64) * 1e-9
     gf = data_dir / seq / "refsys/lidar_poses_ref.txt"
     if not gf.exists():
@@ -40,7 +77,11 @@ def load(seq: str, traj_path: pathlib.Path, data_dir: pathlib.Path, gt_fallback_
         M[:3, 3] = p
         return M
 
-    E = np.array([H(q2R(t[4:8]), t[1:4]) for t in T_ok])
+    dR_cal, _ = load_gt_cal(gt_cal, seq=seq)
+    if dR_cal is not None:
+        E = np.array([H(q2R(t[4:8]) @ dR_cal, t[1:4]) for t in T_ok])
+    else:
+        E = np.array([H(q2R(t[4:8]), t[1:4]) for t in T_ok])
     G = np.array([H(P[i, :, :3], P[i, :, 3]) for i in idx_ok])
     E = np.linalg.inv(E[0]) @ E
     G = np.linalg.inv(G[0]) @ G  # both start at identity
@@ -94,10 +135,12 @@ def main():
         type=pathlib.Path,
         default=pathlib.Path(os.environ.get("ODYSSEY_GT_FALLBACK_DIR", "/workspace/work/paper-odyssey/gt_reconstructed")),
     )
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
     p.add_argument("--out-json", type=pathlib.Path, default=None)
     args = p.parse_args()
 
-    E, G, n_matched, n_total = load(args.seq, args.traj, args.data_dir, args.gt_fallback_dir)
+    _, gt_cal_sha256 = load_gt_cal(args.gt_cal, seq=args.seq)
+    E, G, n_matched, n_total = load(args.seq, args.traj, args.data_dir, args.gt_fallback_dir, gt_cal=args.gt_cal)
     res = {
         "seq": args.seq,
         "traj": str(args.traj),
@@ -107,6 +150,8 @@ def main():
         "ape_first_frame_m": round(ape(E, G), 3),
         "rpe_100m_m": round(rpe(E, G, 100.0), 3),
         "kitti_pct": round(kitti(E, G), 3),
+        "gt_cal": args.gt_cal,
+        "gt_cal_sha256": gt_cal_sha256,
     }
     if args.out_json is not None:
         args.out_json.write_text(json.dumps(res, indent=2) + "\n")

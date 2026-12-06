@@ -1,14 +1,47 @@
 #!/usr/bin/env python3
 """Evaluate Odyssey LIO/LO runs against 6-DoF refsys GT + offline accel reintegration + state audit."""
 import argparse
+import hashlib
 import json
 import os
 import pathlib
+from typing import Optional, Tuple
 import numpy as np
 
 DEFAULT_GT_FALLBACK_DIR = pathlib.Path(
     os.environ.get("ODYSSEY_GT_FALLBACK_DIR", "/workspace/work/paper-odyssey/gt_reconstructed")
 )
+DEFAULT_GT_CAL_PATH = pathlib.Path(__file__).resolve().parents[2] / "configs/eval/odyssey_gt_cal.json"
+
+
+def load_gt_cal(
+    gt_cal: str,
+    cal_path: Optional[pathlib.Path] = None,
+    seq: Optional[str] = None,
+) -> Tuple[Optional[np.ndarray], Optional[str]]:
+    if gt_cal == "none":
+        return None, None
+    if gt_cal != "odyssey":
+        raise ValueError(f"Unsupported gt_cal mode: {gt_cal!r}")
+    if not seq:
+        raise ValueError("gt_cal='odyssey' requires seq to be specified (no fallback)")
+    path = DEFAULT_GT_CAL_PATH if cal_path is None else pathlib.Path(cal_path)
+    raw = path.read_bytes()
+    sha256 = hashlib.sha256(raw).hexdigest()
+    cfg = json.loads(raw.decode("utf-8"))
+    per_seq = cfg.get("per_seq")
+    if not isinstance(per_seq, dict) or seq not in per_seq:
+        raise KeyError(f"Sequence {seq!r} not found in per_seq of {path} (no fallback)")
+    entry = per_seq[seq]
+    if entry.get("qualified") is not True:
+        raise ValueError(
+            f"Sequence {seq!r} is not qualified in {path} "
+            f"(qualified={entry.get('qualified')!r}, failed_gates={entry.get('failed_gates')})"
+        )
+    dR = np.array(entry["dR_cal"], dtype=np.float64)
+    if dR.shape != (3, 3):
+        raise ValueError(f"Invalid dR_cal shape {dR.shape} for seq {seq!r} in {path}")
+    return dR, sha256
 
 
 def quat_xyzw_to_R(q: np.ndarray) -> np.ndarray:
@@ -148,7 +181,15 @@ def load_states_csv_safe(path: pathlib.Path):
     return np.array(clean, dtype=np.float64) if clean else None
 
 
-def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str, gt_fallback_dir: pathlib.Path = DEFAULT_GT_FALLBACK_DIR):
+def eval_run(
+    seq_dir: pathlib.Path,
+    run_dir: pathlib.Path,
+    algo: str,
+    gt_fallback_dir: pathlib.Path = DEFAULT_GT_FALLBACK_DIR,
+    gt_cal: str = "odyssey",
+    out_json: Optional[pathlib.Path] = None,
+):
+    dR_cal, gt_cal_sha256 = load_gt_cal(gt_cal, seq=seq_dir.name)
     gt_t, p_gt, R_gt, p_gt_lvl, R_gt_lvl, R_level_gt, g_world_gt = load_gt_leveled(seq_dir, gt_fallback_dir=gt_fallback_dir)
     tum_file = run_dir / "trajectory_path.tum" if (algo == "dlio" and (run_dir / "trajectory_path.tum").exists()) else run_dir / "trajectory.tum"
     tum = np.loadtxt(tum_file)
@@ -161,6 +202,9 @@ def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str, gt_fallbac
     ie, ig = associate(est_t, gt_t, max_dt=0.06)
     p_e = p_est[ie]
     R_e = R_est[ie]
+    # Body-frame extrinsic calibration (R_est_G = R_est_L @ dR_cal; translation unchanged).
+    # Raw R_e (frame L) is kept for section 4 (m300 IMU body-frame reintegration).
+    R_e_cal = np.einsum("nij,jk->nik", R_e, dR_cal) if dR_cal is not None else R_e
     p_g = p_gt[ig]
     R_g = R_gt[ig]
     p_g_lvl = p_gt_lvl[ig]
@@ -234,16 +278,16 @@ def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str, gt_fallbac
                 init_phase = bool(meta.get("config", {}).get("initialization_phase", False))
             except Exception:
                 pass
-        R_level_est = np.eye(3) if init_phase else (R_g_lvl[0] @ R_e[0].T)
+        R_level_est = np.eye(3) if init_phase else (R_g_lvl[0] @ R_e_cal[0].T)
         state_info = {
             "initialization_phase": init_phase,
             "leveling_mode": "world_z_up" if init_phase else "init_pose_gt_level",
         }
     else:
-        R_level_est = R_g_lvl[0] @ R_e[0].T
+        R_level_est = R_g_lvl[0] @ R_e_cal[0].T
 
     p_e_lvl = (R_level_est @ p_e.T).T
-    R_e_lvl = np.einsum("ij,njk->nik", R_level_est, R_e)
+    R_e_lvl = np.einsum("ij,njk->nik", R_level_est, R_e_cal)
 
     # 2a. 4-DoF yaw + translation alignment in gravity-leveled world (preserves true vertical Z!)
     R_yaw, t_yaw, yaw_deg = align_yaw_xyz(p_e_lvl, p_g_lvl)
@@ -353,9 +397,12 @@ def eval_run(seq_dir: pathlib.Path, run_dir: pathlib.Path, algo: str, gt_fallbac
         "reint_m300_3s_z_end_err_m": round(z_reint_end, 3),
         "reint_vcomp_1s_z_rmse_m": round(z_vcomp_rmse, 3),
         "reint_vcomp_1s_z_end_err_m": round(z_vcomp_end, 3),
+        "gt_cal": gt_cal,
+        "gt_cal_sha256": gt_cal_sha256,
         "state_info": state_info,
     }
-    (run_dir / "eval.json").write_text(json.dumps(res, indent=2) + "\n")
+    out_path = (run_dir / "eval.json") if out_json is None else pathlib.Path(out_json)
+    out_path.write_text(json.dumps(res, indent=2) + "\n")
     return res
 
 
@@ -365,8 +412,17 @@ def main():
     p.add_argument("--run-dir", type=pathlib.Path, required=True)
     p.add_argument("--algo", choices=["fastlio2", "dlio", "kiss-icp", "rko-lio"], required=True)
     p.add_argument("--gt-fallback-dir", type=pathlib.Path, default=DEFAULT_GT_FALLBACK_DIR)
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
+    p.add_argument("--out-json", type=pathlib.Path, default=None)
     args = p.parse_args()
-    res = eval_run(args.seq_dir, args.run_dir, args.algo, gt_fallback_dir=args.gt_fallback_dir)
+    res = eval_run(
+        args.seq_dir,
+        args.run_dir,
+        args.algo,
+        gt_fallback_dir=args.gt_fallback_dir,
+        gt_cal=args.gt_cal,
+        out_json=args.out_json,
+    )
     print(json.dumps(res, indent=2))
 
 

@@ -1,6 +1,6 @@
 # RKO-LIO 开发集冒烟测试报告（Step 2 准备）
 
-日期：2026-12-04
+日期：2026-12-04（评测外参口径修订：2026-12-06）
 主机：`9950x`（Ubuntu 24.04，30 GiB RAM；RKO-LIO 在宿主机独立 venv 运行，评测在 `lio-lab` 容器运行，全部重型计算均经 `scripts/common/slot.sh` 闸门放行）
 数据集范围：仅限开发集 `ParkingGarage1`、`Beltway1`（严格遵守 ADR-0001，不触碰其余 6 条测试序列；不与本仓库 VAG 做结论性比较）。
 
@@ -37,7 +37,7 @@
 
 ## 3. 开发集冒烟测试结果
 
-原始输出目录：`outputs/rko/ParkingGarage1/` 与 `outputs/rko/Beltway1/`（含 `trajectory.tum`、`run_meta.json`、`eval.json`、`official_metrics.json`、`interval_stats.csv`）。
+原始输出目录：`outputs/rko/ParkingGarage1/` 与 `outputs/rko/Beltway1/`（含 `trajectory.tum`、`run_meta.json`、`eval.json`、`official_metrics.json`、`interval_stats.csv`）；冻结外参（final）重评测汇总：`outputs/eval_fix/rerun_final/rko/summary.json`（`A_smoke` 条目）。
 
 ### 3.1 运行性能与资源占用
 
@@ -50,27 +50,31 @@
 
 ### 3.2 精度与倾角 / 高程漂移指标
 
-| 指标 | `ParkingGarage1` (0.60 km) | `Beltway1` (1.76 km) |
+| 指标 | `ParkingGarage1`* (0.60 km) | `Beltway1` (1.76 km) |
 | --- | ---: | ---: |
-| 首帧对齐 APE (m, `official_metrics.py`) | **0.477** | **8.946** |
-| 100 m RPE (m, `official_metrics.py`) | **0.297** | **0.666** |
-| KITTI 平移误差 (%, `official_metrics.py`) | **0.199** | **0.502** |
+| 首帧对齐 APE (m, `official_metrics.py`) | **0.536** | **6.358** |
+| 100 m RPE (m, `official_metrics.py`) | **0.332** | **0.362** |
+| KITTI 平移误差 (%, `official_metrics.py`) | **0.185** | **0.330** |
 | SE(3) ATE RMSE (m) | 0.139 | 1.273 |
 | SE(3) Z RMSE (m) | 0.107 | 1.171 |
-| 4-DoF XY RMSE (m, `init_pose_gt_level`) | 0.100 | 0.469 |
-| 4-DoF Z RMSE (m, `init_pose_gt_level`) | 0.253 | **4.636** |
-| 4-DoF Z max / end (m, `init_pose_gt_level`) | 0.481 / -0.005 | 7.751 / **-13.040** |
-| `t0` 对齐 Z RMSE / end (m) | 0.456 / -0.005 | 7.034 / **-13.040** |
-| 累积倾角漂移 RMS / max / end (deg, `t0` 归零) | 0.577 / 1.132 / 0.446 | 1.303 / 1.803 / **1.766** |
-| 终点 Roll / Pitch / Yaw 漂移 (deg) | +0.123 / -0.428 / -0.002 | +0.884 / +1.539 / +0.537 |
-| 自身世界系未调平诊断 (`R_level=I`)：倾角起/终 (deg) | 1.732 → 2.153 | 1.423 → **3.119** |
+| 4-DoF XY RMSE (m, `init_pose_gt_level`) | 0.100 | 0.484 |
+| 4-DoF Z RMSE (m, `init_pose_gt_level`) | 0.247 | **3.482** |
+| 4-DoF Z max / end (m, `init_pose_gt_level`) | 0.464 / -0.021 | 5.880 / **-10.285** |
+| `t0` 对齐 Z RMSE / end (m) | 0.519 / -0.021 | 5.617 / **-10.285** |
+| 累积倾角漂移 RMS / max / end (deg, `t0` 归零) | 0.503 / 1.339 / 1.069 | 1.034 / 1.446 / **1.371** |
+| 终点 Roll / Pitch / Yaw 漂移 (deg) | +0.374 / -1.002 / -0.008 | +1.042 / +0.898 / +0.551 |
+| 自身世界系未调平诊断 (`R_level=I`)：倾角起/终 (deg) | 1.406 → 2.450 | 1.544 → **2.911** |
 | 自身世界系未调平诊断 (`R_level=I`)：4-DoF Z RMSE / end (m) | 0.344 / -0.092 | 12.553 / -37.170 |
 | 离线速度补偿 `m300` 重积分 Z RMSE / end (m) | 0.105 / +0.252 | 0.405 / +1.111 |
 | `interval_stats`：`accel_mag_var` 中位数 / 最大值 | 0.0184 / 1.9835 | 0.0641 / 6.9549 |
 | `interval_stats`：`beta_eff` 中位数 / 最大值 | 203.69 / 596.71 | 212.82 / 1590.97 |
 
+> \* `ParkingGarage1` 已使用自身冻结外参（final，见 `experiments/eval-calibration/README.md`）；但其竖直与倾角类指标仍受真值姿态不一致影响，仅作报告，不作结论性归因。SE(3) ATE、自身世界系 4-DoF Z 与离线重积分 Z 不受真值姿态外参影响。
+
 ### 3.3 现象记录与待验证项
 
-1. **与 Odyssey 论文 Table 3 数值的差异（待验证原因）**：Odyssey 论文 Table 3 报告的官方 RKO-LIO 在 `ParkingGarage1` 为 `1.26 / 0.89 / 0.63`（APE / RPE / KITTI），在 `Beltway1` 为 `11.59 / 1.20 / 1.05`；本次复跑 `v0.4.3` 数值偏低（`0.477 / 0.297 / 0.199` 与 `8.946 / 0.666 / 0.502`）。候选原因包括：（a）上游 RKO-LIO `v0.4.0+` 引入了右扰动 ICP（`#163`）、目标函数收敛判据（`#161`）与无逐点 SE(3) exp 去畸变（`#172`）等算法改进，而 Odyssey 论文（2025 年 12 月）运行的是早期版本；（b）时间戳对齐或 `evo` 评测细节差异——上述原因均标为**待验证**。
-2. **短开发集 `Beltway1` 上已暴露显著倾角与高程漂移**：在仅 `1.764 km` 的 `Beltway1` 上，RKO-LIO 虽然保持了 `0.469 m` 的 4-DoF XY RMSE，但累积倾角漂移已达 `1.766°`（在自身未调平世界系内从 `1.423°` 漂至 `3.119°`），4-DoF Z 终点误差达 `-13.040 m`（4-DoF Z RMSE `4.636 m`，`t0` Z RMSE `7.034 m`），占 `8.946 m` 首帧对齐 APE 的主导部分；而同一条轨迹上离线 `m300` 速度补偿重力重积分的 Z RMSE 仅 `0.405 m`。
+1. **与 Odyssey 论文 Table 3 数值的差异（待验证原因）**：Odyssey 论文 Table 3 报告的官方 RKO-LIO 在 `ParkingGarage1` 为 `1.26 / 0.89 / 0.63`（APE / RPE / KITTI），在 `Beltway1` 为 `11.59 / 1.20 / 1.05`；本次复跑 `v0.4.3` 数值偏低（`ParkingGarage1` `0.536 / 0.332 / 0.185`；`Beltway1` `6.358 / 0.362 / 0.330`）。候选原因包括：（a）上游 RKO-LIO `v0.4.0+` 引入了右扰动 ICP（`#163`）、目标函数收敛判据（`#161`）与无逐点 SE(3) exp 去畸变（`#172`）等算法改进，而 Odyssey 论文（2025 年 12 月）运行的是早期版本；（b）时间戳对齐或 `evo` 评测细节差异——上述原因均标为**待验证**。
+2. **短开发集 `Beltway1` 上已暴露显著倾角与高程漂移**：在仅 `1.764 km` 的 `Beltway1` 上，RKO-LIO 虽然保持了 `0.484 m` 的 4-DoF XY RMSE，但累积倾角漂移已达 `1.371°`（在自身未调平世界系内从 `1.544°` 漂至 `2.911°`），4-DoF Z 终点误差达 `-10.285 m`（4-DoF Z RMSE `3.482 m`，`t0` Z RMSE `5.617 m`），构成 `6.358 m` 首帧对齐 APE 的主导分量（`APE_Z = 5.604 m`，`APE_XY = 3.002 m`）；而同一条轨迹上离线 `m300` 速度补偿重力重积分的 Z RMSE 仅 `0.405 m`。
 3. **后续 Step 2 机理拆解入口已就绪**：基于 `docs/design/rko-lio-gravity.md` 的代码拆解，后续可在开发集上通过 `--min-beta`（`-1 / 50 / 20 / 5`）、`--max-expected-jerk`、`--initialization-phase` 以及 C++ 侧体加速度 KF 消融，定位 RKO-LIO 重力正则化项在长距离上未能抑制倾角漂移的根因。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）表 3.2 与第 3.3 节中，`Beltway1` 首帧 APE / 100 m RPE / KITTI% 为 `8.946 m / 0.666 m / 0.502%`，4-DoF Z RMSE / 终点为 `4.636 m / -13.040 m`，`t0` 终点倾角为 `1.766°`（世界系 `1.423° → 3.119°`）；`ParkingGarage1` 首帧 APE / 100 m RPE / KITTI% 为 `0.477 m / 0.297 m / 0.199%`，4-DoF Z RMSE 为 `0.253 m`。按冻结外参（final，见 `experiments/eval-calibration/README.md`，数据源 `outputs/eval_fix/rerun_final/rko/summary.json` `A_smoke`）修正后，`Beltway1` 更新为 `6.358 m / 0.362 m / 0.330%`、4-DoF Z RMSE / 终点 `3.482 m / -10.285 m`、`t0` 终点倾角 `1.371°`（世界系 `1.544° → 2.911°`）；`ParkingGarage1` 更新为 `0.536 m / 0.332 m / 0.185%`、4-DoF Z RMSE `0.247 m`（竖直与倾角指标受真值姿态不一致影响，仅作报告）。原因：此前评测未对真值姿态按序列补乘冻结外参 $\Delta\mathbf{R}_{\text{eval}}$，导致首帧对齐 APE、RPE 及倾角类指标存在系统偏差；核心现象（`Beltway1` 存在显著高程与倾角漂移）不变。

@@ -16,7 +16,11 @@ Configs: baseline paper-odyssey/configs/fastlio2_odyssey.yaml; VAG paper-online/
 
 Official Table 3 APE: Highway1 KISS 818.98 / RKO-LIO 518.07; HighwayTunnel2 KISS 1136.33 / RKO-LIO 590.45.
 
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）上表中 `SE3 ATE`、`4DoF Z RMSE`、`Z end`、`4DoF XY` 仅依赖位置，对评测外参不变，VAG 在 4-DoF Z 上的量级优势不变；`origin-aligned APE` 与 `tilt end` 受外参口径影响，因 Highway1 / HighwayTunnel2 属测试集，当前未重算，待冻结评测时按冻结外参算子（final，见 experiments/eval-calibration/README.md）逐序列标定后重算。原因：原评测未对 Odyssey 真值施加逐序列外参 `ΔR_eval`。
+
 ## Official-style metrics vs Odyssey Table 3 (2026-12-04)
 Ours computed with paper-highway/official_metrics_ours.json (script: scratch official_metrics.py): APE = no alignment (both start at identity), RPE = consecutive 100 m segments translation RMSE, KITTI = mean translational % over 100..800 m.
 Convention check: our KISS-ICP vs official KISS on Beltway1 RPE/KITTI 1.16/1.05 vs 1.13/1.05.
-Finding: VAG improves APE/Z but WORSENS 100 m RPE vs FAST-LIO2 on every sequence (e.g. HT2 0.64->1.49, Highway1 0.53->0.91, InnerCity1 0.44->0.95, ParkingGarage1 0.28->0.67). No published LIO-SAM numbers on Odyssey found.
+Finding: 未修正外参口径下的 100 m RPE 升高，是外参伪影与真实闭环代价的叠加；原"VAG 在全部 Odyssey 序列上恶化 100 m RPE"结论作废。按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，开发集 Beltway1 上 VAG 不劣于/略优于 C0（C0_base 0.380 m → L050 0.359 m，配对差 L050 − C0_base = −0.022 ± 0.005 m，−5.7%，3 次重复，`outputs/eval_fix/reeval_final_by_config.json`）；ParkingGarage1 上 C0_base 0.310 m → L050 0.722 m（配对差 +0.412 ± 0.001 m，3 次重复，`outputs/eval_fix/reeval_final_by_config.json`），受真值姿态不一致影响只报告、不下结论（`outputs/eval_fix/pgcal/pgcal.json`）；测试集（Highway1、HighwayTunnel2、InnerCity1）的 RPE/APE 数值待冻结评测，其中 HighwayTunnel2 的 1.49 m 含开阔段失控造成的真实退化（见 `experiments/vag-xy-degradation/REPORT.md`）。No published LIO-SAM numbers on Odyssey found.
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）称 VAG 在全部 Odyssey 序列上恶化 100 m RPE（未修正口径：Beltway1 0.577→0.690 m、ParkingGarage1 0.282→0.667 m、HT2 0.64→1.49 m、Highway1 0.53→0.91 m、InnerCity1 0.44→0.95 m），该结论作废；按冻结外参（final，见 experiments/eval-calibration/README.md）修正后，Beltway1 上 VAG 100 m RPE 为 0.359 m，不劣于/略优于 C0_base 的 0.380 m（配对差 L050 − C0_base = −0.022 ± 0.005 m，−5.7%，3 次重复，`outputs/eval_fix/reeval_final_by_config.json`），PG1 为 C0_base 0.310 m → L050 0.722 m（配对差 +0.412 ± 0.001 m，3 次重复，受真值姿态不一致影响只报告、不下结论，`outputs/eval_fix/pgcal/pgcal.json`），HT2 的 1.49 m 含开阔段失控造成的真实退化，测试集数值待冻结评测。原因：原评测未对 Odyssey 真值施加逐序列冻结外参 `ΔR_eval`（Beltway1 RPY +0.04/−0.32/+0.23°、PG1 +0.05/−0.32/+0.30°），未修正真值的俯仰偏置引入每 100 m 约 0.5 m 的竖直 RPE 伪影，且 C0 漂移部分抵消了该伪影（`outputs/e5/STEP1_CRITERION.md`）。

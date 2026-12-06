@@ -14,17 +14,17 @@ LIO 长距离重力与倾角漂移研究
   3. 在至少 2–3 个数据集、4 类 LIO 架构与各类重力约束基线上统一评测。
 - **目标发表载体**：按 [ADR-0002](../decisions/0002-target-venue-and-gates.md) 的关卡制推进——按 T-RO 标准打磨，根据关卡结果最终选择 **T-RO** 或 **RA-L**（或“纯会议 → T-RO”）。注意：已发表的 RA-L 不能再扩展投 T-RO。
 
-## 当前实证状态（截至 2026-12-05）
+## 当前实证状态（截至 2026-12-06）
 
 ### 已确认的实验事实
 
 - **Odyssey 基线复现**：8 条序列（`0.60 ~ 19.46 km`）上 FAST-LIO2、DLIO、KISS-ICP 均出现严重 4-DoF 高程漂移（如 `Highway1` 381.7 m、`HighwayTunnel2` 924.3 m）；`Beltway1` 使用导航级 RLG（`refsys`）仍漂移 `8.15 m`。
 - **逐项消融（Step 1，开发集，3 次重复，`experiments/step1-lambda-sweep/`）**：零偏随机游走 `b_acc_cov 1e-4→1e-6`、锁 `g`、`ba_max_norm=0.05` 三项合计对 Z 漂移的贡献约 1%（`Beltway1` 4-DoF Z `7.12 → 7.04 m`）；约 99% 的改善来自重力观测因子（`λ=0.5`：`0.95 m`）。因此 FAST-LIO2 的漂移**不能**归因于 `(g, b_a)` 零空间吸收。
-- **λ 扫描**：`λ ∈ {0, 0.02, 0.05, 0.15, 0.50}` 中不存在同时压低 Z 且 `100 m RPE` 不劣于基线的取值（`Beltway1` RPE `0.577 → 0.63~0.69`）。
+- **λ 扫描**：按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`Beltway1` 上存在同时压低 Z 且 `100 m RPE` 不劣于 / 略优于基线的取值：`L002–L050` 的 `100 m RPE` 为 `0.353–0.365 m`（`C0_base` 为 `0.380 ± 0.001 m`；3 次重复配对差：`L002 − C0_base = −0.016 ± 0.001 m`、`L005 − C0_base = −0.027 ± 0.003 m`、`L015 − C0_base = −0.022 ± 0.000 m`、`L050 − C0_base = −0.022 ± 0.005 m`，变化 `−7.2%` 至 `−4.1%`，见 `outputs/eval_fix/reeval_final_by_config.json`、`outputs/eval_fix/reeval_final_summary.csv`）；`ParkingGarage1` 按独立序列外参修正后 `C0_base` 为 `0.310 m`、`L002–L050` 为 `0.361–0.722 m`，但 PG1 竖直与倾角类指标受真值姿态不一致影响只报告、不下结论。
 - **冻结参数盲测（`experiments/highway-blind/`）**：`Highway1` 4-DoF Z `381.7 → 2.64 m`（首帧 APE `655.7 → 57.5 m`，官方 RKO-LIO `518 m`）；`HighwayTunnel2` 4-DoF Z `924.3 → 5.95 m`（首帧 APE `1277 → 556 m`，官方 RKO-LIO `590 m`，基本持平，剩余误差几乎全在水平方向）。
-- **RKO-LIO 机理（`experiments/rko-mechanism/`）**：默认参数下体加速度 KF 用漂移姿态 `R_est` 构造观测，`Beltway1` 上吸收 91.5% 的低频倾角误差，约束开/关几乎无差别；冻结 KF 后 `ParkingGarage1` 螺旋坡道 RPE 恶化 2.5 倍。
+- **RKO-LIO 机理（`experiments/rko-mechanism/`）**：默认参数下体加速度 KF 用漂移姿态 `R_est` 构造观测，`Beltway1` 上吸收 91.5% 的低频倾角误差，约束开/关几乎无差别；冻结 KF 后 `ParkingGarage1` 螺旋坡道 RPE 恶化约 2.2 倍（未修正口径为 2.5 倍，见 `outputs/eval_fix/rerun_final/rko/summary.csv`）。
 - **`ParkingGarage1` 首帧 APE 退化根因**：起步即在加速（0.5 s 时 `0.29 m/s`，2 s 时 `0.99 m/s`），静态初始化的 `g_init` 偏离真值 2.44° 并被 `lock_gravity` 锁死，整个世界系倾斜；退化集中在首个 100 m。**更正**：早期“前 0.5 s 平均速度仅 0.14 m/s，不能归因于动态起步”的判断有误（低速 ≠ 零加速度）。
-- **已知副作用（必须修复）**：`100 m RPE` 在全部 Odyssey 序列退化（如 `HighwayTunnel2` `0.64 → 1.49`）；`HighwayTunnel2` 水平 XY `119.5 → 140.7 m`；初始化锁错 `g`。
+- **已知副作用（必须修复）**：未修正评测外参口径下观察到的全序列 `100 m RPE` 升高是外参伪影与闭环代价的叠加（按 final 外参修正后 `Beltway1` 上 `L002–L050` 均不劣于 / 略优于基线，见 `outputs/eval_fix/reeval_final_by_config.json`）；`HighwayTunnel2` 出隧道后的开阔段失控是真实退化（水平 XY `119.5 → 140.7 m`，4-DoF 仅位置口径不受外参影响）；`ParkingGarage1` 动态起步初始化锁错 `g` 导致的首段退化不变。
 - **VAG 水平 XY 变差的机理（2026-12-05，`experiments/vag-xy-degradation/`）**：
   - **闭环来源**：重力观测用滤波器后验位置差分出的速度来补偿运动，构成闭环。
   - **开发集上的振铃**（Beltway1）：λ=0.5 时，横滚/俯仰更新量在 2.1 Hz 出现谱峰，1.5–3 Hz 频段占比从 30–34% 升到 56–67%；每帧姿态更新量 `0.013° → 0.086°`；有效特征减少 11%。
@@ -33,13 +33,18 @@ LIO 长距离重力与倾角漂移研究
   - **XY 损失主要来自航向**：把航向误差去掉后重新积分（去航向反事实），`HighwayTunnel2` 上 VAG 的 XY 为 `12.7 m`，FL2 为 `114 m`；Boreas 上分别为 `0.67 m` 和 `0.19 m`。
 - **原版 FAST-LIO2 的地图系重力会过度自信（已证实）**：重力状态没有过程噪声，`σ_g` 坍缩到 `0.011°`，在线 g 的误差却停在 `1.70°`（Beltway1），单自由度近似的 NEES 约 `2.3×10⁴`。用这个在线 g 只调平输出时，Beltway1 的 Z 从 `7.15` 降到 `5.89 m`，ParkingGarage1 从 `0.45` 降到 `0.15 m`。这一条只作为诊断依据，因为只调平输出不能修正地图。
 
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）称“λ 扫描范围内无兼顾 Z 与 `100 m RPE` 的取值（`Beltway1` RPE `0.577 → 0.632–0.690 m`）”且“VAG 在全部 Odyssey 序列上恶化 `100 m RPE`（如 `HighwayTunnel2` `0.64 → 1.49 m`）”；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`Beltway1` 上 `L002–L050` 的 `100 m RPE` 为 `0.353–0.365 m`，不劣于 / 略优于 `C0_base`（`0.380 ± 0.001 m`，如 `L050 − C0_base = −0.022 ± 0.005 m`，3 次重复，来源 `outputs/eval_fix/reeval_final_by_config.json`、`reeval_final_summary.csv`）；`ParkingGarage1` 为 `C0_base` `0.310 m`、`L002–L050` `0.361–0.722 m`（竖直与倾角类指标因真值姿态不一致只报告、不下结论）；`HighwayTunnel2` 开阔段失控与 `ParkingGarage1` 首段退化结论不变。原因：未修正真值缺失 `ΔR_eval`（`Beltway1` `+0.04/−0.32/+0.23°`、`PG1` `+0.05/−0.32/+0.30°`），在直道每 100 m 引入竖直与横向 RPE 伪影，且基线漂移恰好部分抵消该伪影。
+
 ### 已核实的实现与评测事实
 
 - **VAG 重力因子未扣除 `b_a`**：`vag_gravity_anchor.hpp::prepareScan()` 只做 `acc_scale` 与 `b_g` 补偿，未减去滤波器 `b_a`。因此 `ba_max_norm` 不影响重力因子；在零偏较大的 IMU 上，直道中 `b_a` 与倾角耦合（`0.1 m/s² ≈ 0.58°`）会直接进入姿态。待修复与验证。
-- **倾角口径必须成对报告**：同一次运行 `tilt_abs`（相对重力）与 `tilt_drift`（相对首帧）可以给出相反结论（`ParkingGarage1`：VAG `0.48° / 2.40°`，基线 `2.59° / 0.47°`）。早期报告只引用 `tilt_abs`，夸大了 VAG 的倾角改善。
-- **Odyssey 真值俯仰偏差（开发集已证实，2026-12-05）**：零里程计三路独立检验（单帧地面法向 vs 真值速度、`m300`/`refsys` 静止比力、陀螺旋转轴手眼标定）一致表明，真值机体系（`refsys`）相对 Ouster/`m300` 系存在约 `0.30–0.40°` 的刚性俯仰偏差（Ouster 侧低头），滚转 `≤ 0.1°`：`Beltway1` `0.33° / 0.31° / 0.30°`，`ParkingGarage1` `0.35°`（中位数，地面检验置信区间较宽）/ `0.40° / 0.36°`。光束圆锥畸变约 `−0.1°`，与距离无关，不是主因。直道上每 100 m 竖直约 `0.58 m` 的偏差，解释了 `Beltway1` 上“基线下沉漂移抵消偏差、VAG 锁住倾角后偏差显形”的现象；**其余序列上 RPE 退化中偏差与真实退化各占多少待分别核算**。主表仍用官方原始真值，见 `experiments/gt-pitch-offset/REPORT.md`。
+- **倾角口径必须成对报告**：同一次运行 `tilt_abs`（相对重力）与 `tilt_drift`（相对首帧）可以给出相反结论（按冻结外参 final 修正后，`ParkingGarage1` 上 VAG `L050` 为 `0.39° / 2.68°`、基线 `C0_base` 为 `2.60° / 0.40°`，PG1 倾角类指标受真值姿态不一致影响只报告、不下结论；`Beltway1` 上 `C0_base` 为 `1.88° / 1.90°`、`L050` 为 `0.16° / 0.18°`，见 `outputs/eval_fix/reeval_final_by_config.json`）。早期报告只引用 `tilt_abs`，夸大了 VAG 的倾角改善。
+- **Odyssey 真值外参偏差（已封箱为 final 方案 B，2026-12-06）**：零里程计独立标定采用方案 B：`ΔR_eval(seq) = R_rig(Ouster←m300，偏航 +0.38°) · R_seq(m300←pose，陀螺手眼)`，全程不依赖里程计、按序列标定并过资格门（`Beltway1` 合成 RPY `+0.04 / −0.32 / +0.23°`，`ParkingGarage1` `+0.05 / −0.32 / +0.30°`，均 PASS，已封箱，见 `experiments/eval-calibration/README.md`）。光束圆锥畸变约 `−0.1°`，与距离无关，不是主因。评测脚本默认启用 `--gt-cal odyssey`（读取冻结 `configs/eval/odyssey_gt_cal.json`），开发集已全量重评测（`outputs/eval_fix/reeval_final_by_config.json`、`reeval_final_summary.csv`、`reeval_final_consistency_check.json`）；PG1 竖直与倾角类指标因真值姿态不一致只报告、不下结论。**此外，Odyssey 官方 RPE 很可能每 100 m 含约 `0.4 m` 外参偏航伪影**（来自未补偿的 Ouster↔refsys 安装偏航与俯仰）。详见 [接口与数据契约](../design/interfaces.md#评测外参口径)。
+- **LIO 主配置 `extrinsic_R = I` 与敏感性对照（2026-12-06）**：LIO 配置 `extrinsic_R = I` 符合 Odyssey 官方约定（官方未提供 `m300↔Ouster` 外参），零里程计实测安装偏航约 `0.38°`。敏感性对照（`outputs/sens_extrinsic/summary.json`，12 次运行）显示，改正外参后 `C0` 的 Z/ATE 变化 `< 1.5%`；`Beltway1` 的 4-DoF XY 约 `+12%`（`+0.07 m`）；`L050` 的 Z `−17%`；`L050` 相对 `C0` 的定性结论不变。主配置保持 `I`，论文中给出敏感性表。
 - **真值异常**：`Beltway1` `refsys/lidar_poses_ref.txt` 第 438→439 帧（0-based）有 `dz = -1.085 m` 单帧跳变；`ParkingGarage1` 第 485→486 帧有 `-0.205 m` 跳变。比较 RPE 时须剔除或单独标注。**更正（E2，2026-12-05）**：这两处不是单帧跳变，而是此后**持续保留**的位置阶跃，Beltway1 第 438 帧超出量为 `[−0.19, −0.27, −1.05] m`，PG1 第 485 帧为 `[0.07, 0.00, −0.25] m`，没有伴随旋转阶跃。用真值拼地图前必须先修复。
 - **`ParkingGarage1` 真值有约 0.1° 的慢变姿态误差（E2 v6，2026-12-05）**：E2 的共模与"真值 − refsys 陀螺"残差强相关（−0.5 至 −0.78）；静止段用加速度计调平，各次停车之间也漂了约 0.1°。因此 PG1 上一切用真值比较倾角或姿态的结论都要打折；Z 指标是否受影响待验证。Beltway1 未发现此问题。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）称“主表仍用官方原始真值”，且 `ParkingGarage1` 倾角示例为 VAG `0.48° / 2.40°`、基线 `2.59° / 0.47°`；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`--gt-cal odyssey` 为默认口径并已封箱，开发集全量重评测得 `ParkingGarage1` 上 VAG `L050` `0.39° / 2.68°`、基线 `C0_base` `2.60° / 0.40°`（因真值姿态不一致只报告、不下结论），`Beltway1` 上 `C0_base` `1.88° / 1.90°`、`L050` `0.16° / 0.18°`（来源 `outputs/eval_fix/reeval_final_by_config.json`）。原因：未修正口径在 RPE、`tilt_abs`、`tilt_drift` 与 `APE_t0` 上引入系统偏差。
 
 ### 尚未证实的假设（待验证）
 

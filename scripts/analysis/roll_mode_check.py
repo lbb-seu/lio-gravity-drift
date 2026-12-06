@@ -22,6 +22,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'odyssey'))
+from eval_odyssey import load_gt_cal
+
 # Pre-locked constants
 B_TGT = (2.15, 2.38)
 B_BG_LO = (1.65, 1.95)
@@ -920,7 +923,7 @@ def run_m2_seq(seq_name: str, ref: dict, gt: dict):
 # Module M3: Posterior Attitude & Attitude Residual Spectrum
 # ---------------------------------------------------------------------------
 
-def run_m3(e1_dir: pathlib.Path, step1_dir: pathlib.Path, gt: dict):
+def run_m3(e1_dir: pathlib.Path, step1_dir: pathlib.Path, gt: dict, dR_cal=None):
     run_map = {
         "C0_rep1": step1_dir / "C0_base" / "Beltway1" / "rep1",
         "C0_rep2": step1_dir / "C0_base" / "Beltway1" / "rep2",
@@ -941,6 +944,9 @@ def run_m3(e1_dir: pathlib.Path, step1_dir: pathlib.Path, gt: dict):
         fs = float(1.0 / np.median(dt))
         R_pre = quat_xyzw_to_R(st[:, 12:16])
         R_post = quat_xyzw_to_R(st[:, 38:42])
+        if dR_cal is not None:
+            R_pre = R_pre @ dR_cal
+            R_post = R_post @ dR_cal
         _, R_gt_q = interp_gt_poses(gt, te)
 
         # Align estimation world frame to GT leveled world frame at scan 0
@@ -985,7 +991,7 @@ def run_m3(e1_dir: pathlib.Path, step1_dir: pathlib.Path, gt: dict):
 # ---------------------------------------------------------------------------
 
 def replay_vag_exact(st: np.ndarray, m300: dict, gt: dict, vel_window: int,
-                     mode: str, gyro_comp_alpha: float = 0.15, norm_gate_sigma: float = 0.6):
+                     mode: str, gyro_comp_alpha: float = 0.15, norm_gate_sigma: float = 0.6, dR_cal=None):
     """Exact line-by-line reproduction of VagGravityAnchor::prepareScan & pushPosterior.
 
     mode:
@@ -1020,6 +1026,8 @@ def replay_vag_exact(st: np.ndarray, m300: dict, gt: dict, vel_window: int,
         g_init_ang_err_deg = float("nan")
 
     p_gt_q, R_gt_q = interp_gt_poses(gt, te)
+    if dR_cal is not None:
+        R_gt_q = R_gt_q @ dR_cal.T
 
     # Set pose source and world reference up vector
     if mode == "v_gt":
@@ -1208,7 +1216,7 @@ def replay_vag_exact(st: np.ndarray, m300: dict, gt: dict, vel_window: int,
     }
 
 
-def run_m4(e1_dir: pathlib.Path, m300: dict, gt: dict):
+def run_m4(e1_dir: pathlib.Path, m300: dict, gt: dict, dR_cal=None):
     out = {}
     for w_name, W in (("W5", 5), ("W7", 7), ("W9", 9)):
         rd = e1_dir / w_name
@@ -1219,7 +1227,7 @@ def run_m4(e1_dir: pathlib.Path, m300: dict, gt: dict):
 
         modes = {}
         for mode in ("v_post", "v_gt", "no_vcomp"):
-            rp = replay_vag_exact(st, m300, gt, W, mode)
+            rp = replay_vag_exact(st, m300, gt, W, mode, dR_cal=dR_cal)
             m = rp["ready"]
             # Trim to contiguous ready tail
             i0 = int(np.argmax(m))
@@ -2139,7 +2147,9 @@ def main():
     p.add_argument("--step1-dir", type=pathlib.Path, required=True)
     p.add_argument("--out-dir", type=pathlib.Path, required=True)
     p.add_argument("--w9-l015", type=pathlib.Path, default=None)
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
     args = p.parse_args()
+    dR_cal, _ = load_gt_cal(args.gt_cal, seq="Beltway1")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     print("[1/7] Running Module M0 (denominator & raw spectra)...", flush=True)
@@ -2163,10 +2173,10 @@ def main():
     print("[4/7] Running Module M2 (GT 200 Hz vs 10 Hz) & M3 (posterior attitude residuals)...", flush=True)
     m2_bw = run_m2_seq("Beltway1", bw_ref, bw_gt)
     m2_pg = run_m2_seq("ParkingGarage1", pg_ref, pg_gt)
-    m3 = run_m3(args.e1_dir, args.step1_dir, bw_gt)
+    m3 = run_m3(args.e1_dir, args.step1_dir, bw_gt, dR_cal=dR_cal)
 
     print("[5/7] Running Module M4 (exact VAG offline replay & consistency audit)...", flush=True)
-    m4 = run_m4(args.e1_dir, bw_m300, bw_gt)
+    m4 = run_m4(args.e1_dir, bw_m300, bw_gt, dR_cal=dR_cal)
 
     print("[6/7] Running Module M5 (speed-stratified spectra & STFT)...", flush=True)
     m5_bw = run_m5_beltway(bw_m300, bw_ref, bw_gt, w9_states)

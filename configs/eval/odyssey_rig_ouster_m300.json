@@ -1,0 +1,126 @@
+{
+  "name": "odyssey_rig_ouster_m300",
+  "version": "final_frozen_dev_v3_invvar",
+  "host": "9950x",
+  "frozen_utc": "2026-12-05T23:03:24Z",
+  "description": "Frozen rigid platform extrinsic R_rig (Ouster <- m300) merged from dev-set v3 calibrations by per-axis inverse bootstrap variance (var_OP + var_MP) in so(3) tangent space.",
+  "convention": {
+    "vector_map": "v^Ouster = R_rig @ v^m300",
+    "composition": "dR_eval(seq) = R_rig(Ouster<-m300) @ R_seq(m300<-pose)"
+  },
+  "dR_rig": [
+    [
+      0.9999777630305805,
+      -0.006661054889348566,
+      -0.00032216783998566094
+    ],
+    [
+      0.006661001947622904,
+      0.9999778016471077,
+      -0.00016512441218920781
+    ],
+    [
+      0.00032326059116342444,
+      0.00016297477971309298,
+      0.9999999344709035
+    ]
+  ],
+  "quat_xyzw": [
+    8.202525425105063e-05,
+    -0.0001613580053608453,
+    0.0033305327357371936,
+    0.9999944373781026
+  ],
+  "euler_zyx_deg": [
+    0.009338,
+    -0.018521,
+    0.38165
+  ],
+  "rotvec_deg": [
+    0.009399,
+    -0.01849,
+    0.381652
+  ],
+  "merged_std_deg": [
+    0.003572,
+    0.003608,
+    0.044075
+  ],
+  "cross_check_op_only_var_rotvec_deg": [
+    0.006077,
+    -0.018962,
+    0.37895
+  ],
+  "sources": {
+    "Beltway1": {
+      "source_file": "outputs/eval_fix/calib_v3_Beltway1.json",
+      "source_sha256": "04dcc6022cf484d8e593d9192917a16dccb9fd51d63460fb55f490df8dcb0d79",
+      "operator_sha256": "564fa0bb426a177311b50eeb2e23b5130855f158ad3d6cefb3a78d4e4abba947",
+      "euler_zyx_deg": [
+        0.051463,
+        -0.015833,
+        0.419579
+      ],
+      "rotvec_deg": [
+        0.051521,
+        -0.015644,
+        0.419586
+      ],
+      "bootstrap_std_ouster_from_pose_deg": [
+        0.00804,
+        0.005038,
+        0.103587
+      ],
+      "bootstrap_std_m300_from_pose_deg": [
+        0.001356,
+        0.001778,
+        0.020758
+      ],
+      "combined_std_deg": [
+        0.008154,
+        0.005343,
+        0.105646
+      ],
+      "axis_weights": [
+        0.191928,
+        0.45619,
+        0.174047
+      ]
+    },
+    "ParkingGarage1": {
+      "source_file": "outputs/eval_fix/calib_v3_ParkingGarage1.json",
+      "source_sha256": "d6e93bd3f44ea19645510d862a69682d27e0725f0efba2b558855fec24527430",
+      "operator_sha256": "564fa0bb426a177311b50eeb2e23b5130855f158ad3d6cefb3a78d4e4abba947",
+      "euler_zyx_deg": [
+        -0.000673,
+        -0.020876,
+        0.373658
+      ],
+      "rotvec_deg": [
+        -0.000605,
+        -0.020878,
+        0.373658
+      ],
+      "bootstrap_std_ouster_from_pose_deg": [
+        0.003083,
+        0.003828,
+        0.037382
+      ],
+      "bootstrap_std_m300_from_pose_deg": [
+        0.002507,
+        0.003048,
+        0.030895
+      ],
+      "combined_std_deg": [
+        0.003974,
+        0.004893,
+        0.048497
+      ],
+      "axis_weights": [
+        0.808072,
+        0.54381,
+        0.825953
+      ]
+    }
+  }
+}

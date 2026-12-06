@@ -7,7 +7,14 @@ Uses the exact official metric definitions from scripts/step1/official_metrics_r
 import argparse
 import json
 import pathlib
+import sys
+from typing import Optional
 import numpy as np
+
+_ODYSSEY_DIR = str(pathlib.Path(__file__).resolve().parents[1] / "odyssey")
+if _ODYSSEY_DIR not in sys.path:
+    sys.path.insert(0, _ODYSSEY_DIR)
+from eval_odyssey import load_gt_cal
 
 DEV_SEQS = {"Beltway1", "ParkingGarage1"}
 DATA_DIR = pathlib.Path("/mnt/sata/datasets/odyssey")
@@ -53,9 +60,16 @@ def compute_gt_level_rotation(seq_dir: pathlib.Path, lt: np.ndarray, P: np.ndarr
     return align_vec_to_z(g_world_gt)
 
 
-def load_eg(seq: str, tum_file: pathlib.Path, data_dir: pathlib.Path = DATA_DIR):
+def load_eg(
+    seq: str,
+    tum_file: pathlib.Path,
+    data_dir: pathlib.Path = DATA_DIR,
+    gt_cal: str = "odyssey",
+    cal_path: Optional[pathlib.Path] = None,
+):
     if seq not in DEV_SEQS:
         raise ValueError(f"ADR-0001 violation: sequence {seq!r} not in dev set {sorted(DEV_SEQS)}")
+    dR_cal, _ = load_gt_cal(gt_cal, cal_path=cal_path, seq=seq)
     seq_dir = data_dir / seq
     lt = np.loadtxt(seq_dir / "metadata/lidar_timestamps.txt", dtype=np.int64) * 1e-9
     gf = seq_dir / "refsys/lidar_poses_ref.txt"
@@ -80,7 +94,10 @@ def load_eg(seq: str, tum_file: pathlib.Path, data_dir: pathlib.Path = DATA_DIR)
         M[:3, 3] = p
         return M
 
-    E = np.array([H(q2R(t[4:8]), t[1:4]) for t in T])
+    if dR_cal is not None:
+        E = np.array([H(q2R(t[4:8]) @ dR_cal, t[1:4]) for t in T])
+    else:
+        E = np.array([H(q2R(t[4:8]), t[1:4]) for t in T])
     G = np.array([H(P[i, :, :3], P[i, :, 3]) for i in idx])
     R_g0_lvl = R_level_gt @ G[0, :3, :3]
     E = np.linalg.inv(E[0]) @ E
@@ -142,9 +159,17 @@ def kitti_pct(E: np.ndarray, G: np.ndarray) -> float:
     return float(np.mean(errs))
 
 
-def eval_official(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path = DATA_DIR):
+def eval_official(
+    seq: str,
+    run_dir: pathlib.Path,
+    data_dir: pathlib.Path = DATA_DIR,
+    gt_cal: str = "odyssey",
+    cal_path: Optional[pathlib.Path] = None,
+    out_json: Optional[pathlib.Path] = None,
+):
+    _, gt_cal_sha256 = load_gt_cal(gt_cal, cal_path=cal_path, seq=seq)
     tum = run_dir / "trajectory.tum"
-    E, G, t_assoc, R_g0_lvl = load_eg(seq, tum, data_dir=data_dir)
+    E, G, t_assoc, R_g0_lvl = load_eg(seq, tum, data_dir=data_dir, gt_cal=gt_cal, cal_path=cal_path)
     ap = ape_decomp(E, G, R_g0_lvl)
     rpe_val, segs = rpe_100m(E, G, delta=100.0)
     kitti_val = kitti_pct(E, G)
@@ -156,8 +181,12 @@ def eval_official(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path = DATA
         "rpe_100m_m": round(rpe_val, 4),
         "rpe_100m_n_segs": len(segs),
         "kitti_pct": round(kitti_val, 4),
+        "gt_cal": gt_cal,
+        "gt_cal_sha256": gt_cal_sha256,
     }
-    (run_dir / "official_metrics.json").write_text(json.dumps(res, indent=2) + "\n")
+    target = (run_dir / "official_metrics.json") if out_json is None else out_json
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(res, indent=2) + "\n")
     return res
 
 
@@ -166,8 +195,18 @@ def main():
     p.add_argument("--seq", required=True)
     p.add_argument("--run-dir", type=pathlib.Path, required=True)
     p.add_argument("--data-dir", type=pathlib.Path, default=DATA_DIR)
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
+    p.add_argument("--cal-path", type=pathlib.Path, default=None)
+    p.add_argument("--out-json", type=pathlib.Path, default=None)
     args = p.parse_args()
-    res = eval_official(args.seq, args.run_dir, data_dir=args.data_dir)
+    res = eval_official(
+        args.seq,
+        args.run_dir,
+        data_dir=args.data_dir,
+        gt_cal=args.gt_cal,
+        cal_path=args.cal_path,
+        out_json=args.out_json,
+    )
     print(json.dumps(res, indent=2))
 
 

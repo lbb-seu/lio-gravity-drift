@@ -1,17 +1,51 @@
 """Offline replay of VAG's per-scan gravity measurement (vag_gravity_anchor.hpp, velocity compensation, 5-scan
 centred slope) using (a) the run's own posterior poses and (b) ground-truth poses, compared with the true up vector.
 Shows whether the measurement error leads the state tilt error (closed-loop endogeneity).
-Usage: python3 vag_gmeas_replay.py <seq_dir> <run_dir> <t_from> <t_to>   (t relative to first GT stamp, 1 s rows)
+Usage: python3 vag_gmeas_replay.py [--gt-cal {none,odyssey}] <seq_dir> <run_dir> <t_from> <t_to>   (t relative to first GT stamp, 1 s rows)
 """
+import argparse
 import sys
 import pathlib
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "odyssey"))
-from eval_odyssey import load_gt_leveled, quat_xyzw_to_R  # noqa: E402
+from eval_odyssey import load_gt_leveled, load_gt_cal, quat_xyzw_to_R  # noqa: E402
 
-V, rd = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-t_from, t_to = float(sys.argv[3]), float(sys.argv[4])
+ODYSSEY_SEQS = {
+    "beltway1", "parkinggarage1", "countryroad1", "forestroad1",
+    "highway1", "highwaytunnel2", "innercity1", "suburb1",
+}
+
+
+def _is_odyssey(seq_dir: pathlib.Path) -> bool:
+    low = f"{seq_dir} {seq_dir.resolve()}".lower()
+    if "boreas" in low:
+        return False
+    return ("odyssey" in low) or (seq_dir / "ouster").is_dir() or (seq_dir.name.lower() in ODYSSEY_SEQS)
+
+
+def _resolve_gt_cal(seq_dir: pathlib.Path, gt_cal) -> str:
+    is_ody = _is_odyssey(seq_dir)
+    if gt_cal is None:
+        return "odyssey" if is_ody else "none"
+    if gt_cal == "odyssey" and not is_ody:
+        raise SystemExit(f"Error: --gt-cal odyssey cannot be applied to non-Odyssey dataset: {seq_dir}")
+    return gt_cal
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("seq_dir", type=pathlib.Path)
+parser.add_argument("run_dir", type=pathlib.Path)
+parser.add_argument("t_from", type=float)
+parser.add_argument("t_to", type=float)
+parser.add_argument("--gt-cal", choices=["none", "odyssey"], default=None)
+args = parser.parse_args()
+
+V, rd = args.seq_dir, args.run_dir
+t_from, t_to = args.t_from, args.t_to
+gt_cal = _resolve_gt_cal(V, args.gt_cal)
+dR_cal, _ = load_gt_cal(gt_cal, seq=V.name)
+
 gt_t, p_gt, R_gt, p_lvl, R_lvl, R_level, g_w = load_gt_leveled(V)
 st = np.genfromtxt(rd / "states.csv", delimiter=",", invalid_raise=False)
 st = st[np.isfinite(st[:, 60])]
@@ -30,6 +64,8 @@ def gt_at(t):
 
 G = [gt_at(t) for t in te]
 pg, Rg = np.array([g[0] for g in G]), np.array([g[1] for g in G])
+if dR_cal is not None:
+    Rg = Rg @ dR_cal.T
 f_b, w_b = [], []
 for a, b in zip(tb, te):
     m = (ti >= a) & (ti <= b)

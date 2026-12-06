@@ -1,0 +1,24 @@
+{
+  "name": "odyssey",
+  "description": "Rigid body-frame extrinsic rotation between Odyssey refsys (G) and Ouster/m300 (L)",
+  "source_file": "experiments/e5-insertion-hook/prelock/CAL_APPEND.md",
+  "source_sha256": "1fbd1cdae437fca6cc4a9d6007404607ae0ca24f35b94d3bd4ecc5f92cf73601",
+  "direction_convention": {
+    "vector_map": "v^L = dR_cal @ v^G",
+    "pose_map": "R_est_G = R_est_L @ dR_cal",
+    "translation": "unchanged"
+  },
+  "dR_cal": [
+    [0.999949778437848, -0.008477440277261, -0.005345428743046],
+    [0.008466900377659,  0.999962172413206, -0.001991316313476],
+    [0.005362107803497,  0.001945957093817,  0.999983730393096]
+  ],
+  "quat_xyzw": [
+    0.000984331187,
+    -0.002676919043,
+    0.004236140403,
+    0.999986960070
+  ],
+  "euler_zyx_deg": [0.1115, -0.3072, 0.4851],
+  "rotvec_deg": [0.1128, -0.3068, 0.4854]
+}

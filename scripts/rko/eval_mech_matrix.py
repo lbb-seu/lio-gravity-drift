@@ -9,6 +9,7 @@ import json
 import os
 import pathlib
 import sys
+import tempfile
 import numpy as np
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -16,6 +17,7 @@ sys.path.insert(0, str(REPO_ROOT / "scripts/odyssey"))
 sys.path.insert(0, str(REPO_ROOT / "scripts/rko"))
 
 import eval_odyssey as eo
+from eval_odyssey import load_gt_cal
 import official_metrics as om
 
 DEV_SEQS = ("Beltway1", "ParkingGarage1")
@@ -79,11 +81,23 @@ def so3_exp(w: np.ndarray) -> np.ndarray:
     return np.eye(3) + np.sin(theta) * K + (1.0 - np.cos(theta)) * (K @ K)
 
 
-def compute_official_metrics_decomposed(seq: str, traj_path: pathlib.Path, data_dir: pathlib.Path):
+def _validate_gt_cal_for_dataset(seq: str, data_dir: pathlib.Path, gt_cal: str):
+    if gt_cal == "odyssey":
+        if seq not in DEV_SEQS or "boreas" in str(data_dir).lower() or "boreas" in seq.lower():
+            raise ValueError(
+                f"Refusing to apply Odyssey extrinsic (--gt-cal odyssey) to non-Odyssey data: seq={seq!r}, data_dir={data_dir}"
+            )
+    return load_gt_cal(gt_cal, seq=seq)
+
+
+def compute_official_metrics_decomposed(
+    seq: str, traj_path: pathlib.Path, data_dir: pathlib.Path, gt_cal: str = "odyssey"
+):
+    _validate_gt_cal_for_dataset(seq, data_dir, gt_cal)
     gt_fallback = pathlib.Path(
         os.environ.get("ODYSSEY_GT_FALLBACK_DIR", "/workspace/work/paper-odyssey/gt_reconstructed")
     )
-    E, G, n_matched, n_total = om.load(seq, traj_path, data_dir, gt_fallback)
+    E, G, n_matched, n_total = om.load(seq, traj_path, data_dir, gt_fallback, gt_cal=gt_cal)
     err = E[:, :3, 3] - G[:, :3, 3]
     ape_total = float(np.sqrt(np.mean(np.sum(err ** 2, axis=1))))
     ape_xy = float(np.sqrt(np.mean(err[:, 0] ** 2 + err[:, 1] ** 2)))
@@ -102,12 +116,23 @@ def compute_official_metrics_decomposed(seq: str, traj_path: pathlib.Path, data_
     }
 
 
-def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path, write_files: bool = True):
+def evaluate_single_run(
+    seq: str,
+    run_dir: pathlib.Path,
+    data_dir: pathlib.Path,
+    write_files: bool = True,
+    gt_cal: str = "odyssey",
+    out_dir: pathlib.Path = None,
+):
     assert seq in DEV_SEQS, f"Refusing to evaluate non-dev sequence {seq} (ADR-0001)"
+    dR_cal, _ = _validate_gt_cal_for_dataset(seq, data_dir, gt_cal)
     seq_dir = data_dir / seq
     traj_path = run_dir / "trajectory.tum"
     meta_path = run_dir / "run_meta.json"
     stats_path = run_dir / "interval_stats.csv"
+    target_dir = run_dir if out_dir is None else pathlib.Path(out_dir)
+    if write_files:
+        target_dir.mkdir(parents=True, exist_ok=True)
 
     meta = json.loads(meta_path.read_text())
     cfg = meta["config"]
@@ -116,14 +141,23 @@ def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path,
 
     # 1. Standard eval_odyssey.py
     if write_files:
-        eval_res = eo.eval_run(seq_dir, run_dir, "rko-lio")
+        eval_res = eo.eval_run(seq_dir, run_dir, "rko-lio", gt_cal=gt_cal, out_json=target_dir / "eval.json")
     else:
-        eval_res = json.loads((run_dir / "eval.json").read_text())
+        eval_path = run_dir / "eval.json"
+        existing = json.loads(eval_path.read_text()) if eval_path.exists() else None
+        existing_cal = existing.get("gt_cal", "none") if existing is not None else None
+        if existing is not None and existing_cal == gt_cal:
+            eval_res = existing
+        else:
+            with tempfile.TemporaryDirectory() as td:
+                eval_res = eo.eval_run(
+                    seq_dir, run_dir, "rko-lio", gt_cal=gt_cal, out_json=pathlib.Path(td) / "eval.json"
+                )
 
     # 2. Official metrics with APE XY / Z split
-    off_res = compute_official_metrics_decomposed(seq, traj_path, data_dir)
+    off_res = compute_official_metrics_decomposed(seq, traj_path, data_dir, gt_cal=gt_cal)
     if write_files:
-        (run_dir / "official_metrics.json").write_text(json.dumps(off_res, indent=2) + "\n")
+        (target_dir / "official_metrics.json").write_text(json.dumps(off_res, indent=2) + "\n")
 
     # 3. Load GT & trajectory for world-frame diagnostics + exact C++ KF mirror
     gt_t, p_gt, R_gt, p_gt_lvl, R_gt_lvl, R_level_gt, g_world_gt = load_gt_cached(seq_dir)
@@ -136,7 +170,8 @@ def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path,
 
     ie, ig = eo.associate(est_t, gt_t, max_dt=0.06)
     p_e = p_est[ie]
-    R_e = R_est[ie]
+    # Body-frame extrinsic calibration (R_est_G = R_est_L @ dR_cal; translation unchanged).
+    R_e = R_est[ie] @ dR_cal if dR_cal is not None else R_est[ie]
     p_g_lvl = p_gt_lvl[ig]
     R_g_lvl = R_gt_lvl[ig]
     t_a = est_t[ie]
@@ -248,9 +283,11 @@ def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path,
             ori_res_pre[k] = res_pre
             ori_res_post[k] = res_post
 
-    # True gravity mismatch vector entering body_accel_measurement in body frame:
-    # body_accel_meas = avg_imu_accel + R_ig^T * (-g_up) = a_true + (R_gt_lvl^T g_up - R_ig^T g_up)
+    # True gravity mismatch vector entering body_accel_measurement in IMU/RKO body frame (L):
+    # body_accel_meas = avg_imu_accel + R_ig^T * (-g_up) = a_true + b_a + (dR_cal R_gt_lvl^T g_up - R_ig^T g_up)
     g_up_true_b = np.einsum("nji,j->ni", R_g_lvl, G_UP)
+    if dR_cal is not None:
+        g_up_true_b = g_up_true_b @ dR_cal.T  # v^L = dR_cal @ v^G
     g_up_est_b = np.einsum("nji,j->ni", R_ig_arr[ie], G_UP)
     dg_world = g_up_true_b - g_up_est_b
     dg_world_norm = np.linalg.norm(dg_world, axis=1)
@@ -267,7 +304,7 @@ def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path,
     g_sin_drift = GRAVITY_MAG * np.sin(np.radians(drift_tilt_deg))
 
     if write_files:
-        kf_csv = run_dir / "kf_mirror.csv"
+        kf_csv = target_dir / "kf_mirror.csv"
         with open(kf_csv, "w", newline="") as f:
             w = csv.writer(f)
             w.writerow([
@@ -347,7 +384,7 @@ def evaluate_single_run(seq: str, run_dir: pathlib.Path, data_dir: pathlib.Path,
         "ori_res_post_rms": round(float(np.sqrt(np.nanmean(ori_res_post[ie] ** 2))), 5),
     }
     if write_files:
-        (run_dir / "mech_diag.json").write_text(json.dumps(diag, indent=2) + "\n")
+        (target_dir / "mech_diag.json").write_text(json.dumps(diag, indent=2) + "\n")
 
     return {
         "eval": eval_res,
@@ -559,6 +596,8 @@ def main():
     p.add_argument("--data-dir", type=pathlib.Path, default=pathlib.Path("/mnt/sata/datasets/odyssey"))
     p.add_argument("--mech-root", type=pathlib.Path, default=REPO_ROOT / "outputs/rko_mech")
     p.add_argument("--smoke-root", type=pathlib.Path, default=REPO_ROOT / "outputs/rko")
+    p.add_argument("--out-root", type=pathlib.Path, default=None)
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
     p.add_argument("--single-seq", type=str, default=None)
     p.add_argument("--single-dir", type=pathlib.Path, default=None)
     p.add_argument("--no-write", action="store_true")
@@ -566,16 +605,27 @@ def main():
     args = p.parse_args()
 
     if args.single_seq and args.single_dir:
-        res = evaluate_single_run(args.single_seq, args.single_dir, args.data_dir, write_files=not args.no_write)
+        res = evaluate_single_run(
+            args.single_seq,
+            args.single_dir,
+            args.data_dir,
+            write_files=not args.no_write,
+            gt_cal=args.gt_cal,
+            out_dir=args.out_root,
+        )
         print(json.dumps(res, indent=2))
         return
+
+    out_root = args.mech_root if args.out_root is None else args.out_root
 
     summary = {}
     summary["A_smoke"] = {}
     for seq in DEV_SEQS:
         sdir = args.smoke_root / seq
         if (sdir / "trajectory.tum").exists():
-            summary["A_smoke"][seq] = evaluate_single_run(seq, sdir, args.data_dir, write_files=False)
+            summary["A_smoke"][seq] = evaluate_single_run(
+                seq, sdir, args.data_dir, write_files=False, gt_cal=args.gt_cal
+            )
 
     for cfg, lbl, jerk, beta in CONFIG_SPECS:
         summary[cfg] = {}
@@ -585,10 +635,12 @@ def main():
                 print(f"[WARN] Missing {rdir / 'trajectory.tum'}", file=sys.stderr)
                 continue
             print(f"[eval] {cfg}/{seq} ...", flush=True)
-            summary[cfg][seq] = evaluate_single_run(seq, rdir, args.data_dir, write_files=True)
+            summary[cfg][seq] = evaluate_single_run(
+                seq, rdir, args.data_dir, write_files=True, gt_cal=args.gt_cal, out_dir=out_root / cfg / seq
+            )
 
-    args.mech_root.mkdir(parents=True, exist_ok=True)
-    (args.mech_root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
+    out_root.mkdir(parents=True, exist_ok=True)
+    (out_root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     csv_rows = []
     all_keys = ["A_smoke"] + [c[0] for c in CONFIG_SPECS]
@@ -633,14 +685,14 @@ def main():
             })
 
     if csv_rows:
-        with open(args.mech_root / "summary.csv", "w", newline="") as f:
+        with open(out_root / "summary.csv", "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(csv_rows[0].keys()))
             w.writeheader()
             w.writerows(csv_rows)
 
     if not args.no_plots:
         print("[plot] generating figures ...", flush=True)
-        make_plots(args.mech_root, summary)
+        make_plots(out_root, summary)
         print("[plot] done.", flush=True)
 
 

@@ -33,6 +33,7 @@ if str(ODYSSEY_SCRIPTS_DIR) not in sys.path:
 from eval_odyssey import (  # noqa: E402
     DEFAULT_GT_FALLBACK_DIR,
     align_vec_to_z,
+    load_gt_cal,
     load_gt_leveled,
     load_states_csv_safe,
     quat_xyzw_to_R,
@@ -347,6 +348,15 @@ def compute_segment_motion_features(gt: Dict[str, Any], k0: int, k1: int) -> Dic
 # Run Loading & Exact official_metrics_ref Alignment
 # ---------------------------------------------------------------------------
 
+def _is_non_odyssey(seq: str, seq_dir: pathlib.Path) -> bool:
+    """Return True for Boreas or other non-Odyssey datasets that must not use Odyssey dR_cal."""
+    if "boreas" in seq.lower() or "boreas" in str(seq_dir).lower():
+        return True
+    if (seq_dir / "refsys" / "gravity_up.txt").exists():
+        return True
+    return False
+
+
 def _find_tum_file(run_dir: pathlib.Path) -> pathlib.Path:
     tum = run_dir / "trajectory.tum"
     if tum.exists():
@@ -357,7 +367,12 @@ def _find_tum_file(run_dir: pathlib.Path) -> pathlib.Path:
     raise FileNotFoundError(f"No trajectory.tum (or trajectory_path.tum) in {run_dir}")
 
 
-def _extract_states_info(run_dir: pathlib.Path, gt: Dict[str, Any], est_ts: np.ndarray) -> Optional[Dict[str, Any]]:
+def _extract_states_info(
+    run_dir: pathlib.Path,
+    gt: Dict[str, Any],
+    est_ts: np.ndarray,
+    dR_cal: Optional[np.ndarray] = None,
+) -> Optional[Dict[str, Any]]:
     """Optionally load states.csv to extract gravity vector, b_a, and g_init error vs GT."""
     st_path = run_dir / "states.csv"
     if not st_path.exists():
@@ -384,16 +399,18 @@ def _extract_states_info(run_dir: pathlib.Path, gt: Dict[str, Any], est_ts: np.n
     up_init = -g0 if g0[2] < 0 else g0
     R_level_est = align_vec_to_z(up_init)
 
-    # Compare estimator initial gravity up direction against true gravity at t0 (in GT frame where R_gt[0]=I)
+    # Compare estimator initial gravity up direction against true gravity at t0 (in GT frame where R_gt[0]=I).
+    # up_init is in LIO initial frame L0; map to GT frame G0 via v^G = dR_cal.T @ v^L when calibrated.
+    up_init_cmp = (dR_cal.T @ up_init) if dR_cal is not None else up_init
     g_true_up = gt["g_world_gt"]
     cos_init_err = float(np.clip(
-        np.dot(up_init, g_true_up) / (np.linalg.norm(up_init) * np.linalg.norm(g_true_up)),
+        np.dot(up_init_cmp, g_true_up) / (np.linalg.norm(up_init_cmp) * np.linalg.norm(g_true_up)),
         -1.0, 1.0,
     ))
     g_init_tilt_err_deg = float(np.degrees(np.arccos(cos_init_err)))
 
     # Signed pitch/roll difference between estimator initial gravity up and true gravity up
-    g_up_n = up_init / np.linalg.norm(up_init)
+    g_up_n = up_init_cmp / np.linalg.norm(up_init_cmp)
     g_tr_n = g_true_up / np.linalg.norm(g_true_up)
     init_pitch_est = float(np.degrees(np.arcsin(np.clip(-g_up_n[0], -1.0, 1.0))))
     init_pitch_gt = float(np.degrees(np.arcsin(np.clip(-g_tr_n[0], -1.0, 1.0))))
@@ -436,7 +453,12 @@ def _extract_states_info(run_dir: pathlib.Path, gt: Dict[str, Any], est_ts: np.n
     }
 
 
-def load_run_aligned(run_dir: pathlib.Path, label: str, gt: Dict[str, Any]) -> Dict[str, Any]:
+def load_run_aligned(
+    run_dir: pathlib.Path,
+    label: str,
+    gt: Dict[str, Any],
+    dR_cal: Optional[np.ndarray] = None,
+) -> Dict[str, Any]:
     """Load run trajectory and associate with GT identically to official_metrics_ref.py."""
     tum_path = _find_tum_file(run_dir)
     T = np.loadtxt(tum_path)
@@ -455,6 +477,8 @@ def load_run_aligned(run_dir: pathlib.Path, label: str, gt: Dict[str, Any]) -> D
         raise ValueError(f"Run {label} ({run_dir}) has <2 associated poses with GT.")
 
     R_est_raw = quat_xyzw_to_R(T[:, 4:8])
+    if dR_cal is not None:
+        R_est_raw = np.einsum("nij,jk->nik", R_est_raw, dR_cal)
     p_est_raw = T[:, 1:4]
     E_raw = make_se3(R_est_raw, p_est_raw)
     G_raw = make_se3(gt["R_gt"][idx], gt["p_gt"][idx])
@@ -492,7 +516,7 @@ def load_run_aligned(run_dir: pathlib.Path, label: str, gt: Dict[str, Any]) -> D
     tilt_err_deg = np.degrees(np.arccos(np.clip(np.sum(gb_G * gb_E, axis=1), -1.0, 1.0)))
 
     # Optional states.csv diagnostics
-    st_info = _extract_states_info(run_dir, gt, T[:, 0])
+    st_info = _extract_states_info(run_dir, gt, T[:, 0], dR_cal=dR_cal)
     tilt_abs_deg = None
     roll_abs_err_deg = None
     pitch_abs_err_deg = None
@@ -1358,6 +1382,13 @@ def build_argparser() -> argparse.ArgumentParser:
     )
     p.add_argument("--no-plots", action="store_true", help="Skip PNG plot generation.")
     p.add_argument(
+        "--gt-cal",
+        choices=["none", "odyssey"],
+        default=None,
+        help="Extrinsic rotation calibration between est body (L) and GT refsys (G). "
+             "Defaults to 'odyssey' for Odyssey sequences and 'none' for Boreas/non-Odyssey.",
+    )
+    p.add_argument(
         "--verify-official",
         action="store_true",
         help="Verify exact consistency of 100 m RPE against standalone official_metrics_ref formula.",
@@ -1399,6 +1430,18 @@ def main() -> None:
     if not run_specs:
         raise SystemExit("Error: specify at least one run via --baseline, --run, or --step1-root.")
 
+    is_non_odyssey = _is_non_odyssey(args.seq, seq_dir)
+    if args.gt_cal is None:
+        gt_cal = "none" if is_non_odyssey else "odyssey"
+    else:
+        if args.gt_cal == "odyssey" and is_non_odyssey:
+            raise SystemExit(
+                f"Error: --gt-cal odyssey must not be applied to non-Odyssey dataset "
+                f"(seq={args.seq}, seq_dir={seq_dir}); use --gt-cal none."
+            )
+        gt_cal = args.gt_cal
+    dR_cal, gt_cal_sha256 = load_gt_cal(gt_cal, seq=args.seq)
+
     gt = load_gt_full(seq_dir, gt_fallback_dir=args.gt_fallback_dir)
 
     runs: List[Dict[str, Any]] = []
@@ -1407,7 +1450,7 @@ def main() -> None:
     verification: Dict[str, Any] = {}
 
     for lbl, rpath in run_specs:
-        run = load_run_aligned(rpath, lbl, gt)
+        run = load_run_aligned(rpath, lbl, gt, dR_cal=dR_cal)
         runs.append(run)
         evals_by_label[lbl] = {}
         rpe_summary_map = {}
@@ -1502,6 +1545,8 @@ def main() -> None:
     payload: Dict[str, Any] = {
         "seq": args.seq,
         "seq_dir": str(seq_dir),
+        "gt_cal": gt_cal,
+        "gt_cal_sha256": gt_cal_sha256,
         "gt_summary": {
             "n_gt": gt["n"],
             "duration_s": round(float(gt["t_rel"][-1]), 2),

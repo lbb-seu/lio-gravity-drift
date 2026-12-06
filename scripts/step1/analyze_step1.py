@@ -3,15 +3,23 @@
 
 Strictly enforces ADR-0001 dev-set allowlist (ParkingGarage1, Beltway1).
 """
+import argparse
 import json
 import math
 import pathlib
 import re
+import sys
+from typing import Optional
 import numpy as np
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+
+_ODYSSEY_DIR = str(pathlib.Path(__file__).resolve().parents[1] / "odyssey")
+if _ODYSSEY_DIR not in sys.path:
+    sys.path.insert(0, _ODYSSEY_DIR)
+from eval_odyssey import load_gt_cal
 
 from metrics_step1 import DEV_SEQS, DATA_DIR, load_eg, dist_cum, rpe_100m
 
@@ -153,11 +161,23 @@ def compute_gt_kinematics(seq: str):
     }
 
 
-def segment_rpe_analysis(out_root: pathlib.Path, seq: str, cfg_target: str, cfg_base: str = "C0_base", rep: int = 1):
+def segment_rpe_analysis(
+    out_root: pathlib.Path,
+    seq: str,
+    cfg_target: str,
+    cfg_base: str = "C0_base",
+    rep: int = 1,
+    gt_cal: str = "odyssey",
+    cal_path: Optional[pathlib.Path] = None,
+):
     """Compute per-100m segment RPE (both non-overlapping official & sliding stride=20) vs GT kinematics."""
     kin = compute_gt_kinematics(seq)
-    E_t, G_t, t_t, R_g0 = load_eg(seq, out_root / cfg_target / seq / f"rep{rep}" / "trajectory.tum")
-    E_b, G_b, t_b, _ = load_eg(seq, out_root / cfg_base / seq / f"rep{rep}" / "trajectory.tum")
+    E_t, G_t, t_t, R_g0 = load_eg(
+        seq, out_root / cfg_target / seq / f"rep{rep}" / "trajectory.tum", gt_cal=gt_cal, cal_path=cal_path
+    )
+    E_b, G_b, t_b, _ = load_eg(
+        seq, out_root / cfg_base / seq / f"rep{rep}" / "trajectory.tum", gt_cal=gt_cal, cal_path=cal_path
+    )
 
     # Align kinematics to associated timestamps t_t
     k_idx = np.clip(np.searchsorted(kin["t"], t_t), 0, len(kin["t"]) - 1)
@@ -321,8 +341,24 @@ def make_plots(agg, corr_data, fig_dir: pathlib.Path):
 
 
 def main():
-    out_root = pathlib.Path("/project/outputs/step1")
-    report_dir = pathlib.Path("/project/experiments/step1-lambda-sweep")
+    p = argparse.ArgumentParser(description="Aggregate 60-run Step 1 matrix and segment RPE correlation analysis.")
+    p.add_argument("--gt-cal", choices=["none", "odyssey"], default="odyssey")
+    p.add_argument("--cal-path", type=pathlib.Path, default=None)
+    p.add_argument("--out-root", type=pathlib.Path, default=pathlib.Path("/project/outputs/step1"))
+    p.add_argument("--eval-root", type=pathlib.Path, default=None, help="Directory holding per-run eval.json (default: --out-root)")
+    p.add_argument("--official-root", type=pathlib.Path, default=None, help="Directory holding per-run official_metrics.json (default: --out-root)")
+    p.add_argument("--report-dir", type=pathlib.Path, default=pathlib.Path("/project/experiments/step1-lambda-sweep"))
+    p.add_argument("--no-plots", action="store_true")
+    args = p.parse_args()
+
+    gt_cal_sha256 = None
+    for _seq in sorted(DEV_SEQS):
+        _, gt_cal_sha256 = load_gt_cal(args.gt_cal, cal_path=args.cal_path, seq=_seq)
+
+    out_root = args.out_root
+    eval_root = args.eval_root if args.eval_root is not None else out_root
+    official_root = args.official_root if args.official_root is not None else out_root
+    report_dir = args.report_dir
     report_dir.mkdir(parents=True, exist_ok=True)
 
     raw = {}
@@ -337,8 +373,8 @@ def main():
             raw[seq][cfg] = []
             for rep in REPEATS:
                 rdir = out_root / cfg / seq / f"rep{rep}"
-                ep = rdir / "eval.json"
-                op = rdir / "official_metrics.json"
+                ep = eval_root / cfg / seq / f"rep{rep}" / "eval.json"
+                op = official_root / cfg / seq / f"rep{rep}" / "official_metrics.json"
                 if not ep.exists() or not op.exists():
                     missing.append(f"{cfg}/{seq}/rep{rep}")
                     continue
@@ -381,9 +417,11 @@ def main():
         corr_data[seq] = {}
         for cfg in ["L002", "L005", "L015", "L050"]:
             if (out_root / cfg / seq / "rep1/trajectory.tum").exists() and (out_root / "C0_base" / seq / "rep1/trajectory.tum").exists():
-                corr_data[seq][cfg] = segment_rpe_analysis(out_root, seq, cfg, "C0_base", rep=1)
+                corr_data[seq][cfg] = segment_rpe_analysis(
+                    out_root, seq, cfg, "C0_base", rep=1, gt_cal=args.gt_cal, cal_path=args.cal_path
+                )
 
-    if not missing:
+    if not missing and not args.no_plots:
         make_plots(agg, corr_data, report_dir / "figures")
 
     summary = {
@@ -391,6 +429,8 @@ def main():
         "configs": CONFIG_ORDER,
         "repeats": len(REPEATS),
         "std_ddof": 1,
+        "gt_cal": args.gt_cal,
+        "gt_cal_sha256": gt_cal_sha256,
         "missing_runs": missing,
         "warnings_found": warnings_found,
         "aggregated": agg,

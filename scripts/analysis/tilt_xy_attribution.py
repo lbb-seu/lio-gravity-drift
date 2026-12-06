@@ -1,20 +1,54 @@
 """Attribute horizontal error of a run: tilt excursions (>3 deg tilt_drift), yaw error, and the NoYaw counterfactual
 (remove the yaw error from every displacement, re-integrate, 4-DoF align).
-Usage: python3 tilt_xy_attribution.py <seq_dir> <run_dir> [<run_dir> ...]
+Usage: python3 tilt_xy_attribution.py [--gt-cal {none,odyssey}] <seq_dir> <run_dir> [<run_dir> ...]
 """
+import argparse
 import sys
 import pathlib
 import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "odyssey"))
-from eval_odyssey import load_gt_leveled, associate, quat_xyzw_to_R, align_yaw_xyz  # noqa: E402
+from eval_odyssey import load_gt_leveled, load_gt_cal, associate, quat_xyzw_to_R, align_yaw_xyz  # noqa: E402
 
-seq = pathlib.Path(sys.argv[1])
+ODYSSEY_SEQS = {
+    "beltway1", "parkinggarage1", "countryroad1", "forestroad1",
+    "highway1", "highwaytunnel2", "innercity1", "suburb1",
+}
+
+
+def _is_odyssey(seq_dir: pathlib.Path) -> bool:
+    low = f"{seq_dir} {seq_dir.resolve()}".lower()
+    if "boreas" in low:
+        return False
+    return ("odyssey" in low) or (seq_dir / "ouster").is_dir() or (seq_dir.name.lower() in ODYSSEY_SEQS)
+
+
+def _resolve_gt_cal(seq_dir: pathlib.Path, gt_cal) -> str:
+    is_ody = _is_odyssey(seq_dir)
+    if gt_cal is None:
+        return "odyssey" if is_ody else "none"
+    if gt_cal == "odyssey" and not is_ody:
+        raise SystemExit(f"Error: --gt-cal odyssey cannot be applied to non-Odyssey dataset: {seq_dir}")
+    return gt_cal
+
+
+parser = argparse.ArgumentParser()
+parser.add_argument("seq_dir", type=pathlib.Path)
+parser.add_argument("run_dirs", nargs="+")
+parser.add_argument("--gt-cal", choices=["none", "odyssey"], default=None)
+args = parser.parse_args()
+
+seq = args.seq_dir
+gt_cal = _resolve_gt_cal(seq, args.gt_cal)
+dR_cal, _ = load_gt_cal(gt_cal, seq=seq.name)
+
 gt_t, p_gt, R_gt, p_lvl, R_lvl, R_level, g_w = load_gt_leveled(seq)
-for rd in sys.argv[2:]:
+for rd in args.run_dirs:
     tum = np.loadtxt(pathlib.Path(rd) / "trajectory.tum")
     ie, ig = associate(tum[:, 0], gt_t, 0.06)
     pe, Re, pg, Rg = tum[ie, 1:4], quat_xyzw_to_R(tum[ie, 4:8]), p_lvl[ig], R_lvl[ig]
+    if dR_cal is not None:
+        Re = Re @ dR_cal
     t = gt_t[ig] - gt_t[ig][0]
     # tilt_drift: relative attitude change of estimate vs GT applied to the initial GT up vector
     up0 = Rg[0].T @ np.array([0, 0, 1.0])

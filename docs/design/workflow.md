@@ -11,7 +11,9 @@
 ### Step 1：开发集逐项消融与 λ 扫描（已完成，2026-12-04）
 
 - 10 组配置（`configs/step1/`：`C0_base`、`C1_vagbin_off`、`C2_bacov`、`C3_lockg`、`C4_baclamp`、`L000`–`L050`）× 2 序列 × 3 次重复，报告见 `experiments/step1-lambda-sweep/`。
-- 结论：改善约 99% 来自重力因子；扫描范围内无同时兼顾 Z 与 `100 m RPE` 的 `λ`；VAG 程序关闭 VAG 时与基线一致（代码路径无副作用）。
+- 结论：改善约 99% 来自重力因子；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`Beltway1` 上存在同时压低 Z 且 `100 m RPE` 不劣于 / 略优于基线的 `λ`（`L002–L050` 的 RPE 为 `0.353–0.365 m`，`C0_base` 为 `0.380 ± 0.001 m`；3 次重复配对差：`L002 − C0_base = −0.016 ± 0.001 m`、`L005 − C0_base = −0.027 ± 0.003 m`、`L015 − C0_base = −0.022 ± 0.000 m`、`L050 − C0_base = −0.022 ± 0.005 m`，见 `outputs/eval_fix/reeval_final_by_config.json`、`outputs/eval_fix/reeval_final_summary.csv`）；`ParkingGarage1` 按独立序列外参修正后 `C0_base` 为 `0.310 m`、`L002–L050` 为 `0.361–0.722 m`，但 PG1 竖直与倾角类指标受真值姿态不一致影响只报告、不下结论；VAG 程序关闭 VAG 时与基线一致（代码路径无副作用）。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）称“扫描范围内无同时兼顾 Z 与 `100 m RPE` 的 `λ`”（未修正口径 `Beltway1` RPE `0.577 → 0.632–0.690 m`）；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`Beltway1` 上 `L002–L050` 为 `0.353–0.365 m`，不劣于 / 略优于 `C0_base`（`0.380 ± 0.001 m`，如 `L050 − C0_base = −0.022 ± 0.005 m`，3 次重复，来源 `outputs/eval_fix/reeval_final_by_config.json`、`reeval_final_summary.csv`），`ParkingGarage1` 为 `C0_base` `0.310 m`、`L002–L050` `0.361–0.722 m`（竖直与倾角类指标因真值姿态不一致只报告、不下结论）。原因：未修正真值缺失 `ΔR_eval`，引入局部 RPE 伪影。
 
 ### Step 2 准备：RKO-LIO 复跑与机理拆解（已完成，2026-12-04）
 
@@ -22,11 +24,13 @@
 
 ### 关卡 0：去伪存真与修复硬缺陷（约 2 周）
 
-1. 核查 Odyssey `refsys ↔ Ouster` 约 0.32° 俯仰偏差的来源（开发集已完成：刚性外参俯仰残差约 `0.30–0.40°`，见 `experiments/gt-pitch-offset/`；LiDAR 去地面手眼标定与 Boreas-RT 交叉检验待做）；统一评测口径（`tilt_abs` 与 `tilt_drift` 成对报告、APE 的 XY/Z 分解统一在重力调平系）。
+1. ~~核查 Odyssey `refsys ↔ Ouster` 约 0.32° 俯仰偏差的来源并统一评测口径。~~ **已完成并封箱（2026-12-06，final 方案 B）**：评测外参已冻结为 `ΔR_eval(seq) = R_rig(Ouster←m300，偏航 +0.38°) · R_seq(m300←pose，陀螺手眼)`（全程零 LIO 依赖、按序列标定：`Beltway1` `+0.04/−0.32/+0.23°`、`ParkingGarage1` `+0.05/−0.32/+0.30°`，两条序列均过资格门；见 `experiments/eval-calibration/README.md`、`configs/eval/odyssey_rig_ouster_m300.json`、`configs/eval/odyssey_gt_cal.json` 与 [接口与数据契约](./interfaces.md#评测外参口径)），之后不再修改，测试集只运行一次。评测脚本默认启用 `--gt-cal odyssey`，开发集已按 final 口径全量重评测并一致性核验（`outputs/eval_fix/reeval_final_by_config.json`、`outputs/eval_fix/reeval_final_summary.csv`、`outputs/eval_fix/reeval_final_consistency_check.json`）；`tilt_abs` 与 `tilt_drift` 成对报告、APE 的 XY/Z 分解统一在重力调平系；PG1 竖直与倾角类指标因真值姿态不一致只报告、不下结论。**关卡 0 第 1 项已封箱，下一步是 M-lite**（Boreas-RT 交叉检验待做）。
 2. 修复 VAG 初始化：延迟锁定 `g`（先在线估计至收敛再锁），在 `ParkingGarage1` 验证首帧 APE 与首段 RPE 恢复。**若 [ADR-0003（提议）](../decisions/0003-generic-map-insertion-decoupling.md) 被接受，VAG 降为对照方法，本项和第 3 项只为保证对照公平而保留；新方法的观测器会从首个窗口动态估计重力，不依赖静态初始化。**
 3. 重力因子扣除 `b_a`，并在开发集注入常值加速度计零偏（如 `±0.1 m/s²`）做敏感性测试。
 4. ~~在测试集已有结果上（只读诊断，不调参）定位 `HighwayTunnel2` RPE 与 XY 退化原因。~~ **已完成（2026-12-05）**：原因是 VAG 后验差分速度闭环，导致开阔路段失控，留下永久航向误差。见 `experiments/vag-xy-degradation/REPORT.md`。
 5. Boreas-RT 适配与基线跑通：确认调好参数的基线在 Boreas-RT 上确实漂移、VAG 收益可复现（tunnel 适配与冒烟已完成，见 `experiments/boreas-adapter/`；三条序列已全部下载；skyway/freeway 视图与冒烟、Boreas 上的 T1 偏差核查待做）。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）未对 Odyssey 真值施加外参修正；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，关卡 0 第 1 项已封箱，各脚本默认启用 `--gt-cal odyssey`（方案 B 按序列标定），开发集全量重评测与一致性核验已完成（`outputs/eval_fix/reeval_final_by_config.json`、`outputs/eval_fix/reeval_final_summary.csv`、`outputs/eval_fix/reeval_final_consistency_check.json`），下一步推进 M-lite。原因：未修正外参在 RPE、`tilt_abs`、`tilt_drift` 与 `APE_t0` 上引入系统偏差。
 
 ### 关卡 1：机理坐实
 
@@ -40,14 +44,17 @@
    - 地图棘轮递推可以免参数地复现倾角漂移，漂移以弹道项为主。
    - 常值闭式不成立。
    - 仅修正重力状态治标不治本。
-   - 见 `experiments/e3-drift-law/REPORT.md`；E3+ 补强已完成；E3-A、E3-D 已并入测试集预注册（`prelock/PREREG_TEST_E3.md`）。E4 暂停，等待用户指示。
-4. **E4（T3）**：在已有 `states.csv` 和原始 IMU 上离线运行规范不变观测器，检验不变性和 `b_eff` 的可观性（注入零偏、按航向变化 `Δψ` 分组）。
+   - 见 `experiments/e3-drift-law/REPORT.md`；E3+ 补强已完成；E3-A、E3-D 已并入测试集预注册（`prelock/PREREG_TEST_E3.md`）。
+4. **E4（T3）**：**已完成，锁定判定为 FAIL（2026-12-06）**。在已有 `states.csv` 与原始 IMU 上离线运行观测器的结果表明：T3 核心观测有效，但外层随机游走滤波器失配。
 5. 原计划的"倾角阶跃响应"和"三路运动补偿对照"合并进 E5 和 E1/T2A：T2A 的定量检验直接复用 `experiments/rko-mechanism/` 已有的扫描数据。
 
 ### 关卡 2：方法验证与副作用
 
-- **E5（M/T4）**：在 FAST-LIO2 和 RKO-LIO 上接入入图钩子，测量以下各项：2° 俯仰阶跃响应、新点入图率 η、地图点到面距离分布、`100 m RPE`、XY、去航向 XY。目标是竖直方向的收益量级与 VAG 相当，而 `100 m RPE` 和 XY 的变化在 ±5% 以内。参数只在开发集确定；若方法需要的参数是物理量，则由传感器规格或开发集局部标定得到。
-- 若 η 太小导致入图修正无效，按设计文档的备选方案改为低频、弱权重的倾角先验，并同步更新 ADR-0003。
+- **E5-A（真值神谕诊断，已完成，2026-12-06）**：在 FAST-LIO2 上接入入图钩子并用真值神谕驱动，表明钩子能有效拉平地图；按冻结外参（final）重评后，`Beltway1` 全段 `100 m RPE` 从未修正口径的 `Z0 0.575 m → A_MAP 0.689 m / A_FULL 0.778 m` 修正为 `Z0 0.374 m → A_MAP 0.390 m / A_FULL 0.390 m`（`+4.2%`，位于 5% 局部精度阈值内；阶跃注入 `A_MAP_STEP_NOTR` 为 `0.450 m`，未修正 `0.825 m`，见 `outputs/eval_fix/reeval_final_by_config.json`），证实旧升高主要为外参伪影、钩子不伤局部精度；`ParkingGarage1` `Z0 0.307 m`、`A_MAP 0.299 m`、`A_FULL 0.361 m`（竖直与倾角类指标因真值姿态不一致只报告、不下结论）。
+- **三方会审决定（2026-12-06）**：论文定位转为以机理分析为主；方法采用 **M-lite**（开机调平 + T3 观测核 + `δ = (Δs / L_0) θ̂`，删除 MAP 融合与信赖域；ADR-0003 待更新）。
+- **下一步**：在 FAST-LIO2 上实现并评测无神谕的 M-lite，按相同口径验证竖直漂移、`100 m RPE`、XY 与去航向 XY。参数只在开发集确定；若方法需要的参数是物理量，则由传感器规格或开发集局部标定得到。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）下 E5-A 出现明显 `100 m RPE` 升高（`Beltway1` `Z0 0.575 m → A_MAP 0.689 m / A_FULL 0.778 m / A_MAP_STEP_NOTR 0.825 m`）；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，`Beltway1` 为 `Z0 0.374 m → A_MAP 0.390 m / A_FULL 0.390 m`（`+4.2%`，局部精度不受伤，`A_MAP_STEP_NOTR 0.450 m`，来源 `outputs/eval_fix/reeval_final_by_config.json`），`ParkingGarage1` 为 `Z0 0.307 m / A_MAP 0.299 m / A_FULL 0.361 m`（竖直与倾角类指标只报告、不下结论）；结合 E4 锁定 FAIL（核心观测有效、外层滤波器失配）与三方会审，方法简化为 M-lite。原因：未修正真值缺失 `ΔR_eval`；原外层滤波器与 MAP/信赖域为失效点。
 
 ### 关卡 3：普适性与理论（决定 T-RO / RA-L）
 

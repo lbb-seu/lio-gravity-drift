@@ -22,8 +22,9 @@
 | `algorithms/vag-fast-lio2/` | 基于 FAST-LIO2 的 IESKF 重力锚定原型（核心头文件 `FAST_LIO/include/vag_gravity_anchor.hpp` 与 `src/laserMapping.cpp`），含 `livox_ros_driver` 消息包 | ROS Noetic, Eigen3, PCL 1.10, IKFoM |
 | `algorithms/vag-dlio/` | 基于 DLIO 的可迁移重力锚定原型（`include/dlio/vag_gravity_anchor.hpp` 与 `src/dlio/odom.cc`） | ROS Noetic, Eigen3, PCL 1.10, nano_gicp |
 | `algorithms/rko-lio/` | 上游 RKO-LIO `v0.4.3`（commit `78d1fbb`）源码快照，供机理拆解与后续开环改造；运行使用宿主机 `ws_rko/venv` 中的官方预编译 wheel | Python ≥ 3.11 |
-| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`、`step1/` 逐项消融与 λ 扫描；`boreas/` 为冻结配置副本，仅改外参） | YAML / ROS launch |
-| `scripts/odyssey/` | Odyssey 原始数据流实时回放（`odyssey_player.py`）、ROS 隔离端口运行器（`run_odyssey_ros.py`）、KISS-ICP 运行器、6-DoF 评测器（`eval_odyssey.py`）与 `refsys` 真值重建脚本 | Python 3, NumPy, SciPy, ROS Noetic |
+| `configs/` | 按实验分组的参数文件（`odyssey/`、`vag/`、`gate0/`、`step1/` 逐项消融与 λ 扫描；`boreas/` 为冻结配置副本，仅改外参；`configs/eval/odyssey_gt_cal.json` 为 Odyssey 评测外参配置） | YAML / ROS launch / JSON |
+| `scripts/odyssey/` | Odyssey 原始数据流实时回放（`odyssey_player.py`）、ROS 隔离端口运行器（`run_odyssey_ros.py`）、KISS-ICP 运行器、6-DoF 评测器（`eval_odyssey.py`，默认 `--gt-cal odyssey`）、评测外参单测（`test_gt_cal.py`）与 `refsys` 真值重建脚本 | Python 3, NumPy, SciPy, ROS Noetic |
+| `scripts/eval_fix/` | 外参口径修复后的全量重评测与汇总脚本（`run_reeval.py`、`summarize_reeval.py`），对比 `none` 与 `odyssey` 两种口径（输出至 `outputs/eval_fix/`） | Python 3, NumPy |
 | `scripts/online/` & `scripts/highway/` & `scripts/gate0/` | Bunker 在线 VAG 运行评测、Highway 批处理与 Gate-0 消融脚本 | Python 3, Bash |
 | `scripts/common/slot.sh` | 全局 LIO 并发闸门：槽位锁 + `MemAvailable` 与全机 LIO 进程数检查 | Bash, `flock` |
 | `scripts/step1/` | 开发集消融矩阵调度（`run_matrix.py`）、官方口径指标（`metrics_step1.py`、`official_metrics_ref.py`）、统计与诊断绘图 | Python 3, NumPy, Matplotlib |
@@ -46,6 +47,8 @@
 - 体素消融（`--filter-size-surf`）；
 - σ_g 信息泛函检验。 | Python 3, NumPy |
 | `scripts/e1v2/run_e1v2_batch.py`、`scripts/common/run_lio_matrix.py` | LIO 批量运行：前者为 E1-v2 专用（盲测、健康检查、资源采样）；后者为通用矩阵运行器（JSON 矩阵 → 配置与 diff → `slot.sh` 调度 → 评测与健康汇总，**尚未实跑验证**） | Python 3 |
+| `scripts/gauge/`、`scripts/e4/` | E4 规范不变观测器核心（`scripts/gauge/observer_core.py`）与离线评测、敏感性分析及判定脚本（`scripts/e4/run_e4_{0..4}.py`、`run_e4_sensitivity.py`、`make_verdict_e4.py`、`e4_common.py`） | Python 3, NumPy |
+| `wt_e5/`（Git 工作树，分支 `e5-insertion-hook`） | E5 入图钩子开发与神谕诊断独立工作树（与主工作区隔离编译与测试） | C++14/17, ROS Noetic, Python 3 |
 | `scripts/boreas/` | Boreas-RT 选择性下载（aria2 / curl 并发）与 S3 体积统计；Odyssey 布局视图生成（`make_view.py`）、Stage 0 检查（`check_view.py`）、四算法冒烟（`run_smoke.sh`） | Bash, aria2/curl, Python 3, NumPy |
 | `scripts/common/scan_io.py` | 统一读点云：Odyssey 原样，Boreas-RT 视图转为 Odyssey 列布局；播放器、KISS-ICP、RKO-LIO、T1 工具共用 | Python 3, NumPy |
 | `experiments/` | 阶段性 Markdown 报告、独立评审文档与指标汇总 JSON | 无运行时依赖 |
@@ -54,7 +57,9 @@
 
 1. **输入流**：Odyssey 原始点云与 IMU 数据由 `scripts/odyssey/odyssey_player.py` 按时间戳发布为 ROS 话题（或直接喂入 KISS-ICP）；Bunker 数据由 rosbag 回放。
 2. **在线估计**：`VAG-FAST-LIO2` 或 `VAG-DLIO` 在独立隔离端口的 ROS Master 下执行前端配准与重力锚定估计，输出轨迹（`.tum`）与内部状态日志（`states.csv`，含 `b_g`、`b_a`、`g` 等）。
-3. **离线评测**：`scripts/odyssey/eval_odyssey.py` 将估计轨迹与真值按时间对齐，统一输出 4-DoF（平移 + 航向）对齐高程误差、首帧对齐 APE、SE(3) 对齐 APE、100 m RPE 与长期倾角统计，汇总写入 JSON/Markdown 报告。
+3. **离线评测**：`scripts/odyssey/eval_odyssey.py` 将估计轨迹与真值按时间对齐，默认应用 Odyssey 评测外参修正（`--gt-cal odyssey`，配置 `configs/eval/odyssey_gt_cal.json`，正在改为按序列标定），统一输出 4-DoF（平移 + 航向）对齐高程误差、首帧对齐 APE、SE(3) 对齐 APE、100 m RPE 与长期倾角统计，汇总写入 JSON/Markdown 报告。
+
+> **修订（2026-12-06，评测外参口径与 E4/E5 模块补录）**：模块表补录 `configs/eval/odyssey_gt_cal.json`、`scripts/odyssey/test_gt_cal.py`、`scripts/eval_fix/` 重评测脚本、E4（`scripts/gauge/`、`scripts/e4/`）与 E5（`wt_e5` 工作树，分支 `e5-insertion-hook`）；离线评测流程同步注明默认启用 `--gt-cal odyssey`。原因：评测外参修复及 E4/E5 实验落地后同步设计基线。
 
 ## 运行与失败边界
 

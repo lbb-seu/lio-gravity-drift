@@ -42,6 +42,23 @@
 6. **运行有效性**：`eff_rate`（实时回放实际倍率）、`coverage_pct` 与匹配帧数；降速或丢帧的运行必须标注。
 7. **内部状态诊断（FAST-LIO2 `states.csv`）**：重力向量 `g` 偏移角（列 `51..53`，按 `|z| > 8.5` 校验）、加速度计零偏 `b_a` 范数（列 `48..50`）、陀螺零偏 `b_g`（列 `45..47`）。
 
+### 评测外参口径
+
+- **最终方案（final / 方案 B）**：`ΔR_eval(seq) = R_rig(Ouster←m300) · R_seq(m300←pose)`，位姿映射 `R_est_G = R_est_L · ΔR_eval`（等价于向量变换 `v^Ouster = ΔR_eval · v^pose`），平移不变。全程不依赖里程计，所有算法共用同一 `ΔR_eval(seq)`；完整说明见 `experiments/eval-calibration/README.md`。
+- **冻结 Rig 文件**：`configs/eval/odyssey_rig_ouster_m300.json`（由开发集零里程计 v3 点到面 ICP + 陀螺手眼在 `so(3)` 切空间按 bootstrap 方差倒数合并后一次冻结，ZYX RPY `[+0.0093, −0.0185, +0.3817]°`，偏航约 `+0.38°`）。
+- **命令行开关与 `per_seq` 配置**：`scripts/odyssey/eval_odyssey.py` 及相关评测脚本提供 `--gt-cal {none, odyssey}`，默认 `odyssey`，读取 `configs/eval/odyssey_gt_cal.json` 的 `per_seq` 配置（由冻结算子 `scripts/odyssey/calib_gt_extrinsic.py --version final` 生成，含 SHA-256 校验，测试见 `scripts/odyssey/test_gt_cal.py`）。开发集结果：`Beltway1` 合成 RPY `+0.04 / −0.32 / +0.23°`、`ParkingGarage1` `+0.05 / −0.32 / +0.30°`，均通过资格门；缺少标定的序列直接报错，不静默回退；非 Odyssey 数据（如 Boreas-RT）禁用外参修正（`--gt-cal none`）。
+- **资格门（写死在算子代码，作用于 `R_seq(m300←pose)`）**：
+  1. 转弯窗数 `n_turn_windows >= 100`；
+  2. 前后半段差 `half_diff_deg <= 0.2°`；
+  3. 200 次 bootstrap 偏航标准差 `bootstrap_yaw_std_deg <= 0.1°`；
+  4. 静止比力残差 `static_residual_deg <= 0.25°`（无持续 `>= 5.0 s` 静止段则记为免检，不算失败）。
+- **测试集兜底规则**：若某测试集序列不过门（`qualified: false`），该序列**只报告外参不变的指标（4-DoF Z/XY、SE(3) ATE）和官方原始 RPE（`--gt-cal none`），不报告修正口径的局部指标**；**不得临时修改算子或放宽资格门**。
+- **封箱声明**：**外参方案与算子已封箱，之后不再修改，测试集只运行一次。**
+- **PG1 特殊说明**：`ParkingGarage1` 已具备独立按序列外参（`+0.05 / −0.32 / +0.30°`，PASS），但因真值姿态不一致，PG1 的竖直与倾角类指标仍只报告、不下结论。
+- **LIO 主配置 `extrinsic_R = I` 与敏感性对照（已核实事实）**：LIO 配置 `extrinsic_R = I` 符合 Odyssey 官方约定（官方未提供 `m300↔Ouster` 外参），零里程计实测安装偏航约 `0.38°`。敏感性对照（`outputs/sens_extrinsic/summary.json`，12 次运行）显示，改正外参后 `C0` 的 Z/ATE 变化 `< 1.5%`；`Beltway1` 的 4-DoF XY 约 `+12%`（`+0.07 m`）；`L050` 的 Z `−17%`；`L050` 相对 `C0` 的定性结论不变。主配置保持 `I`，论文中给出敏感性表。
+
+> **修订（2026-12-06，评测外参口径）**：原结论（未修正真值）未对 Odyssey 真值应用机体系外参（相当于 `--gt-cal none`）；按冻结外参（final，见 `experiments/eval-calibration/README.md`）修正后，默认启用 `--gt-cal odyssey`（方案 B 按序列标定，`configs/eval/odyssey_rig_ouster_m300.json` + `configs/eval/odyssey_gt_cal.json`），开发集已全量重评测并完成一致性核验（`outputs/eval_fix/reeval_final_by_config.json`、`outputs/eval_fix/reeval_final_summary.csv`、`outputs/eval_fix/reeval_final_consistency_check.json`），且外参已封箱。原因：未修正真值缺失 `ΔR_eval`，在每 100 m 引入竖直与横向 RPE 伪影，并导致 `tilt_abs`、`tilt_drift` 与 `APE_t0` 系统偏差；仅依赖位置的 4-DoF Z/XY 与 SE(3) ATE 不受影响。
+
 ## 错误与失效语义
 
 - **离线速度补偿重积分只读 `m300`**：`eval_odyssey.py` 中 `reint_*` 指标硬编码读取 `m300/imu.txt`，对 `refsys` 运行时该指标并非 `refsys` 结果（待修复）。
