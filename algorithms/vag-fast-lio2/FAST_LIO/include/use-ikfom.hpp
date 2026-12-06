@@ -123,4 +123,6 @@ vect3 SO3ToEuler(const SO3 &orient)
 	return euler_ang;
 }
 
+#include "ie_ikfom.hpp"
+
 #endif

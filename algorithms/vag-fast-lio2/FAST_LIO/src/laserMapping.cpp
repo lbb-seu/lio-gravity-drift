@@ -47,9 +47,20 @@
 #include <Eigen/Core>
 #include "IMU_Processing.hpp"
 #include "vag_gravity_anchor.hpp"
+#include "ie_gravity_obs.hpp"
+#include "ie_imu_processing.hpp"
 VagGravityAnchor vag_anchor;
 double vag_last_w_roll = 0.0;
 double vag_last_w_pitch = 0.0;
+IeGravityObs ie_grav_obs;
+esekfom::esekf<state_ie, 14, input_ikfom> kf_ie;
+state_ie state_ie_point;
+shared_ptr<ImuProcessIE> p_imu_ie(new ImuProcessIE());
+bool ie_has_prev_tM = false;
+V3D ie_t_M_prev(Zero3d);
+V3D ie_p_W(Zero3d);
+double ie_last_ds = 0.0;
+Eigen::Vector2d ie_theta_ins(0.0, 0.0);
 #include <nav_msgs/Odometry.h>
 #include <nav_msgs/Path.h>
 #include <visualization_msgs/Marker.h>
@@ -188,8 +199,23 @@ void pointBodyToWorld_ikfom(PointType const * const pi, PointType * const po, st
 }
 
 
+inline void pointBodyToMap_ie_with_theta(PointType const * const pi, PointType * const po, const state_ie &s, const Eigen::Vector2d &th)
+{
+    V3D p_body(pi->x, pi->y, pi->z);
+    V3D p_I = s.offset_R_L_I * p_body + s.offset_T_L_I;
+    V3D p_m = V3D(s.pos[0], s.pos[1], s.pos[2]) + ie_R_theta(th).transpose() * (s.rot.toRotationMatrix() * p_I);
+    po->x = p_m(0);
+    po->y = p_m(1);
+    po->z = p_m(2);
+    po->intensity = pi->intensity;
+}
+
 void pointBodyToWorld(PointType const * const pi, PointType * const po)
 {
+    if (ie_grav_obs.cfg.enable) {
+        pointBodyToMap_ie_with_theta(pi, po, state_ie_point, ie_theta_ins);
+        return;
+    }
     V3D p_body(pi->x, pi->y, pi->z);
     V3D p_global(state_point.rot * (state_point.offset_R_L_I*p_body + state_point.offset_T_L_I) + state_point.pos);
 
@@ -202,6 +228,14 @@ void pointBodyToWorld(PointType const * const pi, PointType * const po)
 template<typename T>
 void pointBodyToWorld(const Matrix<T, 3, 1> &pi, Matrix<T, 3, 1> &po)
 {
+    if (ie_grav_obs.cfg.enable) {
+        V3D p_body(pi[0], pi[1], pi[2]);
+        V3D p_m = ie_point_to_map(state_ie_point, p_body);
+        po[0] = p_m(0);
+        po[1] = p_m(1);
+        po[2] = p_m(2);
+        return;
+    }
     V3D p_body(pi[0], pi[1], pi[2]);
     V3D p_global(state_point.rot * (state_point.offset_R_L_I*p_body + state_point.offset_T_L_I) + state_point.pos);
 
@@ -212,6 +246,10 @@ void pointBodyToWorld(const Matrix<T, 3, 1> &pi, Matrix<T, 3, 1> &po)
 
 void RGBpointBodyToWorld(PointType const * const pi, PointType * const po)
 {
+    if (ie_grav_obs.cfg.enable) {
+        pointBodyToMap_ie_with_theta(pi, po, state_ie_point, Eigen::Vector2d(state_ie_point.theta[0], state_ie_point.theta[1]));
+        return;
+    }
     V3D p_body(pi->x, pi->y, pi->z);
     V3D p_global(state_point.rot * (state_point.offset_R_L_I*p_body + state_point.offset_T_L_I) + state_point.pos);
 
@@ -590,9 +628,15 @@ void publish_map(const ros::Publisher & pubLaserCloudMap)
 template<typename T>
 void set_posestamp(T & out)
 {
-    out.pose.position.x = state_point.pos(0);
-    out.pose.position.y = state_point.pos(1);
-    out.pose.position.z = state_point.pos(2);
+    if (ie_grav_obs.cfg.enable) {
+        out.pose.position.x = ie_p_W(0);
+        out.pose.position.y = ie_p_W(1);
+        out.pose.position.z = ie_p_W(2);
+    } else {
+        out.pose.position.x = state_point.pos(0);
+        out.pose.position.y = state_point.pos(1);
+        out.pose.position.z = state_point.pos(2);
+    }
     out.pose.orientation.x = geoQuat.x;
     out.pose.orientation.y = geoQuat.y;
     out.pose.orientation.z = geoQuat.z;
@@ -607,7 +651,7 @@ void publish_odometry(const ros::Publisher & pubOdomAftMapped)
     odomAftMapped.header.stamp = ros::Time().fromSec(lidar_end_time);// ros::Time().fromSec(lidar_end_time);
     set_posestamp(odomAftMapped.pose);
     pubOdomAftMapped.publish(odomAftMapped);
-    auto P = kf.get_P();
+    auto P = ie_grav_obs.cfg.enable ? kf_ie.get_P() : kf.get_P();
     for (int i = 0; i < 6; i ++)
     {
         int k = i < 3 ? i + 3 : i - 3;
@@ -807,6 +851,140 @@ void h_share_model(state_ikfom &s, esekfom::dyn_share_datastruct<double> &ekfom_
     solve_time += omp_get_wtime() - solve_start_;
 }
 
+void covariance_state_ie(const state_ie &s, const V3D &p_out) {
+    for(int j=0;j<3;j++) covariance_log << "," << p_out[j];
+    for(int j=0;j<4;j++) covariance_log << "," << s.rot.coeffs()[j];
+    for(int j=0;j<3;j++) covariance_log << "," << s.vel[j];
+    for(int j=0;j<3;j++) covariance_log << "," << s.bg[j];
+    for(int j=0;j<3;j++) covariance_log << "," << s.ba[j];
+    // Constant gravity g_w = (0, 0, -G_m_s2) in gravity-aligned world frame W
+    covariance_log << "," << 0.0 << "," << 0.0 << "," << (-ie_grav_obs.cfg.g_mag);
+    for(int j=0;j<4;j++) covariance_log << "," << s.offset_R_L_I.coeffs()[j];
+    for(int j=0;j<3;j++) covariance_log << "," << s.offset_T_L_I[j];
+}
+
+void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_data)
+{
+    ++covariance_callbacks;
+    double match_start = omp_get_wtime();
+    laserCloudOri->clear();
+    corr_normvect->clear();
+    total_residual = 0.0;
+
+    const M3D R_rot = s.rot.toRotationMatrix();
+    const M3D R_th = ie_R_theta(s.theta);
+    const M3D R_map_body = R_th.transpose() * R_rot;
+    const V3D t_M(s.pos[0], s.pos[1], s.pos[2]);
+
+    #ifdef MP_EN
+        omp_set_num_threads(MP_PROC_NUM);
+        #pragma omp parallel for
+    #endif
+    for (int i = 0; i < feats_down_size; i++)
+    {
+        PointType &point_body  = feats_down_body->points[i];
+        PointType &point_world = feats_down_world->points[i];
+
+        V3D p_body(point_body.x, point_body.y, point_body.z);
+        V3D p_I = s.offset_R_L_I * p_body + s.offset_T_L_I;
+        V3D p_m = t_M + R_map_body * p_I;
+        point_world.x = p_m(0);
+        point_world.y = p_m(1);
+        point_world.z = p_m(2);
+        point_world.intensity = point_body.intensity;
+
+        vector<float> pointSearchSqDis(NUM_MATCH_POINTS);
+        auto &points_near = Nearest_Points[i];
+
+        if (ekfom_data.converge)
+        {
+            ikdtree.Nearest_Search(point_world, NUM_MATCH_POINTS, points_near, pointSearchSqDis);
+            point_selected_surf[i] = points_near.size() < NUM_MATCH_POINTS ? false : pointSearchSqDis[NUM_MATCH_POINTS - 1] > 5 ? false : true;
+        }
+
+        if (!point_selected_surf[i]) continue;
+
+        VF(4) pabcd;
+        point_selected_surf[i] = false;
+        if (esti_plane(pabcd, points_near, 0.1f))
+        {
+            float pd2 = pabcd(0) * point_world.x + pabcd(1) * point_world.y + pabcd(2) * point_world.z + pabcd(3);
+            float score = 1.0f - 0.9f * fabs(pd2) / sqrt(p_body.norm());
+            if (score > 0.9f)
+            {
+                point_selected_surf[i] = true;
+                normvec->points[i].x = pabcd(0);
+                normvec->points[i].y = pabcd(1);
+                normvec->points[i].z = pabcd(2);
+                normvec->points[i].intensity = pd2;
+                res_last[i] = abs(pd2);
+            }
+        }
+    }
+
+    effct_feat_num = 0;
+    for (int i = 0; i < feats_down_size; i++)
+    {
+        if (point_selected_surf[i])
+        {
+            laserCloudOri->points[effct_feat_num] = feats_down_body->points[i];
+            corr_normvect->points[effct_feat_num] = normvec->points[i];
+            total_residual += res_last[i];
+            effct_feat_num++;
+        }
+    }
+
+    if (effct_feat_num < 1)
+    {
+        ekfom_data.valid = false;
+        ROS_WARN("No Effective Points! \n");
+        return;
+    }
+
+    res_mean_last = total_residual / effct_feat_num;
+    match_time += omp_get_wtime() - match_start;
+    double solve_start_ = omp_get_wtime();
+
+    const int grav_rows = ie_grav_obs.isReady() ? 3 : 0;
+    ekfom_data.h_x = MatrixXd::Zero(effct_feat_num + grav_rows, 23);
+    ekfom_data.h.resize(effct_feat_num + grav_rows);
+
+    for (int i = 0; i < effct_feat_num; i++)
+    {
+        const PointType &laser_p = laserCloudOri->points[i];
+        const PointType &norm_p  = corr_normvect->points[i];
+        V3D p_L(laser_p.x, laser_p.y, laser_p.z);
+        V3D n_M(norm_p.x, norm_p.y, norm_p.z);
+        ekfom_data.h_x.row(i) = ie_point_plane_jac(s, p_L, n_M, extrinsic_est_en, ie_grav_obs.cfg.no_theta);
+        ekfom_data.h(i) = -norm_p.intensity;
+    }
+
+    if (grav_rows == 3)
+    {
+        const double gate = ie_grav_obs.currentGate();
+        const double g_mag = ie_grav_obs.cfg.g_mag;
+        const double sigma_vsm_rad = ie_grav_obs.cfg.sigma_vsm_deg * (M_PI / 180.0);
+        const double W_eff = static_cast<double>(ie_grav_obs.effectiveVelWindow());
+        const double R_g_xy = (g_mag * g_mag * sigma_vsm_rad * sigma_vsm_rad * W_eff) / gate;
+        const double R_g_z  = (ie_grav_obs.cfg.sigma_gz * ie_grav_obs.cfg.sigma_gz) / gate;
+        const double w_xy = std::sqrt(LASER_POINT_COV / R_g_xy);
+        const double w_z  = std::sqrt(LASER_POINT_COV / R_g_z);
+        Eigen::DiagonalMatrix<double, 3> W_g(w_xy, w_xy, w_z);
+
+        const M3D &H_ba_k = ie_grav_obs.HBaK();
+        const V3D h_g = ie_grav_obs_model(s, H_ba_k, g_mag);
+        const V3D innov_g = ie_grav_obs.zK() - h_g;
+
+        M3D H_rot, H_ba;
+        ie_grav_obs_jac(s, H_ba_k, H_rot, H_ba, g_mag);
+        ekfom_data.h_x.block<3, 3>(effct_feat_num, 3) = W_g * H_rot;
+        ekfom_data.h_x.block<3, 3>(effct_feat_num, 18) = W_g * H_ba;
+        ekfom_data.h.segment<3>(effct_feat_num) = W_g * innov_g;
+    }
+
+    solve_time += omp_get_wtime() - solve_start_;
+}
+
 int main(int argc, char** argv)
 {
     ros::init(argc, argv, "laserMapping");
@@ -914,6 +1092,62 @@ int main(int argc, char** argv)
                  vag_anchor.cfg.init_from_meas ? 1 : 0,
                  vag_anchor.cfg.init_meas_T);
     }
+    nh.param<bool>("ie/enable", ie_grav_obs.cfg.enable, false);
+    if (ie_grav_obs.cfg.enable) {
+        const char * const kRemovedIeParams[] = {
+            "ie/grav_start_T",
+            "ie/ba_freeze_T",
+            "ie/init_relevel",
+            "ie/init_relevel_T",
+            "ie/init_static_disp_m",
+            "ie/init_static_vel_mps",
+            "ie/init_static_gyr_deg_s",
+            "ie/init_sigma_theta_deg",
+            "ie/init_sigma_bg_static_dph",
+            "ie/init_sigma_bg_dynamic_dph",
+        };
+        for (const char *pname : kRemovedIeParams) {
+            if (nh.hasParam(pname)) {
+                ROS_FATAL("[IE3S] Removed parameter '%s' is set; aborting.", pname);
+                return 1;
+            }
+        }
+    }
+    nh.param<bool>("ie/no_theta", ie_grav_obs.cfg.no_theta, false);
+    nh.param<bool>("ie/map_level", ie_grav_obs.cfg.map_level, false);
+    nh.param<double>("ie/map_level_L0", ie_grav_obs.cfg.map_level_L0, 50.0);
+    nh.param<int>("ie/vel_window", ie_grav_obs.cfg.vel_window, 7);
+    nh.param<double>("ie/norm_gate_sigma", ie_grav_obs.cfg.norm_gate_sigma, 0.6);
+    nh.param<double>("ie/sigma_vsm_deg", ie_grav_obs.cfg.sigma_vsm_deg, 0.3182);
+    nh.param<double>("ie/sigma_gz", ie_grav_obs.cfg.sigma_gz, 0.30);
+    nh.param<double>("ie/q_theta_deg2_per_m", ie_grav_obs.cfg.q_theta_deg2_per_m, 0.0025);
+    nh.param<double>("ie/v_static_thresh", ie_grav_obs.cfg.v_static_thresh, 0.05);
+    nh.param<double>("ie/gyr_cov", ie_grav_obs.cfg.gyr_cov, 1.9039e-9);
+    nh.param<double>("ie/acc_cov", ie_grav_obs.cfg.acc_cov, 0.25);
+    nh.param<double>("ie/b_gyr_cov_xy", ie_grav_obs.cfg.b_gyr_cov_xy, 1.4e-12);
+    nh.param<double>("ie/b_gyr_cov_z", ie_grav_obs.cfg.b_gyr_cov_z, 3.92e-14);
+    nh.param<double>("ie/b_acc_cov", ie_grav_obs.cfg.b_acc_cov, 3.208e-9);
+    nh.param<double>("ie/init_sigma_common_deg", ie_grav_obs.cfg.init_sigma_common_deg, 3.0);
+    nh.param<double>("ie/init_sigma_rot_xy_deg", ie_grav_obs.cfg.init_sigma_rot_xy_deg, 0.1);
+    nh.param<double>("ie/init_sigma_bg_dph", ie_grav_obs.cfg.init_sigma_bg_dph, 300.0);
+    nh.param<double>("ie/init_sigma_ba_mg", ie_grav_obs.cfg.init_sigma_ba_mg, 0.51);
+    nh.param<std::string>("ie/diag_log_file", ie_grav_obs.cfg.diag_log_file, "");
+    ie_grav_obs.reset();
+    if (ie_grav_obs.cfg.enable) {
+        if (!ie_grav_obs.cfg.diag_log_file.empty() && !ie_grav_obs.openDiagLog()) {
+            ROS_WARN("[IE3S] Failed to open ie/diag_log_file='%s'", ie_grav_obs.cfg.diag_log_file.c_str());
+        }
+        ROS_INFO("[IE3S] Enabled: no_theta=%d map_level=%d(L0=%.1f) W=%d sigma_vsm=%.4fdeg q_th=%.4e deg2/m gyr=%.3e acc=%.3e bg_xy=%.3e bg_z=%.3e ba=%.3e sc=%.2fdeg srot=%.2fdeg sbg=%.1fdph sba=%.3fmg",
+                 ie_grav_obs.cfg.no_theta ? 1 : 0,
+                 ie_grav_obs.cfg.map_level ? 1 : 0, ie_grav_obs.cfg.map_level_L0,
+                 ie_grav_obs.effectiveVelWindow(), ie_grav_obs.cfg.sigma_vsm_deg,
+                 ie_grav_obs.cfg.q_theta_deg2_per_m,
+                 ie_grav_obs.cfg.gyr_cov, ie_grav_obs.cfg.acc_cov,
+                 ie_grav_obs.cfg.b_gyr_cov_xy, ie_grav_obs.cfg.b_gyr_cov_z,
+                 ie_grav_obs.cfg.b_acc_cov,
+                 ie_grav_obs.cfg.init_sigma_common_deg, ie_grav_obs.cfg.init_sigma_rot_xy_deg,
+                 ie_grav_obs.cfg.init_sigma_bg_dph, ie_grav_obs.cfg.init_sigma_ba_mg);
+    }
     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);
     nh.param<vector<double>>("mapping/extrinsic_T", extrinT, vector<double>());
@@ -966,6 +1200,12 @@ int main(int argc, char** argv)
     double epsi[23] = {0.001};
     fill(epsi, epsi+23, 0.001);
     kf.init_dyn_share(get_f, df_dx, df_dw, h_share_model, NUM_MAX_ITERATIONS, epsi);
+    if (ie_grav_obs.cfg.enable) {
+        p_imu_ie->set_config(ie_grav_obs.cfg);
+        p_imu_ie->set_extrinsic(Lidar_T_wrt_IMU, Lidar_R_wrt_IMU);
+        p_imu_ie->lidar_type = lidar_type;
+        kf_ie.init_dyn_share(get_f_ie, df_dx_ie, df_dw_ie, h_share_model_ie, NUM_MAX_ITERATIONS, epsi);
+    }
 
     /*** debug record ***/
     FILE *fp;
@@ -1018,6 +1258,10 @@ int main(int argc, char** argv)
             {
                 first_lidar_time = Measures.lidar_beg_time;
                 p_imu->first_lidar_time = first_lidar_time;
+                if (ie_grav_obs.cfg.enable) {
+                    p_imu_ie->first_lidar_time = first_lidar_time;
+                    ie_grav_obs.setStartTime(first_lidar_time);
+                }
                 flg_first_scan = false;
                 continue;
             }
@@ -1031,9 +1275,16 @@ int main(int argc, char** argv)
             svd_time   = 0;
             t0 = omp_get_wtime();
 
-            p_imu->Process(Measures, kf, feats_undistort);
-            state_point = kf.get_x();
-            pos_lid = state_point.pos + state_point.rot * state_point.offset_T_L_I;
+            if (ie_grav_obs.cfg.enable) {
+                p_imu_ie->Process(Measures, kf_ie, feats_undistort);
+                state_ie_point = kf_ie.get_x();
+                ie_theta_ins = Eigen::Vector2d(state_ie_point.theta[0], state_ie_point.theta[1]);
+                pos_lid = state_ie_point.pos + ie_R_theta(state_ie_point.theta).transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I);
+            } else {
+                p_imu->Process(Measures, kf, feats_undistort);
+                state_point = kf.get_x();
+                pos_lid = state_point.pos + state_point.rot * state_point.offset_T_L_I;
+            }
 
             if (feats_undistort->empty() || (feats_undistort == NULL))
             {
@@ -1083,9 +1334,11 @@ int main(int argc, char** argv)
             normvec->resize(feats_down_size);
             feats_down_world->resize(feats_down_size);
 
-            V3D ext_euler = SO3ToEuler(state_point.offset_R_L_I);
-            fout_pre<<setw(20)<<Measures.lidar_beg_time - first_lidar_time<<" "<<euler_cur.transpose()<<" "<< state_point.pos.transpose()<<" "<<ext_euler.transpose() << " "<<state_point.offset_T_L_I.transpose()<< " " << state_point.vel.transpose() \
-            <<" "<<state_point.bg.transpose()<<" "<<state_point.ba.transpose()<<" "<<state_point.grav<< endl;
+            V3D ext_euler = ie_grav_obs.cfg.enable ? SO3ToEuler(state_ie_point.offset_R_L_I) : SO3ToEuler(state_point.offset_R_L_I);
+            if (!ie_grav_obs.cfg.enable) {
+                fout_pre<<setw(20)<<Measures.lidar_beg_time - first_lidar_time<<" "<<euler_cur.transpose()<<" "<< state_point.pos.transpose()<<" "<<ext_euler.transpose() << " "<<state_point.offset_T_L_I.transpose()<< " " << state_point.vel.transpose() \
+                <<" "<<state_point.bg.transpose()<<" "<<state_point.ba.transpose()<<" "<<state_point.grav<< endl;
+            }
 
             if(0) // If you need to see map point, change to "if(1)"
             {
@@ -1105,6 +1358,106 @@ int main(int argc, char** argv)
             /*** iterated state estimation ***/
             double t_update_start = omp_get_wtime();
             double solve_H_time = 0;
+            if (ie_grav_obs.cfg.enable) {
+                V3D bg_cur(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]);
+                ie_grav_obs.prepareScan(Measures.imu, bg_cur, Measures.lidar_beg_time, Measures.lidar_end_time);
+
+                const auto ie_pre = kf_ie.get_x();
+                const auto ie_Ppre = kf_ie.get_P();
+                const V3D innov_pre = ie_grav_obs.isReady()
+                    ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(ie_pre, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
+                    : V3D(V3D::Zero());
+                covariance_callbacks = 0;
+                kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time);
+
+                if (ie_grav_obs.cfg.no_theta) {
+                    auto x_post = kf_ie.get_x();
+                    auto P_post = kf_ie.get_P();
+                    x_post.theta = vect2(Eigen::Vector2d::Zero());
+                    P_post.block<2, 23>(21, 0).setZero();
+                    P_post.block<23, 2>(0, 21).setZero();
+                    P_post(21, 21) = P_post(22, 22) = 1e-10;
+                    kf_ie.change_x(x_post);
+                    kf_ie.change_P(P_post);
+                }
+
+                state_ie_point = kf_ie.get_x();
+                const auto P_final = kf_ie.get_P();
+                const Eigen::Vector2d th_post(state_ie_point.theta[0], state_ie_point.theta[1]);
+                const V3D t_M_cur(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]);
+                const M3D R_th_post = ie_R_theta(th_post);
+                const M3D R_post = state_ie_point.rot.toRotationMatrix();
+
+                // Incremental gravity-frame position integration (PRELOCK_IE §2 & Carbon #1)
+                if (!ie_has_prev_tM) {
+                    ie_p_W = t_M_cur;
+                    ie_t_M_prev = t_M_cur;
+                    ie_last_ds = 0.0;
+                    ie_has_prev_tM = true;
+                } else {
+                    const V3D dt_M = t_M_cur - ie_t_M_prev;
+                    ie_last_ds = dt_M.norm();
+                    ie_p_W += R_th_post * dt_M;
+                    ie_t_M_prev = t_M_cur;
+                }
+
+                // Map insertion tilt angle: standard IE keeps th_post; IE_level blends ds/L0 toward 0
+                if (ie_grav_obs.cfg.map_level && !ie_grav_obs.cfg.no_theta && ie_grav_obs.cfg.map_level_L0 > 1e-3) {
+                    const double frac = std::min(1.0, ie_last_ds / ie_grav_obs.cfg.map_level_L0);
+                    ie_theta_ins = (1.0 - frac) * th_post;
+                } else {
+                    ie_theta_ins = th_post;
+                }
+
+                // Push gauge-invariant map pose (R(theta)^T * R, t_M) to gravity velocity buffer (Carbon #1)
+                ie_grav_obs.pushPosterior(R_th_post.transpose() * R_post, t_M_cur, Measures.lidar_end_time);
+
+                const V3D innov_post = ie_grav_obs.isReady()
+                    ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(state_ie_point, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
+                    : V3D(V3D::Zero());
+                Eigen::Quaterniond q_post(state_ie_point.rot.coeffs()[3],
+                                          state_ie_point.rot.coeffs()[0],
+                                          state_ie_point.rot.coeffs()[1],
+                                          state_ie_point.rot.coeffs()[2]);
+                ie_grav_obs.writeDiagRow(
+                    Measures.lidar_end_time,
+                    Measures.lidar_end_time - first_lidar_time,
+                    effct_feat_num,
+                    th_post,
+                    ie_p_W,
+                    t_M_cur,
+                    q_post,
+                    V3D(state_ie_point.vel[0], state_ie_point.vel[1], state_ie_point.vel[2]),
+                    V3D(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]),
+                    V3D(state_ie_point.ba[0], state_ie_point.ba[1], state_ie_point.ba[2]),
+                    P_final,
+                    innov_pre,
+                    innov_post,
+                    ie_last_ds);
+
+                if (covariance_log.is_open()) {
+                    const Eigen::AngleAxisd cov_aa(ie_pre.rot.conjugate() * state_ie_point.rot);
+                    const Eigen::Vector3d cov_delta = cov_aa.axis() * cov_aa.angle();
+                    covariance_log << Measures.lidar_beg_time << "," << Measures.lidar_end_time << "," << Measures.imu.size()
+                        << "," << (Measures.imu.empty()?0:Measures.imu.front()->header.stamp.toSec())
+                        << "," << (Measures.imu.empty()?0:Measures.imu.back()->header.stamp.toSec())
+                        << "," << last_timestamp_imu << "," << covariance_callbacks << "," << effct_feat_num
+                        << "," << (effct_feat_num>0?res_mean_last:std::numeric_limits<double>::quiet_NaN());
+                    covariance_state_ie(ie_pre, ie_p_W);
+                    covariance_state_ie(state_ie_point, ie_p_W);
+                    for(int j=0;j<23;j++) covariance_log << "," << ie_Ppre(j,j);
+                    for(int j=0;j<23;j++) covariance_log << "," << P_final(j,j);
+                    for(int j=0;j<3;j++) covariance_log << "," << cov_delta[j];
+                    covariance_log << "\n";
+                }
+
+                euler_cur = SO3ToEuler(state_ie_point.rot);
+                pos_lid = state_ie_point.pos + R_th_post.transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I);
+                geoQuat.x = state_ie_point.rot.coeffs()[0];
+                geoQuat.y = state_ie_point.rot.coeffs()[1];
+                geoQuat.z = state_ie_point.rot.coeffs()[2];
+                geoQuat.w = state_ie_point.rot.coeffs()[3];
+            } else {
             if (vag_anchor.cfg.enable && p_imu->is_imu_inited()) {
                 if (!vag_anchor.isInitialized()) {
                     V3D g0(state_point.grav[0], state_point.grav[1], state_point.grav[2]);
@@ -1215,6 +1568,7 @@ int main(int argc, char** argv)
             geoQuat.y = state_point.rot.coeffs()[1];
             geoQuat.z = state_point.rot.coeffs()[2];
             geoQuat.w = state_point.rot.coeffs()[3];
+            }
 
             double t_update_end = omp_get_wtime();
 
@@ -1339,6 +1693,7 @@ int main(int argc, char** argv)
     fout_out.close();
     fout_pre.close();
     vag_anchor.closeDiagLog();
+    ie_grav_obs.closeDiagLog();
     if (map_stats_log.is_open()) map_stats_log.close();
 
     if (runtime_pos_log)
