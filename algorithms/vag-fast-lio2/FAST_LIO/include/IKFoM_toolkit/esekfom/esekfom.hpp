@@ -38,6 +38,8 @@
 
 #include <vector>
 #include <cstdlib>
+#include <cstdio>
+#include <string>
 
 #include <boost/bind.hpp>
 #include <Eigen/Core>
@@ -2037,18 +2039,58 @@ public:
 		}
 	}
 
-	// Full-DOF (n columns) iterated error state EKF update for IE-IESKF (PRELOCK_IE.md / Carbon #3).
+	// IE-v2 (FINAL3.1 §2.1 / PRELOCK_IEV2.md) 25-DOF subspace-decoupled iterated point-to-plane update:
+	//   P_tilde = Pi_tilt P^- Pi_tilt + Pi_nav P^- Pi_nav
+	//   S_tilde_L = P_tilde * (I + M_L * P_tilde)^{-1} = (I + P_tilde * M_L)^{-1} * P_tilde
+	//   IEKF step: delta_x^{(j+1)} = S_tilde_{L,j} * (sigma_p^{-2} H_j^T r_j + M_{L,j} * delta_x^{(j)})
+	//              applied incrementally as dx_ = delta_x^{(j+1)} - delta_x^{(j)} = K_h + (K_x - I) * dx_new
+	//   Covariance: 25x25 Joseph update on full P^-:
+	//              P_L^+ = (I - S_tilde * M_L) P^- (I - S_tilde * M_L)^T + S_tilde * M_L * S_tilde^T
+	static bool ie_trace_enabled() {
+		static const bool en = (std::getenv("IEV2_TRACE") != nullptr) && (std::string(std::getenv("IEV2_TRACE")) == "1");
+		return en;
+	}
+
 	void update_iterated_dyn_share_ie(double R, double &solve_time) {
+		static_assert(n == 25, "update_iterated_dyn_share_ie requires 25-DOF IE-v2 state");
 		dyn_share_datastruct<scalar_type> dyn_share;
 		dyn_share.valid = true;
 		dyn_share.converge = true;
 		int t = 0;
 		state x_propagated = x_;
 		cov P_propagated = P_;
-		int dof_Measurement;
 
 		Matrix<scalar_type, n, 1> K_h;
 		Matrix<scalar_type, n, n> K_x;
+
+		// Addendum C (draft): Theta-gauge chart Jacobian.
+		//   World-frame left Jacobian J_l(alpha) of alpha = [Theta_x, Theta_y, 0]; its first two columns span the
+		//   rot part of the common-mode basis B_W(Theta) = [J_l(alpha) E_xy ; I_2]. The gauge transport
+		//   T(Theta_a -> Theta_b): delta_phi_W += (J_l(alpha_b) - J_l(alpha_a)) E_xy * delta_Theta maps B_W(Theta_a)
+		//   exactly onto B_W(Theta_b) and leaves Pi_0 (b_g, w_E) untouched.
+		auto J_l_xy = [](scalar_type tx, scalar_type ty) {
+			const scalar_type v2 = tx * tx + ty * ty;
+			scalar_type c1, c2;
+			if (v2 < scalar_type(1e-8)) {
+				c1 = scalar_type(0.5) - v2 / scalar_type(24.0);
+				c2 = scalar_type(1.0 / 6.0) - v2 / scalar_type(120.0);
+			} else {
+				const scalar_type vn = std::sqrt(v2);
+				const scalar_type s_half = std::sin(scalar_type(0.5) * vn);
+				c1 = (scalar_type(2.0) * s_half * s_half) / v2;
+				c2 = (scalar_type(1.0) - std::sin(vn) / vn) / v2;
+			}
+			Matrix<scalar_type, 3, 3> K;
+			K << scalar_type(0), scalar_type(0), ty,
+			     scalar_type(0), scalar_type(0), -tx,
+			     -ty, tx, scalar_type(0);
+			Matrix<scalar_type, 3, 3> J = Matrix<scalar_type, 3, 3>::Identity() + c1 * K + c2 * (K * K);
+			return Matrix<scalar_type, 3, 2>(J.template leftCols<2>());
+		};
+		// Projector frozen at the frame prior Theta^- (Addendum C): G(Theta^-) is built once and kept for all inner iterations.
+		const scalar_type th0_x = x_propagated.theta[0];
+		const scalar_type th0_y = x_propagated.theta[1];
+		const Matrix<scalar_type, 3, 2> JE_prior = J_l_xy(th0_x, th0_y);
 
 		vectorized_state dx_new = vectorized_state::Zero();
 		for(int i=-1; i<maximum_iter; i++)
@@ -2063,7 +2105,6 @@ public:
 
 			Eigen::Matrix<scalar_type, Eigen::Dynamic, n> h_x_ = dyn_share.h_x;
 			double solve_start = omp_get_wtime();
-			dof_Measurement = h_x_.rows();
 			vectorized_state dx;
 			x_.boxminus(dx, x_propagated);
 			dx_new = dx;
@@ -2075,61 +2116,202 @@ public:
 			for (typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
 				int idx = (*it).first;
 				for(int j = 0; j < 3; j++){
-					seg_SO3(j) = dx(idx+j);
+					seg_SO3(j) = -dx(idx+j);
 				}
-				res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
+				MTK::SO3<scalar_type> dR_inv;
+				dR_inv.w() = MTK::exp<scalar_type, 3>(dR_inv.vec(), seg_SO3, scalar_type(0.5));
+				res_temp_SO3 = dR_inv.toRotationMatrix();
 				dx_new.template block<3, 1>(idx, 0) = res_temp_SO3 * dx_new.template block<3, 1>(idx, 0);
-				for(int j = 0; j < n; j++){
-					P_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
-				}
-				for(int j = 0; j < n; j++){
-					P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
-				}
+				P_.template block<3, n>(idx, 0) = res_temp_SO3 * P_.template block<3, n>(idx, 0);
+				P_.template block<n, 3>(0, idx) = P_.template block<n, 3>(0, idx) * res_temp_SO3.transpose();
 			}
 
-			Matrix<scalar_type, 2, 2> res_temp_S2;
-			MTK::vect<2, scalar_type> seg_S2;
-			for (typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
-				int idx = (*it).first;
-				for(int j = 0; j < 2; j++){
-					seg_S2(j) = dx(idx + j);
-				}
-				Eigen::Matrix<scalar_type, 2, 3> Nx;
-				Eigen::Matrix<scalar_type, 3, 2> Mx;
-				x_.S2_Nx_yy(Nx, idx);
-				x_propagated.S2_Mx(Mx, seg_S2, idx);
-				res_temp_S2 = Nx * Mx;
-				dx_new.template block<2, 1>(idx, 0) = res_temp_S2 * dx_new.template block<2, 1>(idx, 0);
-				for(int j = 0; j < n; j++){
-					P_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
-				}
-				for(int j = 0; j < n; j++){
-					P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
-				}
+			// Subspace-decoupled gain S_tilde = P_tilde * (I + M_L * P_tilde)^{-1} with the Theta-dependent
+			// projector (PRELOCK_IEV2.md Addendum B / CARBON_K2_THETA_PROJECTOR.md §2), frozen at Theta^- (Addendum C):
+			//   Q_W = block_diag(I_3, R_W, I_19), then orthogonal G(Theta^-) on {5 (rot_z), 21 (Theta_x), 22 (Theta_y)}
+			//   maps n_psi(Theta^-) = gamma^{-1} [0, 0, 1, -c^T]^T onto index 5 (Pi_nav), leaving:
+			//     tilt(4): {3, 4, 21, 22};  nav(16): {0..2, 5, 6..14, 18..20};  Pi_0(5): {15..17, 23..24}
+			//   The relinearized information M_{L,j} is pulled back to the Theta^- gauge chart by T_j, the gain is solved
+			//   there with the unchanged 4x4+16x16 LDLT + 20x20 LLT solver, and pushed forward by T_j:
+			//     S_tilde_j = T_j * Ptilde^-(I + T_j^T M_j T_j Ptilde^-)^{-1} * T_j^T = (T_j Ptilde^- T_j^T)(I + M_j T_j Ptilde^- T_j^T)^{-1}.
+			const Matrix<scalar_type, 3, 3> R_W_cur = x_.rot.toRotationMatrix();
+			const Matrix<scalar_type, 3, 2> D_w = J_l_xy(x_.theta[0], x_.theta[1]) - JE_prior;  // T_j - I (world)
+			const Matrix<scalar_type, 3, 2> D_b = R_W_cur.transpose() * D_w;                      // T_j - I (body at x_j)
+			cov P_pre = scalar_type(0.5) * (P_ + P_.transpose());   // prior at x_j via exp(-dphi) (world-invariant)
+			// Full prior carried to x_j by T_j (used by Joseph) and the accumulated increment dx_new = T_j * dx.
+			cov P_sym = P_pre;
+			P_sym.template block<3, n>(3, 0) += D_b * P_pre.template block<2, n>(21, 0);
+			{
+				Matrix<scalar_type, n, 2> cols_th = P_sym.template block<n, 2>(0, 21);
+				P_sym.template block<n, 3>(0, 3) += cols_th * D_b.transpose();
+			}
+			P_sym = scalar_type(0.5) * (P_sym + P_sym.transpose());
+			dx_new.template block<3, 1>(3, 0) += D_b * dx_new.template block<2, 1>(21, 0);
+
+			const scalar_type inv_R = scalar_type(1.0) / static_cast<scalar_type>(R);
+			cov M_L = inv_R * (h_x_.transpose() * h_x_);
+			M_L = scalar_type(0.5) * (M_L + M_L.transpose());
+			Matrix<scalar_type, n, 1> HTr = inv_R * (h_x_.transpose() * dyn_share.h);
+
+			// Build c(Theta^-) = (1 - cos(th))/th^2 * [-th_y, th_x]^T (Taylor 1/2 - th^2/24 for small angle)
+			// and orthogonal matrix G(Theta^-) acting on {5, 21, 22} with row 0 = gamma^{-1} [1, -c^T].
+			const scalar_type th_x = th0_x;
+			const scalar_type th_y = th0_y;
+			const scalar_type th2 = th_x * th_x + th_y * th_y;
+			scalar_type c_coeff;
+			if (th2 < scalar_type(1e-8)) {
+				c_coeff = scalar_type(0.5) - th2 / scalar_type(24.0);
+			} else {
+				const scalar_type th = std::sqrt(th2);
+				const scalar_type s_half = std::sin(scalar_type(0.5) * th);
+				c_coeff = (scalar_type(2.0) * s_half * s_half) / th2;
+			}
+			const scalar_type cx = -c_coeff * th_y;
+			const scalar_type cy =  c_coeff * th_x;
+			const scalar_type c2 = cx * cx + cy * cy;
+			const scalar_type gamma = std::sqrt(scalar_type(1.0) + c2);
+			const scalar_type inv_gamma = scalar_type(1.0) / gamma;
+			const scalar_type k_cc = scalar_type(1.0) / (gamma * (scalar_type(1.0) + gamma));
+			Matrix<scalar_type, 3, 3> G_th;
+			G_th(0, 0) = inv_gamma;
+			G_th(0, 1) = -inv_gamma * cx;
+			G_th(0, 2) = -inv_gamma * cy;
+			G_th(1, 0) = inv_gamma * cx;
+			G_th(1, 1) = scalar_type(1.0) - k_cc * cx * cx;
+			G_th(1, 2) = -k_cc * cx * cy;
+			G_th(2, 0) = inv_gamma * cy;
+			G_th(2, 1) = -k_cc * cx * cy;
+			G_th(2, 2) = scalar_type(1.0) - k_cc * cy * cy;
+
+			static const int kG[3] = {5, 21, 22};
+			auto apply_G_sim = [&](cov &A, const Matrix<scalar_type, 3, 3> &G_op) {
+				Matrix<scalar_type, 3, n> rows_g;
+				for (int a = 0; a < 3; ++a) rows_g.row(a) = A.row(kG[a]);
+				rows_g = G_op * rows_g;
+				for (int a = 0; a < 3; ++a) A.row(kG[a]) = rows_g.row(a);
+				Matrix<scalar_type, n, 3> cols_g;
+				for (int a = 0; a < 3; ++a) cols_g.col(a) = A.col(kG[a]);
+				cols_g = cols_g * G_op.transpose();
+				for (int a = 0; a < 3; ++a) A.col(kG[a]) = cols_g.col(a);
+			};
+
+			cov P_w = P_pre;
+			P_w.template block<3, n>(3, 0) = R_W_cur * P_w.template block<3, n>(3, 0);
+			P_w.template block<n, 3>(0, 3) = P_w.template block<n, 3>(0, 3) * R_W_cur.transpose();
+			apply_G_sim(P_w, G_th);
+			P_w = scalar_type(0.5) * (P_w + P_w.transpose());
+
+			cov M_w = M_L;
+			M_w.template block<3, n>(3, 0) = R_W_cur * M_w.template block<3, n>(3, 0);
+			M_w.template block<n, 3>(0, 3) = M_w.template block<n, 3>(0, 3) * R_W_cur.transpose();
+			// Pull back to the Theta^- gauge chart: M_w <- T_j^T M_w T_j
+			M_w.template block<n, 2>(0, 21) += M_w.template block<n, 3>(0, 3) * D_w;
+			{
+				Matrix<scalar_type, 3, n> rows_rot = M_w.template block<3, n>(3, 0);
+				M_w.template block<2, n>(21, 0) += D_w.transpose() * rows_rot;
+			}
+			apply_G_sim(M_w, G_th);
+			M_w = scalar_type(0.5) * (M_w + M_w.transpose());
+
+			static const int kAct[20] = {
+				3, 4, 21, 22,
+				0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 20
+			};
+			Matrix<scalar_type, 4, 4> P_t;
+			for (int r = 0; r < 4; ++r)
+				for (int c = 0; c < 4; ++c)
+					P_t(r, c) = P_w(kAct[r], kAct[c]);
+
+			Matrix<scalar_type, 16, 16> P_n;
+			for (int r = 0; r < 16; ++r)
+				for (int c = 0; c < 16; ++c)
+					P_n(r, c) = P_w(kAct[4 + r], kAct[4 + c]);
+
+			Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
+			{
+				Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
+				Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+				Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
+				C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
+			}
+			{
+				Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
+				Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+				Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
+				C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
 			}
 
-			if(n > dof_Measurement)
+			Matrix<scalar_type, 20, 20> M_20;
+			for (int r = 0; r < 20; ++r)
+				for (int c = 0; c < 20; ++c)
+					M_20(r, c) = M_w(kAct[r], kAct[c]);
+
+			Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
+			W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
+			Matrix<scalar_type, 20, 20> S_20 = C_act * W_20.llt().solve(C_act.transpose());
+			S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
+
+			cov S_tilde = cov::Zero();
+			for (int r = 0; r < 20; ++r)
+				for (int c = 0; c < 20; ++c)
+					S_tilde(kAct[r], kAct[c]) = S_20(r, c);
+			apply_G_sim(S_tilde, G_th.transpose());
+			// Push forward to x_j: S_tilde <- T_j S_tilde T_j^T (world)
+			S_tilde.template block<3, n>(3, 0) += D_w * S_tilde.template block<2, n>(21, 0);
 			{
-				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> S =
-					h_x_ * P_ * h_x_.transpose() / R +
-					Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement);
-				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> K_ =
-					P_ * h_x_.transpose() * S.ldlt().solve(Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement)) / R;
-				K_h = K_ * dyn_share.h;
-				K_x = K_ * h_x_;
+				Matrix<scalar_type, n, 2> cols_th = S_tilde.template block<n, 2>(0, 21);
+				S_tilde.template block<n, 3>(0, 3) += cols_th * D_w.transpose();
 			}
-			else
-			{
-				cov P_sym = 0.5 * (P_ + P_.transpose());
-				cov P_temp = (P_sym / R).ldlt().solve(cov::Identity());
-				cov HTH = h_x_.transpose() * h_x_;
-				P_temp += HTH;
-				cov P_inv = P_temp.ldlt().solve(cov::Identity());
-				K_h = P_inv * (h_x_.transpose() * dyn_share.h);
-				K_x = P_inv * HTH;
-			}
+			S_tilde.template block<3, n>(3, 0) = R_W_cur.transpose() * S_tilde.template block<3, n>(3, 0);
+			S_tilde.template block<n, 3>(0, 3) = S_tilde.template block<n, 3>(0, 3) * R_W_cur;
+			S_tilde = scalar_type(0.5) * (S_tilde + S_tilde.transpose());
+
+			K_h = S_tilde * HTr;
+			K_x = S_tilde * M_L;
 
 			Matrix<scalar_type, n, 1> dx_ = K_h + (K_x - Matrix<scalar_type, n, n>::Identity()) * dx_new;
+			if (ie_trace_enabled()) {
+				// Optional diagnostics (default OFF; enable with env IEV2_TRACE=1). No effect on the estimate.
+				const Matrix<scalar_type, 3, 2> JEc = J_l_xy(x_.theta[0], x_.theta[1]);
+				Matrix<scalar_type, n, 2> Bj = Matrix<scalar_type, n, 2>::Zero();
+				Bj.template block<3, 2>(3, 0) = R_W_cur.transpose() * JEc;
+				Bj.template block<2, 2>(21, 0).setIdentity();
+				const scalar_type hB = (h_x_ * Bj).norm() / (h_x_.norm() * Bj.norm());
+				// Prior common-mode alignment: fraction of P_sym energy along B_j not explained by B_j
+				Matrix<scalar_type, n, 2> PB = P_sym * Bj;
+				Matrix<scalar_type, 2, 2> BtPB = Bj.transpose() * PB;
+				Matrix<scalar_type, n, 2> PB_perp = PB - Bj * (Bj.transpose() * Bj).inverse() * BtPB;
+				const scalar_type pmis = PB_perp.norm() / PB.norm();
+				const scalar_type r2d = scalar_type(180.0 / M_PI);
+				const Matrix<scalar_type, 3, 1> dw = R_W_cur * dx_.template block<3, 1>(3, 0);
+				fprintf(stderr, "[IEV2_TRACE] it=%d th=(%.5f,%.5f) dth=(%.5f,%.5f) kh_th=(%.5f,%.5f) dw=(%.5f,%.5f,%.5f) dpos=%.4f hB=%.2e Pmis=%.2e Pcc=%.3e npts=%d\n",
+					i, x_.theta[0] * r2d, x_.theta[1] * r2d, dx_(21) * r2d, dx_(22) * r2d, K_h(21) * r2d, K_h(22) * r2d,
+					dw(0) * r2d, dw(1) * r2d, dw(2) * r2d, dx_.template block<3, 1>(0, 0).norm(), hB, pmis,
+					BtPB.trace() / Bj.template block<2, 2>(21, 0).trace(), (int)h_x_.rows());
+				if (i == -1) {
+					// Common/differential split of the world tilt block of P^- (c = (phi_xy + Theta)/sqrt2, d = (phi_xy - Theta)/sqrt2)
+					Matrix<scalar_type, 4, 4> Pt4;
+					const int id4[4] = {3, 4, 21, 22};
+					cov Pw_tr = P_pre;
+					Pw_tr.template block<3, n>(3, 0) = R_W_cur * Pw_tr.template block<3, n>(3, 0);
+					Pw_tr.template block<n, 3>(0, 3) = Pw_tr.template block<n, 3>(0, 3) * R_W_cur.transpose();
+					for (int a = 0; a < 4; ++a) for (int b2 = 0; b2 < 4; ++b2) Pt4(a, b2) = Pw_tr(id4[a], id4[b2]);
+					Matrix<scalar_type, 4, 4> Tcd;
+					const scalar_type s2 = std::sqrt(scalar_type(0.5));
+					Tcd << s2, 0, s2, 0,   0, s2, 0, s2,   s2, 0, -s2, 0,   0, s2, 0, -s2;
+					Matrix<scalar_type, 4, 4> Pcd4 = Tcd * Pt4 * Tcd.transpose();
+					Matrix<scalar_type, 2, 2> Pcc = Pcd4.template block<2, 2>(0, 0), Pdd = Pcd4.template block<2, 2>(2, 2), Pcdm = Pcd4.template block<2, 2>(0, 2);
+					Matrix<scalar_type, 2, 2> reg = Pcdm * Pdd.inverse();
+					// correlation of common tilt with velocity / yaw (full prior, before projection)
+					Matrix<scalar_type, 2, 3> Pcv;
+					for (int a = 0; a < 2; ++a) for (int b2 = 0; b2 < 3; ++b2) Pcv(a, b2) = s2 * (Pw_tr(3 + a, 12 + b2) + Pw_tr(21 + a, 12 + b2));
+					fprintf(stderr, "[IEV2_TRACE_CD] Pcc=(%.3e,%.3e) Pdd=(%.3e,%.3e) Pcd=[%.3e,%.3e;%.3e,%.3e] reg=[%.2e,%.2e;%.2e,%.2e] Pcv_norm=%.3e Pvv=%.3e Pcz=(%.3e,%.3e)\n",
+						Pcc(0, 0), Pcc(1, 1), Pdd(0, 0), Pdd(1, 1), Pcdm(0, 0), Pcdm(0, 1), Pcdm(1, 0), Pcdm(1, 1),
+						reg(0, 0), reg(0, 1), reg(1, 0), reg(1, 1), Pcv.norm(), Pw_tr(12, 12),
+						s2 * (Pw_tr(3, 5) + Pw_tr(21, 5)), s2 * (Pw_tr(4, 5) + Pw_tr(22, 5)));
+				}
+			}
+			const Matrix<scalar_type, 3, 2> JE_iter = J_l_xy(x_.theta[0], x_.theta[1]);
 			x_.boxplus(dx_);
 			dyn_share.converge = true;
 			for(int j = 0; j < n; j++)
@@ -2149,53 +2331,34 @@ public:
 
 			if(t > 1 || i == maximum_iter - 1)
 			{
-				L_ = P_;
+				cov I_minus_SM = cov::Identity() - K_x;
+				cov P_joseph = I_minus_SM * P_sym * I_minus_SM.transpose() + S_tilde * M_L * S_tilde.transpose();
+				P_joseph = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
+
 				Matrix<scalar_type, 3, 3> res_temp_SO3;
 				MTK::vect<3, scalar_type> seg_SO3;
 				for(typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
 					int idx = (*it).first;
 					for(int j = 0; j < 3; j++){
-						seg_SO3(j) = dx_(j + idx);
+						seg_SO3(j) = -dx_(j + idx);
 					}
-					res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
-					for(int j = 0; j < n; j++){
-						L_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
-					}
-					for(int j = 0; j < n; j++){
-						K_x.template block<3, 1>(idx, j) = res_temp_SO3 * (K_x.template block<3, 1>(idx, j));
-					}
-					for(int j = 0; j < n; j++){
-						L_.template block<1, 3>(j, idx) = (L_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
-						P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
-					}
+					MTK::SO3<scalar_type> dR_inv;
+					dR_inv.w() = MTK::exp<scalar_type, 3>(dR_inv.vec(), seg_SO3, scalar_type(0.5));
+					res_temp_SO3 = dR_inv.toRotationMatrix();
+					P_joseph.template block<3, n>(idx, 0) = res_temp_SO3 * P_joseph.template block<3, n>(idx, 0);
+					P_joseph.template block<n, 3>(0, idx) = P_joseph.template block<n, 3>(0, idx) * res_temp_SO3.transpose();
+				}
+				// Carry the posterior to x^+ along the last Theta step with the same gauge transport (Addendum C).
+				{
+					const Matrix<scalar_type, 3, 2> D_f = x_.rot.toRotationMatrix().transpose() *
+						(J_l_xy(x_.theta[0], x_.theta[1]) - JE_iter);
+					cov P_tmp = P_joseph;
+					P_joseph.template block<3, n>(3, 0) += D_f * P_tmp.template block<2, n>(21, 0);
+					Matrix<scalar_type, n, 2> cols_th = P_joseph.template block<n, 2>(0, 21);
+					P_joseph.template block<n, 3>(0, 3) += cols_th * D_f.transpose();
 				}
 
-				Matrix<scalar_type, 2, 2> res_temp_S2;
-				MTK::vect<2, scalar_type> seg_S2;
-				for(typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
-					int idx = (*it).first;
-					for(int j = 0; j < 2; j++){
-						seg_S2(j) = dx_(j + idx);
-					}
-					Eigen::Matrix<scalar_type, 2, 3> Nx;
-					Eigen::Matrix<scalar_type, 3, 2> Mx;
-					x_.S2_Nx_yy(Nx, idx);
-					x_propagated.S2_Mx(Mx, seg_S2, idx);
-					res_temp_S2 = Nx * Mx;
-					for(int j = 0; j < n; j++){
-						L_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
-					}
-					for(int j = 0; j < n; j++){
-						K_x.template block<2, 1>(idx, j) = res_temp_S2 * (K_x.template block<2, 1>(idx, j));
-					}
-					for(int j = 0; j < n; j++){
-						L_.template block<1, 2>(j, idx) = (L_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
-						P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
-					}
-				}
-
-				P_ = L_ - K_x * P_;
-				P_ = 0.5 * (P_ + P_.transpose());
+				P_ = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
 				solve_time += omp_get_wtime() - solve_start;
 				return;
 			}

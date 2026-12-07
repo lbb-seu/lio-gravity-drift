@@ -6,6 +6,7 @@
 #include <deque>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <string>
 #include <vector>
 #include <Eigen/Core>
@@ -17,8 +18,11 @@
 struct IeConfig {
   bool enable = false;
   bool no_theta = false;
-  bool map_level = false;
-  double map_level_L0 = 50.0;
+  double latitude_deg = std::numeric_limits<double>::quiet_NaN();  // REQUIRED when enable=true
+  bool has_warm_bg = false;
+  Eigen::Vector3d warm_bg_rad_s = Eigen::Vector3d::Zero();
+  double warm_sigma_dph = 15.0;       // total warm-start bg std (deg/h), kappa=0
+  bool cold_start = false;            // stress-test option: 300 dph prior, static detector off
   int vel_window = 7;
   double norm_gate_sigma = 0.6;
   double sigma_vsm_deg = 0.3182;      // Beltway1 W=7 matched 1-axis RMS = 0.45005 / sqrt(2)
@@ -32,7 +36,6 @@ struct IeConfig {
   double b_acc_cov = 3.208e-9;        // continuous PSD (m^2/s^5)
   double init_sigma_common_deg = 3.0; // common-mode tilt prior sigma_c (deg)
   double init_sigma_rot_xy_deg = 0.1; // independent horizontal rot prior (deg)
-  double init_sigma_bg_dph = 300.0;   // initial bg prior (deg/h), unified static/dynamic
   double init_sigma_ba_mg = 0.51;     // initial ba prior (mg): 0.51 (M), 5.196 (E)
   double g_mag = 9.81;
   std::string diag_log_file = "";
@@ -108,8 +111,11 @@ public:
   const Eigen::Vector3d &lastADyn() const { return last_a_dyn_; }
   double elapsedAt(double t_end) const { return (t0_ > 0.0) ? (t_end - t0_) : 0.0; }
 
+  // IE-v2 (T3): B2 window rotation integration subtracts R_W^T * omega_E,W
   void prepareScan(const std::deque<sensor_msgs::Imu::ConstPtr> &imus,
                    const Eigen::Vector3d &bg,
+                   const Eigen::Matrix3d &R_W_start,
+                   const Eigen::Vector3d &omega_E_W,
                    double t_beg,
                    double t_end) {
     ready_ = false;
@@ -125,9 +131,10 @@ public:
     double dt_int = 0.0;
     Eigen::Matrix3d dR_head = Eigen::Matrix3d::Identity();
     Eigen::Matrix3d dR_tail = Eigen::Matrix3d::Identity();
+    Eigen::Matrix3d R_scan_cur = R_W_start;
 
-    auto integrate_trap = [&](double t_a, const Eigen::Vector3d &f_a, const Eigen::Vector3d &w_a,
-                              double t_b, const Eigen::Vector3d &f_b_v, const Eigen::Vector3d &w_b) {
+    auto integrate_trap = [&](double t_a, const Eigen::Vector3d &f_a, const Eigen::Vector3d &w_a_raw,
+                              double t_b, const Eigen::Vector3d &f_b_v, const Eigen::Vector3d &w_b_raw) {
       if (t_b <= t_a) return;
       const double s0 = std::max(t_a, t_start);
       const double s1 = std::min(t_b, t_end);
@@ -137,52 +144,63 @@ public:
       const double u1 = (s1 - t_a) * inv_span;
       const Eigen::Vector3d f0 = f_a + u0 * (f_b_v - f_a);
       const Eigen::Vector3d f1 = f_a + u1 * (f_b_v - f_a);
-      const Eigen::Vector3d w0 = w_a + u0 * (w_b - w_a);
-      const Eigen::Vector3d w1 = w_a + u1 * (w_b - w_a);
+      const Eigen::Vector3d w0_raw = w_a_raw + u0 * (w_b_raw - w_a_raw);
+      const Eigen::Vector3d w1_raw = w_a_raw + u1 * (w_b_raw - w_a_raw);
+
+      const Eigen::Vector3d wE_b = R_scan_cur.transpose() * omega_E_W;
+      const Eigen::Vector3d w0 = w0_raw - bg - wE_b;
+      const Eigen::Vector3d w1 = w1_raw - bg - wE_b;
 
       const double ds = s1 - s0;
       f_int += 0.5 * (f0 + f1) * ds;
       w_int += 0.5 * (w0 + w1) * ds;
       dt_int += ds;
 
+      Eigen::Matrix3d dR_step;
       if (s1 <= t_mid) {
-        dR_head = dR_head * VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
+        dR_step = VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
+        dR_head = dR_head * dR_step;
       } else if (s0 >= t_mid) {
-        dR_tail = dR_tail * VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
+        dR_step = VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
+        dR_tail = dR_tail * dR_step;
       } else {
         const double frac = (t_mid - s0) / ds;
         const Eigen::Vector3d wm = w0 + frac * (w1 - w0);
-        dR_head = dR_head * VagGravityAnchor::expSO3(0.5 * (w0 + wm) * (t_mid - s0));
-        dR_tail = dR_tail * VagGravityAnchor::expSO3(0.5 * (wm + w1) * (s1 - t_mid));
+        const Eigen::Matrix3d dR_h = VagGravityAnchor::expSO3(0.5 * (w0 + wm) * (t_mid - s0));
+        const Eigen::Matrix3d dR_t = VagGravityAnchor::expSO3(0.5 * (wm + w1) * (s1 - t_mid));
+        dR_head = dR_head * dR_h;
+        dR_tail = dR_tail * dR_t;
+        dR_step = dR_h * dR_t;
       }
+      R_scan_cur = R_scan_cur * dR_step;
     };
 
     const size_t n_imu = imus.size();
     Eigen::Vector3d f_sum = Eigen::Vector3d::Zero();
-    Eigen::Vector3d w_sum = Eigen::Vector3d::Zero();
+    Eigen::Vector3d w_raw_sum = Eigen::Vector3d::Zero();
 
     const double t_first = imus.front()->header.stamp.toSec();
     const Eigen::Vector3d f_first(imus.front()->linear_acceleration.x,
                                   imus.front()->linear_acceleration.y,
                                   imus.front()->linear_acceleration.z);
-    const Eigen::Vector3d w_first(imus.front()->angular_velocity.x - bg(0),
-                                  imus.front()->angular_velocity.y - bg(1),
-                                  imus.front()->angular_velocity.z - bg(2));
+    const Eigen::Vector3d w_first_raw(imus.front()->angular_velocity.x,
+                                      imus.front()->angular_velocity.y,
+                                      imus.front()->angular_velocity.z);
     if (has_last_imu_ && last_imu_t_ < t_first && (t_first - last_imu_t_) < 0.05) {
-      integrate_trap(last_imu_t_, last_imu_acc_, last_imu_gyr_ - bg, t_first, f_first, w_first);
+      integrate_trap(last_imu_t_, last_imu_acc_, last_imu_gyr_, t_first, f_first, w_first_raw);
     } else if (t_start < t_first) {
-      integrate_trap(t_start, f_first, w_first, t_first, f_first, w_first);
+      integrate_trap(t_start, f_first, w_first_raw, t_first, f_first, w_first_raw);
     }
 
     for (size_t i = 0; i < n_imu; ++i) {
       const Eigen::Vector3d acc_i(imus[i]->linear_acceleration.x,
                                   imus[i]->linear_acceleration.y,
                                   imus[i]->linear_acceleration.z);
-      const Eigen::Vector3d gyr_i(imus[i]->angular_velocity.x - bg(0),
-                                  imus[i]->angular_velocity.y - bg(1),
-                                  imus[i]->angular_velocity.z - bg(2));
+      const Eigen::Vector3d gyr_i_raw(imus[i]->angular_velocity.x,
+                                      imus[i]->angular_velocity.y,
+                                      imus[i]->angular_velocity.z);
       f_sum += acc_i;
-      w_sum += gyr_i;
+      w_raw_sum += gyr_i_raw;
       if (i + 1 < n_imu) {
         const double ti = imus[i]->header.stamp.toSec();
         const double tn = imus[i + 1]->header.stamp.toSec();
@@ -190,10 +208,10 @@ public:
           const Eigen::Vector3d acc_next(imus[i + 1]->linear_acceleration.x,
                                          imus[i + 1]->linear_acceleration.y,
                                          imus[i + 1]->linear_acceleration.z);
-          const Eigen::Vector3d gyr_next(imus[i + 1]->angular_velocity.x - bg(0),
-                                         imus[i + 1]->angular_velocity.y - bg(1),
-                                         imus[i + 1]->angular_velocity.z - bg(2));
-          integrate_trap(ti, acc_i, gyr_i, tn, acc_next, gyr_next);
+          const Eigen::Vector3d gyr_next_raw(imus[i + 1]->angular_velocity.x,
+                                             imus[i + 1]->angular_velocity.y,
+                                             imus[i + 1]->angular_velocity.z);
+          integrate_trap(ti, acc_i, gyr_i_raw, tn, acc_next, gyr_next_raw);
         }
       }
     }
@@ -206,7 +224,7 @@ public:
                                        imus.back()->angular_velocity.y,
                                        imus.back()->angular_velocity.z);
     if (t_end > t_last) {
-      integrate_trap(t_last, raw_acc_last, raw_gyr_last - bg, t_end, raw_acc_last, raw_gyr_last - bg);
+      integrate_trap(t_last, raw_acc_last, raw_gyr_last, t_end, raw_acc_last, raw_gyr_last);
     }
     has_last_imu_ = true;
     last_imu_t_ = t_last;
@@ -222,7 +240,7 @@ public:
       pending_.omega_b = w_int / dt_int;
     } else {
       pending_.f_b = f_sum / static_cast<double>(n_imu);
-      pending_.omega_b = w_sum / static_cast<double>(n_imu);
+      pending_.omega_b = (w_raw_sum / static_cast<double>(n_imu)) - bg - R_W_start.transpose() * omega_E_W;
     }
     pending_.dR_head_half = dR_head;
     pending_.dR_tail_half = dR_tail;
@@ -376,7 +394,8 @@ public:
               << "omega_x,omega_y,omega_z,"
               << "innov_pre_x,innov_pre_y,innov_pre_z,"
               << "innov_post_x,innov_post_y,innov_post_z,"
-              << "z_gx,z_gy,z_gz,ds,P_min_eig\n";
+              << "z_gx,z_gy,z_gz,ds,P_min_eig,"
+              << "P_23,P_24,w_E_x,w_E_y,sigma_w_E_x,sigma_w_E_y\n";
     diag_log_ << std::setprecision(17);
     diag_log_.flush();
     return true;
@@ -399,7 +418,8 @@ public:
                     const Eigen::Vector3d &vel,
                     const Eigen::Vector3d &bg,
                     const Eigen::Vector3d &ba,
-                    const Eigen::Matrix<double, 23, 23> &P,
+                    const Eigen::Vector2d &w_E,
+                    const Eigen::Matrix<double, 25, 25> &P,
                     const Eigen::Vector3d &innov_pre,
                     const Eigen::Vector3d &innov_post,
                     double ds) {
@@ -407,9 +427,11 @@ public:
     if (!diag_log_.is_open()) {
       if (diag_open_failed_ || !openDiagLog()) return;
     }
-    const Eigen::Matrix<double, 23, 23> P_sym = 0.5 * (P + P.transpose());
-    Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 23, 23>> es(P_sym, Eigen::EigenvaluesOnly);
+    const Eigen::Matrix<double, 25, 25> P_sym = 0.5 * (P + P.transpose());
+    Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 25, 25>> es(P_sym, Eigen::EigenvaluesOnly);
     const double p_min_eig = (es.info() == Eigen::Success) ? es.eigenvalues().minCoeff() : -1.0;
+    const double sigma_wE_x = std::sqrt(std::max(0.0, P(23, 23)));
+    const double sigma_wE_y = std::sqrt(std::max(0.0, P(24, 24)));
 
     diag_log_ << t_end << "," << elapsed_s << "," << (ready_ ? 1 : 0) << ",0,"
               << cur_gate_ << "," << effct_feat_num << ","
@@ -425,7 +447,10 @@ public:
               << last_omega_b_(0) << "," << last_omega_b_(1) << "," << last_omega_b_(2) << ","
               << innov_pre(0) << "," << innov_pre(1) << "," << innov_pre(2) << ","
               << innov_post(0) << "," << innov_post(1) << "," << innov_post(2) << ","
-              << z_k_(0) << "," << z_k_(1) << "," << z_k_(2) << "," << ds << "," << p_min_eig << "\n";
+              << z_k_(0) << "," << z_k_(1) << "," << z_k_(2) << "," << ds << "," << p_min_eig << ","
+              << P(23, 23) << "," << P(24, 24) << ","
+              << w_E(0) << "," << w_E(1) << ","
+              << sigma_wE_x << "," << sigma_wE_y << "\n";
     diag_log_.flush();
   }
 
