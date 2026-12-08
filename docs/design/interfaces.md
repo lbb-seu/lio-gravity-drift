@@ -105,3 +105,21 @@
 - 位置：`/mnt/sata/datasets/boreas-rt-view/<seq>/`，Odyssey 目录布局，不复制点云：`metadata/lidar_timestamps.txt`（帧起点 ns）、`metadata/boreas_scans.txt`（帧起点 → 原始 `.bin`）、`metadata/boreas_view.json`（来源、外参、丢弃帧）、`m300/imu.txt`（DMU 旋转到 LiDAR 轴向、原点在 DMU，Odyssey 20 列格式）、`refsys/lidar_poses_ref.txt`（真值插值到帧起点、相对首帧）、`refsys/gravity_up.txt`（首帧系下的 ENU 上方向 × 9.81）。
 - 读点云统一经 `scripts/common/scan_io.py::load_scan(seq_dir, ts_ns)`，返回 Odyssey 列布局 `[x, y, z, t_rel_ns(帧起点), intensity, ring]`。
 - 算法外参：FAST-LIO2/VAG `extrinsic_R = I`、`extrinsic_T = [0, 0, 0.28]`；RKO-LIO 只传 `extrinsic_lidar2base`（同一平移）。LIO 输出为 IMU 原点位姿，真值为 LiDAR 原点（杆臂影响 Z 毫米级、XY < 3 cm，评测尚未修正）。
+
+## IE-v3 变体开关（`ie/v3_variant`，分支 `ie-v3`）
+
+- **类型**：字符串，默认 `none`。默认值与 IE-v2 逐位一致：Beltway1 前 300 帧，`trajectory.tum` 297/297 行、`ie_diag.csv` 298/298 行一致。
+- **取值**：
+
+| 取值 | 作用 |
+|---|---|
+| `none` | 与 IE-v2 相同 |
+| `C2` | LiDAR 更新中投影掉世界倾角方向 |
+| `F1` | 地图按地图系 `R(Θ)ᵀR_W` 写入 |
+| `F2` | B 零空间约束增益 |
+| `F1F2` | 同时启用 F1 与 F2 |
+| `F4a` | 写入混合转移 `Θ⁺ = (1−α)Θ`，α 由 `normal_x` 中的写入帧号统计得到 |
+| `F4b` | F4a 再删除 `Q_Θ` |
+| `ATMM` | Carbon 的地图倾角管理原型（`ie_tilt_map_manager.hpp`），会占用 `PointXYZINormal` 的 `normal_x/normal_y/normal_z/curvature` 字段 |
+
+- **状态**：以上均为诊断与原型用途，**没有一个可作为方法发布**，结论见 `experiments/ie-v3/README.md`。

@@ -1,0 +1,91 @@
+lio_sam:
+  # Topics
+  pointCloudTopic: "/ouster/points"
+  imuTopic: "/imu/data"
+  odomTopic: "odometry/imu"
+  gpsTopic: "odometry/gpsz"
+
+  # Frames
+  lidarFrame: "os_sensor"
+  baselinkFrame: "os_sensor"
+  odometryFrame: "odom"
+  mapFrame: "map"
+
+  # 6-axis & Open-loop Fairness Settings
+  use6AxisImu: true
+  useImuHeadingInitialization: false
+  useGpsElevation: false
+  gpsCovThreshold: 2.0
+  poseCovThreshold: 25.0
+
+  # Export settings
+  savePCD: false
+  savePCDDirectory: "/tmp/liosam_unused/"
+
+  # Sensor Settings (Ouster OS1-128 in Odyssey)
+  sensor: ouster
+  N_SCAN: 128
+  Horizon_SCAN: 2048
+  downsampleRate: 1
+  lidarMinRange: 1.0
+  lidarMaxRange: 1000.0
+
+  # IMU Settings (iMAR iNAT-M300 from outputs/blind/prep/imu_params/REPORT.md & iev2.yaml)
+  # gyr_cov = 1.9039e-9 rad^2/s -> sqrt = 4.36337e-5 rad/sqrt(s)
+  # b_gyr_cov_xy = 1.4e-12 rad^2/s^3 (Earth-rotation floor, since LIO-SAM lacks w_E) -> sqrt = 1.18322e-6
+  # b_acc_cov = 3.208e-9 m^2/s^5 -> sqrt = 5.66392e-5
+  # imuAccNoise: LIO-SAM official default (not specified in REPORT.md)
+  imuAccNoise: 3.9939570888238808e-03
+  imuGyrNoise: 4.36337e-05
+  imuAccBiasN: 5.66392e-05
+  imuGyrBiasN: 1.18322e-06
+  imuGravity: 9.81
+  imuRPYWeight: 0.0
+
+  # Extrinsics (m300 already expressed in LiDAR frame, identity rotation)
+  extrinsicTrans: [0.0, 0.0, 0.0]
+  extrinsicRot: [1.0, 0.0, 0.0,
+                 0.0, 1.0, 0.0,
+                 0.0, 0.0, 1.0]
+  extrinsicRPY: [1.0, 0.0, 0.0,
+                 0.0, 1.0, 0.0,
+                 0.0, 0.0, 1.0]
+
+  # LOAM feature threshold (LIO-SAM official defaults)
+  edgeThreshold: 1.0
+  surfThreshold: 0.1
+  edgeFeatureMinValidNum: 10
+  surfFeatureMinValidNum: 100
+
+  # Voxel filter params (LIO-SAM official defaults)
+  odometrySurfLeafSize: 0.4
+  mappingCornerLeafSize: 0.2
+  mappingSurfLeafSize: 0.4
+
+  # Robot motion constraint (LIO-SAM official defaults)
+  z_tollerance: 1000.0
+  rotation_tollerance: 1000.0
+
+  # CPU Params (mappingProcessInterval=0.0 so 10 Hz scans are not half-dropped)
+  numberOfCores: 4
+  mappingProcessInterval: 0.0
+
+  # Surrounding map (LIO-SAM official defaults)
+  surroundingkeyframeAddingDistThreshold: 1.0
+  surroundingkeyframeAddingAngleThreshold: 0.2
+  surroundingKeyframeDensity: 2.0
+  surroundingKeyframeSearchRadius: 50.0
+
+  # Loop closure DISABLED (pure open-loop odometry)
+  loopClosureEnableFlag: false
+  loopClosureFrequency: 1.0
+  surroundingKeyframeSize: 50
+  historyKeyframeSearchRadius: 15.0
+  historyKeyframeSearchTimeDiff: 30.0
+  historyKeyframeSearchNum: 25
+  historyKeyframeFitnessScore: 0.3
+
+  # Visualization (LIO-SAM official defaults)
+  globalMapVisualizationSearchRadius: 1000.0
+  globalMapVisualizationPoseDensity: 10.0
+  globalMapVisualizationLeafSize: 1.0

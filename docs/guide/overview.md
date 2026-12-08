@@ -53,9 +53,19 @@ LIO 长距离重力与倾角漂移研究
 - **`HighwayTunnel2` XY 退化**：已诊断，原因是上述 VAG 闭环失控加上永久航向误差。原先"隧道纵向退化"的推测不成立：隧道内部是稳定的，失控发生在出隧道后的开阔路段。仍待核实的是 Neon 给出的杠杆臂 `L_eff` 临界值与航向误差的逐项分解。
 - **我们复跑的 RKO-LIO 指标优于 Odyssey 官方表 2–3 倍**（版本、参数或评测口径差异）——待查清，在此之前不得混用官方表数字与自跑数字下结论。
 
+## 当前实证状态增补（2026-12-07 至 2026-12-08）
+
+- **IE-v2 盲测 FAIL（1/6）**：见 `experiments/blind/REPORT.md`。
+  - 高程大幅改善：Highway1 的 Z 从 394.8 m 降到 2.60 m，CountryRoad1 从 67.6 m 降到 1.22 m。
+  - 但 InnerCity1 的 100 m RPE、CountryRoad1 的 XY、ForestRoad1 的 RPE、Boreas 两条序列的倾角，都没有通过门限。
+  - 盲测后的数据重新划分见 [ADR-0004](../decisions/0004-post-blind-data-split.md)：留出数据仅剩 `HighwayTunnel2` 与 Boreas tunnel。
+- **停车漂移的根因已查明**（`experiments/ie-v3/`）：协方差杠杆（环 1）与写入/匹配系不一致（环 2）叠加，账本闭合误差 0.0009%。修法 C2、F1、F2、F4a、F4b 均被排除。
+- **因子图同样漂移**（`experiments/baselines-liosam/`）：6 轴开环 LIO-SAM 在 Highway1 上 Z 93 m、倾角 7.1°。只换估计框架不能消除倾角漂移。
+- **方向（待用户裁决）**：重设计一种**显式考虑地图倾角的地图管理方法**，见 [地图规范漂移设计 §7](../design/map-gauge-drift.md)。Carbon 的 ATMM 原型是负结果；Claude 的倾角链方案待离线检验。
+
 ## 范围、数据与约束
 
-- **数据集与划分（ADR-0001、ADR-0002）**：
+- **数据集与划分（ADR-0001、ADR-0002；IE-v2 盲测后由 [ADR-0004](../decisions/0004-post-blind-data-split.md) 部分替代，留出数据仅剩 `HighwayTunnel2` 与 Boreas tunnel）**：
   - Odyssey 开发集（仅允许在此调参与诊断）：`Beltway1`（1.76 km）、`ParkingGarage1`（0.60 km）。
   - Odyssey 冻结测试集：`Suburb1`、`CountryRoad1`、`ForestRoad1`、`InnerCity1`、`Highway1`、`HighwayTunnel2`。
   - **Boreas-RT（第二数据集，跨数据集冻结测试）**：tunnel、skyway、freeway 三条序列已全部下载并逐文件校验（2026-12-05，共 148 GB）；tunnel 适配与冒烟已通过（冻结参数：三个基线 2 km 高程终点误差 `−12 ~ −21 m`，VAG 4-DoF Z RMSE `5.3 → 1.4 m`，但水平 XY `1.24 → 2.58 m` 变差，机理见 `experiments/vag-xy-degradation/`，单次、待正式评测），见 `experiments/boreas-adapter/` 与 [环境与启动](../development/getting-started.md#boreas-rt-数据)。

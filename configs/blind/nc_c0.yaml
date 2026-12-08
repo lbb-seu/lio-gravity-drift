@@ -1,0 +1,46 @@
+# Newer College (2021 Multi-Cam, Ouster OS0-128 + internal ICM-20948 IMU) C0 config (Host: 9950x).
+# Template: configs/ie_v2/c0_ie.yaml. Only sensor-related fields are modified; all filter/VAG/IE fields unchanged.
+
+common:
+    lid_topic: "/os_cloud_node/points"      # Source: rosbag info (/mnt/nvme/newer_college/multi_cam/*/*.bag), frame_id=os_sensor
+    imu_topic: "/os_cloud_node/imu"         # Source: rosbag info (Ouster built-in ICM-20948, 100 Hz), frame_id=os_imu
+    time_sync_en: false                       # Source: c0_ie.yaml (PTP hardware-synced inside Ouster OS0-128)
+    time_offset_lidar_to_imu: 0.0             # Source: c0_ie.yaml
+
+preprocess:
+    lidar_type: 3                             # Source: FAST-LIO2 OUST64 (preprocess.cpp:73), Ouster PointCloud2
+    scan_line: 128                            # Source: Ouster OS0-128 (verified height=128, ring in [0,127] in all bags)
+    timestamp_unit: 3                         # Source: FAST-LIO2 NS (preprocess.cpp:62); verified PointCloud2 t in [0, ~1e8] ns
+    scan_rate: 10                             # Source: Ouster OS0-128 1024x10 mode (verified scan dt ~0.100 s across all bags)
+    blind: 0.3                                # Source: Ouster OS0-128 official datasheet (Rev05 v2.1 minimum range = 0.3 m)
+
+mapping:
+    acc_cov: 0.1                              # Source: c0_ie.yaml
+    gyr_cov: 0.1                              # Source: c0_ie.yaml
+    b_acc_cov: 0.0001                         # Source: c0_ie.yaml
+    b_gyr_cov: 0.0001                         # Source: c0_ie.yaml
+    fov_degree: 360                           # Source: c0_ie.yaml
+    det_range: 150.0                          # Source: c0_ie.yaml
+    extrinsic_est_en: false                   # Source: c0_ie.yaml
+    # Source: bag /tf_static (os_sensor -> os_imu: T=[0.006253, -0.011775, 0.007645], Q=[0,0,0,1]).
+    # PointCloud2 is in os_sensor; FAST-LIO2 uses p_imu = R * p_lidar + T => T_imu_sensor = inv(T_sensor_imu).
+    extrinsic_T: [ -0.006253, 0.011775, -0.007645 ]
+    extrinsic_R: [ 1.0, 0.0, 0.0,
+                   0.0, 1.0, 0.0,
+                   0.0, 0.0, 1.0 ]
+
+vag:
+    enable: false                             # Source: c0_ie.yaml
+
+ie:
+    enable: false                             # Source: c0_ie.yaml
+
+publish:
+    path_en: true                             # Source: c0_ie.yaml
+    scan_publish_en: false                    # Source: c0_ie.yaml
+    dense_publish_en: false                   # Source: c0_ie.yaml
+    scan_bodyframe_pub_en: false              # Source: c0_ie.yaml
+
+pcd_save:
+    pcd_save_en: false                        # Source: c0_ie.yaml
+    interval: -1                              # Source: c0_ie.yaml

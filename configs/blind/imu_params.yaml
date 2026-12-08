@@ -1,0 +1,29 @@
+# IE-v2 Blind-Test IMU Parameters (REVIEWED by Claude 2026-12-08; locked via PRELOCK_BLIND.md)
+# Host: 9950x (/project)
+# Derived by BLIND-C following dev-set formulas in outputs/blind/prep/imu_params/REPORT.md.
+# Only the 5 IMU-dependent keys in iev2.yaml ie: section are specified here;
+# all algorithm constants remain unchanged in configs/ie_v2/iev2.yaml.
+
+m300:
+  # iMAR iNAT-M300 (dev-set verification; matches configs/ie_v2/iev2.yaml verbatim)
+  gyr_cov: 1.9039e-9        # rad^2/s, ARW = 0.15 deg/sqrt(h)
+  b_gyr_cov_xy: 1.4e-12     # rad^2/s^3, max(3.92e-14, 1.4e-12 earth-rotation floor)
+  b_gyr_cov_z: 3.92e-14     # rad^2/s^3, 2 * sigma_bg_m^2 / tau_g (0.5 deg/h, 300 s)
+  b_acc_cov: 3.208e-9       # m^2/s^5, 2 * sigma_ba_m^2 / tau_a (0.1 mg, 600 s)
+  init_sigma_ba_mg: 0.51    # mg, sqrt(0.5^2 + 0.1^2)
+
+dmu41:
+  # Silicon Sensing DMU41 (Boreas-RT dmu_imu; DMU41-00-0100-131 Rev 3)
+  gyr_cov: 3.385e-11        # rad^2/s, ARW = 0.02 deg/sqrt(h)
+  b_gyr_cov_xy: 1.4e-12     # rad^2/s^3, max(1.567e-15, 1.4e-12 dev-set floor; see REPORT.md)
+  b_gyr_cov_z: 1.567e-15    # rad^2/s^3, 2 * sigma_bg_m^2 / tau_g (0.1 deg/h, 300 s)
+  b_acc_cov: 1.155e-9       # m^2/s^5, 2 * sigma_ba_m^2 / tau_a (0.06 mg = 2 x datasheet max BI 30 ug, as m300 0.1 mg = 2 x <50 ug; 600 s)
+  init_sigma_ba_mg: 1.70    # mg, sqrt(1.7^2 + 0.06^2) = 1.701 from Bias Over Temp 1.7 mg (1sigma)
+
+icm20948:
+  # TDK InvenSense ICM-20948 (Newer College Ouster OS0-128 internal IMU; DS-000189)
+  gyr_cov: 6.854e-8         # rad^2/s, NSD = 0.015 dps/sqrt(Hz) -> ARW = 0.90 deg/sqrt(h)
+  b_gyr_cov_xy: 4.231e-10   # rad^2/s^3, consumer MEMS typical BI=30 deg/h, tau_g=100 s (> 1.4e-12)
+  b_gyr_cov_z: 4.231e-10    # rad^2/s^3, 2 * sigma_bg_m^2 / tau_g (30 deg/h, 100 s)
+  b_acc_cov: 1.732e-7       # m^2/s^5, consumer MEMS typical BI=0.3 mg, tau_a=100 s
+  init_sigma_ba_mg: 16.67   # mg, sqrt((50/3)^2 + 0.3^2) from Board Initial Tolerance +-50 mg (3sigma)

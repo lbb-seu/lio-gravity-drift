@@ -123,3 +123,13 @@ $P -I scripts/boreas/make_view.py $S/<seq> $V/<seq>          # 默认 --imu infi
 $P -I scripts/boreas/check_view.py $V/<seq>                  # Stage 0，失败则退出码 1
 scripts/boreas/run_smoke.sh <seq> <max_scans|0> outputs/boreas-smoke/<tag> 1.0   # 宿主机：FAST-LIO2/VAG/KISS-ICP/RKO-LIO + 评测，经 slot.sh，ROS 端口 11600–11601
 ```
+
+## LIO-SAM 基线（6 轴开环，2026-12-08）
+
+- **源码与构建**：GTSAM 4.0.3 与 LIO-SAM 源码放在 `third_party/`（被 git 忽略），构建到 `third_party/install` 前缀，不安装系统包；catkin 工作区为 `ws_liosam/`。
+- **重建步骤**：
+  1. 在 `third_party/` 下 clone GTSAM（tag 4.0.3）与 LIO-SAM；
+  2. 对 LIO-SAM 应用 `experiments/baselines-liosam/liosam_6axis.patch`；
+  3. 在容器 `lio-lab` 内用 cmake/catkin 构建。
+- **配置与运行**：配置 `configs/baselines/liosam/odyssey_liosam.yaml`；运行与评测脚本在 `scripts/baselines/liosam/`，经 `scripts/common/slot.sh` 启动。
+- **公平性约束与结果**：见 `experiments/baselines-liosam/README.md`。

@@ -1,0 +1,217 @@
+# upstream: https://github.com/TixiaoShan/LIO-SAM.git @ 0be1fbe6275fb8366d5b800af4fc8c76a885c869
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f96b004..7fea244 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 2.8.3)
+ project(lio_sam)
+ 
+ set(CMAKE_BUILD_TYPE "Release")
+-set(CMAKE_CXX_FLAGS "-std=c++11")
++set(CMAKE_CXX_FLAGS "-std=c++14")
+ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -Wall -g -pthread")
+ 
+ find_package(catkin REQUIRED COMPONENTS
+diff --git a/include/utility.h b/include/utility.h
+index cc3c60f..6b6fc1e 100644
+--- a/include/utility.h
++++ b/include/utility.h
+@@ -15,7 +15,8 @@
+ #include <visualization_msgs/Marker.h>
+ #include <visualization_msgs/MarkerArray.h>
+ 
+-#include <opencv/cv.h>
++#include <opencv2/core.hpp>
++#include <opencv2/imgproc.hpp>
+ 
+ #include <pcl/point_cloud.h>
+ #include <pcl/point_types.h>
+@@ -82,6 +83,7 @@ public:
+ 
+     // GPS Settings
+     bool useImuHeadingInitialization;
++    bool use6AxisImu;
+     bool useGpsElevation;
+     float gpsCovThreshold;
+     float poseCovThreshold;
+@@ -166,6 +168,7 @@ public:
+         nh.param<std::string>("lio_sam/mapFrame", mapFrame, "map");
+ 
+         nh.param<bool>("lio_sam/useImuHeadingInitialization", useImuHeadingInitialization, false);
++        nh.param<bool>("lio_sam/use6AxisImu", use6AxisImu, false);
+         nh.param<bool>("lio_sam/useGpsElevation", useGpsElevation, false);
+         nh.param<float>("lio_sam/gpsCovThreshold", gpsCovThreshold, 2.0);
+         nh.param<float>("lio_sam/poseCovThreshold", poseCovThreshold, 25.0);
+@@ -264,18 +267,28 @@ public:
+         imu_out.angular_velocity.x = gyr.x();
+         imu_out.angular_velocity.y = gyr.y();
+         imu_out.angular_velocity.z = gyr.z();
+-        // rotate roll pitch yaw
+-        Eigen::Quaterniond q_from(imu_in.orientation.w, imu_in.orientation.x, imu_in.orientation.y, imu_in.orientation.z);
+-        Eigen::Quaterniond q_final = q_from * extQRPY;
+-        imu_out.orientation.x = q_final.x();
+-        imu_out.orientation.y = q_final.y();
+-        imu_out.orientation.z = q_final.z();
+-        imu_out.orientation.w = q_final.w();
+-
+-        if (sqrt(q_final.x()*q_final.x() + q_final.y()*q_final.y() + q_final.z()*q_final.z() + q_final.w()*q_final.w()) < 0.1)
++        if (use6AxisImu)
+         {
+-            ROS_ERROR("Invalid quaternion, please use a 9-axis IMU!");
+-            ros::shutdown();
++            imu_out.orientation.x = 0.0;
++            imu_out.orientation.y = 0.0;
++            imu_out.orientation.z = 0.0;
++            imu_out.orientation.w = 1.0;
++        }
++        else
++        {
++            // rotate roll pitch yaw
++            Eigen::Quaterniond q_from(imu_in.orientation.w, imu_in.orientation.x, imu_in.orientation.y, imu_in.orientation.z);
++            Eigen::Quaterniond q_final = q_from * extQRPY;
++            imu_out.orientation.x = q_final.x();
++            imu_out.orientation.y = q_final.y();
++            imu_out.orientation.z = q_final.z();
++            imu_out.orientation.w = q_final.w();
++
++            if (sqrt(q_final.x()*q_final.x() + q_final.y()*q_final.y() + q_final.z()*q_final.z() + q_final.w()*q_final.w()) < 0.1)
++            {
++                ROS_ERROR("Invalid quaternion, please use a 9-axis IMU!");
++                ros::shutdown();
++            }
+         }
+ 
+         return imu_out;
+diff --git a/src/imageProjection.cpp b/src/imageProjection.cpp
+index 49e6abb..4d52169 100644
+--- a/src/imageProjection.cpp
++++ b/src/imageProjection.cpp
+@@ -86,6 +86,10 @@ private:
+ 
+     vector<int> columnIdnCountVec;
+ 
++    bool imuInitDone = false;
++    Eigen::Matrix3d imuRot6Axis = Eigen::Matrix3d::Identity();
++    double lastImuAttTime = -1.0;
++
+ 
+ public:
+     ImageProjection():
+@@ -232,10 +236,13 @@ public:
+             ros::shutdown();
+         }
+ 
+-        // get timestamp
++        // get timestamp (use max relative time since Ouster cloud is row-major by ring)
+         cloudHeader = currentCloudMsg.header;
+         timeScanCur = cloudHeader.stamp.toSec();
+-        timeScanEnd = timeScanCur + laserCloudIn->points.back().time;
++        float maxRelTime = 0.0f;
++        for (const auto &pt : laserCloudIn->points)
++            if (pt.time > maxRelTime) maxRelTime = pt.time;
++        timeScanEnd = timeScanCur + maxRelTime;
+ 
+         // check dense flag
+         if (laserCloudIn->is_dense == false)
+@@ -319,6 +326,39 @@ public:
+ 
+         imuPointerCur = 0;
+ 
++        if (use6AxisImu && !imuInitDone)
++        {
++            Eigen::Vector3d accMean(0.0, 0.0, 0.0);
++            int accCnt = 0;
++            double lastT = -1.0;
++            for (int i = 0; i < (int)imuQueue.size(); ++i)
++            {
++                double t = imuQueue[i].header.stamp.toSec();
++                if (t <= timeScanCur || accCnt == 0)
++                {
++                    accMean += Eigen::Vector3d(imuQueue[i].linear_acceleration.x,
++                                               imuQueue[i].linear_acceleration.y,
++                                               imuQueue[i].linear_acceleration.z);
++                    accCnt++;
++                    lastT = t;
++                }
++                if (t > timeScanCur) break;
++            }
++            if (accCnt > 0)
++            {
++                accMean /= static_cast<double>(accCnt);
++                double initRoll = std::atan2(accMean.y(), accMean.z());
++                double initPitch = std::atan2(-accMean.x(), std::hypot(accMean.y(), accMean.z()));
++                tf::Matrix3x3 R0;
++                R0.setRPY(initRoll, initPitch, 0.0);
++                for (int r = 0; r < 3; ++r)
++                    for (int c = 0; c < 3; ++c)
++                        imuRot6Axis(r, c) = R0[r][c];
++                lastImuAttTime = lastT;
++                imuInitDone = true;
++            }
++        }
++
+         for (int i = 0; i < (int)imuQueue.size(); ++i)
+         {
+             sensor_msgs::Imu thisImuMsg = imuQueue[i];
+@@ -326,7 +366,35 @@ public:
+ 
+             // get roll, pitch, and yaw estimation for this scan
+             if (currentImuTime <= timeScanCur)
+-                imuRPY2rosRPY(&thisImuMsg, &cloudInfo.imuRollInit, &cloudInfo.imuPitchInit, &cloudInfo.imuYawInit);
++            {
++                if (use6AxisImu)
++                {
++                    if (imuInitDone && lastImuAttTime > 0.0 && currentImuTime > lastImuAttTime)
++                    {
++                        double dt = currentImuTime - lastImuAttTime;
++                        Eigen::Vector3d w(thisImuMsg.angular_velocity.x,
++                                          thisImuMsg.angular_velocity.y,
++                                          thisImuMsg.angular_velocity.z);
++                        double ang = w.norm() * dt;
++                        if (ang > 1e-12)
++                            imuRot6Axis = imuRot6Axis * Eigen::AngleAxisd(ang, w.normalized()).toRotationMatrix();
++                        lastImuAttTime = currentImuTime;
++                    }
++                    tf::Matrix3x3 Rm(
++                        imuRot6Axis(0,0), imuRot6Axis(0,1), imuRot6Axis(0,2),
++                        imuRot6Axis(1,0), imuRot6Axis(1,1), imuRot6Axis(1,2),
++                        imuRot6Axis(2,0), imuRot6Axis(2,1), imuRot6Axis(2,2));
++                    double r6, p6, y6;
++                    Rm.getRPY(r6, p6, y6);
++                    cloudInfo.imuRollInit = static_cast<float>(r6);
++                    cloudInfo.imuPitchInit = static_cast<float>(p6);
++                    cloudInfo.imuYawInit = static_cast<float>(y6);
++                }
++                else
++                {
++                    imuRPY2rosRPY(&thisImuMsg, &cloudInfo.imuRollInit, &cloudInfo.imuPitchInit, &cloudInfo.imuYawInit);
++                }
++            }
+ 
+             if (currentImuTime > timeScanEnd + 0.01)
+                 break;
+diff --git a/src/mapOptmization.cpp b/src/mapOptmization.cpp
+index 38c9a57..bcc2e21 100644
+--- a/src/mapOptmization.cpp
++++ b/src/mapOptmization.cpp
+@@ -1313,7 +1313,7 @@ public:
+     {
+         if (cloudInfo.imuAvailable == true)
+         {
+-            if (std::abs(cloudInfo.imuPitchInit) < 1.4)
++            if (imuRPYWeight > 0.0 && std::abs(cloudInfo.imuPitchInit) < 1.4)
+             {
+                 double imuWeight = imuRPYWeight;
+                 tf::Quaternion imuQuaternion;
+@@ -1666,9 +1666,9 @@ public:
+             pcl::getTranslationAndEulerAngles (increOdomAffine, x, y, z, roll, pitch, yaw);
+             if (cloudInfo.imuAvailable == true)
+             {
+-                if (std::abs(cloudInfo.imuPitchInit) < 1.4)
++                if (imuRPYWeight > 0.0 && std::abs(cloudInfo.imuPitchInit) < 1.4)
+                 {
+-                    double imuWeight = 0.1;
++                    double imuWeight = imuRPYWeight;
+                     tf::Quaternion imuQuaternion;
+                     tf::Quaternion transformQuaternion;
+                     double rollMid, pitchMid, yawMid;
