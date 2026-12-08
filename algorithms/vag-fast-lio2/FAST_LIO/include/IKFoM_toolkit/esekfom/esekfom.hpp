@@ -53,6 +53,7 @@
 #include "../mtk/startIdx.hpp"
 #include "../mtk/build_manifold.hpp"
 #include "util.hpp"
+#include <ie_v3_trace.hpp>
 
 //#define USE_sparse
 
@@ -2051,7 +2052,11 @@ public:
 		return en;
 	}
 
-	void update_iterated_dyn_share_ie(double R, double &solve_time) {
+	// ie_tilt_mode: 0 = IE-v2 default (bit-exact), 1 = C2 (rot_W,xy in Pi_0), 2 = F2 (common-mode U_B in Pi_0),
+	//               3 = ATMM (C1 world-vertical b_|| in nav + Schur-complement P_cond on (b_W,xy, w_E) + provenance P4)
+	void update_iterated_dyn_share_ie(double R, double &solve_time, int ie_tilt_mode = 0,
+	                                  const double *atmm_gyr_dt_var_ptr = nullptr,
+	                                  const double *atmm_beta_ds_var_ptr = nullptr) {
 		static_assert(n == 25, "update_iterated_dyn_share_ie requires 25-DOF IE-v2 state");
 		dyn_share_datastruct<scalar_type> dyn_share;
 		dyn_share.valid = true;
@@ -2146,6 +2151,8 @@ public:
 				P_sym.template block<n, 3>(0, 3) += cols_th * D_b.transpose();
 			}
 			P_sym = scalar_type(0.5) * (P_sym + P_sym.transpose());
+			vectorized_state dx_new_pre_Tj_trace;
+			if (iev3_trace::is_active()) dx_new_pre_Tj_trace = dx_new;
 			dx_new.template block<3, 1>(3, 0) += D_b * dx_new.template block<2, 1>(21, 0);
 
 			const scalar_type inv_R = scalar_type(1.0) / static_cast<scalar_type>(R);
@@ -2227,44 +2234,181 @@ public:
 				for (int c = 0; c < 16; ++c)
 					P_n(r, c) = P_w(kAct[4 + r], kAct[4 + c]);
 
-			Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
-			{
-				Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
-				Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
-				Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
-				C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
-			}
-			{
-				Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
-				Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
-				Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
-				C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
-			}
-
 			Matrix<scalar_type, 20, 20> M_20;
 			for (int r = 0; r < 20; ++r)
 				for (int c = 0; c < 20; ++c)
 					M_20(r, c) = M_w(kAct[r], kAct[c]);
 
-			Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
-			W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
-			Matrix<scalar_type, 20, 20> S_20 = C_act * W_20.llt().solve(C_act.transpose());
-			S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
+			Matrix<scalar_type, 20, 20> S_20;
+			if (ie_tilt_mode == 0) {
+				Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
+				{
+					Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
+					Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
+					C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
+				}
+				{
+					Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
+					Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
+					C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
+				}
+
+				Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
+				W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
+				S_20 = C_act * W_20.llt().solve(C_act.transpose());
+				S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
+			} else if (ie_tilt_mode != 3) {
+				// Experimental IEV3-D3 subspace constraint in the 4D tilt block {3, 4, 21, 22} (in (Q_W, G(Theta^-)) chart):
+				//   ie_tilt_mode == 1 (C2): U_2 selects {21, 22}, placing rot_W,xy {3, 4} into Pi_0 (zero LiDAR gain).
+				//   ie_tilt_mode == 2 (F2): U_2 = U_D (orthonormal complement of B_t(Theta^-)), placing common mode U_B into Pi_0
+				//                           (minimum-variance constrained update K_F2 = Pi_{B^perp} K_uncon, exact Joseph SPD).
+				Matrix<scalar_type, 4, 2> U_2 = Matrix<scalar_type, 4, 2>::Zero();
+				if (ie_tilt_mode == 1) {
+					U_2(2, 0) = scalar_type(1.0);
+					U_2(3, 1) = scalar_type(1.0);
+				} else {
+					Matrix<scalar_type, 3, 2> B_5_21_22;
+					B_5_21_22.row(0) = JE_prior.row(2);
+					B_5_21_22.template bottomRows<2>().setIdentity();
+					const Matrix<scalar_type, 3, 2> GB = G_th * B_5_21_22;
+					Matrix<scalar_type, 4, 2> B_t;
+					B_t.template topRows<2>() = JE_prior.template topRows<2>();
+					B_t.template bottomRows<2>() = GB.template bottomRows<2>();
+					Eigen::HouseholderQR<Matrix<scalar_type, 4, 2>> qr_bt(B_t);
+					Matrix<scalar_type, 4, 4> Q4_bt = qr_bt.householderQ();
+					U_2 = Q4_bt.template rightCols<2>();
+				}
+				Matrix<scalar_type, 2, 2> P_t2 = U_2.transpose() * P_t * U_2;
+				P_t2 = scalar_type(0.5) * (P_t2 + P_t2.transpose());
+
+				Matrix<scalar_type, 18, 18> C_act18 = Matrix<scalar_type, 18, 18>::Zero();
+				{
+					Eigen::LDLT<Matrix<scalar_type, 2, 2>> ldlt_t2(P_t2);
+					Matrix<scalar_type, 2, 1> d_t2 = ldlt_t2.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 2, 2> L_t2 = ldlt_t2.matrixL();
+					C_act18.template block<2, 2>(0, 0) = ldlt_t2.transpositionsP().transpose() * (L_t2 * d_t2.asDiagonal());
+				}
+				{
+					Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
+					Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
+					C_act18.template block<16, 16>(2, 2) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
+				}
+
+				Matrix<scalar_type, 18, 18> M_18;
+				M_18.template block<2, 2>(0, 0) = U_2.transpose() * M_20.template block<4, 4>(0, 0) * U_2;
+				M_18.template block<2, 16>(0, 2) = U_2.transpose() * M_20.template block<4, 16>(0, 4);
+				M_18.template block<16, 2>(2, 0) = M_18.template block<2, 16>(0, 2).transpose();
+				M_18.template block<16, 16>(2, 2) = M_20.template block<16, 16>(4, 4);
+				M_18 = scalar_type(0.5) * (M_18 + M_18.transpose());
+
+				Matrix<scalar_type, 18, 18> W_18 = Matrix<scalar_type, 18, 18>::Identity() + C_act18.transpose() * M_18 * C_act18;
+				W_18 = scalar_type(0.5) * (W_18 + W_18.transpose());
+				Matrix<scalar_type, 18, 18> S_18 = C_act18 * W_18.llt().solve(C_act18.transpose());
+				S_18 = scalar_type(0.5) * (S_18 + S_18.transpose());
+
+				S_20.template block<4, 4>(0, 0) = U_2 * S_18.template block<2, 2>(0, 0) * U_2.transpose();
+				S_20.template block<4, 16>(0, 4) = U_2 * S_18.template block<2, 16>(0, 2);
+				S_20.template block<16, 4>(4, 0) = S_20.template block<4, 16>(0, 4).transpose();
+				S_20.template block<16, 16>(4, 4) = S_18.template block<16, 16>(2, 2);
+				S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
+			}
 
 			cov S_tilde = cov::Zero();
-			for (int r = 0; r < 20; ++r)
-				for (int c = 0; c < 20; ++c)
-					S_tilde(kAct[r], kAct[c]) = S_20(r, c);
-			apply_G_sim(S_tilde, G_th.transpose());
-			// Push forward to x_j: S_tilde <- T_j S_tilde T_j^T (world)
-			S_tilde.template block<3, n>(3, 0) += D_w * S_tilde.template block<2, n>(21, 0);
-			{
-				Matrix<scalar_type, n, 2> cols_th = S_tilde.template block<n, 2>(0, 21);
-				S_tilde.template block<n, 3>(0, 3) += cols_th * D_w.transpose();
+			if (ie_tilt_mode == 3) {
+				// V4-C ATMM (ie_tilt_mode == 3):
+				//   1) SO(3)-isotropic Pi_0 protection on full 5D rate nuisance nu_5 = {15, 16, 17, 23, 24} = (bg, w_E,xy),
+				//      preventing LiDAR registration bias beta in so(3) from ratcheting either horizontal bg_xy or vertical bg_z.
+				//   2) Exact Schur-complement conditional covariance P_{w|nu_5} = P_w - P_{w,nu_5} P_{nu_5}^{-1} P_{nu_5,w},
+				//      eliminating C_{phi,omega} rate-tilt leverage (Loop 1) identically while enforcing K_{nu_5} == 0.
+				//   3) Exact SPD 4x4 provenance conditional tilt block P_t4 on {3, 4, 21, 22} + 16x16 conditional nav block.
+				static const int kNu5[5] = {15, 16, 17, 23, 24};
+				Matrix<scalar_type, 5, 5> P_nu;
+				Matrix<scalar_type, n, 5> P_x_nu;
+				for (int r = 0; r < 5; ++r) {
+					P_x_nu.col(r) = P_w.col(kNu5[r]);
+					for (int c = 0; c < 5; ++c) P_nu(r, c) = P_w(kNu5[r], kNu5[c]);
+				}
+				P_nu = scalar_type(0.5) * (P_nu + P_nu.transpose()) + scalar_type(1e-30) * Matrix<scalar_type, 5, 5>::Identity();
+				cov P_wc = P_w - P_x_nu * P_nu.ldlt().solve(P_x_nu.transpose());
+				P_wc = scalar_type(0.5) * (P_wc + P_wc.transpose());
+
+				const double atmm_gyr_dt_var = (atmm_gyr_dt_var_ptr != nullptr) ? (*atmm_gyr_dt_var_ptr) : 0.0;
+				const double atmm_beta_ds_var = (atmm_beta_ds_var_ptr != nullptr) ? (*atmm_beta_ds_var_ptr) : 0.0;
+				Matrix<scalar_type, 2, 2> P_phi_c = P_wc.template block<2, 2>(3, 3);
+				P_phi_c = scalar_type(0.5) * (P_phi_c + P_phi_c.transpose());
+				Matrix<scalar_type, 2, 2> diff_c = P_phi_c - static_cast<scalar_type>(atmm_gyr_dt_var) * Matrix<scalar_type, 2, 2>::Identity();
+				diff_c = scalar_type(0.5) * (diff_c + diff_c.transpose());
+				Eigen::SelfAdjointEigenSolver<Matrix<scalar_type, 2, 2>> es_c(diff_c);
+				Matrix<scalar_type, 2, 2> P_sh = Matrix<scalar_type, 2, 2>::Zero();
+				if (es_c.info() == Eigen::Success) {
+					Matrix<scalar_type, 2, 1> ev = es_c.eigenvalues().cwiseMax(scalar_type(1e-16));
+					P_sh = es_c.eigenvectors() * ev.asDiagonal() * es_c.eigenvectors().transpose();
+				} else {
+					P_sh = scalar_type(1e-12) * Matrix<scalar_type, 2, 2>::Identity();
+				}
+				P_sh = scalar_type(0.5) * (P_sh + P_sh.transpose());
+				Matrix<scalar_type, 2, 2> P_th_c = P_sh + static_cast<scalar_type>(atmm_beta_ds_var) * Matrix<scalar_type, 2, 2>::Identity();
+
+				Matrix<scalar_type, 4, 4> P_t4 = Matrix<scalar_type, 4, 4>::Zero();
+				P_t4.template block<2, 2>(0, 0) = P_phi_c;
+				P_t4.template block<2, 2>(0, 2) = P_sh;
+				P_t4.template block<2, 2>(2, 0) = P_sh;
+				P_t4.template block<2, 2>(2, 2) = P_th_c;
+
+				Matrix<scalar_type, 16, 16> P_n16;
+				for (int r = 0; r < 16; ++r)
+					for (int c = 0; c < 16; ++c)
+						P_n16(r, c) = P_wc(kAct[4 + r], kAct[4 + c]);
+
+				Matrix<scalar_type, 20, 20> C_act20 = Matrix<scalar_type, 20, 20>::Zero();
+				{
+					Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t4(P_t4);
+					Matrix<scalar_type, 4, 1> d_t4 = ldlt_t4.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 4, 4> L_t4 = ldlt_t4.matrixL();
+					C_act20.template block<4, 4>(0, 0) = ldlt_t4.transpositionsP().transpose() * (L_t4 * d_t4.asDiagonal());
+				}
+				{
+					Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n16(P_n16);
+					Matrix<scalar_type, 16, 1> d_n16 = ldlt_n16.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+					Matrix<scalar_type, 16, 16> L_n16 = ldlt_n16.matrixL();
+					C_act20.template block<16, 16>(4, 4) = ldlt_n16.transpositionsP().transpose() * (L_n16 * d_n16.asDiagonal());
+				}
+
+				Matrix<scalar_type, 20, 20> W_20c = Matrix<scalar_type, 20, 20>::Identity() + C_act20.transpose() * M_20 * C_act20;
+				W_20c = scalar_type(0.5) * (W_20c + W_20c.transpose());
+				Matrix<scalar_type, 20, 20> S_20c = C_act20 * W_20c.llt().solve(C_act20.transpose());
+				S_20c = scalar_type(0.5) * (S_20c + S_20c.transpose());
+
+				for (int r = 0; r < 20; ++r)
+					for (int c = 0; c < 20; ++c)
+						S_tilde(kAct[r], kAct[c]) = S_20c(r, c);
+				apply_G_sim(S_tilde, G_th.transpose());
+				S_tilde.template block<3, n>(3, 0) += D_w * S_tilde.template block<2, n>(21, 0);
+				{
+					Matrix<scalar_type, n, 2> cols_th = S_tilde.template block<n, 2>(0, 21);
+					S_tilde.template block<n, 3>(0, 3) += cols_th * D_w.transpose();
+				}
+				S_tilde.template block<3, n>(3, 0) = R_W_cur.transpose() * S_tilde.template block<3, n>(3, 0);
+				S_tilde.template block<n, 3>(0, 3) = S_tilde.template block<n, 3>(0, 3) * R_W_cur;
+				S_tilde = scalar_type(0.5) * (S_tilde + S_tilde.transpose());
+			} else {
+				for (int r = 0; r < 20; ++r)
+					for (int c = 0; c < 20; ++c)
+						S_tilde(kAct[r], kAct[c]) = S_20(r, c);
+				apply_G_sim(S_tilde, G_th.transpose());
+				// Push forward to x_j: S_tilde <- T_j S_tilde T_j^T (world)
+				S_tilde.template block<3, n>(3, 0) += D_w * S_tilde.template block<2, n>(21, 0);
+				{
+					Matrix<scalar_type, n, 2> cols_th = S_tilde.template block<n, 2>(0, 21);
+					S_tilde.template block<n, 3>(0, 3) += cols_th * D_w.transpose();
+				}
+				S_tilde.template block<3, n>(3, 0) = R_W_cur.transpose() * S_tilde.template block<3, n>(3, 0);
+				S_tilde.template block<n, 3>(0, 3) = S_tilde.template block<n, 3>(0, 3) * R_W_cur;
+				S_tilde = scalar_type(0.5) * (S_tilde + S_tilde.transpose());
 			}
-			S_tilde.template block<3, n>(3, 0) = R_W_cur.transpose() * S_tilde.template block<3, n>(3, 0);
-			S_tilde.template block<n, 3>(0, 3) = S_tilde.template block<n, 3>(0, 3) * R_W_cur;
-			S_tilde = scalar_type(0.5) * (S_tilde + S_tilde.transpose());
 
 			K_h = S_tilde * HTr;
 			K_x = S_tilde * M_L;
@@ -2312,7 +2456,28 @@ public:
 				}
 			}
 			const Matrix<scalar_type, 3, 2> JE_iter = J_l_xy(x_.theta[0], x_.theta[1]);
+			Eigen::Vector2d th_pre_bp_trace(0.0, 0.0);
+			if (iev3_trace::is_active()) th_pre_bp_trace << static_cast<double>(x_.theta[0]), static_cast<double>(x_.theta[1]);
 			x_.boxplus(dx_);
+			if (iev3_trace::is_active()) {
+				Matrix<scalar_type, n, 2> Bj_tr = Matrix<scalar_type, n, 2>::Zero();
+				Bj_tr.template block<3, 2>(3, 0) = R_W_cur.transpose() * JE_iter;
+				Bj_tr.template block<2, 2>(21, 0).setIdentity();
+				const double hB_rel_tr = static_cast<double>((h_x_ * Bj_tr).norm() / (h_x_.norm() * Bj_tr.norm() + scalar_type(1e-30)));
+				const double res_mean_tr = static_cast<double>(dyn_share.h.cwiseAbs().mean());
+				const double res_rms_tr = std::sqrt(static_cast<double>(dyn_share.h.squaredNorm()) / std::max<int>(1, static_cast<int>(dyn_share.h.size())));
+				Eigen::Vector2d th_next_tr(static_cast<double>(x_.theta[0]), static_cast<double>(x_.theta[1]));
+				iev3_trace::log_iter(
+					i, static_cast<int>(h_x_.rows()), res_mean_tr, res_rms_tr,
+					R_W_cur.template cast<double>(), th_pre_bp_trace,
+					x_.rot.toRotationMatrix().template cast<double>(), th_next_tr,
+					JE_iter.template cast<double>(), D_w.template cast<double>(), G_th.template cast<double>(),
+					P_pre.template cast<double>(), P_sym.template cast<double>(),
+					M_L.template cast<double>(), S_tilde.template cast<double>(),
+					HTr.template cast<double>(), K_h.template cast<double>(), K_x.template cast<double>(),
+					dx_new_pre_Tj_trace.template cast<double>(), dx_new.template cast<double>(),
+					dx_.template cast<double>(), hB_rel_tr);
+			}
 			dyn_share.converge = true;
 			for(int j = 0; j < n; j++)
 			{
@@ -2334,6 +2499,8 @@ public:
 				cov I_minus_SM = cov::Identity() - K_x;
 				cov P_joseph = I_minus_SM * P_sym * I_minus_SM.transpose() + S_tilde * M_L * S_tilde.transpose();
 				P_joseph = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
+				cov P_pre_so3_trace;
+				if (iev3_trace::is_active()) P_pre_so3_trace = P_joseph;
 
 				Matrix<scalar_type, 3, 3> res_temp_SO3;
 				MTK::vect<3, scalar_type> seg_SO3;
@@ -2348,6 +2515,8 @@ public:
 					P_joseph.template block<3, n>(idx, 0) = res_temp_SO3 * P_joseph.template block<3, n>(idx, 0);
 					P_joseph.template block<n, 3>(0, idx) = P_joseph.template block<n, 3>(0, idx) * res_temp_SO3.transpose();
 				}
+				cov P_pre_df_trace;
+				if (iev3_trace::is_active()) P_pre_df_trace = P_joseph;
 				// Carry the posterior to x^+ along the last Theta step with the same gauge transport (Addendum C).
 				{
 					const Matrix<scalar_type, 3, 2> D_f = x_.rot.toRotationMatrix().transpose() *
@@ -2359,6 +2528,18 @@ public:
 				}
 
 				P_ = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
+				if (iev3_trace::is_active()) {
+					const Eigen::Matrix<double, 3, 2> D_f_w_tr = (J_l_xy(x_.theta[0], x_.theta[1]) - JE_iter).template cast<double>();
+					const Eigen::Vector2d th_prop_tr(static_cast<double>(x_propagated.theta[0]), static_cast<double>(x_propagated.theta[1]));
+					const Eigen::Vector2d th_fin_tr(static_cast<double>(x_.theta[0]), static_cast<double>(x_.theta[1]));
+					iev3_trace::log_df(
+						i, t,
+						x_propagated.rot.toRotationMatrix().template cast<double>(), th_prop_tr,
+						x_.rot.toRotationMatrix().template cast<double>(), th_fin_tr,
+						D_f_w_tr, P_pre_so3_trace.template cast<double>(),
+						R_W_cur.template cast<double>(), P_pre_df_trace.template cast<double>(),
+						P_.template cast<double>());
+				}
 				solve_time += omp_get_wtime() - solve_start;
 				return;
 			}

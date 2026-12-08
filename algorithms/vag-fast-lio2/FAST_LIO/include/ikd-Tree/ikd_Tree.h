@@ -334,6 +334,61 @@ public:
     int Delete_Point_Boxes(vector<BoxPointType> &BoxPoints);
     void flatten(KD_TREE_NODE *root, PointVector &Storage, delete_point_storage_set storage_type);
     void acquire_removed_points(PointVector &removed_points);
+
+    template <typename DeformFn>
+    int ThreadSafeDeformAndRebuild(DeformFn deform_fn, float voxel_size)
+    {
+        pthread_mutex_lock(&rebuild_ptr_mutex_lock);
+        pthread_mutex_lock(&working_flag_mutex);
+        pthread_mutex_lock(&search_flag_mutex);
+        while (search_mutex_counter != 0)
+        {
+            pthread_mutex_unlock(&search_flag_mutex);
+            usleep(1);
+            pthread_mutex_lock(&search_flag_mutex);
+        }
+        search_mutex_counter = -1;
+        pthread_mutex_unlock(&search_flag_mutex);
+
+        Rebuild_Ptr = nullptr;
+        Rebuild_Logger.clear();
+        rebuild_flag = false;
+
+        PointVector raw_pts;
+        if (Root_Node != nullptr)
+        {
+            raw_pts.reserve(Root_Node->TreeSize);
+            flatten(Root_Node, raw_pts, NOT_RECORD);
+            delete_tree_nodes(&Root_Node);
+            Root_Node = nullptr;
+        }
+        if (STATIC_ROOT_NODE != nullptr)
+        {
+            delete STATIC_ROOT_NODE;
+            STATIC_ROOT_NODE = nullptr;
+        }
+
+        if (!raw_pts.empty())
+        {
+            for (size_t i = 0; i < raw_pts.size(); ++i)
+            {
+                deform_fn(raw_pts[i]);
+            }
+            STATIC_ROOT_NODE = new KD_TREE_NODE;
+            InitTreeNode(STATIC_ROOT_NODE);
+            BuildTree(&STATIC_ROOT_NODE->left_son_ptr, 0, static_cast<int>(raw_pts.size()) - 1, raw_pts);
+            Update(STATIC_ROOT_NODE);
+            STATIC_ROOT_NODE->TreeSize = 0;
+            Root_Node = STATIC_ROOT_NODE->left_son_ptr;
+        }
+
+        pthread_mutex_lock(&search_flag_mutex);
+        search_mutex_counter = 0;
+        pthread_mutex_unlock(&search_flag_mutex);
+        pthread_mutex_unlock(&working_flag_mutex);
+        pthread_mutex_unlock(&rebuild_ptr_mutex_lock);
+        return static_cast<int>(raw_pts.size());
+    }
     BoxPointType tree_range();
     PointVector PCL_Storage;
     KD_TREE_NODE *Root_Node = nullptr;

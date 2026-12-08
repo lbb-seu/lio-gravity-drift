@@ -49,10 +49,24 @@
 #include "vag_gravity_anchor.hpp"
 #include "ie_gravity_obs.hpp"
 #include "ie_imu_processing.hpp"
+#include "ie_v3_trace.hpp"
+#include <ikd-Tree/ikd_Tree.h>
+#include "ie_tilt_map_manager.hpp"
 VagGravityAnchor vag_anchor;
 double vag_last_w_roll = 0.0;
 double vag_last_w_pitch = 0.0;
 IeGravityObs ie_grav_obs;
+IeTiltMapManager atmm_mgr;
+double atmm_cur_t_end = 0.0;
+double atmm_cur_s_cum = 0.0;
+double atmm_gyr_dt_var = 0.0;
+double atmm_beta_ds_var = 0.0;
+std::vector<double> atmm_pt_w, atmm_pt_dt, atmm_pt_ds;
+bool atmm_has_prev_chart_pose = false;
+V3D atmm_prev_p_in_cur_chart(Zero3d);
+M3D atmm_prev_R_in_cur_chart(Eye3d);
+V3D atmm_p_odom_accum(Zero3d);
+M3D atmm_R_odom_accum(Eye3d);
 esekfom::esekf<state_ie, 14, input_ikfom> kf_ie;
 state_ie state_ie_point;
 shared_ptr<ImuProcessIE> p_imu_ie(new ImuProcessIE());
@@ -200,7 +214,9 @@ void pointBodyToWorld_ikfom(PointType const * const pi, PointType * const po, st
 inline void pointBodyToWorld_ie(PointType const * const pi, PointType * const po, const state_ie &s)
 {
     V3D p_body(pi->x, pi->y, pi->z);
-    V3D p_w = ie_point_to_world(s, p_body);
+    V3D p_w = ie_grav_obs.cfg.v3_map_frame_insert
+        ? ie_point_to_map(s, p_body)
+        : ie_point_to_world(s, p_body);
     po->x = p_w(0);
     po->y = p_w(1);
     po->z = p_w(2);
@@ -227,7 +243,9 @@ void pointBodyToWorld(const Matrix<T, 3, 1> &pi, Matrix<T, 3, 1> &po)
 {
     if (ie_grav_obs.cfg.enable) {
         V3D p_body(pi[0], pi[1], pi[2]);
-        V3D p_w = ie_point_to_world(state_ie_point, p_body);
+        V3D p_w = ie_grav_obs.cfg.v3_map_frame_insert
+            ? ie_point_to_map(state_ie_point, p_body)
+            : ie_point_to_world(state_ie_point, p_body);
         po[0] = p_w(0);
         po[1] = p_w(1);
         po[2] = p_w(2);
@@ -481,8 +499,15 @@ void map_incremental()
     for (int i = 0; i < feats_down_size; i++)
     {
         /* transform to world frame */
-        pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
-        feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
+        if (ie_grav_obs.cfg.enable && ie_grav_obs.cfg.v3_atmm) {
+            atmm_mgr.tagPointForInsert(&(feats_down_body->points[i]), &(feats_down_world->points[i]), state_ie_point);
+            for (auto &pn : Nearest_Points[i]) {
+                atmm_mgr.deformPoint(pn);
+            }
+        } else {
+            pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
+            feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
+        }
         /* decide if need add to map */
         if (!Nearest_Points[i].empty() && flg_EKF_inited)
         {
@@ -874,6 +899,12 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
     const M3D R_th = ie_R_theta(s.theta);
     const M3D R_map_body = R_th.transpose() * R_rot;
     const V3D t_M(s.pos[0], s.pos[1], s.pos[2]);
+    const bool use_atmm = ie_grav_obs.cfg.v3_atmm && !atmm_mgr.empty();
+    if (use_atmm && ekfom_data.converge) {
+        atmm_pt_w.assign(feats_down_size, 0.0);
+        atmm_pt_dt.assign(feats_down_size, 0.0);
+        atmm_pt_ds.assign(feats_down_size, 0.0);
+    }
 
     #ifdef MP_EN
         omp_set_num_threads(MP_PROC_NUM);
@@ -886,7 +917,8 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
 
         V3D p_body(point_body.x, point_body.y, point_body.z);
         V3D p_I = s.offset_R_L_I * p_body + s.offset_T_L_I;
-        V3D p_m = t_M + R_map_body * p_I;
+        V3D q_m = R_map_body * p_I;
+        V3D p_m = t_M + q_m;
         point_world.x = p_m(0);
         point_world.y = p_m(1);
         point_world.z = p_m(2);
@@ -898,7 +930,20 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
         if (ekfom_data.converge)
         {
             ikdtree.Nearest_Search(point_world, NUM_MATCH_POINTS, points_near, pointSearchSqDis);
-            point_selected_surf[i] = points_near.size() < NUM_MATCH_POINTS ? false : pointSearchSqDis[NUM_MATCH_POINTS - 1] > 5 ? false : true;
+            if (use_atmm && points_near.size() >= NUM_MATCH_POINTS) {
+                float max_sq = 0.0f;
+                for (int j = 0; j < NUM_MATCH_POINTS; ++j) {
+                    atmm_mgr.deformPoint(points_near[j]);
+                    const float dx = points_near[j].x - point_world.x;
+                    const float dy = points_near[j].y - point_world.y;
+                    const float dz = points_near[j].z - point_world.z;
+                    const float d2 = dx * dx + dy * dy + dz * dz;
+                    if (d2 > max_sq) max_sq = d2;
+                }
+                point_selected_surf[i] = (max_sq <= 5.0f);
+            } else {
+                point_selected_surf[i] = points_near.size() < NUM_MATCH_POINTS ? false : pointSearchSqDis[NUM_MATCH_POINTS - 1] > 5 ? false : true;
+            }
         }
 
         if (!point_selected_surf[i]) continue;
@@ -917,8 +962,41 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
                 normvec->points[i].z = pabcd(2);
                 normvec->points[i].intensity = pd2;
                 res_last[i] = abs(pd2);
+                if (use_atmm && ekfom_data.converge) {
+                    const V3D n_m(pabcd(0), pabcd(1), pabcd(2));
+                    const V3D c_vec = q_m.cross(n_m);
+                    const double w_tilt = c_vec(0) * c_vec(0) + c_vec(1) * c_vec(1);
+                    double dt_sum = 0.0, ds_sum = 0.0;
+                    for (int j = 0; j < NUM_MATCH_POINTS; ++j) {
+                        double dt_j = 0.1, ds_j = 0.0;
+                        atmm_mgr.getEpochAge(static_cast<int>(std::lround(points_near[j].normal_x)),
+                                             atmm_cur_t_end, atmm_cur_s_cum, dt_j, ds_j);
+                        dt_sum += dt_j;
+                        ds_sum += ds_j;
+                    }
+                    atmm_pt_w[i] = w_tilt;
+                    atmm_pt_dt[i] = dt_sum / static_cast<double>(NUM_MATCH_POINTS);
+                    atmm_pt_ds[i] = ds_sum / static_cast<double>(NUM_MATCH_POINTS);
+                }
             }
         }
+    }
+
+    if (use_atmm && ekfom_data.converge) {
+        double sw = 0.0, sw_dt = 0.0, sw_ds = 0.0;
+        for (int i = 0; i < feats_down_size; ++i) {
+            if (point_selected_surf[i] && atmm_pt_w[i] > 0.0) {
+                sw += atmm_pt_w[i];
+                sw_dt += atmm_pt_w[i] * atmm_pt_dt[i];
+                sw_ds += atmm_pt_w[i] * atmm_pt_ds[i];
+            }
+        }
+        if (sw > 1e-12) {
+            atmm_mgr.setProvenanceAges(sw_dt / sw, sw_ds / sw);
+        }
+        const double d2r = M_PI / 180.0;
+        atmm_gyr_dt_var = ie_grav_obs.cfg.gyr_cov * atmm_mgr.provDtAge();
+        atmm_beta_ds_var = ie_grav_obs.cfg.q_theta_deg2_per_m * d2r * d2r * atmm_mgr.provDsAge();
     }
 
     effct_feat_num = 0;
@@ -1144,11 +1222,72 @@ int main(int argc, char** argv)
     nh.param<double>("ie/init_sigma_rot_xy_deg", ie_grav_obs.cfg.init_sigma_rot_xy_deg, 0.1);
     nh.param<double>("ie/init_sigma_ba_mg", ie_grav_obs.cfg.init_sigma_ba_mg, 0.51);
     nh.param<std::string>("ie/diag_log_file", ie_grav_obs.cfg.diag_log_file, "");
+    nh.param<std::string>("ie/v3_variant", ie_grav_obs.cfg.v3_variant, "none");
+    ie_grav_obs.cfg.v3_tilt_mode = 0;
+    ie_grav_obs.cfg.v3_map_frame_insert = false;
+    ie_grav_obs.cfg.v3_write_trans = false;
+    ie_grav_obs.cfg.v3_no_q_theta = false;
+    ie_grav_obs.cfg.v3_atmm = false;
+    if (ie_grav_obs.cfg.v3_variant == "none") {
+        // default bit-exact IE-v2
+    } else if (ie_grav_obs.cfg.v3_variant == "C2") {
+        ie_grav_obs.cfg.v3_tilt_mode = 1;
+    } else if (ie_grav_obs.cfg.v3_variant == "F1") {
+        ie_grav_obs.cfg.v3_map_frame_insert = true;
+    } else if (ie_grav_obs.cfg.v3_variant == "F2") {
+        ie_grav_obs.cfg.v3_tilt_mode = 2;
+    } else if (ie_grav_obs.cfg.v3_variant == "F1F2") {
+        ie_grav_obs.cfg.v3_tilt_mode = 2;
+        ie_grav_obs.cfg.v3_map_frame_insert = true;
+    } else if (ie_grav_obs.cfg.v3_variant == "F4a") {
+        ie_grav_obs.cfg.v3_write_trans = true;
+        ie_grav_obs.cfg.v3_no_q_theta = false;
+    } else if (ie_grav_obs.cfg.v3_variant == "F4b") {
+        ie_grav_obs.cfg.v3_write_trans = true;
+        ie_grav_obs.cfg.v3_no_q_theta = true;
+    } else if (ie_grav_obs.cfg.v3_variant == "ATMM") {
+        ie_grav_obs.cfg.v3_atmm = true;
+        ie_grav_obs.cfg.v3_tilt_mode = 3;
+        ie_grav_obs.cfg.v3_no_q_theta = true;
+    } else {
+        ROS_FATAL("[IE-v3] Unknown ie/v3_variant '%s' (allowed: none|C2|F1|F2|F1F2|F4a|F4b|ATMM); aborting.",
+                  ie_grav_obs.cfg.v3_variant.c_str());
+        return 1;
+    }
+    if (ie_grav_obs.cfg.enable) {
+        ROS_INFO("[IE-v3] v3_variant=%s (tilt_mode=%d, map_frame_insert=%d, write_trans=%d, no_q_theta=%d)",
+                 ie_grav_obs.cfg.v3_variant.c_str(),
+                 ie_grav_obs.cfg.v3_tilt_mode,
+                 ie_grav_obs.cfg.v3_map_frame_insert ? 1 : 0,
+                 ie_grav_obs.cfg.v3_write_trans ? 1 : 0,
+                 ie_grav_obs.cfg.v3_no_q_theta ? 1 : 0);
+    }
     ie_grav_obs.reset();
     if (ie_grav_obs.cfg.enable) {
         if (!ie_grav_obs.cfg.diag_log_file.empty() && !ie_grav_obs.openDiagLog()) {
             ROS_WARN("[IE-v2] Failed to open ie/diag_log_file='%s'", ie_grav_obs.cfg.diag_log_file.c_str());
         }
+    }
+    std::ofstream f4_alpha_log;
+    bool f4_has_saved_post = false;
+    int f4_last_write_scan_idx = -1;
+    state_ie f4_saved_x_post;
+    Eigen::Matrix<double, 25, 25> f4_saved_P_post = Eigen::Matrix<double, 25, 25>::Zero();
+    if (ie_grav_obs.cfg.enable && ie_grav_obs.cfg.v3_write_trans && !ie_grav_obs.cfg.diag_log_file.empty()) {
+        std::string diag_p = ie_grav_obs.cfg.diag_log_file;
+        std::size_t slash = diag_p.find_last_of('/');
+        std::string alpha_p = (slash != std::string::npos) ? (diag_p.substr(0, slash + 1) + "ie_alpha.csv") : "ie_alpha.csv";
+        f4_alpha_log.open(alpha_p, std::ios::out | std::ios::trunc);
+        if (f4_alpha_log.is_open()) {
+            f4_alpha_log << "t_end,elapsed_s,v_norm,alpha_w,alpha_unif,cnt_valid,add_ds,add_nods,"
+                         << "reg_pre,W_pre,P_DD_pre,C_phi_omega_pre,"
+                         << "dphi_prop_x,dphi_prop_y,dphi_lid_x,dphi_lid_y,dth_lid_x,dth_lid_y,"
+                         << "dphi_b2_x,dphi_b2_y,dth_b2_x,dth_b2_y,dth_write_x,dth_write_y,"
+                         << "th_pre_x,th_pre_y,th_post_x,th_post_y\n";
+            f4_alpha_log << std::setprecision(12);
+        }
+    }
+    if (ie_grav_obs.cfg.enable) {
         ROS_INFO("[IE-v2] Enabled: lat=%.3fdeg no_theta=%d cold=%d warm=%d(sig=%.1fdph) W=%d sigma_vsm=%.4fdeg q_th=%.4e deg2/m gyr=%.3e acc=%.3e bg_xy=%.3e bg_z=%.3e ba=%.3e sc=%.2fdeg srot=%.2fdeg sba=%.3fmg",
                  ie_grav_obs.cfg.latitude_deg,
                  ie_grav_obs.cfg.no_theta ? 1 : 0,
@@ -1309,11 +1448,59 @@ int main(int argc, char** argv)
             t0 = omp_get_wtime();
 
             M3D ie_R_W_start = M3D::Identity();
+            M3D ie_trace_R_pre_static = M3D::Identity();
+            Eigen::Vector2d ie_trace_th_pre_static = Eigen::Vector2d::Zero();
+            sensor_msgs::ImuConstPtr f4_prev_last_imu;
+            double f4_prev_last_lidar_end_time = 0.0;
+            bool f4_did_step = false;
+            double f4_alpha_w = 0.0, f4_alpha_unif = 0.0, f4_v_norm = 0.0;
+            int f4_cnt_valid = 0;
+            double f4_reg_pre = 0.0, f4_W_pre = 0.0, f4_P_DD_pre = 0.0, f4_C_po_pre = 0.0;
+            Eigen::Vector2d f4_dphi_prop = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_dphi_lid = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_dth_lid = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_dphi_b2 = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_dth_b2 = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_dth_write = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_th_pre = Eigen::Vector2d::Zero();
+            Eigen::Vector2d f4_th_post = Eigen::Vector2d::Zero();
             if (ie_grav_obs.cfg.enable) {
+                static int ie_trace_frame_idx = 0;
+                static double ie_trace_prev_t = -1.0;
+                iev3_trace::begin_frame(ie_trace_frame_idx++, Measures.lidar_end_time, Measures.lidar_end_time - first_lidar_time);
+                state_ie x_pre_prop_tr;
+                Eigen::Matrix<double, 25, 25> P_pre_prop_tr;
+                if (iev3_trace::is_active()) {
+                    x_pre_prop_tr = kf_ie.get_x();
+                    P_pre_prop_tr = kf_ie.get_P();
+                }
+                if (ie_grav_obs.cfg.v3_write_trans) {
+                    f4_prev_last_imu = p_imu_ie->last_imu();
+                    f4_prev_last_lidar_end_time = p_imu_ie->last_lidar_end_time();
+                }
                 ie_R_W_start = kf_ie.get_x().rot.toRotationMatrix();
                 p_imu_ie->Process(Measures, kf_ie, feats_undistort);
                 state_ie_point = kf_ie.get_x();
-                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
+                if (iev3_trace::is_active()) {
+                    const double dt_f = (ie_trace_prev_t > 0.0) ? (Measures.lidar_end_time - ie_trace_prev_t) : 0.0;
+                    iev3_trace::log_prop(
+                        static_cast<int>(Measures.imu.size()), dt_f,
+                        x_pre_prop_tr.rot.toRotationMatrix(),
+                        Eigen::Vector2d(x_pre_prop_tr.theta[0], x_pre_prop_tr.theta[1]),
+                        P_pre_prop_tr,
+                        state_ie_point.rot.toRotationMatrix(),
+                        Eigen::Vector2d(state_ie_point.theta[0], state_ie_point.theta[1]),
+                        kf_ie.get_P(),
+                        V3D(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]),
+                        Eigen::Vector2d(state_ie_point.w_E[0], state_ie_point.w_E[1]),
+                        V3D(state_ie_point.ba[0], state_ie_point.ba[1], state_ie_point.ba[2]),
+                        V3D(state_ie_point.vel[0], state_ie_point.vel[1], state_ie_point.vel[2]),
+                        V3D(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]));
+                }
+                ie_trace_prev_t = Measures.lidar_end_time;
+                pos_lid = ie_grav_obs.cfg.v3_map_frame_insert
+                    ? V3D(state_ie_point.pos + ie_R_theta(state_ie_point.theta).transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I))
+                    : V3D(state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I);
             } else {
                 p_imu->Process(Measures, kf, feats_undistort);
                 state_point = kf.get_x();
@@ -1343,12 +1530,36 @@ int main(int argc, char** argv)
                 {
                     ikdtree.set_downsample_param(filter_size_map_min);
                     feats_down_world->resize(feats_down_size);
-                    for(int i = 0; i < feats_down_size; i++)
-                    {
-                        pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
-                        feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
+                    if (ie_grav_obs.cfg.enable && ie_grav_obs.cfg.v3_atmm) {
+                        atmm_mgr.initFirstEpoch(
+                            Measures.lidar_end_time,
+                            V3D(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]),
+                            state_ie_point.rot.toRotationMatrix(),
+                            V3D(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]),
+                            Eigen::Vector2d(state_ie_point.w_E[0], state_ie_point.w_E[1]),
+                            ie_grav_obs.cfg,
+                            p_imu_ie->is_static_confirmed(),
+                            p_imu_ie->static_var_sens_used());
+                        for(int i = 0; i < feats_down_size; i++) {
+                            atmm_mgr.tagPointForInsert(&(feats_down_body->points[i]), &(feats_down_world->points[i]), state_ie_point);
+                        }
+                        atmm_prev_p_in_cur_chart = V3D(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]);
+                        atmm_prev_R_in_cur_chart = Eigen::Quaterniond(state_ie_point.rot.toRotationMatrix()).normalized().toRotationMatrix();
+                        atmm_has_prev_chart_pose = true;
+                    } else {
+                        for(int i = 0; i < feats_down_size; i++)
+                        {
+                            pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
+                            feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
+                        }
                     }
                     ikdtree.Build(feats_down_world->points);
+                    if (ie_grav_obs.cfg.enable && ie_grav_obs.cfg.v3_write_trans) {
+                        f4_saved_x_post = kf_ie.get_x();
+                        f4_saved_P_post = kf_ie.get_P();
+                        f4_last_write_scan_idx = map_scan_idx;
+                        f4_has_saved_post = true;
+                    }
                     map_scan_idx++;
                 }
                 continue;
@@ -1361,6 +1572,7 @@ int main(int argc, char** argv)
             /*** ICP and iterated Kalman filter update ***/
             if (feats_down_size < 5)
             {
+                f4_has_saved_post = false;
                 ROS_WARN("No point, skip this scan!\n");
                 continue;
             }
@@ -1393,6 +1605,111 @@ int main(int argc, char** argv)
             double t_update_start = omp_get_wtime();
             double solve_H_time = 0;
             if (ie_grav_obs.cfg.enable) {
+                // Experimental IEV3-D4 (F4a/F4b): measure exact tilt-weighted alpha_k on this scan's matched
+                // local-map neighborhoods (normal_x == f4_last_write_scan_idx), apply F_w^exact(alpha_k) at t_k^+,
+                // and repropagate (x, P) across Measures.imu before IESKF + B2 update.
+                if (ie_grav_obs.cfg.v3_write_trans && f4_has_saved_post && f4_prev_last_imu) {
+                    const M3D R_rot_pr = state_ie_point.rot.toRotationMatrix();
+                    const M3D R_th_pr = ie_R_theta(state_ie_point.theta);
+                    const M3D R_map_pr = R_th_pr.transpose() * R_rot_pr;
+                    const V3D t_M_pr(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]);
+                    std::vector<double> f4_w(feats_down_size, 0.0);
+                    std::vector<double> f4_f(feats_down_size, 0.0);
+                    std::vector<uint8_t> f4_ok(feats_down_size, 0);
+                    #ifdef MP_EN
+                        omp_set_num_threads(MP_PROC_NUM);
+                        #pragma omp parallel for
+                    #endif
+                    for (int i = 0; i < feats_down_size; i++) {
+                        const PointType &pb = feats_down_body->points[i];
+                        const V3D p_body(pb.x, pb.y, pb.z);
+                        const V3D p_I = state_ie_point.offset_R_L_I * p_body + state_ie_point.offset_T_L_I;
+                        const V3D q_m = R_map_pr * p_I;
+                        const V3D p_m = t_M_pr + q_m;
+                        PointType pw;
+                        pw.x = static_cast<float>(p_m(0));
+                        pw.y = static_cast<float>(p_m(1));
+                        pw.z = static_cast<float>(p_m(2));
+                        PointVector pts_near;
+                        vector<float> sq_dis(NUM_MATCH_POINTS);
+                        ikdtree.Nearest_Search(pw, NUM_MATCH_POINTS, pts_near, sq_dis);
+                        if (static_cast<int>(pts_near.size()) < NUM_MATCH_POINTS || sq_dis[NUM_MATCH_POINTS - 1] > 5.0f) continue;
+                        VF(4) pabcd;
+                        if (!esti_plane(pabcd, pts_near, 0.1f)) continue;
+                        const float pd2 = pabcd(0) * pw.x + pabcd(1) * pw.y + pabcd(2) * pw.z + pabcd(3);
+                        const float score = 1.0f - 0.9f * std::fabs(pd2) / std::sqrt(static_cast<float>(p_body.norm()));
+                        if (score <= 0.9f) continue;
+                        int cnt_new = 0;
+                        for (int j = 0; j < NUM_MATCH_POINTS; j++) {
+                            if (static_cast<int>(std::lround(pts_near[j].normal_x)) == f4_last_write_scan_idx) {
+                                cnt_new++;
+                            }
+                        }
+                        const V3D n_m(pabcd(0), pabcd(1), pabcd(2));
+                        const V3D c_vec = q_m.cross(n_m);
+                        const double wi = c_vec(0) * c_vec(0) + c_vec(1) * c_vec(1);
+                        f4_w[i] = wi;
+                        f4_f[i] = static_cast<double>(cnt_new) / static_cast<double>(NUM_MATCH_POINTS);
+                        f4_ok[i] = 1;
+                    }
+                    double sum_w = 0.0, sum_wf = 0.0, sum_f = 0.0;
+                    int cnt_ok = 0;
+                    for (int i = 0; i < feats_down_size; i++) {
+                        if (!f4_ok[i]) continue;
+                        cnt_ok++;
+                        sum_f += f4_f[i];
+                        sum_w += f4_w[i];
+                        sum_wf += f4_w[i] * f4_f[i];
+                    }
+                    f4_cnt_valid = cnt_ok;
+                    f4_alpha_unif = (cnt_ok > 0) ? (sum_f / static_cast<double>(cnt_ok)) : 0.0;
+                    f4_alpha_w = (sum_w > 1e-12) ? (sum_wf / sum_w) : f4_alpha_unif;
+                    f4_alpha_w = std::max(0.0, std::min(1.0, f4_alpha_w));
+
+                    state_ie x_tr = f4_saved_x_post;
+                    Eigen::Matrix<double, 25, 25> P_tr = f4_saved_P_post;
+                    const Eigen::Vector2d th_pre_w(x_tr.theta[0], x_tr.theta[1]);
+                    const M3D R_pre_prop = x_tr.rot.toRotationMatrix();
+                    ie_apply_write_transition(x_tr, P_tr, f4_alpha_w);
+                    f4_dth_write = Eigen::Vector2d(x_tr.theta[0], x_tr.theta[1]) - th_pre_w;
+
+                    p_imu_ie->repropagate_ie(Measures, f4_prev_last_imu, f4_prev_last_lidar_end_time, x_tr, P_tr, kf_ie);
+                    state_ie_point = kf_ie.get_x();
+                    pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
+
+                    const M3D R_post_prop = state_ie_point.rot.toRotationMatrix();
+                    const V3D dphi_p = IeGravityObs::logSO3(R_post_prop * R_pre_prop.transpose());
+                    f4_dphi_prop << dphi_p(0), dphi_p(1);
+                    f4_v_norm = V3D(state_ie_point.vel[0], state_ie_point.vel[1], state_ie_point.vel[2]).norm();
+                    f4_th_pre << state_ie_point.theta[0], state_ie_point.theta[1];
+
+                    // Compute exact pre-LiDAR reg, W, P_DD, C_{phi,omega}
+                    Eigen::Matrix<double, 25, 25> Pw = 0.5 * (kf_ie.get_P() + kf_ie.get_P().transpose());
+                    Pw.block<3, 25>(3, 0) = R_post_prop * Pw.block<3, 25>(3, 0);
+                    Pw.block<25, 3>(0, 3) = Pw.block<25, 3>(0, 3) * R_post_prop.transpose();
+                    static constexpr int id4[4] = {3, 4, 21, 22};
+                    Eigen::Matrix4d P4;
+                    for (int a = 0; a < 4; ++a)
+                        for (int b = 0; b < 4; ++b)
+                            P4(a, b) = Pw(id4[a], id4[b]);
+                    const double s2 = std::sqrt(0.5);
+                    Eigen::Matrix4d Tbd;
+                    Tbd << s2, 0, s2, 0,  0, s2, 0, s2,  s2, 0, -s2, 0,  0, s2, 0, -s2;
+                    const Eigen::Matrix4d Pbd = Tbd * P4 * Tbd.transpose();
+                    const Eigen::Matrix2d PDD = Pbd.block<2, 2>(2, 2);
+                    const Eigen::Matrix2d PBD = Pbd.block<2, 2>(0, 2);
+                    f4_P_DD_pre = 0.5 * PDD.trace();
+                    if (std::fabs(PDD.determinant()) > 1e-30) {
+                        f4_reg_pre = 0.5 * (PBD * PDD.inverse()).trace();
+                    } else {
+                        f4_reg_pre = 0.0;
+                    }
+                    f4_W_pre = 0.5 * (1.0 + f4_reg_pre);
+                    Eigen::Matrix2d P_po = Pw.block<2, 3>(3, 15) * R_post_prop.topRows<2>().transpose() + Pw.block<2, 2>(3, 23);
+                    f4_C_po_pre = -0.5 * P_po.trace();
+                    f4_did_step = true;
+                }
+
                 const V3D bg_cur(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]);
                 const V3D omega_e_w = ie_omega_e_w(state_ie_point);
                 ie_grav_obs.prepareScan(Measures.imu, bg_cur, ie_R_W_start, omega_e_w,
@@ -1400,16 +1717,56 @@ int main(int argc, char** argv)
 
                 const auto ie_pre = kf_ie.get_x();
                 const auto ie_Ppre = kf_ie.get_P();
+                const M3D atmm_R_prop = ie_pre.rot.toRotationMatrix();
+                if (ie_grav_obs.cfg.v3_atmm) {
+                    atmm_cur_t_end = Measures.lidar_end_time;
+                    double ds_pred = V3D(ie_pre.vel[0], ie_pre.vel[1], ie_pre.vel[2]).norm() *
+                                     std::max(0.0, Measures.lidar_end_time - Measures.lidar_beg_time);
+                    double dt_dummy = 0.0, s_last = 0.0;
+                    if (!atmm_mgr.empty()) {
+                        atmm_mgr.getEpochAge(atmm_mgr.currentWriteEpoch(), Measures.lidar_end_time, 1e9, dt_dummy, s_last);
+                        atmm_cur_s_cum = (1e9 - s_last) + ds_pred;
+                    } else {
+                        atmm_cur_s_cum = 0.0;
+                    }
+                }
                 const V3D innov_pre = ie_grav_obs.isReady()
                     ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(ie_pre, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
                     : V3D(V3D::Zero());
                 covariance_callbacks = 0;
 
                 // Step 1: Subspace-decoupled point-to-plane IESKF update (25x25 Joseph)
-                kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time);
+                kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time, ie_grav_obs.cfg.v3_tilt_mode,
+                                                   ie_grav_obs.cfg.v3_atmm ? &atmm_gyr_dt_var : nullptr,
+                                                   ie_grav_obs.cfg.v3_atmm ? &atmm_beta_ds_var : nullptr);
+                V3D atmm_p_lid = Zero3d;
+                M3D atmm_R_map_lid = Eye3d;
+                V3D atmm_v_body_lid = Zero3d;
+                if (ie_grav_obs.cfg.v3_atmm) {
+                    const state_ie x_lid = kf_ie.get_x();
+                    atmm_p_lid = V3D(x_lid.pos[0], x_lid.pos[1], x_lid.pos[2]);
+                    const M3D R_rot_lid = Eigen::Quaterniond(x_lid.rot.toRotationMatrix()).normalized().toRotationMatrix();
+                    atmm_R_map_lid = Eigen::Quaterniond(ie_R_theta(x_lid.theta).transpose() * R_rot_lid).normalized().toRotationMatrix();
+                    atmm_v_body_lid = atmm_R_map_lid.transpose() * V3D(x_lid.vel[0], x_lid.vel[1], x_lid.vel[2]);
+                }
+                M3D f4_R_post_lid = M3D::Identity();
+                Eigen::Vector2d f4_th_post_lid = Eigen::Vector2d::Zero();
+                if (ie_grav_obs.cfg.v3_write_trans) {
+                    const auto x_pl = kf_ie.get_x();
+                    f4_R_post_lid = x_pl.rot.toRotationMatrix();
+                    f4_th_post_lid << x_pl.theta[0], x_pl.theta[1];
+                    const V3D dphi_l = IeGravityObs::logSO3(f4_R_post_lid * ie_pre.rot.toRotationMatrix().transpose());
+                    f4_dphi_lid << dphi_l(0), dphi_l(1);
+                    f4_dth_lid = f4_th_post_lid - Eigen::Vector2d(ie_pre.theta[0], ie_pre.theta[1]);
+                }
 
                 // Step 2: Sequential full-state B2 gravity update (unprojected, 25x25 Joseph)
-                if (ie_grav_obs.isReady()) {
+                bool atmm_b2_accepted = false;
+                double atmm_b2_chi2 = 0.0;
+                M3D atmm_R_g_nom = M3D::Identity();
+                if (ie_grav_obs.cfg.v3_atmm) {
+                    atmm_b2_accepted = atmm_mgr.applyB2WithChi2Gate(kf_ie, ie_grav_obs, atmm_b2_chi2, atmm_R_g_nom);
+                } else if (ie_grav_obs.isReady()) {
                     const double gate = ie_grav_obs.currentGate();
                     const double g_mag = ie_grav_obs.cfg.g_mag;
                     const double sigma_vsm_rad = ie_grav_obs.cfg.sigma_vsm_deg * (M_PI / 180.0);
@@ -1417,7 +1774,28 @@ int main(int argc, char** argv)
                     const double R_g_xy = (g_mag * g_mag * sigma_vsm_rad * sigma_vsm_rad * W_eff) / gate;
                     const double R_g_z  = (ie_grav_obs.cfg.sigma_gz * ie_grav_obs.cfg.sigma_gz) / gate;
                     Eigen::Matrix3d R_g = Eigen::Vector3d(R_g_xy, R_g_xy, R_g_z).asDiagonal();
+                    if (iev3_trace::is_active()) iev3_trace::set_b2_meta(gate, W_eff, R_g_xy, R_g_z);
                     ie_apply_b2_update(kf_ie, ie_grav_obs.zK(), ie_grav_obs.HBaK(), R_g, g_mag);
+                } else if (iev3_trace::is_active()) {
+                    const auto x_nb = kf_ie.get_x();
+                    const Eigen::Matrix3d R_nb = x_nb.rot.toRotationMatrix();
+                    const Eigen::Vector2d th_nb(x_nb.theta[0], x_nb.theta[1]);
+                    iev3_trace::log_b2(
+                        false, ie_grav_obs.currentGate(), static_cast<double>(ie_grav_obs.effectiveVelWindow()),
+                        0.0, 0.0, R_nb, th_nb, R_nb, th_nb,
+                        Eigen::Vector3d::Zero(), Eigen::Matrix3d::Zero(),
+                        Eigen::Matrix<double, 25, 3>::Zero(), Eigen::Matrix<double, 25, 1>::Zero(),
+                        kf_ie.get_P());
+                }
+
+                if (ie_grav_obs.cfg.v3_write_trans) {
+                    const auto x_pb = kf_ie.get_x();
+                    const M3D R_pb = x_pb.rot.toRotationMatrix();
+                    const Eigen::Vector2d th_pb(x_pb.theta[0], x_pb.theta[1]);
+                    const V3D dphi_b = IeGravityObs::logSO3(R_pb * f4_R_post_lid.transpose());
+                    f4_dphi_b2 << dphi_b(0), dphi_b(1);
+                    f4_dth_b2 = th_pb - f4_th_post_lid;
+                    f4_th_post = th_pb;
                 }
 
                 if (ie_grav_obs.cfg.no_theta) {
@@ -1431,8 +1809,49 @@ int main(int argc, char** argv)
                     kf_ie.change_P(P_post);
                 }
 
+                if (iev3_trace::is_active()) {
+                    const auto x_ps = kf_ie.get_x();
+                    ie_trace_R_pre_static = x_ps.rot.toRotationMatrix();
+                    ie_trace_th_pre_static << x_ps.theta[0], x_ps.theta[1];
+                }
                 // Step 3: Online static startup detection & unified kappa=1 prior anchor
                 p_imu_ie->updateStaticStartup(Measures.imu, kf_ie, Measures.lidar_end_time);
+
+                // Step 4 (V4-C ATMM): Chart-Covariant Velocity Decoupling + 7D Inertial-Gravity RTS Smoother
+                bool atmm_step_had_prev = false;
+                V3D atmm_step_p_prev = Zero3d;
+                M3D atmm_step_R_prev = Eye3d;
+                if (ie_grav_obs.cfg.v3_atmm) {
+                    atmm_step_had_prev = atmm_has_prev_chart_pose;
+                    atmm_step_p_prev = atmm_prev_p_in_cur_chart;
+                    atmm_step_R_prev = atmm_prev_R_in_cur_chart;
+
+                    atmm_mgr.stepAndLevel(
+                        Measures.lidar_end_time,
+                        atmm_p_lid,
+                        atmm_R_prop,
+                        kf_ie,
+                        ie_grav_obs,
+                        atmm_b2_accepted,
+                        atmm_R_g_nom,
+                        p_imu_ie->is_static_confirmed(),
+                        p_imu_ie->static_var_sens_used(),
+                        ikdtree,
+                        LocalMap_Points,
+                        filter_size_map_min);
+
+                    state_ie x_tr = kf_ie.get_x();
+                    const M3D R_new = Eigen::Quaterniond(x_tr.rot.toRotationMatrix()).normalized().toRotationMatrix();
+                    const M3D R_map_new = Eigen::Quaterniond(ie_R_theta(x_tr.theta).transpose() * R_new).normalized().toRotationMatrix();
+                    x_tr.rot = SO3(R_new);
+                    x_tr.pos = vect3(atmm_p_lid);
+                    x_tr.vel = vect3(R_new * atmm_v_body_lid);
+                    kf_ie.change_x(x_tr);
+
+                    atmm_prev_p_in_cur_chart = atmm_p_lid;
+                    atmm_prev_R_in_cur_chart = R_map_new;
+                    atmm_has_prev_chart_pose = true;
+                }
 
                 state_ie_point = kf_ie.get_x();
                 const auto P_final = kf_ie.get_P();
@@ -1451,8 +1870,15 @@ int main(int argc, char** argv)
                     ie_p_W_prev = p_W_cur;
                 }
 
-                // Push gauge-invariant map pose (R(theta)^T * R_W, p_W) to B2 gravity velocity buffer
-                ie_grav_obs.pushPosterior(R_th_post.transpose() * R_post, p_W_cur, Measures.lidar_end_time);
+                // Push gauge-invariant map pose to B2 gravity velocity buffer
+                if (ie_grav_obs.cfg.v3_atmm) {
+                    ie_grav_obs.pushChartConsistentStep(
+                        atmm_step_R_prev, atmm_step_p_prev,
+                        atmm_R_map_lid, atmm_p_lid,
+                        Measures.lidar_end_time, atmm_step_had_prev);
+                } else {
+                    ie_grav_obs.pushPosterior(R_th_post.transpose() * R_post, p_W_cur, Measures.lidar_end_time);
+                }
 
                 const V3D innov_post = ie_grav_obs.isReady()
                     ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(state_ie_point, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
@@ -1495,7 +1921,9 @@ int main(int argc, char** argv)
                 }
 
                 euler_cur = SO3ToEuler(state_ie_point.rot);
-                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
+                pos_lid = ie_grav_obs.cfg.v3_map_frame_insert
+                    ? V3D(state_ie_point.pos + R_th_post.transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I))
+                    : V3D(state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I);
                 geoQuat.x = state_ie_point.rot.coeffs()[0];
                 geoQuat.y = state_ie_point.rot.coeffs()[1];
                 geoQuat.z = state_ie_point.rot.coeffs()[2];
@@ -1665,6 +2093,40 @@ int main(int argc, char** argv)
             t3 = omp_get_wtime();
             map_incremental();
             t5 = omp_get_wtime();
+            if (ie_grav_obs.cfg.enable && ie_grav_obs.cfg.v3_write_trans) {
+                if (f4_alpha_log.is_open() && f4_did_step) {
+                    f4_alpha_log << Measures.lidar_end_time << ","
+                                 << (Measures.lidar_end_time - first_lidar_time) << ","
+                                 << f4_v_norm << ","
+                                 << f4_alpha_w << "," << f4_alpha_unif << "," << f4_cnt_valid << ","
+                                 << last_added_ds << "," << last_added_nods << ","
+                                 << f4_reg_pre << "," << f4_W_pre << "," << f4_P_DD_pre << "," << f4_C_po_pre << ","
+                                 << f4_dphi_prop(0) << "," << f4_dphi_prop(1) << ","
+                                 << f4_dphi_lid(0) << "," << f4_dphi_lid(1) << ","
+                                 << f4_dth_lid(0) << "," << f4_dth_lid(1) << ","
+                                 << f4_dphi_b2(0) << "," << f4_dphi_b2(1) << ","
+                                 << f4_dth_b2(0) << "," << f4_dth_b2(1) << ","
+                                 << f4_dth_write(0) << "," << f4_dth_write(1) << ","
+                                 << f4_th_pre(0) << "," << f4_th_pre(1) << ","
+                                 << f4_th_post(0) << "," << f4_th_post(1) << "\n";
+                }
+                f4_saved_x_post = kf_ie.get_x();
+                f4_saved_P_post = kf_ie.get_P();
+                f4_last_write_scan_idx = map_scan_idx;
+                f4_has_saved_post = true;
+            }
+            if (ie_grav_obs.cfg.enable && iev3_trace::is_active()) {
+                const Eigen::Vector2d th_f(state_ie_point.theta[0], state_ie_point.theta[1]);
+                const M3D R_f = state_ie_point.rot.toRotationMatrix();
+                const M3D R_m = ie_R_theta(th_f).transpose() * R_f;
+                iev3_trace::log_post_map(
+                    ie_trace_R_pre_static, ie_trace_th_pre_static,
+                    R_f, th_f, R_m,
+                    V3D(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]),
+                    V3D(state_ie_point.vel[0], state_ie_point.vel[1], state_ie_point.vel[2]),
+                    feats_down_size, effct_feat_num, add_point_size,
+                    last_added_ds, last_added_nods, ikdtree.validnum());
+            }
 
             if (map_stats_log.is_open()) {
                 map_stats_log << std::fixed << std::setprecision(6) << lidar_end_time << ','

@@ -39,6 +39,14 @@ struct IeConfig {
   double init_sigma_ba_mg = 0.51;     // initial ba prior (mg): 0.51 (M), 5.196 (E)
   double g_mag = 9.81;
   std::string diag_log_file = "";
+  // Experimental IEV3-D3/D4/V4C runtime switch (default "none" = bit-exact IE-v2):
+  //   none | C2 | F1 | F2 | F1F2 | F4a | F4b | ATMM
+  std::string v3_variant = "none";
+  int v3_tilt_mode = 0;               // 0=none(IE-v2), 1=C2, 2=F2, 3=ATMM(C1+Schur-cond+provenance)
+  bool v3_map_frame_insert = false;   // true for F1 and F1F2
+  bool v3_write_trans = false;        // true for F4a and F4b (map-write transition of Theta)
+  bool v3_no_q_theta = false;         // true for F4b and ATMM (delete Q_theta and v_static gate)
+  bool v3_atmm = false;               // true for ATMM (Anchored Tilt-Manifold Map Management)
 };
 
 class IeGravityObs {
@@ -357,6 +365,43 @@ public:
         const Eigen::Matrix3d &R_prev = buf_.back().R_map_body;
         const Eigen::Matrix3d R_mid =
             R_prev * VagGravityAnchor::expSO3(0.5 * logSO3(R_prev.transpose() * R_map_body));
+        pending_.R_mid = R_mid;
+        pending_.v_b = R_mid.transpose() * (dp_m / dt);
+        pending_.has_vel = true;
+      }
+    }
+
+    buf_.push_back(pending_);
+    const size_t max_buf = static_cast<size_t>(effectiveVelWindow() + 1);
+    while (buf_.size() > max_buf) {
+      buf_.pop_front();
+    }
+    last_t_end_ = t_end;
+    has_pending_ = false;
+  }
+
+  // V4-C ATMM: Chart-covariant single-step body velocity measured strictly within fixed chart M^(k-1)
+  // (zero multi-step matrix accumulation, exact SO(3) unit-quaternion projection on every step).
+  void pushChartConsistentStep(const Eigen::Matrix3d &R_prev_raw,
+                               const Eigen::Vector3d &p_prev,
+                               const Eigen::Matrix3d &R_cur_raw,
+                               const Eigen::Vector3d &p_cur,
+                               double t_end,
+                               bool has_prev_step) {
+    if (!has_pending_) return;
+    const Eigen::Matrix3d R_cur = Eigen::Quaterniond(R_cur_raw).normalized().toRotationMatrix();
+    pending_.R_map_body = R_cur;
+    pending_.t_M = p_cur;
+    pending_.t_end = t_end;
+    pending_.has_post = true;
+
+    if (has_prev_step && !buf_.empty() && buf_.back().has_post) {
+      const double dt = t_end - buf_.back().t_end;
+      if (dt > 1e-3 && dt < 1.0) {
+        const Eigen::Matrix3d R_prev = Eigen::Quaterniond(R_prev_raw).normalized().toRotationMatrix();
+        const Eigen::Vector3d dp_m = p_cur - p_prev;
+        const Eigen::Matrix3d dR_rel = Eigen::Quaterniond(R_prev.transpose() * R_cur).normalized().toRotationMatrix();
+        const Eigen::Matrix3d R_mid = R_prev * VagGravityAnchor::expSO3(0.5 * logSO3(dR_rel));
         pending_.R_mid = R_mid;
         pending_.v_b = R_mid.transpose() * (dp_m / dt);
         pending_.has_vel = true;

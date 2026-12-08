@@ -7,6 +7,7 @@
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <IKFoM_toolkit/esekfom/esekfom.hpp>
+#include <ie_v3_trace.hpp>
 
 // IE-v2 (FINAL3.1 / PRELOCK_IEV2.md) 25-DOF state manifold:
 //   - Remove S2 grav; gravity is constant g_w = (0, 0, -g) in gravity-aligned world frame W
@@ -536,6 +537,12 @@ inline void ie_apply_b2_update(
     S_g = 0.5 * (S_g + S_g.transpose());
     Eigen::Matrix<double, 25, 3> K_g = P * H_g.transpose() * S_g.ldlt().solve(Eigen::Matrix3d::Identity());
 
+    Eigen::Matrix3d R_pre_b2_tr;
+    Eigen::Vector2d th_pre_b2_tr;
+    if (iev3_trace::is_active()) {
+        R_pre_b2_tr = x.rot.toRotationMatrix();
+        th_pre_b2_tr << x.theta[0], x.theta[1];
+    }
     Eigen::Matrix<double, 25, 1> dx_g = K_g * r_g;
     x.boxplus(dx_g);
 
@@ -555,6 +562,14 @@ inline void ie_apply_b2_update(
     }
     P_post = 0.5 * (P_post + P_post.transpose());
 
+    if (iev3_trace::is_active()) {
+        const auto &c_tr = iev3_trace::ctx();
+        iev3_trace::log_b2(
+            true, c_tr.b2_gate, c_tr.b2_W_eff, c_tr.b2_R_g_xy, c_tr.b2_R_g_z,
+            R_pre_b2_tr, th_pre_b2_tr,
+            x.rot.toRotationMatrix(), Eigen::Vector2d(x.theta[0], x.theta[1]),
+            r_g, S_g, K_g, dx_g, P_post);
+    }
     kf_ie.change_x(x);
     kf_ie.change_P(P_post);
 }
@@ -653,6 +668,55 @@ inline Eigen::Matrix<double, 25, 25> ie_build_init_P(
 
     ie_apply_unified_bg_wE_block(P, R0, var_sens_xy, var_sens_z, sigma_w, kappa);
     return P;
+}
+
+// Experimental IEV3-D4 exact gauge-consistent map-write transition F_w^exact(alpha):
+//   Nominal: Theta^+ = (1 - alpha) * Theta, R_W^+ = R_W (unchanged)
+//   Error (world-aligned rot):
+//     dphi_W,xy^+ = dphi_W,xy
+//     dTheta^+    = A(Theta^+)^{-1} [ (1 - alpha) A(Theta) dTheta + alpha dphi_W,xy ]
+//     dphi_W,z^+  = dphi_W,z + c(Theta^+)^T dTheta^+ - c(Theta)^T dTheta
+//   Preserves common-mode span B_W(Theta) -> B_W(Theta^+) and Addendum B effective yaw exactly (<1e-15),
+//   leaves horizontal world tilt and Pi_0 (bg, w_E) untouched, and preserves SPD for alpha in [0, 1).
+inline void ie_apply_write_transition(
+    state_ie &x,
+    Eigen::Matrix<double, 25, 25> &P,
+    double alpha_in)
+{
+    const double alpha = std::max(0.0, std::min(1.0, alpha_in));
+    if (alpha <= 0.0) return;
+
+    const Eigen::Vector2d th_old(x.theta[0], x.theta[1]);
+    const Eigen::Vector2d th_new = (1.0 - alpha) * th_old;
+
+    const Eigen::Matrix<double, 3, 2> JE_old =
+        ie_J_l_so3(Eigen::Vector3d(th_old(0), th_old(1), 0.0)).leftCols<2>();
+    const Eigen::Matrix<double, 3, 2> JE_new =
+        ie_J_l_so3(Eigen::Vector3d(th_new(0), th_new(1), 0.0)).leftCols<2>();
+    const Eigen::Matrix2d A_old = JE_old.topRows<2>();
+    const Eigen::Matrix2d A_new_inv = JE_new.topRows<2>().inverse();
+    const Eigen::Vector2d c_old = ie_theta_c(th_old);
+    const Eigen::Vector2d c_new = ie_theta_c(th_new);
+
+    const Eigen::Matrix2d F_th_th = (1.0 - alpha) * (A_new_inv * A_old);
+    const Eigen::Matrix2d F_th_phi = alpha * A_new_inv;
+
+    Eigen::Matrix<double, 25, 25> Fw_W = Eigen::Matrix<double, 25, 25>::Identity();
+    Fw_W.block<2, 2>(21, 21) = F_th_th;
+    Fw_W.block<2, 2>(21, 3) = F_th_phi;
+    Fw_W.block<1, 2>(5, 3) = c_new.transpose() * F_th_phi;
+    Fw_W.block<1, 2>(5, 21) = c_new.transpose() * F_th_th - c_old.transpose();
+
+    const Eigen::Matrix3d R_W = x.rot.toRotationMatrix();
+    Eigen::Matrix<double, 25, 25> Fw_B = Fw_W;
+    Fw_B.block<3, 25>(3, 0) = R_W.transpose() * Fw_B.block<3, 25>(3, 0);
+    Fw_B.block<25, 3>(0, 3) = Fw_B.block<25, 3>(0, 3) * R_W;
+
+    Eigen::Matrix<double, 25, 25> P_sym = 0.5 * (P + P.transpose());
+    P = Fw_B * P_sym * Fw_B.transpose();
+    P = 0.5 * (P + P.transpose());
+
+    x.theta = vect2(th_new);
 }
 
 #endif  // IE_IKFOM_H

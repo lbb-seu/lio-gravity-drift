@@ -57,7 +57,66 @@ class ImuProcessIE
   bool is_static_confirmed() const { return static_confirmed_; }
   bool is_static_locked_off() const { return static_locked_off_; }
   double static_duration_s() const { return static_T_dur_; }
+  double static_var_sens_used() const { return static_var_sens_used_; }
   double init_sigma_common_used_deg() const { return init_sigma_common_used_deg_; }
+  sensor_msgs::ImuConstPtr last_imu() const { return last_imu_; }
+  double last_lidar_end_time() const { return last_lidar_end_time_; }
+
+  // Read-only exact IMU state/covariance repropagation from (x_start, P_start) across meas.imu
+  // (used by IEV3-D4 F4a/F4b after applying write transition at t_k^+; never mutates ImuProcessIE state).
+  void repropagate_ie(const MeasureGroup &meas,
+                      const sensor_msgs::ImuConstPtr &prev_last_imu,
+                      double prev_last_lidar_end_time,
+                      const state_ie &x_start,
+                      const Eigen::Matrix<double, 25, 25> &P_start,
+                      esekfom::esekf<state_ie, 14, input_ikfom> &kf_state)
+  {
+    if (meas.imu.empty() || !prev_last_imu) return;
+    auto v_imu = meas.imu;
+    v_imu.push_front(prev_last_imu);
+    const double imu_end_time = v_imu.back()->header.stamp.toSec();
+    const double pcl_end_time = meas.lidar_end_time;
+
+    state_ie imu_state = x_start;
+    Eigen::Matrix<double, 25, 25> P_tmp = P_start;
+    kf_state.change_x(imu_state);
+    kf_state.change_P(P_tmp);
+    input_ikfom in;
+    double dt = 0.0;
+
+    for (auto it_imu = v_imu.begin(); it_imu < (v_imu.end() - 1); it_imu++) {
+      auto &&head = *(it_imu);
+      auto &&tail = *(it_imu + 1);
+      if (tail->header.stamp.toSec() < prev_last_lidar_end_time) continue;
+
+      V3D angvel_avr, acc_avr;
+      angvel_avr << 0.5 * (head->angular_velocity.x + tail->angular_velocity.x),
+                    0.5 * (head->angular_velocity.y + tail->angular_velocity.y),
+                    0.5 * (head->angular_velocity.z + tail->angular_velocity.z);
+      acc_avr << 0.5 * (head->linear_acceleration.x + tail->linear_acceleration.x),
+                 0.5 * (head->linear_acceleration.y + tail->linear_acceleration.y),
+                 0.5 * (head->linear_acceleration.z + tail->linear_acceleration.z);
+
+      if (head->header.stamp.toSec() < prev_last_lidar_end_time) {
+        dt = tail->header.stamp.toSec() - prev_last_lidar_end_time;
+      } else {
+        dt = tail->header.stamp.toSec() - head->header.stamp.toSec();
+      }
+
+      in.acc = acc_avr;
+      in.gyro = angvel_avr;
+      const double v_norm = V3D(imu_state.vel[0], imu_state.vel[1], imu_state.vel[2]).norm();
+      fill_Q(std::fabs(dt), v_norm);
+      kf_state.predict_ie(dt, Q_, in);
+      imu_state = kf_state.get_x();
+    }
+
+    const double note = pcl_end_time > imu_end_time ? 1.0 : -1.0;
+    dt = note * (pcl_end_time - imu_end_time);
+    const double v_norm_end = V3D(imu_state.vel[0], imu_state.vel[1], imu_state.vel[2]).norm();
+    fill_Q(std::fabs(dt), v_norm_end);
+    kf_state.predict_ie(dt, Q_, in);
+  }
 
   double first_lidar_time;
   int lidar_type;
@@ -72,6 +131,8 @@ class ImuProcessIE
     static_t0_ = -1.0;
     static_t_end_last_ = -1.0;
     static_T_dur_ = 0.0;
+    static_var_sens_used_ = 1e-8;
+    static_frame_means_.clear();
     init_sigma_common_used_deg_ = cfg_.init_sigma_common_deg;
   }
 
@@ -167,7 +228,8 @@ class ImuProcessIE
     res.acc_norm_thr = 3.0 * std::sqrt(s_ba0 * s_ba0 + cfg_.g_mag * cfg_.g_mag * R_g_c / dt_win);
     res.acc_norm_ok = (res.acc_norm_err <= res.acc_norm_thr);
 
-    res.ok = (res.gyr_std_ok && res.gyr_norm_ok && res.acc_norm_ok);
+    // C3a (when v3_atmm enabled): drop vibration-sensitive gyr_std gate; keep norm & specific-force gates
+    res.ok = ((cfg_.v3_atmm ? true : res.gyr_std_ok) && res.gyr_norm_ok && res.acc_norm_ok);
     return res;
   }
 
@@ -192,12 +254,16 @@ class ImuProcessIE
         if (static_t0_ < 0.0) {
           static_t0_ = imus.front()->header.stamp.toSec();
         }
+        V3D frame_gyr_sum = Zero3d;
         for (const auto &m : imus) {
-          static_gyr_sum_ += V3D(m->angular_velocity.x,
-                                 m->angular_velocity.y,
-                                 m->angular_velocity.z);
+          const V3D wm(m->angular_velocity.x,
+                       m->angular_velocity.y,
+                       m->angular_velocity.z);
+          static_gyr_sum_ += wm;
+          frame_gyr_sum += wm;
           ++static_gyr_count_;
         }
+        static_frame_means_.push_back(frame_gyr_sum / static_cast<double>(imus.size()));
         static_t_end_last_ = imus.back()->header.stamp.toSec();
         const double t_dur = static_t_end_last_ - static_t0_;
         if (t_dur >= 1.0 && static_gyr_count_ > 0) {
@@ -215,7 +281,22 @@ class ImuProcessIE
 
           const double R_g_c = computeRgc();
           const double p22_inf = ie_care_p22_inf(cfg_.gyr_cov, cfg_.b_gyr_cov_xy, R_g_c);
-          const double var_sens = p22_inf + cfg_.gyr_cov / std::max(1.0, static_T_dur_);
+          double noise_mean_var = cfg_.gyr_cov / std::max(1.0, static_T_dur_);
+          if (cfg_.v3_atmm && static_frame_means_.size() >= 3) {
+            const size_t nf = static_frame_means_.size();
+            V3D fm_avg = Zero3d;
+            for (const auto &fm : static_frame_means_) fm_avg += fm;
+            fm_avg /= static_cast<double>(nf);
+            V3D fm_var = Zero3d;
+            for (const auto &fm : static_frame_means_) {
+              const V3D d = fm - fm_avg;
+              fm_var += d.cwiseProduct(d);
+            }
+            fm_var /= static_cast<double>((nf - 1) * nf);
+            noise_mean_var = std::max(noise_mean_var, std::max({fm_var(0), fm_var(1), fm_var(2)}));
+          }
+          const double var_sens = p22_inf + noise_mean_var;
+          static_var_sens_used_ = var_sens;
           const double sigma_w = ie_sigma_w_e(cfg_.latitude_deg);
 
           ie_apply_unified_bg_wE_block(P, R_W, var_sens, var_sens, sigma_w, 1.0);
@@ -281,7 +362,7 @@ class ImuProcessIE
     Q_.block<3, 3>(3, 3).diagonal() = V3D(cfg_.acc_cov, cfg_.acc_cov, cfg_.acc_cov) * inv_dt;
     Q_.block<3, 3>(6, 6).diagonal() = V3D(cfg_.b_gyr_cov_xy, cfg_.b_gyr_cov_xy, cfg_.b_gyr_cov_z) * inv_dt;
     Q_.block<3, 3>(9, 9).diagonal() = V3D(cfg_.b_acc_cov, cfg_.b_acc_cov, cfg_.b_acc_cov) * inv_dt;
-    if (!cfg_.no_theta && v_norm >= cfg_.v_static_thresh) {
+    if (!cfg_.no_theta && !cfg_.v3_no_q_theta && v_norm >= cfg_.v_static_thresh) {
       const double deg2rad = M_PI / 180.0;
       const double q_th_rad2_per_m = cfg_.q_theta_deg2_per_m * deg2rad * deg2rad;
       const double q_th = q_th_rad2_per_m * v_norm * inv_dt;
@@ -317,11 +398,17 @@ class ImuProcessIE
         if (static_t0_ < 0.0) {
           static_t0_ = meas.imu.front()->header.stamp.toSec();
         }
+        V3D frame_gyr_sum = Zero3d;
         for (const auto &imu : meas.imu) {
-          static_gyr_sum_ += V3D(imu->angular_velocity.x,
-                                 imu->angular_velocity.y,
-                                 imu->angular_velocity.z);
+          const V3D wm(imu->angular_velocity.x,
+                       imu->angular_velocity.y,
+                       imu->angular_velocity.z);
+          static_gyr_sum_ += wm;
+          frame_gyr_sum += wm;
           ++static_gyr_count_;
+        }
+        if (!meas.imu.empty()) {
+          static_frame_means_.push_back(frame_gyr_sum / static_cast<double>(meas.imu.size()));
         }
         static_t_end_last_ = meas.imu.back()->header.stamp.toSec();
       } else {
@@ -523,6 +610,8 @@ class ImuProcessIE
   double static_t0_;
   double static_t_end_last_;
   double static_T_dur_;
+  double static_var_sens_used_ = 1e-8;
+  std::vector<V3D> static_frame_means_;
   double init_sigma_common_used_deg_;
 };
 
