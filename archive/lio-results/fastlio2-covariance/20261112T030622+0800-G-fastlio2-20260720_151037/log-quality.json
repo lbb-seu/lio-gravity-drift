@@ -1,0 +1,21 @@
+{
+  "frames": 9042,
+  "tum_frames": 9042,
+  "all_finite": true,
+  "P_finite_nonnegative": true,
+  "frame_timestamp_max_error_s": 0.0,
+  "post_position_max_error_m": 5.002220859751105e-10,
+  "composition_max_matrix_error": 9.992007221626409e-16,
+  "matches_min": 832.0,
+  "callbacks_range": [
+    3.0,
+    4.0
+  ],
+  "end_tilt_deg": 28.76389061274994,
+  "end_gravity_world_angle_deg": 22.363763803121294,
+  "predict_pitch_sum_deg": -19.537284756336206,
+  "update_pitch_sum_deg": -2.0101230267705024,
+  "net_pitch_change_deg": -21.54740778310671,
+  "pitch_closure_error_deg": 2.095545958979983e-15,
+  "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+}

@@ -1,0 +1,23 @@
+{
+  "archives": [
+    {
+      "file": "algorithms/kiss-icp/dependency-cache/1.24.6.tar.gz",
+      "sha256": "3f3098bdac2c74d42a921dbfb0e5e4b23601739e35a1c1236c2807c399da960c"
+    },
+    {
+      "file": "algorithms/kiss-icp/dependency-cache/v1.4.0.tar.gz",
+      "sha256": "7930dbf9634acfc02686d87f615c0f4f33135948130b8922331c16d90a03250c"
+    }
+  ],
+  "system": {
+    "Eigen": "3.3.7-2",
+    "TBB": "2020.1-2"
+  },
+  "licenses": {
+    "Eigen": "MPL2",
+    "TBB": "Apache2",
+    "Sophus": "MIT",
+    "robin-map": "MIT"
+  },
+  "floating_refs": false
+}

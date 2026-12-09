@@ -1,0 +1,44 @@
+{
+  "acc_cov": {
+    "value": 0.1,
+    "python_type": "float"
+  },
+  "b_acc_cov": {
+    "value": 0.0001,
+    "python_type": "float"
+  },
+  "b_gyr_cov": {
+    "value": 0.0001,
+    "python_type": "float"
+  },
+  "extrinsic_R": {
+    "value": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ],
+    "python_type": "list"
+  },
+  "extrinsic_T": {
+    "value": [
+      0,
+      0,
+      0
+    ],
+    "python_type": "list"
+  },
+  "gyr_cov": {
+    "value": 0.1,
+    "python_type": "float"
+  },
+  "lidar_cov": {
+    "value": 0.001,
+    "python_type": "float"
+  }
+}

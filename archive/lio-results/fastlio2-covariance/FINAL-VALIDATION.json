@@ -1,0 +1,226 @@
+{
+  "status": "runtime_instrumentation_and_intervention_checks_passed",
+  "accuracy": "long intervention success criteria NOT met; six short runs within fixed 1.05 tolerance",
+  "runs": [
+    {
+      "run": "20261112T030622+0800-G-fastlio2-20260720_151037",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "historical G yaml numeric and verified roscpp behavior",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 9.992007221626409e-16
+    },
+    {
+      "run": "20261112T035209+0800-G-fastlio2-20260719_230230_15",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "historical G yaml numeric and verified roscpp behavior",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 7.771561172376096e-16
+    },
+    {
+      "run": "20261112T035520+0800-G-fastlio2-20260720_092125_104",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "historical G yaml numeric and verified roscpp behavior",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 8.881784197001252e-16
+    },
+    {
+      "run": "20261112T043121+0800-corrected-A-fastlio2-20260720_151037",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 9.992007221626409e-16
+    },
+    {
+      "run": "20261112T044638+0800-corrected-AG-fastlio2-20260720_151037",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 9.992007221626409e-16
+    },
+    {
+      "run": "20261112T050153+0800-corrected-A-fastlio2-20260719_230230_15",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 6.522560269672795e-16
+    },
+    {
+      "run": "20261112T050504+0800-corrected-A-fastlio2-20260720_092125_104",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 8.881784197001252e-16
+    },
+    {
+      "run": "20261112T050815+0800-corrected-AG-fastlio2-20260719_230230_15",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 7.355227538141662e-16
+    },
+    {
+      "run": "20261112T051126+0800-corrected-AG-fastlio2-20260720_092125_104",
+      "completed": true,
+      "invalid_intervention": false,
+      "numeric_config_verified": true,
+      "effective_numeric_verified": true,
+      "effective_evidence": "C++ startup exact read and IMU cov_bias members",
+      "crashes": [],
+      "forced_cleanup": [],
+      "all_finite": true,
+      "P_valid": true,
+      "timestamps_match": true,
+      "composition_error": 8.881784197001252e-16
+    }
+  ],
+  "invalid_historical_A_AG_runs": [
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T040142+0800-A-fastlio2-20260720_092125_104",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    },
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T033653+0800-AG-fastlio2-20260720_151037",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    },
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T040804+0800-AG-fastlio2-20260720_092125_104",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    },
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T035831+0800-A-fastlio2-20260719_230230_15",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    },
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T032138+0800-A-fastlio2-20260720_151037",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    },
+    {
+      "run_dir": "results/fastlio2-covariance/20261112T040453+0800-AG-fastlio2-20260719_230230_15",
+      "status": "invalid_intervention",
+      "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+      "effective_b_acc_cov": 0.0001,
+      "intended_b_acc_cov": 1e-06,
+      "evidence": "../param-type-probe.log",
+      "historical_artifacts_preserved": true
+    }
+  ],
+  "input_identities": [
+    {
+      "path": "/mnt/nvme/Bunker/20260719_230230_15.bag",
+      "size_mtime_unchanged": true
+    },
+    {
+      "path": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+      "size_mtime_unchanged": true
+    },
+    {
+      "path": "/mnt/nvme/Bunker/20260720_151037.bag",
+      "size_mtime_unchanged": true
+    }
+  ],
+  "preregistration_hash_unchanged": true,
+  "pointcloud_files_found": [],
+  "commands": {
+    "source_guard": {
+      "exit_code": 0
+    },
+    "py_compile": {
+      "exit_code": 0
+    },
+    "bash_syntax": {
+      "exit_code": 0
+    },
+    "diff_check": {
+      "exit_code": 0
+    },
+    "docs_build": {
+      "exit_code": 0
+    }
+  },
+  "limitations": [
+    "No hardware metadata or attitude ground truth; no full instrumented B run",
+    "No independent statistical replication; 1.05 operational tolerance only",
+    "Historical G lacks startup effective-member record, numeric YAML and roscpp behavior checked; corrected A/AG have explicit C++ effective-member records"
+  ]
+}

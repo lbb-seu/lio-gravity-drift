@@ -1,0 +1,9 @@
+{
+  "parameter": "/robot/dlio_odom/dlio/odom/geo/abias_max",
+  "value": 0.3,
+  "python_type": "float",
+  "only_scalar_changed": true,
+  "baseline_value": 5.0,
+  "launch_path": "/workspace/algorithms/dlio/config/abias-control/bunker.launch",
+  "source_read_expression": "ros::param::param<double>(~dlio/odom/geo/abias_max)"
+}

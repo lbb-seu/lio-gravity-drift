@@ -1,0 +1,302 @@
+{
+  "runs": [
+    {
+      "run_id": "20261112T153714+0800-akf-lio-20260719_230230_15-smoke",
+      "duration_limit": 25.0,
+      "state": "completed",
+      "poses": 250,
+      "wall_seconds": 34.1774441239977,
+      "max_gap_s": 0.10149478912353516,
+      "coverage": {
+        "input_scans": 250,
+        "output_poses": 250,
+        "unique_native_end_matches": 250,
+        "unmatched_output_poses": 0,
+        "missing_input_indices": [],
+        "first_output_s_after_first_header": 0.08352017402648926,
+        "last_native_end_minus_output_s": 0.0,
+        "tail_complete": true,
+        "max_native_end_error_s": 0.0,
+        "initialization_or_empty_scan_warnings": 3,
+        "too_few_point_warnings": 0,
+        "imu_coverage": "No independent all-message IMU receive counter; input bag count is not proof of lossless reception",
+        "source": "all original PointCloud2 scans, Ouster blind=1m/max_range=500m, float32 curvature rounding and native mean fallback; no cloud saved",
+        "scan_cache_sha256": "80a8964ce7df261599f7c53c096929b95d7cfe95d7b37b9311920dfc293b6e15"
+      },
+      "manifest": "/workspace/results/akf-lio/20261112T153714+0800-akf-lio-20260719_230230_15-smoke/manifest.json"
+    },
+    {
+      "run_id": "20261112T153922+0800-akf-lio-20260719_230230_15",
+      "duration_limit": null,
+      "state": "completed",
+      "poses": 1800,
+      "wall_seconds": 189.36027331599325,
+      "max_gap_s": 0.11283397674560547,
+      "coverage": {
+        "input_scans": 1800,
+        "output_poses": 1800,
+        "unique_native_end_matches": 1800,
+        "unmatched_output_poses": 0,
+        "missing_input_indices": [],
+        "first_output_s_after_first_header": 0.08352017402648926,
+        "last_native_end_minus_output_s": 0.0,
+        "tail_complete": true,
+        "max_native_end_error_s": 0.0,
+        "initialization_or_empty_scan_warnings": 3,
+        "too_few_point_warnings": 0,
+        "imu_coverage": "No independent all-message IMU receive counter; input bag count is not proof of lossless reception",
+        "source": "all original PointCloud2 scans, Ouster blind=1m/max_range=500m, float32 curvature rounding and native mean fallback; no cloud saved",
+        "scan_cache_sha256": "80a8964ce7df261599f7c53c096929b95d7cfe95d7b37b9311920dfc293b6e15"
+      },
+      "manifest": "/workspace/results/akf-lio/20261112T153922+0800-akf-lio-20260719_230230_15/manifest.json",
+      "rtk": {
+        "run_id": "20261112T153922+0800-akf-lio-20260719_230230_15",
+        "bag": "20260719_230230_15",
+        "algorithm": "akf-lio",
+        "matched": 1800,
+        "estimate_count": 1800,
+        "GT_count": 1800,
+        "estimate_match_fraction": 1.0,
+        "gt_match_fraction": 1.0,
+        "max_abs_dt_s": 0.02313065528869629,
+        "ate_rmse_m": 4.993749285635009,
+        "ate_median_m": 4.655458005290946,
+        "ate_max_m": 11.701057040620741,
+        "yaw_horizontal_rmse_m": 4.0778852241805374,
+        "yaw_vertical_rmse_m": 54.97846791353339,
+        "se3_rotation": [
+          [
+            -0.8413755689464013,
+            -0.5301782887502796,
+            -0.10487198919609336
+          ],
+          [
+            0.5229636849739108,
+            -0.8476384318273712,
+            0.08954369373519755
+          ],
+          [
+            -0.1363676507776997,
+            0.020495634341481,
+            0.9904462594175976
+          ]
+        ],
+        "se3_translation": [
+          -1.1936899575205189,
+          2.2799241336292795,
+          0.9676133232040226
+        ],
+        "yaw_rotation": [
+          [
+            -0.8466064609319164,
+            -0.532219409931971,
+            0.0
+          ],
+          [
+            0.532219409931971,
+            -0.8466064609319164,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "yaw_translation": [
+          -4.312607954081727,
+          2.8861839601919144,
+          -58.083887442158876
+        ],
+        "trajectory_sha256": "deddc0c0ad90927d46408fcb1e9dbb8a7c9042ed936f9dcdf1102619560cc335",
+        "gt_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+        "math_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+        "protocol": "unique nearest <=.05s, no offset/scale fit; full SE3 ATE and separate yaw+XYZ translation H/V RMSE",
+        "limitations": "position GT only; unknown RTK antenna to LiDAR lever arm uncorrected; no attitude GT; input t relative ns inferred not metadata verified; no GT used in estimation"
+      }
+    },
+    {
+      "run_id": "20261112T154232+0800-akf-lio-20260720_092125_104",
+      "duration_limit": null,
+      "state": "completed",
+      "poses": 1801,
+      "wall_seconds": 189.36001867700543,
+      "max_gap_s": 0.10778498649597168,
+      "coverage": {
+        "input_scans": 1801,
+        "output_poses": 1801,
+        "unique_native_end_matches": 1801,
+        "unmatched_output_poses": 0,
+        "missing_input_indices": [],
+        "first_output_s_after_first_header": 0.08456778526306152,
+        "last_native_end_minus_output_s": 0.0,
+        "tail_complete": true,
+        "max_native_end_error_s": 0.0,
+        "initialization_or_empty_scan_warnings": 4,
+        "too_few_point_warnings": 0,
+        "imu_coverage": "No independent all-message IMU receive counter; input bag count is not proof of lossless reception",
+        "source": "all original PointCloud2 scans, Ouster blind=1m/max_range=500m, float32 curvature rounding and native mean fallback; no cloud saved",
+        "scan_cache_sha256": "1bd044c0c7614d706aaa9a1fb5a96a919e7e7a22aa13e37e37897205e8da88e4"
+      },
+      "manifest": "/workspace/results/akf-lio/20261112T154232+0800-akf-lio-20260720_092125_104/manifest.json",
+      "rtk": {
+        "run_id": "20261112T154232+0800-akf-lio-20260720_092125_104",
+        "bag": "20260720_092125_104",
+        "algorithm": "akf-lio",
+        "matched": 1800,
+        "estimate_count": 1801,
+        "GT_count": 1800,
+        "estimate_match_fraction": 0.9994447529150472,
+        "gt_match_fraction": 1.0,
+        "max_abs_dt_s": 0.028759241104125977,
+        "ate_rmse_m": 2.2690313393226575,
+        "ate_median_m": 1.8480662226078453,
+        "ate_max_m": 6.271288635192014,
+        "yaw_horizontal_rmse_m": 0.8469645141527017,
+        "yaw_vertical_rmse_m": 5.219805976327171,
+        "se3_rotation": [
+          [
+            0.0710402908877914,
+            0.9954801331502824,
+            -0.06302841877816029
+          ],
+          [
+            -0.9962459172754322,
+            0.06767720109159028,
+            -0.05398026273039338
+          ],
+          [
+            -0.049470692158204745,
+            0.06662657844663493,
+            0.9965508264317908
+          ]
+        ],
+        "se3_translation": [
+          0.366749082259048,
+          0.40553190319508303,
+          1.7546816704335408
+        ],
+        "yaw_rotation": [
+          [
+            0.06936341546964751,
+            0.99759145775933,
+            0.0
+          ],
+          [
+            -0.99759145775933,
+            0.06936341546964751,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "yaw_translation": [
+          0.4948491029884394,
+          0.5120570925596155,
+          0.019390343075552874
+        ],
+        "trajectory_sha256": "93de73625462e8abf9854f248cbb5b43d85a0bd9a6513f5f3e1ca4800f790ef5",
+        "gt_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+        "math_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+        "protocol": "unique nearest <=.05s, no offset/scale fit; full SE3 ATE and separate yaw+XYZ translation H/V RMSE",
+        "limitations": "position GT only; unknown RTK antenna to LiDAR lever arm uncorrected; no attitude GT; input t relative ns inferred not metadata verified; no GT used in estimation"
+      }
+    },
+    {
+      "run_id": "20261112T154542+0800-akf-lio-20260720_151037",
+      "duration_limit": null,
+      "state": "completed",
+      "poses": 9046,
+      "wall_seconds": 916.7656366569863,
+      "max_gap_s": 0.1181342601776123,
+      "coverage": {
+        "input_scans": 9046,
+        "output_poses": 9046,
+        "unique_native_end_matches": 9046,
+        "unmatched_output_poses": 0,
+        "missing_input_indices": [],
+        "first_output_s_after_first_header": 0.08595561981201172,
+        "last_native_end_minus_output_s": 0.0,
+        "tail_complete": true,
+        "max_native_end_error_s": 0.0,
+        "initialization_or_empty_scan_warnings": 4,
+        "too_few_point_warnings": 0,
+        "imu_coverage": "No independent all-message IMU receive counter; input bag count is not proof of lossless reception",
+        "source": "all original PointCloud2 scans, Ouster blind=1m/max_range=500m, float32 curvature rounding and native mean fallback; no cloud saved",
+        "scan_cache_sha256": "8c567c0c1d7ed2cf12b8d459d7805e586287269317ccc860a07a00bdd5d40611"
+      },
+      "manifest": "/workspace/results/akf-lio/20261112T154542+0800-akf-lio-20260720_151037/manifest.json",
+      "rtk": {
+        "run_id": "20261112T154542+0800-akf-lio-20260720_151037",
+        "bag": "20260720_151037",
+        "algorithm": "akf-lio",
+        "matched": 9046,
+        "estimate_count": 9046,
+        "GT_count": 9046,
+        "estimate_match_fraction": 1.0,
+        "gt_match_fraction": 1.0,
+        "max_abs_dt_s": 0.03418874740600586,
+        "ate_rmse_m": 46790.20892618593,
+        "ate_median_m": 17591.730969714918,
+        "ate_max_m": 229759.2487763248,
+        "yaw_horizontal_rmse_m": 10901.49991619449,
+        "yaw_vertical_rmse_m": 46111.55682873148,
+        "se3_rotation": [
+          [
+            0.22123253757681247,
+            0.08006458734034877,
+            -0.9719289203287164
+          ],
+          [
+            0.6114988658897866,
+            0.764971613648336,
+            0.2022067440214724
+          ],
+          [
+            0.7596876340528573,
+            -0.6390681436015104,
+            0.12027720690509296
+          ]
+        ],
+        "se3_translation": [
+          -12442.583247169678,
+          8437.391781255967,
+          -260.06768940285673
+        ],
+        "yaw_rotation": [
+          [
+            0.22546788370192222,
+            -0.9742506009333413,
+            0.0
+          ],
+          [
+            0.9742506009333413,
+            0.22546788370192222,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "yaw_translation": [
+          -4023.728237749327,
+          2265.309961317637,
+          16641.973488727403
+        ],
+        "trajectory_sha256": "30915d775dfba067c1a3b69b1227ac26ada9be0dbd9e64389260e84d7dd873f8",
+        "gt_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+        "math_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+        "protocol": "unique nearest <=.05s, no offset/scale fit; full SE3 ATE and separate yaw+XYZ translation H/V RMSE",
+        "limitations": "position GT only; unknown RTK antenna to LiDAR lever arm uncorrected; no attitude GT; input t relative ns inferred not metadata verified; no GT used in estimation"
+      }
+    }
+  ],
+  "accuracy_conclusion": "long bag catastrophic divergence, not accuracy passed",
+  "source_commit": "45fc811ba6fe849e78485076cd0e0c15655e5791",
+  "no_pointcloud_files": true
+}

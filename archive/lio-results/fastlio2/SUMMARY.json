@@ -1,0 +1,550 @@
+{
+  "generated_at": "2026-11-07T17:07:27.668660+00:00",
+  "source_lock": {
+    "source": "https://github.com/hku-mars/FAST_LIO",
+    "commit": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+    "acquisition": "official codeload archive; git transport timed out",
+    "submodules": {
+      "include/ikd-Tree": "e2e3f4e9d3b95a9e66b1ba83dc98d4a05ed8a3c4"
+    },
+    "livox_message_source": "https://github.com/Livox-SDK/livox_ros_driver",
+    "livox_commit": "3d240d5666129e1a3052e78ee8487a04b08fdda3",
+    "archives": {
+      "FAST_LIO-main.tar.gz": "da3c0baaadaf21a2abc343078250814d2d05dc60497570cd9f2c8efd5d13094e",
+      "ikd-Tree.tar.gz": "74f6e20d5b8e369bd20fede7bef2735d0e263658ee0b912a1f126dc5f63f7d59",
+      "livox_ros_driver-master.tar.gz": "f12052128ac1956e0a070cf04956281b5a9d980700a923c6a9b147669a971b59"
+    }
+  },
+  "source_files_verified_at_finalization": true,
+  "recommended_profile": "os0-near",
+  "profile_selection": "Fixed blind=0.5 before near-profile scoring; all optimizer/noise/voxel parameters unchanged; no GT threshold search",
+  "single_task_sequential_rate": 1,
+  "runs": [
+    {
+      "run_id": "20261107T212151+0800-quad-easy",
+      "profile": "baseline",
+      "sequence": "quad-easy",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 209.69908936299998,
+      "input_clouds": 1991,
+      "odom_poses": 1987,
+      "associated_poses": 1951,
+      "ate_rmse_m": 0.07012981073969317,
+      "rpe_translation_1s_rmse_m": 0.03498665483249192,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T212151+0800-quad-easy/fastlio2_map.pcd",
+            "bytes": 1181244959,
+            "sha256": "2cc9bdc90437d00fc36279498de7f3e388eca544b49681fde8bedddfb86fc4d3"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 2,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625132068.858555,
+        "last_input_header": 1625132267.8413587,
+        "input_scans_inspected": 1991,
+        "expected_last_scan_end": 1625132267.9281754,
+        "last_raw_retained_t_seconds": 0.00858188819885254,
+        "last_scan_uses_mean_fallback": true,
+        "historical_mean_scan_seconds": 0.08681681016545162,
+        "mean_fallback_occurrences": 923,
+        "last_odom_stamp": 1625132267.9281754,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.4095444679260254,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "6db2c0ea88dd344f0aed23ccd682901f5b18c5c06051c4e414610097306c5226",
+        "metrics.json": "8e6c4c80ee83929680b8ec7071bc5deae9001647fdbf6a0d5137b12542b76baf",
+        "validation-current.json": "8aff10225278a37c6d8b03ee7d76bafc33c726e329f68191fff568470aadf4a5",
+        "coverage.json": "fba6e8974aa8c85a58cfd7b5eca777b4150582bef65586584bc9dbea5af3ffce"
+      }
+    },
+    {
+      "run_id": "20261107T212528+0800-stairs",
+      "profile": "baseline",
+      "sequence": "stairs",
+      "state": "completed",
+      "accuracy_observation": "severe divergence; failed baseline",
+      "wall_seconds": 129.18197326899997,
+      "input_clouds": 1190,
+      "odom_poses": 1081,
+      "associated_poses": 1058,
+      "ate_rmse_m": 1675.2304245552164,
+      "rpe_translation_1s_rmse_m": 67.68375395631081,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T212528+0800-stairs/fastlio2_map.pcd",
+            "bytes": 47647837,
+            "sha256": "df61e883c09db61d84b6dd750e4ab6d6869a579be9a4ec014f00dc3b94703bf1"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 1335,
+        "No point, skip this scan!": 107,
+        "Too few input point cloud!": 75
+      },
+      "coverage": {
+        "first_input_header": 1625132454.9279726,
+        "last_input_header": 1625132573.8191595,
+        "input_scans_inspected": 1190,
+        "expected_last_scan_end": 1625132573.9163437,
+        "last_raw_retained_t_seconds": 0.09718425750732422,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.07673403227022849,
+        "mean_fallback_occurrences": 373,
+        "last_odom_stamp": 1625132573.9163437,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.39742231369018555,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T212528+0800-stairs/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T212528+0800-stairs/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T212528+0800-stairs/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T212528+0800-stairs/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212528+0800-stairs/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "6408889f1190bd72db2f501896763e02e74550b193888d6494631ae55fe6c4ac",
+        "metrics.json": "63aa273fcb87946a98f72f53c70e70710aae1cfa5a9ad8b60de2c1b7c9e1b90b",
+        "validation-current.json": "115e9d2d20bf85837b1efe99017b087c84d69d813c245dccd74ad49525d758fa",
+        "coverage.json": "916660b8474cefe4b46061f5288b1df3548c65f9902c466142d026c3b4e64197"
+      }
+    },
+    {
+      "run_id": "20261107T212740+0800-quad-medium",
+      "profile": "baseline",
+      "sequence": "quad-medium",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 201.677350381,
+      "input_clouds": 1910,
+      "odom_poses": 1906,
+      "associated_poses": 1868,
+      "ate_rmse_m": 0.06101623627740888,
+      "rpe_translation_1s_rmse_m": 0.03880019832051633,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T212740+0800-quad-medium/fastlio2_map.pcd",
+            "bytes": 1031432351,
+            "sha256": "bb3270cc6107b3706962ea10d41f2efa283e1e0e9170aea0c3f05e16e4ca2dec"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 2,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625135499.8887994,
+        "last_input_header": 1625135690.7783017,
+        "input_scans_inspected": 1910,
+        "expected_last_scan_end": 1625135690.8740036,
+        "last_raw_retained_t_seconds": 0.09570201873779297,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.08788580288686934,
+        "mean_fallback_occurrences": 933,
+        "last_odom_stamp": 1625135690.8740036,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.43959999084472656,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "3606fe32367c66c24640549975aef0bc56777f9d554d64d5275393b6802e32c5",
+        "metrics.json": "566c541e5ef641e73805711c90a10ee2e532e9ff84dc693a7e37cb7a8334a441",
+        "validation-current.json": "2920e912cca655715ec97003604e2d4572165d899a4790de736f9606e8cb31c4",
+        "coverage.json": "af7c0c84c5737cb90bca37e95183ed9b6012f8cdc66d389829cf45dce47bd3ba"
+      }
+    },
+    {
+      "run_id": "20261107T213105+0800-quad-hard",
+      "profile": "baseline",
+      "sequence": "quad-hard",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 198.67353223700002,
+      "input_clouds": 1880,
+      "odom_poses": 1877,
+      "associated_poses": 1704,
+      "ate_rmse_m": 0.08742676723550866,
+      "rpe_translation_1s_rmse_m": 0.05509163391147192,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T213105+0800-quad-hard/fastlio2_map.pcd",
+            "bytes": 844627743,
+            "sha256": "045db9245d40a8dbc4defa612d185f7a9bfb2da150a70bf98e254acc323bf0cd"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 1,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625135720.976542,
+        "last_input_header": 1625135908.864806,
+        "input_scans_inspected": 1880,
+        "expected_last_scan_end": 1625135908.9540212,
+        "last_raw_retained_t_seconds": 0.005069056034088135,
+        "last_scan_uses_mean_fallback": true,
+        "historical_mean_scan_seconds": 0.08921525029467939,
+        "mean_fallback_occurrences": 781,
+        "last_odom_stamp": 1625135908.9540212,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.35303759574890137,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "704e6265d997998c677ca5ee41d4604af15b098b80589e680c6bb1fd2e7e6fbe",
+        "metrics.json": "88c7c05fe11151c41a4590971350f2ddf07f1f7ac8bde08d4f299e9eba719f0a",
+        "validation-current.json": "a79fb421db316f46be5c8c39e66483004d18d668e848308f51e1997630976357",
+        "coverage.json": "3f98e3fce996352ba0d3260e317e198815f5f9af9b390a5d00b9e0d54eb7c066"
+      }
+    },
+    {
+      "run_id": "20261107T213430+0800-stairs-os0-near",
+      "profile": "os0-near",
+      "sequence": "stairs",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 129.60777831899986,
+      "input_clouds": 1190,
+      "odom_poses": 1187,
+      "associated_poses": 1186,
+      "ate_rmse_m": 0.24766902046503847,
+      "rpe_translation_1s_rmse_m": 0.0991709940406402,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T213430+0800-stairs-os0-near/fastlio2_map.pcd",
+            "bytes": 937409631,
+            "sha256": "2a546a5820063a5528a78ee25a24e7e752bec4e82f632d1af2caedf45c22a86a"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 1,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625132454.9279726,
+        "last_input_header": 1625132573.8191595,
+        "input_scans_inspected": 1190,
+        "expected_last_scan_end": 1625132573.9073043,
+        "last_raw_retained_t_seconds": 0.0881448974609375,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.09218142101384008,
+        "mean_fallback_occurrences": 0,
+        "last_odom_stamp": 1625132573.9073043,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.39781737327575684,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "41b4629a9091111db440b9b1b452e268e4e89860217247aad67bc9fd2545e449",
+        "metrics.json": "0b6e11fa722bbe94cd000974f90d7df7eb0b32c91d8573b3187fa8280e70d598",
+        "validation-current.json": "a175685fa41a3b1be6a33532c3253d24018f733a6a4c1e9e792832eb4ba9207b",
+        "coverage.json": "6a0f1354dfc97b963ea77b3e7592ffa6edbdf461ae96bfd8451b894dddc04e67"
+      }
+    },
+    {
+      "run_id": "20261107T213719+0800-quad-easy-os0-near",
+      "profile": "os0-near",
+      "sequence": "quad-easy",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 209.9936374219999,
+      "input_clouds": 1991,
+      "odom_poses": 1987,
+      "associated_poses": 1986,
+      "ate_rmse_m": 0.0685067305295302,
+      "rpe_translation_1s_rmse_m": 0.027931876256264074,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T213719+0800-quad-easy-os0-near/fastlio2_map.pcd",
+            "bytes": 1557031455,
+            "sha256": "45250855de35f0a3f2f924a7b9e7920ff79fa2508611c58c4aa2017a9a3630fa"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 2,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625132068.858555,
+        "last_input_header": 1625132267.8413587,
+        "input_scans_inspected": 1991,
+        "expected_last_scan_end": 1625132267.9260721,
+        "last_raw_retained_t_seconds": 0.08471347045898438,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.09048455200501872,
+        "mean_fallback_occurrences": 0,
+        "last_odom_stamp": 1625132267.9260721,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.49685025215148926,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "7b28fd0c6c8336c43e554d8934b07cc7e4a1699573a936683bb3f169107861fd",
+        "metrics.json": "bd2a874584446df88ebf7ec28af03f151181cb77b135579e9fdb86f3ac2266c4",
+        "validation-current.json": "36588fc365f9c8cb7fc2e499f64b85def20169ad670318225f732cd810f31eb7",
+        "coverage.json": "b1edce266cb8276ebf9819e752d7e8ec00a15bc344b854223dd062b231599e0f"
+      }
+    },
+    {
+      "run_id": "20261107T214053+0800-quad-medium-os0-near",
+      "profile": "os0-near",
+      "sequence": "quad-medium",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 201.7822799800001,
+      "input_clouds": 1910,
+      "odom_poses": 1906,
+      "associated_poses": 1905,
+      "ate_rmse_m": 0.05862402128076068,
+      "rpe_translation_1s_rmse_m": 0.032641012807848126,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T214053+0800-quad-medium-os0-near/fastlio2_map.pcd",
+            "bytes": 1429541567,
+            "sha256": "d6d4f56ca77e41beaff48c2a63efee2e85c47ac8c44ed5b7edcf4edfc35e5e74"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 2,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625135499.8887994,
+        "last_input_header": 1625135690.7783017,
+        "input_scans_inspected": 1910,
+        "expected_last_scan_end": 1625135690.8740036,
+        "last_raw_retained_t_seconds": 0.09570201873779297,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.0940603869293371,
+        "mean_fallback_occurrences": 0,
+        "last_odom_stamp": 1625135690.8740036,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.4880356788635254,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "7fcc4b6feda8feab4f03cfece3f4fe2c0b6678562090b1e21a3720c606d6bd88",
+        "metrics.json": "7f9d4a15b07be14e3a31dee1fcf35fcf4dedd6d0335cd60f15019972b1ca7995",
+        "validation-current.json": "5636b8dc286476f737ece5e41ce2f3905405c28cab48cade4c21b271c8298472",
+        "coverage.json": "573c9a8070842b859b09c7f142a150d7e3e429012dc9de02f6b6adeec9b8e9ef"
+      }
+    },
+    {
+      "run_id": "20261107T214419+0800-quad-hard-os0-near",
+      "profile": "os0-near",
+      "sequence": "quad-hard",
+      "state": "completed",
+      "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+      "wall_seconds": 198.86880636799992,
+      "input_clouds": 1880,
+      "odom_poses": 1877,
+      "associated_poses": 1721,
+      "ate_rmse_m": 0.04986606461921805,
+      "rpe_translation_1s_rmse_m": 0.05418534455854319,
+      "map_points": null,
+      "map_status": "not_retained",
+      "map_validated": false,
+      "post_run_cleanup": {
+        "timestamp": "2026-11-08T01:04:56.503631+08:00",
+        "pointcloud_status": "deleted_by_user_request",
+        "audit": "results/pointcloud-cleanup-audit.json",
+        "removed_files": [
+          {
+            "path": "results/fastlio2/20261107T214419+0800-quad-hard-os0-near/fastlio2_map.pcd",
+            "bytes": 1494389855,
+            "sha256": "b3b6de1b1416bb95203647e838419259b57ba8036beaa6b7eeebed02bc5e6bef"
+          }
+        ]
+      },
+      "warning_occurrences_not_frame_counts": {
+        "No Effective Points!": 0,
+        "No point, skip this scan!": 1,
+        "Too few input point cloud!": 0
+      },
+      "coverage": {
+        "first_input_header": 1625135720.976542,
+        "last_input_header": 1625135908.864806,
+        "input_scans_inspected": 1880,
+        "expected_last_scan_end": 1625135908.961141,
+        "last_raw_retained_t_seconds": 0.09633510589599609,
+        "last_scan_uses_mean_fallback": false,
+        "historical_mean_scan_seconds": 0.09568726453172405,
+        "mean_fallback_occurrences": 0,
+        "last_odom_stamp": 1625135908.961141,
+        "absolute_stamp_difference_s": 0.0,
+        "final_input_scan_processed": true,
+        "initial_odom_delay_from_first_scan_header_s": 0.3964390754699707,
+        "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+      },
+      "files": {
+        "manifest.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/manifest.json",
+        "metrics.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/metrics.json",
+        "validation-current.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/validation-current.json",
+        "coverage.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/coverage.json",
+        "trajectory.tum": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/trajectory.tum",
+        "fastlio2.log": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/fastlio2.log",
+        "playback.log": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/playback.log",
+        "rosparams.yaml": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/rosparams.yaml",
+        "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/trajectory-comparison.png"
+      },
+      "snapshot_hashes": {
+        "manifest.json": "fa15181025c1781567d684d444246820cc4639b3546d6fe9bca28cd8570e2fb2",
+        "metrics.json": "5bccf6d5367487d14e7d715f29a2057b5c00e18412adb7e3f1925737cbdd0ee2",
+        "validation-current.json": "55b4c7241bf3fc6f1001c4c867ae4727b79af270d6f35b1cf056c377736b44ae",
+        "coverage.json": "e4633094813d600bd82448cb00cd5b094e4b9964ba86ef21969c3b533ec89295"
+      }
+    }
+  ],
+  "limitations": [
+    "Single run per sequence/profile; not full paper reproduction",
+    "Wall times include startup, playback, drain, and PCD write; no default per-frame compute timing",
+    "ikd-Tree pinned submodule has no independent license declaration; standalone licensing remains unconfirmed",
+    "No empty-container reinstall or evo cross-check"
+  ]
+}

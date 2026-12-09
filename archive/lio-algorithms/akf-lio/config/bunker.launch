@@ -1,0 +1,1 @@
+<launch><arg name="config" default="/workspace/algorithms/akf-lio/config/bunker.yaml"/><arg name="rviz" default="false"/><rosparam command="load" file="$(arg config)"/><param name="runtime_pos_log_enable" value="false"/><node pkg="akf_lio" type="run_mapping_online" name="laserMapping" output="screen" args="--traj_log_file=/dev/null"/></launch>

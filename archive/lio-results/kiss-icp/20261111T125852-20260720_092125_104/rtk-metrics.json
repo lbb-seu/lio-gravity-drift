@@ -1,0 +1,63 @@
+{
+  "run_id": "20261111T125852-20260720_092125_104",
+  "bag": "20260720_092125_104",
+  "algorithm": "kiss-icp",
+  "matched": 1800,
+  "estimate_count": 1801,
+  "GT_count": 1800,
+  "estimate_match_fraction": 0.9994447529150472,
+  "gt_match_fraction": 1.0,
+  "max_abs_dt_s": 0.0006182193756103516,
+  "ate_rmse_m": 1.2095925677815158,
+  "yaw_horizontal_rmse_m": 1.0274181294573685,
+  "yaw_vertical_rmse_m": 6.8381224972650925,
+  "se3_rotation": [
+    [
+      0.07010462156576495,
+      0.9940049610185017,
+      -0.08390160609742613
+    ],
+    [
+      -0.995889056770897,
+      0.06490414247592625,
+      -0.0631857491325226
+    ],
+    [
+      -0.05736138630729159,
+      0.08798630438921388,
+      0.9944687434006332
+    ]
+  ],
+  "se3_translation": [
+    0.775309408511049,
+    0.323325886578516,
+    0.8522377374667447
+  ],
+  "yaw_rotation": [
+    [
+      0.06795258436061001,
+      0.9976885517428343,
+      0.0
+    ],
+    [
+      -0.9976885517428343,
+      0.06795258436061001,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "yaw_translation": [
+    0.8536986652961502,
+    0.3944035796037042,
+    -3.015571884379445
+  ],
+  "trajectory_sha256": "990bf8263a3c3a218e9b89cdb17ef41f25ef7754d263de092b79bb4cd42961e2",
+  "gt_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+  "math_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+  "protocol": "unique nearest <=.05s, no offset/scale fit; full SE3 ATE and separate yaw+XYZ translation H/V RMSE",
+  "limitations": "position GT only; unknown RTK antenna to LiDAR lever arm uncorrected; no attitude GT; input t relative ns inferred not metadata verified; no GT used in estimation"
+}

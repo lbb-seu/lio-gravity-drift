@@ -1,0 +1,8 @@
+{
+  "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+  "conversion": "interfaces/ros_common/include/bievr_ros_common/conversions.h: kNanosUint32 uses time=uint32(t)*1e-9 and valid=time<=0.2; invalid t zeros xyz and time; end_stamp=stamp+sToNs(times.maxCoeff())",
+  "xyz_validity": "Conversion does not include xyz finiteness in end_stamp's time validity condition; range filter later removes nonfinite xyz and preserves raw end_stamp",
+  "filter": "BIEVR/include/bievr_lio/preprocess.h filterMinMaxRange copies stamp/end_stamp unchanged",
+  "synchronizer": "BIEVR/src/synchronizer.cpp waits for IMU at or beyond pointcloud.end_stamp; linearly interpolates; no extrapolation or scan duration fallback",
+  "odometry": "BIEVR/src/pipeline.cpp publishLatestState uses latest IMU state at synchronized scan end; header from filtered_L.end_stamp"
+}

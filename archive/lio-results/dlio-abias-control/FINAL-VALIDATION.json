@@ -1,0 +1,37 @@
+{
+  "runs": [
+    {
+      "run": "20261112T115450+0800-dlio-20260720_151037",
+      "parameter_guard_pass": true,
+      "runtime_pass": true,
+      "no_pointclouds": true
+    },
+    {
+      "run": "20261112T121008+0800-dlio-20260719_230230_15",
+      "parameter_guard_pass": true,
+      "runtime_pass": true,
+      "no_pointclouds": true
+    },
+    {
+      "run": "20261112T121322+0800-dlio-20260720_092125_104",
+      "parameter_guard_pass": true,
+      "runtime_pass": true,
+      "no_pointclouds": true
+    }
+  ],
+  "protected_files": 50,
+  "protected_changed": [],
+  "preregistration_hash_unchanged": true,
+  "python_compile": true,
+  "bash_syntax": true,
+  "git_diff_check": true,
+  "docs_build_log": "docs-build.log",
+  "runtime_intervention_valid": true,
+  "accuracy_criteria": "see SUMMARY.json; separate from runtime validity",
+  "unverified": [
+    "hardware metadata and factory extrinsics",
+    "dynamic true bias and attitude GT",
+    "RTK antenna lever arm",
+    "pre/update state and exact clipping events (source unchanged)"
+  ]
+}

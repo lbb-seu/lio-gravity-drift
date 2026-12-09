@@ -1,0 +1,24 @@
+{
+  "run_dir": "/workspace/results/dlio-abias-control/20261112T121008+0800-dlio-20260719_230230_15",
+  "matches": 1669,
+  "poses": 1768,
+  "match_fraction": 0.9440045248868778,
+  "max_match_dt_s": 0.04997539520263672,
+  "se3_ate_rmse_m": 6.1568262066773105,
+  "yaw_horizontal_rmse_m": 2.2762655681597113,
+  "yaw_vertical_rmse_m": 29.583649484693034,
+  "end_tilt_deg": 5.510005073123218,
+  "end_pitch_deg": -5.509944176664291,
+  "raw_relative_z_m": 93.73064998,
+  "gravity_m_s2": 9.80665,
+  "gravity_policy": "fixed scalar; no estimated gravity vector angle",
+  "protocol": "existing unique closest <=.05s, no scale/interpolation/time-shift; independent full SE3 and yaw+XYZ translation, no roll/pitch yaw fit; RTK antenna lever arm uncorrected",
+  "gt_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+  "trajectory_sha256": "df748fb880f37e1f82c2b6080371158affcff61580471d7b28a99c7b2d00410a",
+  "limitations": [
+    "Unknown hardware metadata and factory extrinsics; identity is user assumption",
+    "RTK position GT only; no attitude GT or lever arm compensation",
+    "Initial 0.06 acceleration bias does not determine true dynamic bias or bound sufficiency",
+    "One deterministic control is not a causal proof or repeated statistical estimate"
+  ]
+}

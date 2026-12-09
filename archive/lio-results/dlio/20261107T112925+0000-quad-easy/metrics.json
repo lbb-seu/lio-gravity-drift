@@ -1,0 +1,48 @@
+{
+  "protocol": "Published path; unique nearest timestamps <=0.05 s; no time offset fitting; official sensor-to-base lever arm; SE(3) alignment without scale",
+  "source_commit": "fc8d183f18cdcfb9bb4fc754c6d373cedc4cbd04",
+  "sequence": "quad-easy",
+  "poses": 1959,
+  "associated_poses": 1622,
+  "max_association_dt_s": 0.04998946189880371,
+  "coverage_start_s": 1625132072.2035801,
+  "coverage_end_s": 1625132267.9882004,
+  "trajectory_length_m": 245.86519226529168,
+  "ate_rmse_m": 0.09706903247643547,
+  "ate_median_m": 0.08691931600742693,
+  "ate_max_m": 0.24580442335442498,
+  "rpe_translation_1s_rmse_m": 0.07790983034281858,
+  "rpe_pairs": 1338,
+  "rpe_actual_interval_range_s": [
+    0.9600009918212891,
+    1.0400104522705078
+  ],
+  "alignment_R": [
+    [
+      0.520451913323041,
+      -0.853790260263482,
+      0.013114777832708936
+    ],
+    [
+      0.8524895984644347,
+      0.5204160475073332,
+      0.04928105119406484
+    ],
+    [
+      -0.048900822368673776,
+      -0.014468205695965474,
+      0.998698843794067
+    ]
+  ],
+  "alignment_t": [
+    6.4286745805689876,
+    -56.046355221851485,
+    1.037524633848435
+  ],
+  "paper_result_reproduced": false,
+  "limitations": [
+    "Single run; upstream path stamps use latest IMU timestamp",
+    "Default online IMU calibration kept; no tuning against GT",
+    "Not all paper sequences/protocols tested"
+  ]
+}

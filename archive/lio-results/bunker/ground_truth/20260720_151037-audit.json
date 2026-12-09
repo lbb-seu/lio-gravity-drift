@@ -1,0 +1,117 @@
+{
+  "bag_identity": {
+    "path": "/mnt/nvme/Bunker/20260720_151037.bag",
+    "bytes": 89620773802,
+    "mtime_ns": 1784561143000000000,
+    "start_record": 1784535039.1109385,
+    "end_record": 1784535943.6990895
+  },
+  "source_connections": [
+    {
+      "type": "sensor_msgs/NavSatFix",
+      "md5": "2d3a8cd499b9b4a0249fb98fd05cfa48",
+      "topic": "/handsfree/rtk/gnss"
+    }
+  ],
+  "reference_authority": "user confirmed /handsfree/rtk/gnss is ground truth",
+  "projection": "WGS84 geodetic lat/lon (degrees), ellipsoid altitude (m) per sensor_msgs/NavSatFix contract -> ECEF -> local ENU; no altitude datum/geoid correction",
+  "origin_lat_lon_alt": [
+    30.51387576566667,
+    118.6987109305,
+    199.1556
+  ],
+  "raw_messages": 9046,
+  "valid_before_dedup": 9046,
+  "gt_positions": 9046,
+  "excluded_message_count": 0,
+  "exclusion_reason_counts": {},
+  "duplicates_removed_after_stable_sort": 0,
+  "raw_duplicate_header_count": 0,
+  "raw_backward_header_count": 0,
+  "raw_duplicate_indices": [],
+  "raw_backward_indices": [],
+  "status_distribution": {
+    "4": 9046
+  },
+  "frame_distribution": {
+    "gps": 9046
+  },
+  "covariance_type_distribution": {
+    "2": 9046
+  },
+  "header_range": [
+    1784535039.1,
+    1784535943.6
+  ],
+  "record_range": [
+    1784535039.142779,
+    1784535943.6388397
+  ],
+  "record_minus_header_range_s": [
+    0.03269481658935547,
+    0.04801297187805176
+  ],
+  "header_dt_seconds": {
+    "min": 0.09999990463256836,
+    "median": 0.09999990463256836,
+    "max": 0.10000014305114746
+  },
+  "xyz_extent_m": [
+    4515.127237749972,
+    4194.209004206225,
+    67.74548600756324
+  ],
+  "path_length_m": 7998.3487929714265,
+  "maximum_step_m": 1.589071330528451,
+  "maximum_step_speed_m_s": 15.890690573469305,
+  "jump_candidates": {
+    "rule": "step >100m or speed >100m/s, diagnostic only; not excluded",
+    "raw_message_indices": []
+  },
+  "point_header_range": [
+    1784535039.0004845,
+    1784535943.5001361
+  ],
+  "imu_header_first_last": [
+    1784535039.1084397,
+    1784535943.693519
+  ],
+  "files": {
+    "20260720_151037-raw-fixes.jsonl": "e9ac4c6b1cf1f3213237c0a0f40daf125910dc621c4df866058fe6ecd5ca0276",
+    "20260720_151037-enu-positions.txt": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625"
+  },
+  "limitations": [
+    "RTK antenna-to-LiDAR/IMU lever arm unknown and not compensated",
+    "RTK position reference only; no GT attitude",
+    "altitude treated per NavSatFix ellipsoid convention, no independent datum conversion"
+  ],
+  "all_quality_fields_audit": {
+    "service_distribution": {
+      "1": 9046
+    },
+    "covariance_nonfinite_entries": 0,
+    "covariance_diagonal_min": [
+      0.1,
+      0.1,
+      0.1
+    ],
+    "covariance_diagonal_max": [
+      0.1,
+      0.1,
+      0.1
+    ],
+    "consecutive_identical_geographic_positions": 0,
+    "latitude_range": [
+      30.476062180666666,
+      30.5139004855
+    ],
+    "longitude_range": [
+      118.698710863,
+      118.745733334
+    ],
+    "altitude_range": [
+      136.7353,
+      201.7949
+    ]
+  }
+}

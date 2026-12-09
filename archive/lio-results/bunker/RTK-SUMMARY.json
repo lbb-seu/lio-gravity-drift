@@ -1,0 +1,1023 @@
+{
+  "accuracy": "evaluated against user-confirmed RTK ground-truth positions",
+  "protocols": "No scale or time-offset fitting; unique nearest <=.05s; full SE3 and yaw-only position alignments reported separately",
+  "runs": [
+    {
+      "run_id": "20261110T120321+0800-dlio-20260719_230230_15",
+      "algorithm": "dlio",
+      "bag": "/mnt/nvme/Bunker/20260719_230230_15.bag",
+      "evaluated_at": "2026-11-10T05:26:03.316136+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260719_230230_15-enu-positions.txt",
+      "gt_positions_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+      "trajectory_sha256": "b6b2dd302c814a8b709fd552d0058927c411af3ecf122f939a6957e66bab6cce",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1768,
+        "gt_positions": 1800,
+        "matched_positions": 1648,
+        "estimate_match_fraction": 0.9321266968325792,
+        "gt_match_fraction_full_bag": 0.9155555555555556,
+        "gt_in_estimate_time_window": 1768,
+        "gt_match_fraction_estimate_time_window": 0.9321266968325792,
+        "estimate_stamp_range": [
+          1784476955.835745,
+          1784477132.5343332
+        ],
+        "gt_stamp_range": [
+          1784476952.6,
+          1784477132.5
+        ],
+        "matched_estimate_stamp_range": [
+          1784476955.835745,
+          1784477132.5343332
+        ],
+        "matched_gt_stamp_range": [
+          1784476955.8,
+          1784477132.5
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.003442525863647461,
+          "median": 0.04099225997924805,
+          "max": 0.04997539520263672
+        },
+        "unmatched_estimate_count": 120
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 6.311822803230835,
+        "ate_median_m": 5.930368621490821,
+        "ate_max_m": 15.403751355168005,
+        "rotation": [
+          [
+            -0.8463399338394895,
+            -0.5301703887658257,
+            -0.051264756553230595
+          ],
+          [
+            0.5265948557019807,
+            -0.8473081242889261,
+            0.06904201954021878
+          ],
+          [
+            -0.08004107905806182,
+            0.031437261170067864,
+            0.9962957012219551
+          ]
+        ],
+        "translation_m": [
+          -1.6940800466221617,
+          2.4506693620769724,
+          1.3083422652823407
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 2.770137150097824,
+        "vertical_rmse_m": 29.537742546072938,
+        "vertical_median_absolute_m": 24.903749390843416,
+        "vertical_max_absolute_m": 68.52009975265659,
+        "yaw_degrees": 147.9414315224251,
+        "rotation": [
+          [
+            -0.8475059629402419,
+            -0.5307858728157082,
+            0.0
+          ],
+          [
+            0.5307858728157082,
+            -0.8475059629402419,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          -2.4023060859606176,
+          2.476961829817512,
+          -27.10173175334342
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T120635+0800-fastlio2-20260719_230230_15",
+      "algorithm": "fastlio2",
+      "bag": "/mnt/nvme/Bunker/20260719_230230_15.bag",
+      "evaluated_at": "2026-11-10T05:26:03.337583+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260719_230230_15-enu-positions.txt",
+      "gt_positions_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+      "trajectory_sha256": "d17040a789e2d63b6dc72d28648603d65ad9db5194dd5b5b6b53e4fabbede88f",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1797,
+        "gt_positions": 1800,
+        "matched_positions": 1797,
+        "estimate_match_fraction": 1.0,
+        "gt_match_fraction_full_bag": 0.9983333333333333,
+        "gt_in_estimate_time_window": 1797,
+        "gt_match_fraction_estimate_time_window": 1.0,
+        "estimate_stamp_range": [
+          1784476952.8839674,
+          1784477132.4845064
+        ],
+        "gt_stamp_range": [
+          1784476952.6,
+          1784477132.5
+        ],
+        "matched_estimate_stamp_range": [
+          1784476952.8839674,
+          1784477132.4845064
+        ],
+        "matched_gt_stamp_range": [
+          1784476952.9,
+          1784477132.5
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.003038644790649414,
+          "median": 0.016330480575561523,
+          "max": 0.0396273136138916
+        },
+        "unmatched_estimate_count": 0
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 5.581809136636195,
+        "ate_median_m": 5.2360452634477115,
+        "ate_max_m": 13.299540258225507,
+        "rotation": [
+          [
+            -0.8422084490999996,
+            -0.5274804096667525,
+            -0.11157663591616507
+          ],
+          [
+            0.5191487129677231,
+            -0.8492533329761816,
+            0.0961945437787591
+          ],
+          [
+            -0.1454975672941993,
+            0.023090990594645405,
+            0.9890891082530571
+          ]
+        ],
+        "translation_m": [
+          -1.008503826777428,
+          2.126985395150527,
+          1.1942889181374505
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 4.280838153608858,
+        "vertical_rmse_m": 58.640648985425955,
+        "vertical_median_absolute_m": 57.85972384659652,
+        "vertical_max_absolute_m": 117.34109315440347,
+        "yaw_degrees": 148.00879435847597,
+        "rotation": [
+          [
+            -0.8481294237450403,
+            -0.529789090655806,
+            0.0
+          ],
+          [
+            0.529789090655806,
+            -0.8481294237450403,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          -4.534179669097739,
+          2.792302158350779,
+          -61.80413838259653
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T120948+0800-bievr-lio-20260719_230230_15",
+      "algorithm": "bievr-lio",
+      "bag": "/mnt/nvme/Bunker/20260719_230230_15.bag",
+      "evaluated_at": "2026-11-10T05:26:03.359268+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260719_230230_15-enu-positions.txt",
+      "gt_positions_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+      "trajectory_sha256": "388cdaeed56f382520b8a93ae8d0ce66bb03b9d9e33588af59ae5f9190ee572b",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1797,
+        "gt_positions": 1800,
+        "matched_positions": 1797,
+        "estimate_match_fraction": 1.0,
+        "gt_match_fraction_full_bag": 0.9983333333333333,
+        "gt_in_estimate_time_window": 1797,
+        "gt_match_fraction_estimate_time_window": 1.0,
+        "estimate_stamp_range": [
+          1784476952.90032,
+          1784477132.5004795
+        ],
+        "gt_stamp_range": [
+          1784476952.6,
+          1784477132.5
+        ],
+        "matched_estimate_stamp_range": [
+          1784476952.90032,
+          1784477132.5004795
+        ],
+        "matched_gt_stamp_range": [
+          1784476952.9,
+          1784477132.5
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.0,
+          "median": 0.0001316070556640625,
+          "max": 0.0005826950073242188
+        },
+        "unmatched_estimate_count": 0
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 4.9497742570435665,
+        "ate_median_m": 4.679580274280146,
+        "ate_max_m": 11.982567555902028,
+        "rotation": [
+          [
+            -0.8426726763260439,
+            -0.5367197104043493,
+            -0.04283355036620806
+          ],
+          [
+            0.5343297848963315,
+            -0.8434056301176468,
+            0.05620163750724825
+          ],
+          [
+            -0.06629058414392819,
+            0.024472342538616902,
+            0.9975002069696685
+          ]
+        ],
+        "translation_m": [
+          0.21860077882831774,
+          1.3240023109671277,
+          1.0931514838074088
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 1.2637682199372595,
+        "vertical_rmse_m": 24.987227517770766,
+        "vertical_median_absolute_m": 21.728165755143003,
+        "vertical_max_absolute_m": 55.46462394485699,
+        "yaw_degrees": 147.51134634514204,
+        "rotation": [
+          [
+            -0.843497831296993,
+            -0.537132580092913,
+            0.0
+          ],
+          [
+            0.537132580092913,
+            -0.843497831296993,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          -0.3037624000951382,
+          1.365603818762267,
+          -23.765964058143005
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T121302+0800-dlio-20260720_092125_104",
+      "algorithm": "dlio",
+      "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+      "evaluated_at": "2026-11-10T05:26:03.380783+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_092125_104-enu-positions.txt",
+      "gt_positions_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+      "trajectory_sha256": "af42f81ce30fc40eb733bcff839049e9ebe543bbd41636a29be2ab19b0fe9824",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1769,
+        "gt_positions": 1800,
+        "matched_positions": 1720,
+        "estimate_match_fraction": 0.9723007348784624,
+        "gt_match_fraction_full_bag": 0.9555555555555556,
+        "gt_in_estimate_time_window": 1768,
+        "gt_match_fraction_estimate_time_window": 0.9728506787330317,
+        "estimate_stamp_range": [
+          1784514090.3388715,
+          1784514267.1172748
+        ],
+        "gt_stamp_range": [
+          1784514087.1,
+          1784514267.0
+        ],
+        "matched_estimate_stamp_range": [
+          1784514090.3388715,
+          1784514267.0372744
+        ],
+        "matched_gt_stamp_range": [
+          1784514090.3,
+          1784514267.0
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.024371862411499023,
+          "median": 0.03897428512573242,
+          "max": 0.04999279975891113
+        },
+        "unmatched_estimate_count": 49
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 2.1270929410102815,
+        "ate_median_m": 1.8027986180614213,
+        "ate_max_m": 5.4876858870608425,
+        "rotation": [
+          [
+            0.0684211017756081,
+            0.9973405909924169,
+            -0.02510574417755885
+          ],
+          [
+            -0.9976365096180607,
+            0.06855748622526134,
+            0.004611481276873995
+          ],
+          [
+            0.006320404172655899,
+            0.024730884362882455,
+            0.999674164840587
+          ]
+        ],
+        "translation_m": [
+          0.38426856743032545,
+          0.3442084544031445,
+          1.6672765098838886
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 0.6452945921744673,
+        "vertical_rmse_m": 5.576111930375057,
+        "vertical_median_absolute_m": 3.6909012104360457,
+        "vertical_max_absolute_m": 13.760968701063955,
+        "yaw_degrees": -86.06886669374992,
+        "rotation": [
+          [
+            0.06855740098499642,
+            0.9976471734887953,
+            0.0
+          ],
+          [
+            -0.9976471734887953,
+            0.06855740098499642,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          0.40688231498700134,
+          0.3520680824827025,
+          -3.617097504936046
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T121617+0800-fastlio2-20260720_092125_104",
+      "algorithm": "fastlio2",
+      "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+      "evaluated_at": "2026-11-10T05:26:03.403100+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_092125_104-enu-positions.txt",
+      "gt_positions_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+      "trajectory_sha256": "6b9205985ca79ef7ec359fa1b4d5b86e8b89d5a54c0421401a4f3fa0770467fb",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1796,
+        "gt_positions": 1800,
+        "matched_positions": 1791,
+        "estimate_match_fraction": 0.9972160356347439,
+        "gt_match_fraction_full_bag": 0.995,
+        "gt_in_estimate_time_window": 1796,
+        "gt_match_fraction_estimate_time_window": 0.9972160356347439,
+        "estimate_stamp_range": [
+          1784514087.4846096,
+          1784514266.9848282
+        ],
+        "gt_stamp_range": [
+          1784514087.1,
+          1784514267.0
+        ],
+        "matched_estimate_stamp_range": [
+          1784514087.4846096,
+          1784514266.9848282
+        ],
+        "matched_gt_stamp_range": [
+          1784514087.5,
+          1784514267.0
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.013318061828613281,
+          "median": 0.015514850616455078,
+          "max": 0.04214119911193848
+        },
+        "unmatched_estimate_count": 5
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 1.994513025089864,
+        "ate_median_m": 1.656839160866951,
+        "ate_max_m": 5.259631672060341,
+        "rotation": [
+          [
+            0.06410628220503091,
+            0.9961935262206149,
+            -0.05906642784176234
+          ],
+          [
+            -0.9966083783785071,
+            0.06084815064902501,
+            -0.05540074646027664
+          ],
+          [
+            -0.051595782071901956,
+            0.06241763275494176,
+            0.9967155634350549
+          ]
+        ],
+        "translation_m": [
+          0.44763503120779546,
+          0.34644220212018695,
+          1.5130969507682124
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 0.8663209582389254,
+        "vertical_rmse_m": 4.750680368640381,
+        "vertical_median_absolute_m": 2.422497348335008,
+        "vertical_max_absolute_m": 10.375137806664991,
+        "yaw_degrees": -86.42658772562676,
+        "rotation": [
+          [
+            0.06232738511615013,
+            0.9980557584947762,
+            0.0
+          ],
+          [
+            -0.9980557584947762,
+            0.06232738511615013,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          0.5564819369506608,
+          0.4452086580872674,
+          0.7417171783350078
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T121933+0800-bievr-lio-20260720_092125_104",
+      "algorithm": "bievr-lio",
+      "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+      "evaluated_at": "2026-11-10T05:26:03.426002+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_092125_104-enu-positions.txt",
+      "gt_positions_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+      "trajectory_sha256": "d1bb7097382ec8bac702249daba812ce35133302fbbc91414fb44e9e5dd3a8d2",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 1798,
+        "gt_positions": 1800,
+        "matched_positions": 1797,
+        "estimate_match_fraction": 0.9994438264738599,
+        "gt_match_fraction_full_bag": 0.9983333333333333,
+        "gt_in_estimate_time_window": 1797,
+        "gt_match_fraction_estimate_time_window": 1.0,
+        "estimate_stamp_range": [
+          1784514087.4000027,
+          1784514267.100121
+        ],
+        "gt_stamp_range": [
+          1784514087.1,
+          1784514267.0
+        ],
+        "matched_estimate_stamp_range": [
+          1784514087.4000027,
+          1784514267.0004563
+        ],
+        "matched_gt_stamp_range": [
+          1784514087.4,
+          1784514267.0
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.0,
+          "median": 0.00014162063598632812,
+          "max": 0.0006182193756103516
+        },
+        "unmatched_estimate_count": 1
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 2.052122791935681,
+        "ate_median_m": 1.7128380494337287,
+        "ate_max_m": 5.206965411304716,
+        "rotation": [
+          [
+            0.06388232200532358,
+            0.9975333126635116,
+            -0.02909190715248314
+          ],
+          [
+            -0.9979425982637425,
+            0.06401320086030177,
+            0.0035889672928794795
+          ],
+          [
+            0.005442380528668219,
+            0.028802781847926274,
+            0.9995702978040122
+          ]
+        ],
+        "translation_m": [
+          0.6603301370023189,
+          -0.04013529492496559,
+          1.560502428892105
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 0.7759530629899781,
+        "vertical_rmse_m": 6.073340141839448,
+        "vertical_median_absolute_m": 4.287360360613801,
+        "vertical_max_absolute_m": 14.111611035386197,
+        "yaw_degrees": -86.32758083697962,
+        "rotation": [
+          [
+            0.06405192775114732,
+            0.9979465669821014,
+            0.0
+          ],
+          [
+            -0.9979465669821014,
+            0.06405192775114732,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          0.6793867945320926,
+          -0.024272458017151166,
+          -4.288363110613801
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T122250+0800-dlio-20260720_151037",
+      "algorithm": "dlio",
+      "bag": "/mnt/nvme/Bunker/20260720_151037.bag",
+      "evaluated_at": "2026-11-10T05:26:03.503828+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt",
+      "gt_positions_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+      "trajectory_sha256": "b5c8a422947b9b7d7b03894b4ebbe05a151a3827f3d4034b5ebc0e3066fa96a1",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 9014,
+        "gt_positions": 9046,
+        "matched_positions": 8315,
+        "estimate_match_fraction": 0.9224539605058797,
+        "gt_match_fraction_full_bag": 0.9191908025646695,
+        "gt_in_estimate_time_window": 9014,
+        "gt_match_fraction_estimate_time_window": 0.9224539605058797,
+        "estimate_stamp_range": [
+          1784535042.338762,
+          1784535943.633519
+        ],
+        "gt_stamp_range": [
+          1784535039.1,
+          1784535943.6
+        ],
+        "matched_estimate_stamp_range": [
+          1784535042.338762,
+          1784535943.633519
+        ],
+        "matched_gt_stamp_range": [
+          1784535042.3,
+          1784535943.6
+        ],
+        "absolute_dt_seconds": {
+          "min": 4.57763671875e-05,
+          "median": 0.03739142417907715,
+          "max": 0.04997968673706055
+        },
+        "unmatched_estimate_count": 699
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 213.97767390703476,
+        "ate_median_m": 157.34724970355285,
+        "ate_max_m": 541.5028621249867,
+        "rotation": [
+          [
+            0.17063786339889747,
+            -0.7395167109613513,
+            0.6511510990419693
+          ],
+          [
+            0.9612181740861387,
+            0.27024403968320737,
+            0.055025274394687004
+          ],
+          [
+            -0.216661813389367,
+            0.6165088752196571,
+            0.7569507681442867
+          ]
+        ],
+        "translation_m": [
+          50.20417941216192,
+          -186.03455331596433,
+          506.05866748613914
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 265.60565594911424,
+        "vertical_rmse_m": 823.942953169764,
+        "vertical_median_absolute_m": 802.9356135371246,
+        "vertical_max_absolute_m": 1230.7351312721246,
+        "yaw_degrees": 82.33030869028843,
+        "rotation": [
+          [
+            0.13346195002384822,
+            -0.9910539379346777,
+            0.0
+          ],
+          [
+            0.9910539379346777,
+            0.13346195002384822,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          -50.91031788843429,
+          -457.3960786524549,
+          -1072.3246609748753
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T123823+0800-fastlio2-20260720_151037",
+      "algorithm": "fastlio2",
+      "bag": "/mnt/nvme/Bunker/20260720_151037.bag",
+      "evaluated_at": "2026-11-10T05:26:03.609158+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt",
+      "gt_positions_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+      "trajectory_sha256": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 9042,
+        "gt_positions": 9046,
+        "matched_positions": 9010,
+        "estimate_match_fraction": 0.9964609599646096,
+        "gt_match_fraction_full_bag": 0.996020340481981,
+        "gt_in_estimate_time_window": 9042,
+        "gt_match_fraction_estimate_time_window": 0.9964609599646096,
+        "estimate_stamp_range": [
+          1784535039.4863389,
+          1784535943.5858638
+        ],
+        "gt_stamp_range": [
+          1784535039.1,
+          1784535943.6
+        ],
+        "matched_estimate_stamp_range": [
+          1784535039.4863389,
+          1784535943.5858638
+        ],
+        "matched_gt_stamp_range": [
+          1784535039.5,
+          1784535943.6
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.012027978897094727,
+          "median": 0.014066457748413086,
+          "max": 0.042870283126831055
+        },
+        "unmatched_estimate_count": 32
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 180.13527711110905,
+        "ate_median_m": 130.81883516655193,
+        "ate_max_m": 438.26194988615305,
+        "rotation": [
+          [
+            0.21300087702065748,
+            -0.8298999819495804,
+            0.5156516715269298
+          ],
+          [
+            0.9597916370392829,
+            0.27648789477729013,
+            0.048522752509267034
+          ],
+          [
+            -0.1828404765304562,
+            0.4845827731169443,
+            0.8554232263274173
+          ]
+        ],
+        "translation_m": [
+          -24.26563134793105,
+          -172.53410314663506,
+          402.13053700308063
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 175.2677215365035,
+        "vertical_rmse_m": 655.6679363857602,
+        "vertical_median_absolute_m": 638.51374181037,
+        "vertical_max_absolute_m": 993.8894688486301,
+        "yaw_degrees": 78.54735237516567,
+        "rotation": [
+          [
+            0.19855800289254735,
+            -0.9800891385416549,
+            0.0
+          ],
+          [
+            0.9800891385416549,
+            0.19855800289254735,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          -90.71361205287349,
+          -328.9422184185164,
+          -818.8825755933699
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    },
+    {
+      "run_id": "20261110T125355+0800-bievr-lio-20260720_151037",
+      "algorithm": "bievr-lio",
+      "bag": "/mnt/nvme/Bunker/20260720_151037.bag",
+      "evaluated_at": "2026-11-10T05:26:03.717231+00:00",
+      "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+      "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt",
+      "gt_positions_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+      "trajectory_sha256": "613ca61b7037050fc5c422ae5280d07388ca43dc2ad9f84e882d31b88db17b61",
+      "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+      "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+      "association": {
+        "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+        "estimate_poses": 9043,
+        "gt_positions": 9046,
+        "matched_positions": 9043,
+        "estimate_match_fraction": 1.0,
+        "gt_match_fraction_full_bag": 0.9996683617068317,
+        "gt_in_estimate_time_window": 9043,
+        "gt_match_fraction_estimate_time_window": 1.0,
+        "estimate_stamp_range": [
+          1784535039.4000807,
+          1784535943.5997834
+        ],
+        "gt_stamp_range": [
+          1784535039.1,
+          1784535943.6
+        ],
+        "matched_estimate_stamp_range": [
+          1784535039.4000807,
+          1784535943.5997834
+        ],
+        "matched_gt_stamp_range": [
+          1784535039.4,
+          1784535943.6
+        ],
+        "absolute_dt_seconds": {
+          "min": 0.0,
+          "median": 0.00013375282287597656,
+          "max": 0.0006659030914306641
+        },
+        "unmatched_estimate_count": 0
+      },
+      "se3_rigid_position_alignment": {
+        "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+        "ate_rmse_m": 183.5601465870302,
+        "ate_median_m": 133.88193987882744,
+        "ate_max_m": 478.700908450768,
+        "rotation": [
+          [
+            0.47937524347941934,
+            -0.6808431261680244,
+            0.5537616937716071
+          ],
+          [
+            0.8629185034773735,
+            0.4806424293699715,
+            -0.15605932027822772
+          ],
+          [
+            -0.1599094503005299,
+            0.5526621867280989,
+            0.8179202131415377
+          ]
+        ],
+        "translation_m": [
+          182.68852652692703,
+          -10.518471690782007,
+          442.33612056619694
+        ]
+      },
+      "yaw_translation_position_alignment": {
+        "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+        "horizontal_rmse_m": 293.5316018074541,
+        "vertical_rmse_m": 969.3692545887085,
+        "vertical_median_absolute_m": 975.2410452253466,
+        "vertical_max_absolute_m": 1317.342737984347,
+        "yaw_degrees": 62.801584741682774,
+        "rotation": [
+          [
+            0.45707332655182054,
+            -0.8894290158044389,
+            0.0
+          ],
+          [
+            0.8894290158044389,
+            0.45707332655182054,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_m": [
+          220.82325916860918,
+          -251.68382634408908,
+          -1308.4286955586533
+        ]
+      },
+      "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+      "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+      "limitations": [
+        "RTK confirmed as GT by user; status4 retained rather than rejected",
+        "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+        "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+        "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+        "Time offset not estimated; estimator-specific timestamps retained",
+        "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+        "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+      ]
+    }
+  ]
+}

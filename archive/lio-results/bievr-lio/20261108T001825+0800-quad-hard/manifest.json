@@ -1,0 +1,230 @@
+{
+  "run_id": "20261108T001825+0800-quad-hard",
+  "state": "completed",
+  "started_at": "2026-11-08T00:18:25.028667+08:00",
+  "bag": "/workspace/datasets/newer-college/2021-ouster-os0-128-alphasense/collection 1 - newer college/2021-07-01-11-35-14_0-quad-hard.bag",
+  "bag_bytes": 10150631293,
+  "sequence": "quad-hard",
+  "rate": 1.0,
+  "ros_master_uri": "http://127.0.0.1:11321",
+  "omp_threads": null,
+  "input_first_scan_header": 1625135720.976542,
+  "input_last_scan_header_full_bag": 1625135908.864806,
+  "duration_limit": null,
+  "expected_input_clouds_full_bag": 1880,
+  "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+  "source_diff": "verified against pinned source-files-sha256.json",
+  "completion_semantics": "playback, odometry and map completed; accuracy evaluated separately",
+  "trajectory_source": "all /bievr_lio/odom messages; path_poses is legacy count alias",
+  "output_origin": "os_imu",
+  "timestamp_protocol": "upstream raw scan header plus maximum valid UINT32 t in ns; no duration fallback",
+  "map_semantics": "cumulative published registered clouds; not native bump voxel map export",
+  "files": {
+    "newer-college.yaml": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f",
+    "params.yaml": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426",
+    "newer-college-transforms.yaml": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9",
+    "calibration-provenance.json": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd",
+    "dependency-versions.tsv": "68370cc1aea04d927915d53f48c8948566d51b5bc24648225352f6481548efcf",
+    "source-lock.json": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+  },
+  "source_files_sha256": {
+    "LICENSE": "2d3bd64d93384c0048f574b2dde52cc5ac1fa13d61696b590e62aafa82625b42",
+    "README.md": "a93e174492ff8b958e4fce9f3a713645984f9aefaa66e7c2d8a7c9d9c22bd653",
+    "docker/Dockerfile_ros2": "02db55a7a7b6c031ffd3463329ead94c922f1de69810afbf6c62b2a0636c8bac",
+    "docker/run_docker_ros1.sh": "156938c693888016b16b1ba86464beb659ea4a986063eef7063b16592dd9a4ad",
+    "docker/run_docker_ros2.sh": "7a40840ebf8440cebba4b969c0f693e3c8078e99b956651a957f7b77f6cc837a",
+    "docker/Dockerfile_ros1": "3ccf154460a9c780aa8e8c1e130b16cce89f6f5e98959ed9a845a1c5b0550c2a",
+    "doc/bievr_final.svg": "8c6ff7f6a4321047d2d974de611d9377a850c98c8a6cabc5f389c24f216cffaf",
+    "doc/tunnel_detail.png": "f460601266f0cc2bc79c38ea72ff681d0241e860205ffa87fe5fb5897158dc9c",
+    "BIEVR/package.xml": "4c1b1f384b5ddc23bf9b0ec60b4fdc8916afe6dcd5f43b154419aabc9197bcc6",
+    "BIEVR/CMakeLists.txt": "9c048813612d3dbff56a26685721e9159a07f2cc9ecc60851110e55306d5f0c3",
+    "config/params.yaml": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426",
+    "config/bievr_ascii.txt": "68e28c6636a71c7247b3f77f368ca12cd2dd2be3ef1f095c7fc3c741ca8da404",
+    "interfaces/ros_common/package.xml": "2ea390363653532b5fbeb6aa9183c5b992657ceecb87d11a962f66c7db4b2ff2",
+    "interfaces/ros_common/CMakeLists.txt": "e894b5cfd917baa6c7738e9f18896835b1b5f4ea7bf076950325bf7187c42de2",
+    "interfaces/ros1/package.xml": "05a82f96a6f250036718df4ab65ffff69df786711f24764534d3dadbd110c8de",
+    "interfaces/ros1/CMakeLists.txt": "331e9c71de422b6ce5a42595d49f250a5d14a73738ffd666d7ae20ee7631cb43",
+    "interfaces/ros2/package.xml": "af14b7ef71e893cae4d247231370f0a609529d6c38ac8df62987fa3fffd446f8",
+    "interfaces/ros2/CMakeLists.txt": "bc369f92bdc969c3d82d5f944f6ff2f58efb31346028eac081df9bb72c6dfc47",
+    "interfaces/ros_common/cmake/bievr_ros_commonConfig.cmake.in": "a246b6d21671cc69de62f78b5f9412e29edac155d810e0c82756c4df0f072f6c",
+    "interfaces/ros_common/include/bievr_ros_common/publisher_base.h": "285ec2f42113449c390b05186fb7bfcf2ab016452afa8ac784bc3f7467070a6e",
+    "interfaces/ros_common/include/bievr_ros_common/conversions.h": "b2f1413f329eb89ec92d54ad480cf6a0ddcf8cc59998c3ec7e182df0b9d57e7c",
+    "interfaces/ros1/src/process_topics.cpp": "d638e6053bf20295cdaac0d551d5f5b1879f92c0ccab5db37ff89e2a84a1f2be",
+    "interfaces/ros1/src/process_bag.cpp": "b6e9f1574e79f08cf600f30ac9b293f06d9ced3933dc19a129fa94195fe37dea",
+    "interfaces/ros1/rviz/config.rviz": "2446d6b99488f1ca61a8017345afcf372b59e3aee594d457b9b4c614f24f82e0",
+    "interfaces/ros1/launch/process_topics.launch": "662cd31113dd0fd0ea691af38fca99035be16c5400fbaabe31f6ada4fc4a2a45",
+    "interfaces/ros1/launch/process_bag.launch": "41bfc035cee1973109d7829050d1a541b29f062739a806b2249c28947d76e5ae",
+    "interfaces/ros1/include/bievr_lio_ros/publisher.h": "5a9428c986e76a2295419b86a1b87d310958770ec6d182dd669bb9a01daf8cec",
+    "interfaces/ros2/src/process_topics.cpp": "d5f27d41d11086b7450e322f9a76e56769243e9c113fe353d328ee02c4f45718",
+    "interfaces/ros2/src/process_bag.cpp": "3c7d11f567a9113dff9516cadf61b820f355d63b8661827ad9753de9a85139a6",
+    "interfaces/ros2/rviz/config.rviz": "33f278923c7600221708dde423f1815ded1200446f818edd0da509c300f3a2e2",
+    "interfaces/ros2/launch/process_topics.launch.py": "904316e167deae06eddb23d8b4414e4a75bc81a238db17fbda5d549d09134958",
+    "interfaces/ros2/launch/process_bag.launch.py": "028c87c736e619fe56e2bcbe9a2d6f49f6513c01ee00461024e243747ead7513",
+    "interfaces/ros2/include/bievr_lio_ros2/publisher.h": "064ea0ddf575353e856c579756da9ec2922cc8883658026925330766ad285311",
+    "docker/scripts/install_deps_ros1.sh": "f4e4341c6bf54f5421fd83404d6b978e7a087c85e0ea6e8864ae45478324660c",
+    "docker/scripts/build_ros1.sh": "cd896f2fe4612cd725d200e189274cebdbf2e72e4d26d3d2d10c79932ec25f77",
+    "docker/scripts/build_ros2.sh": "8cf63207d9f195a2790926f206a8f87fac42250404725de632cc7fdc99009b50",
+    "docker/scripts/install_deps_ros2.sh": "a5b8ce4a4ffdf1cfa0d6b51d504e32bc6561a730b311b60eb66bb07c23c7ed58",
+    "docker/scripts/install_ceres.sh": "f7524132949ec87dfdc863c6c4eb7745eee8d2a299b27a18fc18ab167fca3ab9",
+    ".github/workflows/build_22_04.yaml": "07c18da2982683aedddc7bee1c4fc39af0f5f3e332497d8bef3847d9e15d47c1",
+    ".github/workflows/build_24_04.yaml": "daa80cc8ae386b6c27f8a5ea40186917c9a53b1d59ff39b47f734f5bb79bfaed",
+    ".github/workflows/build_20_04.yaml": "0739bbe513dc79475c499ea96bc6a0f5a6902a73c411bd06eb4ba13c21a260b9",
+    "BIEVR/src/common.cpp": "33e9048f0ae62432eecc0cc636ca62470e594abe9b3eb72cf97922052a8b7731",
+    "BIEVR/src/synchronizer.cpp": "0acdede8969b7fca9369738ec38a49301bf4c83941fb7ec96a82cc9b714b2846",
+    "BIEVR/src/timing.cpp": "178f4dcbf7019f89b6859016e4d4226e0548938024b3b2a9ec19c8e50dc15e77",
+    "BIEVR/src/prior_factor.cpp": "ddf621185b66163469baf665ab8a05493c6b1c5ca120108c5892a91ef379f096",
+    "BIEVR/src/imu_integrator.cpp": "25a8f8dda90e34dabe8e7e4344cfa7670b0463484b3c8e1227ccd78e998ba14b",
+    "BIEVR/src/undistort.cpp": "5371ecc277c1596bce218b60346b9c3461e3ca8f93927843d6bc1e71b18c812c",
+    "BIEVR/src/inertial_factor.cpp": "dca4ffc95c08605dd4a90138b07934eee9f0402c5e031a6210016eef41fa5047",
+    "BIEVR/src/utils.cpp": "a743538a5f70581ce941b0bf4a711dd6ffb90fc20677be6d8c36b7adcf8dcc78",
+    "BIEVR/src/preprocess.cpp": "9701b88d1ff15a056f9c7f709d4811c90583e47765ac34b767cd8dbcfcc1cc39",
+    "BIEVR/src/bievr_map.cpp": "223e12c3494fe0d46ed26e3f51fb860c2c257da918cd9e6376c7c9136acb2e71",
+    "BIEVR/src/ls_optimizer.cpp": "a003320eabce237be7dcb04dee7e3b8dd958f1c28285fd06129c3bb143a4a1b4",
+    "BIEVR/src/pipeline.cpp": "6e7be3b9baf701dda15420f2a195c96c50c24fce6e54220e020ab7631b971364",
+    "BIEVR/cmake/bievr_lioConfig.cmake.in": "fa691e09670502dce6dae7d656a5ba4cdfff3d4f816f318c14000031355a22e1",
+    "BIEVR/include/bievr_lio/inertial_factor.h": "51ef6db0ced26210cd103b46993a0f26a0971b49fe32e88b103d786811f5fe60",
+    "BIEVR/include/bievr_lio/log++.h": "4bda70efb1b35d39aa114cde2f81542e09c1f77b0be5bf904673d13aee64524a",
+    "BIEVR/include/bievr_lio/utils.h": "65b808cd2a747adcb3a01679cf6e85dd8589b6487dbd2b73e0a2ed40cc5085a4",
+    "BIEVR/include/bievr_lio/synchronizer.h": "e3d58957e52304710ba20c6e3b33df241d7190e650837c6e15e77a1465cc0fa3",
+    "BIEVR/include/bievr_lio/preprocess.h": "8199b31fcb72cbe4c825544db1c8b7a45f628285257c6d3712d1f0b962b02091",
+    "BIEVR/include/bievr_lio/config_loader.h": "6ac2899b421367e2af609d7c759ba14d766218b917891ba778a2aa864039eccd",
+    "BIEVR/include/bievr_lio/imu_integrator.h": "cb1184b93bfd367d5792298379ac10d6dd828d8cc26c1057529fc247774377a3",
+    "BIEVR/include/bievr_lio/bievr_map.h": "1a1e8cc7d73be752abc467c210516d6fb0cbe5c0e1c2bdd76182b7c6ea6e3ed1",
+    "BIEVR/include/bievr_lio/common.h": "1999da36724a9d48a0d9da6c316067f5e479da6f9bbe8db34dd2d12be6ec6bd1",
+    "BIEVR/include/bievr_lio/undistort.h": "8c2100133fcc291596f68eef1d404c62b4f812eb08a89348a9b383b35a9be74f",
+    "BIEVR/include/bievr_lio/pipeline.h": "34909f92a5d8e668db54fc78a9cf563a4a016401119e57f3f6be118d5c148961",
+    "BIEVR/include/bievr_lio/ls_optimizer.h": "77dc96b689cf58a1a128af9449f7387579a5eed230f1971f5adb5acead40ae85",
+    "BIEVR/include/bievr_lio/prior_factor.h": "ab0401739cf50ef635d04926d3ae9392c49b47621c8759a923c637ac6aee3d65",
+    "BIEVR/include/bievr_lio/timing.h": "e627af0ccb9d91a4e038985b0816c8b145bd214569978188f3dd9c4d1bf59db4",
+    "BIEVR/include/unordered_dense/unordered_dense.h": "34aa2e214341d88f68b668433fc60466432c7b842e71cbd6349f8db3e3eea343",
+    "BIEVR/include/unordered_dense/stl.h": "8bbcf33ab2a747f9b11ffbb2761c31bc1761d9bb61970dad454ef79c63f9adf9",
+    "config/sensor_configs/enwide.yaml": "f9fc6d9b142ba05699bc752d8ddfda982bd351a38fba4ca3634b4564e421464e",
+    "config/sensor_configs/mars.yaml": "e6439624c2be5fec6bad768a52cca6b9a6d65d119fede8f267803bdbb5cf1452",
+    "config/sensor_configs/ncd.yaml": "e78c98f4737e479e95a5f1bffb45578dbff90afdc8099a8296e610738ccfaf92",
+    "config/sensor_configs/gamma.yaml": "3c3eef00943e41f1843aa66ef306cd5842b28b117cc54cd90512e0771095af40",
+    "config/sensor_configs/grandtour.yaml": "b28cb46a7eb4562109007b031ef50a857a00ca59d98c4fe4bb7112119842ec11"
+  },
+  "source_lock": {
+    "repository": "https://github.com/ethz-asl/BIEVR-LIO",
+    "commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+    "archive_sha256": "b94291a7ac8ca932a5729091fb58cf19f0c5bb5077f918b2c963ee37772884c8",
+    "license": "BSD-3-Clause",
+    "submodules": []
+  },
+  "data_manifest": {
+    "completed_at": "2026-11-07T18:45:23.211369+08:00",
+    "source_repository": "https://huggingface.co/datasets/ori-drs/newer_college_dataset",
+    "files": [
+      {
+        "file": "2021-07-01-10-40-50_0-stairs.bag",
+        "size": 6001365773,
+        "sha256": "04633cb2e50f344e08b024b4c283b05aeadebfcf6f51858c5fdf4eae4e772d41",
+        "verified": true,
+        "download_host": "local"
+      },
+      {
+        "file": "2021-07-01-10-37-38-quad-easy.bag",
+        "size": 10775549922,
+        "sha256": "64e4d2cdaffc652c4c536e9718a24999d0dd24ab71d255738a449d9683fc4215",
+        "verified": true,
+        "download_host": "local"
+      },
+      {
+        "file": "2021-07-01-11-31-35_0-quad-medium.bag",
+        "size": 10206636663,
+        "sha256": "8172d1b65051fcd19b3e294d1d1112d41655fcf8b47cbb81efd262541467a58b",
+        "verified": true,
+        "download_host": "seu1"
+      },
+      {
+        "file": "2021-07-01-11-35-14_0-quad-hard.bag",
+        "size": 10150631293,
+        "sha256": "60e7448a87f1f395821ed83820010b712ec0bd2339b7150902b569ff3acb599d",
+        "verified": true,
+        "download_host": "seu1"
+      }
+    ],
+    "ground_truth": [
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-easy.csv",
+        "bytes": 227014,
+        "sha256": "8d7e40c5d3689b9b5fcd50062a074719b397fe4e985d1a327d8fae527934a27a",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-easy.csv",
+        "verified_against": "489ffcc0dd2c3ad88af8de72b391cb7695ff1df3"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-hard.csv",
+        "bytes": 200025,
+        "sha256": "fcef9da3634bc4e6517d773b66f126c9893bbebe60693295c2e98e0318abeab4",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-hard.csv",
+        "verified_against": "d861f7e2c9138425447de6414baa2b316841e7fd"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-medium.csv",
+        "bytes": 217657,
+        "sha256": "fdb7b781cd00ad1df6890080c412b7d47c50ad0166d5af21a20ec72021b147ce",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-medium.csv",
+        "verified_against": "6256c2b76bc08e096f873a3f76cd040b2850b3d6"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-stairs.csv",
+        "bytes": 99299,
+        "sha256": "da7ec61b05fc5d38c5bf73fbddd2c67e00313fad3d148bc51ea8eb8c8e98f576",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-stairs.csv",
+        "verified_against": "51f6d4cbc8219906f66b823bb1892b284256ed52"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-easy.csv",
+        "bytes": 225017,
+        "sha256": "403e9c9bfd7e4f7e1a4d92e26b6c36886cc9adf739ddca254d35a9853c2a21f7",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-easy.csv",
+        "verified_against": "e35415fc36e7f6b5cc3cdfad361e4d534c779b18"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-hard.csv",
+        "bytes": 194775,
+        "sha256": "953ed4487a385f7003bea3639e298d63ec820a2ef0d686d2f17d1d2ca1900915",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-hard.csv",
+        "verified_against": "9acbba3385781884a4a5284e04c0074f010d0234"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-medium.csv",
+        "bytes": 215711,
+        "sha256": "a68906b87dc2fcca190523958982cea4205503e9ae10993a180528c380b3a292",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-medium.csv",
+        "verified_against": "8af879dc78083e6643528aba3a3aadd41fb95f80"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-stairs.csv",
+        "bytes": 99838,
+        "sha256": "114813fafd58a26c2336aa08cf2c0d764a169d6296fd85a1f464351d2444ad9e",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-stairs.csv",
+        "verified_against": "a7ee4f60e430671c6d3c2d7b0253f51db016be50"
+      }
+    ]
+  },
+  "wall_seconds": 198.62411726500068,
+  "path_poses": 1878,
+  "odom_poses": 1878,
+  "processed_clouds": 1878,
+  "odom_messages": 1878,
+  "trajectory_finite": true,
+  "map_saved": true,
+  "first_pose_stamp": 1625135721.2763772,
+  "last_pose_stamp": 1625135908.9645474,
+  "max_odom_gap_s": 0.10224056243896484,
+  "callback_errors": [],
+  "finished_at": "2026-11-08T00:21:44.225079+08:00",
+  "post_run_cleanup": {
+    "timestamp": "2026-11-08T01:04:56.503631+08:00",
+    "pointcloud_status": "deleted_by_user_request",
+    "audit": "results/pointcloud-cleanup-audit.json",
+    "removed_files": [
+      {
+        "path": "results/bievr-lio/20261108T001825+0800-quad-hard/bievr_map.pcd",
+        "bytes": 2243149384,
+        "sha256": "0a1ae19710cbc07adae0c3331440d8852cc20366305de32117f2778035d52ac2"
+      }
+    ]
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "run_id": "20261110T121933+0800-bievr-lio-20260720_092125_104",
+  "algorithm": "bievr-lio",
+  "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+  "evaluated_at": "2026-11-10T05:26:03.426002+00:00",
+  "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+  "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_092125_104-enu-positions.txt",
+  "gt_positions_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+  "trajectory_sha256": "d1bb7097382ec8bac702249daba812ce35133302fbbc91414fb44e9e5dd3a8d2",
+  "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+  "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+  "association": {
+    "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+    "estimate_poses": 1798,
+    "gt_positions": 1800,
+    "matched_positions": 1797,
+    "estimate_match_fraction": 0.9994438264738599,
+    "gt_match_fraction_full_bag": 0.9983333333333333,
+    "gt_in_estimate_time_window": 1797,
+    "gt_match_fraction_estimate_time_window": 1.0,
+    "estimate_stamp_range": [
+      1784514087.4000027,
+      1784514267.100121
+    ],
+    "gt_stamp_range": [
+      1784514087.1,
+      1784514267.0
+    ],
+    "matched_estimate_stamp_range": [
+      1784514087.4000027,
+      1784514267.0004563
+    ],
+    "matched_gt_stamp_range": [
+      1784514087.4,
+      1784514267.0
+    ],
+    "absolute_dt_seconds": {
+      "min": 0.0,
+      "median": 0.00014162063598632812,
+      "max": 0.0006182193756103516
+    },
+    "unmatched_estimate_count": 1
+  },
+  "se3_rigid_position_alignment": {
+    "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+    "ate_rmse_m": 2.052122791935681,
+    "ate_median_m": 1.7128380494337287,
+    "ate_max_m": 5.206965411304716,
+    "rotation": [
+      [
+        0.06388232200532358,
+        0.9975333126635116,
+        -0.02909190715248314
+      ],
+      [
+        -0.9979425982637425,
+        0.06401320086030177,
+        0.0035889672928794795
+      ],
+      [
+        0.005442380528668219,
+        0.028802781847926274,
+        0.9995702978040122
+      ]
+    ],
+    "translation_m": [
+      0.6603301370023189,
+      -0.04013529492496559,
+      1.560502428892105
+    ]
+  },
+  "yaw_translation_position_alignment": {
+    "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+    "horizontal_rmse_m": 0.7759530629899781,
+    "vertical_rmse_m": 6.073340141839448,
+    "vertical_median_absolute_m": 4.287360360613801,
+    "vertical_max_absolute_m": 14.111611035386197,
+    "yaw_degrees": -86.32758083697962,
+    "rotation": [
+      [
+        0.06405192775114732,
+        0.9979465669821014,
+        0.0
+      ],
+      [
+        -0.9979465669821014,
+        0.06405192775114732,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      0.6793867945320926,
+      -0.024272458017151166,
+      -4.288363110613801
+    ]
+  },
+  "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+  "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+  "limitations": [
+    "RTK confirmed as GT by user; status4 retained rather than rejected",
+    "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+    "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+    "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+    "Time offset not estimated; estimator-specific timestamps retained",
+    "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+    "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+  ]
+}

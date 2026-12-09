@@ -1,0 +1,137 @@
+{
+  "run_id": "20261107T212059+0800-quad-easy",
+  "state": "completed",
+  "bag": "/workspace/datasets/newer-college/2021-ouster-os0-128-alphasense/collection 1 - newer college/2021-07-01-10-37-38-quad-easy.bag",
+  "bag_bytes": 10775549922,
+  "sequence": "quad-easy",
+  "rate": 1.0,
+  "ros_master_uri": "http://127.0.0.1:11321",
+  "omp_threads": "4",
+  "duration_limit": 15.0,
+  "expected_input_clouds_full_bag": 1991,
+  "source_commit": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+  "source_diff": "unmodified official archive",
+  "output_origin": "os_imu",
+  "timestamp_protocol": "upstream lidar_end_time: scan header plus last retained point t; if <=1 point or t < half historical mean duration, use running mean scan duration",
+  "files": {
+    "newer-college.yaml": "7324b65c483ca72ca710196e954f9c40e8cb4d45a37caffa24bd1dd3ca4bceb3",
+    "newer-college.launch": "d13570389d880b37b9cf534a3bce190c222903801995ec9776944fbb2b7f8e01",
+    "newer-college-transforms.yaml": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9",
+    "calibration-provenance.json": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd",
+    "dependency-versions.tsv": "42be710b6db3bd91433bda8576c9e107027978efb0a81ad74f39ece89322f943",
+    "source-lock.json": "39aaa72645080ec631c8c75316f7240bdec44c168a412fc1ea08cba394d9b604"
+  },
+  "data_manifest": {
+    "completed_at": "2026-11-07T18:45:23.211369+08:00",
+    "source_repository": "https://huggingface.co/datasets/ori-drs/newer_college_dataset",
+    "files": [
+      {
+        "file": "2021-07-01-10-40-50_0-stairs.bag",
+        "size": 6001365773,
+        "sha256": "04633cb2e50f344e08b024b4c283b05aeadebfcf6f51858c5fdf4eae4e772d41",
+        "verified": true,
+        "download_host": "local"
+      },
+      {
+        "file": "2021-07-01-10-37-38-quad-easy.bag",
+        "size": 10775549922,
+        "sha256": "64e4d2cdaffc652c4c536e9718a24999d0dd24ab71d255738a449d9683fc4215",
+        "verified": true,
+        "download_host": "local"
+      },
+      {
+        "file": "2021-07-01-11-31-35_0-quad-medium.bag",
+        "size": 10206636663,
+        "sha256": "8172d1b65051fcd19b3e294d1d1112d41655fcf8b47cbb81efd262541467a58b",
+        "verified": true,
+        "download_host": "seu1"
+      },
+      {
+        "file": "2021-07-01-11-35-14_0-quad-hard.bag",
+        "size": 10150631293,
+        "sha256": "60e7448a87f1f395821ed83820010b712ec0bd2339b7150902b569ff3acb599d",
+        "verified": true,
+        "download_host": "seu1"
+      }
+    ],
+    "ground_truth": [
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-easy.csv",
+        "bytes": 227014,
+        "sha256": "8d7e40c5d3689b9b5fcd50062a074719b397fe4e985d1a327d8fae527934a27a",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-easy.csv",
+        "verified_against": "489ffcc0dd2c3ad88af8de72b391cb7695ff1df3"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-hard.csv",
+        "bytes": 200025,
+        "sha256": "fcef9da3634bc4e6517d773b66f126c9893bbebe60693295c2e98e0318abeab4",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-hard.csv",
+        "verified_against": "d861f7e2c9138425447de6414baa2b316841e7fd"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-quad-medium.csv",
+        "bytes": 217657,
+        "sha256": "fdb7b781cd00ad1df6890080c412b7d47c50ad0166d5af21a20ec72021b147ce",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-quad-medium.csv",
+        "verified_against": "6256c2b76bc08e096f873a3f76cd040b2850b3d6"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/gt-nc-stairs.csv",
+        "bytes": 99299,
+        "sha256": "da7ec61b05fc5d38c5bf73fbddd2c67e00313fad3d148bc51ea8eb8c8e98f576",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/gt-nc-stairs.csv",
+        "verified_against": "51f6d4cbc8219906f66b823bb1892b284256ed52"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-easy.csv",
+        "bytes": 225017,
+        "sha256": "403e9c9bfd7e4f7e1a4d92e26b6c36886cc9adf739ddca254d35a9853c2a21f7",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-easy.csv",
+        "verified_against": "e35415fc36e7f6b5cc3cdfad361e4d534c779b18"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-hard.csv",
+        "bytes": 194775,
+        "sha256": "953ed4487a385f7003bea3639e298d63ec820a2ef0d686d2f17d1d2ca1900915",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-hard.csv",
+        "verified_against": "9acbba3385781884a4a5284e04c0074f010d0234"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-quad-medium.csv",
+        "bytes": 215711,
+        "sha256": "a68906b87dc2fcca190523958982cea4205503e9ae10993a180528c380b3a292",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-quad-medium.csv",
+        "verified_against": "8af879dc78083e6643528aba3a3aadd41fb95f80"
+      },
+      {
+        "path": "2021-ouster-os0-128-alphasense/collection 1 - newer college/ground_truth/tum_format/gt-nc-stairs.csv",
+        "bytes": 99838,
+        "sha256": "114813fafd58a26c2336aa08cf2c0d764a169d6296fd85a1f464351d2444ad9e",
+        "source": "https://huggingface.co/datasets/ori-drs/newer_college_dataset/resolve/main/2021-ouster-os0-128-alphasense/collection%201%20-%20newer%20college/ground_truth/tum_format/gt-nc-stairs.csv",
+        "verified_against": "a7ee4f60e430671c6d3c2d7b0253f51db016be50"
+      }
+    ]
+  },
+  "wall_seconds": 25.266904383999986,
+  "path_poses": 147,
+  "processed_clouds": 147,
+  "odom_messages": 147,
+  "trajectory_finite": true,
+  "map_saved": true,
+  "first_pose_stamp": 1625132069.2680995,
+  "last_pose_stamp": 1625132083.9338288,
+  "finished_at": "2026-11-07T21:21:25.494541+08:00",
+  "post_run_cleanup": {
+    "timestamp": "2026-11-08T01:04:56.503631+08:00",
+    "pointcloud_status": "deleted_by_user_request",
+    "audit": "results/pointcloud-cleanup-audit.json",
+    "removed_files": [
+      {
+        "path": "results/fastlio2/20261107T212059+0800-quad-easy/fastlio2_map.pcd",
+        "bytes": 77791517,
+        "sha256": "a45a5bf47e6eecd5f137c7b8c6e66f4955318e74824c163ec040a9a442e62714"
+      }
+    ]
+  }
+}

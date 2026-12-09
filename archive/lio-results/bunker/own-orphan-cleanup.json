@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-10T12:12:17.000928+08:00",
+  "pid_container": 1497,
+  "signal": "SIGKILL",
+  "argv": "/workspace/algorithms/fastlio2/devel/.private/fast_lio/lib/fast_lio/fastlio_mapping __name:=laserMapping __log:=/workspace/home/.ros/log/1b1d8f5c-dcbb-11f1-be3a-8ecc9d956e93/laserMapping-1.log",
+  "source": "ps snapshot: ppid1, pgid1497, matched own FAST25s smoke roscore log UUID",
+  "reason": "initial smoke runner signalled roslaunch group but estimator detached child remained; later FAST uses rosnode kill",
+  "limitations": "Resource group samples for first DLIO/FAST runs omit estimator; earlier runs coexisted with own idle orphan, cannot claim fully exclusive process environment"
+}

@@ -1,0 +1,41 @@
+{
+  "samples": 1769,
+  "source_log_sha256": "84169d96ef3f03f987f7013fc5e7f4a9e6829db06191475a82e2c3fbb1ee7e0a",
+  "bound_m_s2": 0.3,
+  "boundary_occupancy_fraction_xyz": [
+    0.0,
+    0.14697569248162803,
+    0.0
+  ],
+  "first_last_elapsed_s": [
+    3.25,
+    180.05
+  ],
+  "maximum_abs_ba_xyz": [
+    0.29872048,
+    0.30000001,
+    0.07796237
+  ],
+  "last_ba_xyz": [
+    -0.16353548,
+    -0.30000001,
+    0.06458858
+  ],
+  "last_bg_xyz": [
+    -0.08066408,
+    -0.12121616,
+    0.00629093
+  ],
+  "interpretation": "Asynchronous rounded native dashboard samples; boundary occupancy is not exact per-update clipping frequency. No pre-update states, clipping attempts, covariance, final residual or causal decomposition available.",
+  "boundary_intervals_s_xyz": [
+    [],
+    [
+      [
+        154.15,
+        180.05,
+        260
+      ]
+    ],
+    []
+  ]
+}

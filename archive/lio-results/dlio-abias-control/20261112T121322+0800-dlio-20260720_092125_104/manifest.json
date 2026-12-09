@@ -1,0 +1,725 @@
+{
+  "run_id": "20261112T121322+0800-dlio-20260720_092125_104",
+  "algorithm": "dlio",
+  "state": "completed",
+  "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+  "bag_identity": {
+    "path": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+    "bytes": 16871819701,
+    "mtime_ns": 1793336329360000000,
+    "start_record": 1784514087.1225233,
+    "end_record": 1784514267.110285,
+    "duration": 179.98776173591614,
+    "topics": {
+      "/handsfree/rtk/gnss": {
+        "type": "sensor_msgs/NavSatFix",
+        "messages": 1800,
+        "frequency": 9.992409749636092
+      },
+      "/left_camera/image": {
+        "type": "sensor_msgs/Image",
+        "messages": 1800,
+        "frequency": 9.997363785660996
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "messages": 17999,
+        "frequency": 104.91530341687928
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "messages": 1801,
+        "frequency": 9.967428784627414
+      }
+    },
+    "samples": [
+      {
+        "window": "start",
+        "record_start": 1784514087.1225233,
+        "topics": {
+          "/os_cloud_node/imu": {
+            "count": 51,
+            "frame": "os_imu",
+            "first_header": 1784514087.1185648,
+            "first_record": 1784514087.1225233,
+            "last_header": 1784514087.6185648,
+            "last_record": 1784514087.6180093,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.85754944211127,
+            "mean_acceleration": [
+              -0.5392587151022517,
+              0.3864523150275736,
+              9.83378428548177
+            ],
+            "mean_angular_velocity": [
+              -0.08033608194181185,
+              -0.12275344965693664,
+              0.006143547102898477
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514087.0005,
+            "first_record": 1784514087.1237125,
+            "last_header": 1784514087.500301,
+            "last_record": 1784514087.6175752,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -81.5923080444336,
+              87.69824981689453
+            ],
+            "y_range": [
+              -51.51237106323242,
+              61.36437225341797
+            ],
+            "z_range": [
+              -12.75938892364502,
+              19.937129974365234
+            ],
+            "intensity_range": [
+              0.0,
+              6733.0
+            ],
+            "t_range": [
+              0.0,
+              99915520.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              321.0,
+              6081.0
+            ],
+            "range_range": [
+              0.0,
+              99792.0
+            ]
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514087.1,
+            "first_record": 1784514087.1321697,
+            "last_header": 1784514087.5,
+            "last_record": 1784514087.5320847,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.679296880166667,
+              "longitude": 118.42902114066666,
+              "altitude": 44.3737,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      },
+      {
+        "window": "middle",
+        "record_start": 1784514177.116404,
+        "topics": {
+          "/os_cloud_node/imu": {
+            "count": 51,
+            "frame": "os_imu",
+            "first_header": 1784514177.1179137,
+            "first_record": 1784514177.1221342,
+            "last_header": 1784514177.6179137,
+            "last_record": 1784514177.614261,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.849052256947905,
+            "mean_acceleration": [
+              -0.846232924038756,
+              0.18937665680530022,
+              9.79364619882621
+            ],
+            "mean_angular_velocity": [
+              -0.08407234029465828,
+              -0.11615559860337761,
+              0.012519468065617594
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514177.000136,
+            "first_record": 1784514177.122703,
+            "last_header": 1784514177.5004594,
+            "last_record": 1784514177.6112247,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -189.67404174804688,
+              213.0867156982422
+            ],
+            "y_range": [
+              -56.97763442993164,
+              41.356014251708984
+            ],
+            "z_range": [
+              -18.191383361816406,
+              25.551660537719727
+            ],
+            "intensity_range": [
+              0.0,
+              6877.0
+            ],
+            "t_range": [
+              0.0,
+              100066048.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              280.0,
+              6204.0
+            ],
+            "range_range": [
+              0.0,
+              215196.0
+            ]
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514177.1,
+            "first_record": 1784514177.1314445,
+            "last_header": 1784514177.5,
+            "last_record": 1784514177.5302243,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.6808653415,
+              "longitude": 118.42819935733333,
+              "altitude": 42.393,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      },
+      {
+        "window": "end",
+        "record_start": 1784514266.610285,
+        "topics": {
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514266.5005322,
+            "first_record": 1784514266.6158583,
+            "last_header": 1784514267.0005577,
+            "last_record": 1784514267.1096401,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -242.5404815673828,
+              252.5828399658203
+            ],
+            "y_range": [
+              -95.53326416015625,
+              87.57896423339844
+            ],
+            "z_range": [
+              -21.89810562133789,
+              27.0959415435791
+            ],
+            "intensity_range": [
+              0.0,
+              7019.0
+            ],
+            "t_range": [
+              0.0,
+              99679232.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              0.0,
+              6093.0
+            ],
+            "range_range": [
+              0.0,
+              254247.0
+            ]
+          },
+          "/os_cloud_node/imu": {
+            "count": 50,
+            "frame": "os_imu",
+            "first_header": 1784514266.617172,
+            "first_record": 1784514266.6168592,
+            "last_header": 1784514267.1072748,
+            "last_record": 1784514267.1097853,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.874060442142412,
+            "mean_acceleration": [
+              -1.4027627526855466,
+              0.09864110839843748,
+              9.769108917968747
+            ],
+            "mean_angular_velocity": [
+              -0.079284968812749,
+              -0.12116317695424503,
+              0.011486213781511753
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514266.6,
+            "first_record": 1784514266.629486,
+            "last_header": 1784514267.0,
+            "last_record": 1784514267.0283353,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.684557906,
+              "longitude": 118.42442585966667,
+              "altitude": 39.6129,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  "duration_limit": null,
+  "rate": 1,
+  "source": {
+    "commit": "fc8d183f18cdcfb9bb4fc754c6d373cedc4cbd04",
+    "diff": ""
+  },
+  "started_at": "2026-11-12T12:13:22.387964+08:00",
+  "retention": {
+    "pointclouds": "disabled",
+    "map_saved": false
+  },
+  "accuracy": "not evaluated during algorithm run; evaluate separately against user-confirmed RTK positions",
+  "calibration_assumption": {
+    "source": "User message 2026-11-10",
+    "user_statement": "\u597d\u50cf\u662foster\u768464\u7ebf\u96f7\u8fbe\uff0clidar\u548cimu\u5750\u6807\u7cfb\u662f\u91cd\u5408\u7684\uff0c\u7528\u7684\u5c31\u662f\u96f7\u8fbe\u7684\u5185\u7f6eimu",
+    "status": "user-provided operational assumption, not metadata-verified factory calibration",
+    "T_imu_sensor": {
+      "translation_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation_row_major": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "point_time": "UINT32 t treated as relative nanoseconds; supported by observed scan duration, not driver metadata",
+    "time_offset_seconds": 0,
+    "limitations": [
+      "exact Ouster model unknown",
+      "metadata unavailable",
+      "clock synchronization source and gyro unit not independently verified"
+    ],
+    "evaluation_context": "User subsequently confirmed RTK as position GT; lever arm unknown; see separate evaluation, no automatic accuracy acceptance."
+  },
+  "config_sha256": {
+    "bunker.yaml": "e5bf52aeca465904dccdea3fe948ad39e59c1fbf25f8381f95d57e00e0c76a34",
+    "dependency-versions.tsv": "7f71c1a62675f75e5e84a96dd24d6c9eeddd472a5121490e950ffc9f787ea1cd",
+    "calibration-assumption.json": "804c603572d05579facd2d2d413594ac5b811514ade23a4d53422824e725ffd5",
+    "run.py": "2cda2240f286ef8e182e4ad9dd6af5bf3a956e162b9f875580f04642436cfd62",
+    "bunker.launch": "2fc67472705c876cd02d608c857b0d6a595157ab55b853e316697a57679a6d5f",
+    "profile-override.yaml": "3e8169b4bf1fd465d9c4fa892cf9a95628a590977eeebb2b314f20b86fabdcd6",
+    "profile-bunker.launch": "f3fe8c89f6e6f24566f36de94bd40242f238ad21cc5e382811d5ee59e54e8168"
+  },
+  "trajectory_source": "DLIO full scan-rate Path",
+  "output_origin": "os_sensor",
+  "timestamp_rule": "latest IMU stamp at Path publication; cloud stamp is input scan header",
+  "omp_threads": "4",
+  "playback_exit_code": 0,
+  "shutdown": "requested after playback completed and output stable",
+  "forced_descendant_cleanup": [],
+  "finished_at": "2026-11-12T12:16:31.476960+08:00",
+  "wall_seconds": 189.08802653799648,
+  "poses": 1769,
+  "trajectory_finite": true,
+  "timestamps_strictly_increasing": true,
+  "quaternions_normalized": true,
+  "first_stamp": 1784514090.3388715,
+  "last_stamp": 1784514267.1172748,
+  "max_gap_s": 0.11999988555908203,
+  "peak_sampled_group_rss_bytes": 1020735488,
+  "process_exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "control_evidence": {
+    "source_binary_baseline_protection": "/home/lbb/container_home/lio/results/dlio-abias-control/protected-sha256-before.json",
+    "source_hashes_unchanged": true,
+    "effective_file_sha256": {
+      "algorithms/dlio/src/direct_lidar_inertial_odometry/cfg/dlio.yaml": "bcff1bb3a24b4f73c69de0b0fbe439f0271229ddc37dff7179119853a3d87f2a",
+      "algorithms/dlio/src/direct_lidar_inertial_odometry/cfg/params.yaml": "89a6800e0944e062a56e8a514e3b3efcc88e1c001feef5d2fae0249c9287e38c",
+      "scripts/dlio-abias-control/run.py": "804baf7f600b9a6f8b32ed0819bb25bfb3a06e23ff5765b07a7d2e442e52f9d5",
+      "scripts/dlio-abias-control/evaluate.py": "b22ec8ad18f428ed423f80ff582e5fee591183c625d376b17159cadd408db4fc"
+    },
+    "preregistration_sha256": "5503e104e22a74493b91c266723945f52a575f679448ac81851383cd18c2c90f",
+    "parameter_guard": {
+      "parameter": "/robot/dlio_odom/dlio/odom/geo/abias_max",
+      "value": 0.3,
+      "python_type": "float",
+      "only_scalar_changed": true,
+      "baseline_value": 5.0,
+      "launch_path": "/workspace/algorithms/dlio/config/abias-control/bunker.launch",
+      "source_read_expression": "ros::param::param<double>(~dlio/odom/geo/abias_max)"
+    },
+    "exact_per_update_clipping_counter": "unavailable; native asynchronous rounded dashboard boundary occupancy only",
+    "pointcloud_files": 0
+  }
+}

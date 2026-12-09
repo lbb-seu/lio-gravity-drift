@@ -1,0 +1,10 @@
+# Point clouds already use os_sensor. No additional lidar-frame 180-degree rotation.
+# T_sensor_imu from newer-college-transforms.yaml; metres, row-major rotation.
+dlio:
+  extrinsics:
+    baselink2imu:
+      t: [-0.014, 0.012, 0.015]
+      R: [1, 0, 0, 0, 1, 0, 0, 0, 1]
+    baselink2lidar:
+      t: [0, 0, 0]
+      R: [1, 0, 0, 0, 1, 0, 0, 0, 1]

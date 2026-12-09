@@ -1,0 +1,590 @@
+{
+  "runs": [
+    {
+      "cell": "G",
+      "effective_numeric_guard": "historical G numeric YAML verified; no startup effective record",
+      "cpp_effective_bias_covariances": null,
+      "bag": "20260720_151037",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T030622+0800-G-fastlio2-20260720_151037",
+      "state": "completed",
+      "metrics": {
+        "matches": 9010,
+        "poses": 9042,
+        "se3_ate_rmse_m": 182.18884070728552,
+        "yaw_horizontal_rmse_m": 177.65017566211404,
+        "yaw_vertical_rmse_m": 653.8108073082761,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+        "trajectory_sha256": "bd18e5cb37eeac761314291208654b9be2b68ba45cb695395de194c42aa5ad46"
+      },
+      "quality": {
+        "frames": 9042,
+        "tum_frames": 9042,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 5.002220859751105e-10,
+        "composition_max_matrix_error": 9.992007221626409e-16,
+        "matches_min": 832.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 28.76389061274994,
+        "end_gravity_world_angle_deg": 22.363763803121294,
+        "predict_pitch_sum_deg": -19.537284756336206,
+        "update_pitch_sum_deg": -2.0101230267705024,
+        "net_pitch_change_deg": -21.54740778310671,
+        "pitch_closure_error_deg": 2.095545958979983e-15,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T123823+0800-fastlio2-20260720_151037",
+      "baseline_metrics": [
+        180.13527711110905,
+        175.2677215365035,
+        655.6679363857602
+      ],
+      "absolute_difference": [
+        2.053563596176474,
+        2.3824541256105363,
+        -1.8571290774840463
+      ],
+      "ratio_to_baseline": [
+        1.0114001190056172,
+        1.0135932281467717,
+        0.997167576795472
+      ],
+      "criteria": {
+        "long_vertical_half": false,
+        "end_tilt_5deg": false,
+        "end_gravity_world_angle_5deg": false
+      }
+    },
+    {
+      "cell": "G",
+      "effective_numeric_guard": "historical G numeric YAML verified; no startup effective record",
+      "cpp_effective_bias_covariances": null,
+      "bag": "20260719_230230_15",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T035209+0800-G-fastlio2-20260719_230230_15",
+      "state": "completed",
+      "metrics": {
+        "matches": 1797,
+        "poses": 1797,
+        "se3_ate_rmse_m": 5.650112111192359,
+        "yaw_horizontal_rmse_m": 4.346755554922767,
+        "yaw_vertical_rmse_m": 58.850044493626044,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+        "trajectory_sha256": "17cef997920f8065d0dee316a3a5660da072882e9f8b481b47f96bf2f967bf74"
+      },
+      "quality": {
+        "frames": 1797,
+        "tum_frames": 1797,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999983760356486e-10,
+        "composition_max_matrix_error": 7.771561172376096e-16,
+        "matches_min": 1893.0,
+        "callbacks_range": [
+          2.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.99997968521156,
+        "end_gravity_world_angle_deg": 5.427931177524496,
+        "predict_pitch_sum_deg": -8.821350629271276,
+        "update_pitch_sum_deg": -0.058485540023835436,
+        "net_pitch_change_deg": -8.87983616929511,
+        "pitch_closure_error_deg": 5.950101522600448e-16,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T120635+0800-fastlio2-20260719_230230_15",
+      "baseline_metrics": [
+        5.581809136636195,
+        4.280838153608858,
+        58.640648985425955
+      ],
+      "absolute_difference": [
+        0.06830297455616474,
+        0.065917401313909,
+        0.2093955082000889
+      ],
+      "ratio_to_baseline": [
+        1.0122367090819817,
+        1.0153982465462608,
+        1.003570825218052
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    },
+    {
+      "cell": "G",
+      "effective_numeric_guard": "historical G numeric YAML verified; no startup effective record",
+      "cpp_effective_bias_covariances": null,
+      "bag": "20260720_092125_104",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T035520+0800-G-fastlio2-20260720_092125_104",
+      "state": "completed",
+      "metrics": {
+        "matches": 1791,
+        "poses": 1796,
+        "se3_ate_rmse_m": 1.9890905891559707,
+        "yaw_horizontal_rmse_m": 0.8840587526087758,
+        "yaw_vertical_rmse_m": 4.76522099975575,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+        "trajectory_sha256": "1fac200cc2d1ac3654b02cb32e0060c670bfb7711ed27ae6366f44c34bf06f54"
+      },
+      "quality": {
+        "frames": 1796,
+        "tum_frames": 1796,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999947122996673e-10,
+        "composition_max_matrix_error": 8.881784197001252e-16,
+        "matches_min": 1916.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.637867219763978,
+        "end_gravity_world_angle_deg": 4.47202410174495,
+        "predict_pitch_sum_deg": 8.674865996451732,
+        "update_pitch_sum_deg": -1.4725479840614182,
+        "net_pitch_change_deg": 7.2023180123903145,
+        "pitch_closure_error_deg": -3.5214886562329184e-16,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T121617+0800-fastlio2-20260720_092125_104",
+      "baseline_metrics": [
+        1.994513025089864,
+        0.8663209582389254,
+        4.750680368640381
+      ],
+      "absolute_difference": [
+        -0.005422435933893244,
+        0.017737794369850346,
+        0.014540631115369074
+      ],
+      "ratio_to_baseline": [
+        0.9972813233778461,
+        1.0204748531143792,
+        1.0030607470903228
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    },
+    {
+      "cell": "A",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.0001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.0001,
+        0.0001,
+        0.0001
+      ],
+      "bag": "20260720_151037",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T043121+0800-corrected-A-fastlio2-20260720_151037",
+      "state": "completed",
+      "metrics": {
+        "matches": 9010,
+        "poses": 9042,
+        "se3_ate_rmse_m": 172.9583522517501,
+        "yaw_horizontal_rmse_m": 164.95757463673135,
+        "yaw_vertical_rmse_m": 611.6007651366654,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+        "trajectory_sha256": "0db547abbe9787c16027cfb85c4d4a9a9e290733d2a8cfccc26f02057507fbeb"
+      },
+      "quality": {
+        "frames": 9042,
+        "tum_frames": 9042,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999947122996673e-10,
+        "composition_max_matrix_error": 9.992007221626409e-16,
+        "matches_min": 829.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 24.09969167794094,
+        "end_gravity_world_angle_deg": 19.876582723830804,
+        "predict_pitch_sum_deg": 1.9544462436487926,
+        "update_pitch_sum_deg": -19.127416021454707,
+        "net_pitch_change_deg": -17.172969777805914,
+        "pitch_closure_error_deg": -1.4328815911568427e-15,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T123823+0800-fastlio2-20260720_151037",
+      "baseline_metrics": [
+        180.13527711110905,
+        175.2677215365035,
+        655.6679363857602
+      ],
+      "absolute_difference": [
+        -7.176924859358934,
+        -10.31014689977215,
+        -44.06717124909483
+      ],
+      "ratio_to_baseline": [
+        0.9601581379591064,
+        0.9411748677429755,
+        0.9327904129459091
+      ],
+      "criteria": {
+        "long_vertical_half": false,
+        "end_tilt_5deg": false,
+        "end_gravity_world_angle_5deg": false
+      }
+    },
+    {
+      "cell": "AG",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.001,
+        0.001,
+        0.001
+      ],
+      "bag": "20260720_151037",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T044638+0800-corrected-AG-fastlio2-20260720_151037",
+      "state": "completed",
+      "metrics": {
+        "matches": 9010,
+        "poses": 9042,
+        "se3_ate_rmse_m": 167.91085565345335,
+        "yaw_horizontal_rmse_m": 155.9033685553429,
+        "yaw_vertical_rmse_m": 597.3200506807038,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+        "trajectory_sha256": "381e04ddf5903786b842ddb6ff78d4fa8e1ef720cb7c27090f0c4f547eea3f61"
+      },
+      "quality": {
+        "frames": 9042,
+        "tum_frames": 9042,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 5.002220859751105e-10,
+        "composition_max_matrix_error": 9.992007221626409e-16,
+        "matches_min": 831.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 23.657004208827924,
+        "end_gravity_world_angle_deg": 19.479430301521518,
+        "predict_pitch_sum_deg": -16.08026531838894,
+        "update_pitch_sum_deg": -0.7612196369024258,
+        "net_pitch_change_deg": -16.84148495529138,
+        "pitch_closure_error_deg": 1.6323747908941755e-14,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T123823+0800-fastlio2-20260720_151037",
+      "baseline_metrics": [
+        180.13527711110905,
+        175.2677215365035,
+        655.6679363857602
+      ],
+      "absolute_difference": [
+        -12.224421457655694,
+        -19.364352981160607,
+        -58.34788570505634
+      ],
+      "ratio_to_baseline": [
+        0.9321375487705522,
+        0.8895155775895247,
+        0.9110100060303581
+      ],
+      "criteria": {
+        "long_vertical_half": false,
+        "end_tilt_5deg": false,
+        "end_gravity_world_angle_5deg": false
+      }
+    },
+    {
+      "cell": "A",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.0001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.0001,
+        0.0001,
+        0.0001
+      ],
+      "bag": "20260719_230230_15",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T050153+0800-corrected-A-fastlio2-20260719_230230_15",
+      "state": "completed",
+      "metrics": {
+        "matches": 1797,
+        "poses": 1797,
+        "se3_ate_rmse_m": 5.584888070420459,
+        "yaw_horizontal_rmse_m": 4.3242717967489765,
+        "yaw_vertical_rmse_m": 58.61342049135161,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+        "trajectory_sha256": "23e5203f5bd9648608f53254dd9f04cb82ab8269f4edf15663b6b5bfcd8b8960"
+      },
+      "quality": {
+        "frames": 1797,
+        "tum_frames": 1797,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999947122996673e-10,
+        "composition_max_matrix_error": 6.522560269672795e-16,
+        "matches_min": 1945.0,
+        "callbacks_range": [
+          2.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.943177837934678,
+        "end_gravity_world_angle_deg": 6.421394361913555,
+        "predict_pitch_sum_deg": -7.336205828707174,
+        "update_pitch_sum_deg": -1.4888995645045675,
+        "net_pitch_change_deg": -8.825105393211741,
+        "pitch_closure_error_deg": 5.837344496661956e-16,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T120635+0800-fastlio2-20260719_230230_15",
+      "baseline_metrics": [
+        5.581809136636195,
+        4.280838153608858,
+        58.640648985425955
+      ],
+      "absolute_difference": [
+        0.0030789337842644926,
+        0.04343364314011833,
+        -0.027228494074343246
+      ],
+      "ratio_to_baseline": [
+        1.000551601408951,
+        1.01014606055674,
+        0.999535672020255
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    },
+    {
+      "cell": "A",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.0001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.0001,
+        0.0001,
+        0.0001
+      ],
+      "bag": "20260720_092125_104",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T050504+0800-corrected-A-fastlio2-20260720_092125_104",
+      "state": "completed",
+      "metrics": {
+        "matches": 1791,
+        "poses": 1796,
+        "se3_ate_rmse_m": 2.0311905763703906,
+        "yaw_horizontal_rmse_m": 0.8878776478207421,
+        "yaw_vertical_rmse_m": 4.798976010347749,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+        "trajectory_sha256": "5c04dfa51ef82d717809c7424ea29ed840dea66e0309a38c389421c5f51a6655"
+      },
+      "quality": {
+        "frames": 1796,
+        "tum_frames": 1796,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999876068723097e-10,
+        "composition_max_matrix_error": 8.881784197001252e-16,
+        "matches_min": 1933.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.578795428895601,
+        "end_gravity_world_angle_deg": 4.394117707151458,
+        "predict_pitch_sum_deg": 10.624417142105486,
+        "update_pitch_sum_deg": -3.5017826683709554,
+        "net_pitch_change_deg": 7.12263447373453,
+        "pitch_closure_error_deg": -3.0184188481996443e-16,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T121617+0800-fastlio2-20260720_092125_104",
+      "baseline_metrics": [
+        1.994513025089864,
+        0.8663209582389254,
+        4.750680368640381
+      ],
+      "absolute_difference": [
+        0.03667755128052663,
+        0.021556689581816668,
+        0.048295641707367665
+      ],
+      "ratio_to_baseline": [
+        1.0183892262517935,
+        1.0248830290630826,
+        1.0101660473784284
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    },
+    {
+      "cell": "AG",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.001,
+        0.001,
+        0.001
+      ],
+      "bag": "20260719_230230_15",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T050815+0800-corrected-AG-fastlio2-20260719_230230_15",
+      "state": "completed",
+      "metrics": {
+        "matches": 1797,
+        "poses": 1797,
+        "se3_ate_rmse_m": 5.617136519442604,
+        "yaw_horizontal_rmse_m": 4.326090872666543,
+        "yaw_vertical_rmse_m": 58.67608230225922,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "9bef8bcabe2a151781361dc7079c1b71409de74e2c90e17a97c5a1ae4397e9dd",
+        "trajectory_sha256": "4237b2eb5ba70d59eac49ff338734cd2e9395029be904074e598f0c83002a312"
+      },
+      "quality": {
+        "frames": 1797,
+        "tum_frames": 1797,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999692118645704e-10,
+        "composition_max_matrix_error": 7.355227538141662e-16,
+        "matches_min": 1946.0,
+        "callbacks_range": [
+          2.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.976294611867548,
+        "end_gravity_world_angle_deg": 6.423238374157118,
+        "predict_pitch_sum_deg": -8.991311655575416,
+        "update_pitch_sum_deg": 0.13075817256573175,
+        "net_pitch_change_deg": -8.860553483009685,
+        "pitch_closure_error_deg": 2.361826012542423e-15,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T120635+0800-fastlio2-20260719_230230_15",
+      "baseline_metrics": [
+        5.581809136636195,
+        4.280838153608858,
+        58.640648985425955
+      ],
+      "absolute_difference": [
+        0.035327382806409346,
+        0.04525271905768502,
+        0.03543331683326301
+      ],
+      "ratio_to_baseline": [
+        1.0063290202050332,
+        1.0105709950794415,
+        1.000604244963968
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    },
+    {
+      "cell": "AG",
+      "effective_numeric_guard": "passed C++ parameter reads and IMU setter members",
+      "cpp_effective_bias_covariances": [
+        1e-06,
+        0.001,
+        1e-06,
+        1e-06,
+        1e-06,
+        0.001,
+        0.001,
+        0.001
+      ],
+      "bag": "20260720_092125_104",
+      "run_dir": "/workspace/results/fastlio2-covariance/20261112T051126+0800-corrected-AG-fastlio2-20260720_092125_104",
+      "state": "completed",
+      "metrics": {
+        "matches": 1791,
+        "poses": 1796,
+        "se3_ate_rmse_m": 1.9597606520728117,
+        "yaw_horizontal_rmse_m": 0.8830127629195733,
+        "yaw_vertical_rmse_m": 4.7276193191759255,
+        "protocol": "existing rtk_math unique nearest <=.05s, SE3/yaw no scale, full trajectory fit, no interpolation or time shift; lever arm uncorrected",
+        "gt_sha256": "e2405fe7414d54c88ffccbec4e072dd35c5d52baffacb5deee1669d0b0d2473a",
+        "trajectory_sha256": "be4b510cc55d3a00417a08215af95eb0016f03064588a04b9d2b076187e9b0ac"
+      },
+      "quality": {
+        "frames": 1796,
+        "tum_frames": 1796,
+        "all_finite": true,
+        "P_finite_nonnegative": true,
+        "frame_timestamp_max_error_s": 0.0,
+        "post_position_max_error_m": 4.999662905902369e-10,
+        "composition_max_matrix_error": 8.881784197001252e-16,
+        "matches_min": 1925.0,
+        "callbacks_range": [
+          3.0,
+          4.0
+        ],
+        "end_tilt_deg": 8.683163671405023,
+        "end_gravity_world_angle_deg": 4.420175515526612,
+        "predict_pitch_sum_deg": 8.690581734287864,
+        "update_pitch_sum_deg": -1.422332615777373,
+        "net_pitch_change_deg": 7.268249118510488,
+        "pitch_closure_error_deg": 3.2057689836051395e-15,
+        "warning": "Euler sums are path decomposition, not causal percentages. First output frame excluded from sums. World not guaranteed gravity-aligned."
+      },
+      "baseline_run": "/workspace/results/bunker/20261110T121617+0800-fastlio2-20260720_092125_104",
+      "baseline_metrics": [
+        1.994513025089864,
+        0.8663209582389254,
+        4.750680368640381
+      ],
+      "absolute_difference": [
+        -0.03475237301705225,
+        0.016691804680647904,
+        -0.023061049464455863
+      ],
+      "ratio_to_baseline": [
+        0.9825760109962248,
+        1.019267460312376,
+        0.9951457375207383
+      ],
+      "criteria": {
+        "all_three_metrics_within_1_05_baseline": true
+      }
+    }
+  ],
+  "expected_full_runs": 9,
+  "completed_evaluated_runs": 9,
+  "invalid_history_index": "/workspace/results/fastlio2-covariance/INVALID-INTERVENTIONS.json",
+  "execution_correction": "/workspace/results/fastlio2-covariance/EXECUTION-CORRECTION.md"
+}

@@ -1,0 +1,113 @@
+{
+  "run_id": "20261110T123823+0800-fastlio2-20260720_151037",
+  "algorithm": "fastlio2",
+  "bag": "/mnt/nvme/Bunker/20260720_151037.bag",
+  "evaluated_at": "2026-11-10T05:26:03.609158+00:00",
+  "reference": "User-confirmed /handsfree/rtk/gnss antenna positions, WGS84 local ENU",
+  "gt_positions_file": "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt",
+  "gt_positions_sha256": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+  "trajectory_sha256": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+  "evaluator_sha256": "c8bb3e36944778bdc728d74b34ea8b7b4aef5e0a16b8b0fca403fd56fccd57e2",
+  "math_module_sha256": "e6864af7625b1e07b0a26a9162532d9ba9da3a8274fdb1297a85bebacc614ea6",
+  "association": {
+    "protocol": "globally closest candidates <=0.05s; each estimate and GT row used once; no interpolation/time shift fitting",
+    "estimate_poses": 9042,
+    "gt_positions": 9046,
+    "matched_positions": 9010,
+    "estimate_match_fraction": 0.9964609599646096,
+    "gt_match_fraction_full_bag": 0.996020340481981,
+    "gt_in_estimate_time_window": 9042,
+    "gt_match_fraction_estimate_time_window": 0.9964609599646096,
+    "estimate_stamp_range": [
+      1784535039.4863389,
+      1784535943.5858638
+    ],
+    "gt_stamp_range": [
+      1784535039.1,
+      1784535943.6
+    ],
+    "matched_estimate_stamp_range": [
+      1784535039.4863389,
+      1784535943.5858638
+    ],
+    "matched_gt_stamp_range": [
+      1784535039.5,
+      1784535943.6
+    ],
+    "absolute_dt_seconds": {
+      "min": 0.012027978897094727,
+      "median": 0.014066457748413086,
+      "max": 0.042870283126831055
+    },
+    "unmatched_estimate_count": 32
+  },
+  "se3_rigid_position_alignment": {
+    "protocol": "least-squares full SE(3) position fit; proper rotation and translation, scale fixed 1; may rotate away tilt/gravity error",
+    "ate_rmse_m": 180.13527711110905,
+    "ate_median_m": 130.81883516655193,
+    "ate_max_m": 438.26194988615305,
+    "rotation": [
+      [
+        0.21300087702065748,
+        -0.8298999819495804,
+        0.5156516715269298
+      ],
+      [
+        0.9597916370392829,
+        0.27648789477729013,
+        0.048522752509267034
+      ],
+      [
+        -0.1828404765304562,
+        0.4845827731169443,
+        0.8554232263274173
+      ]
+    ],
+    "translation_m": [
+      -24.26563134793105,
+      -172.53410314663506,
+      402.13053700308063
+    ]
+  },
+  "yaw_translation_position_alignment": {
+    "protocol": "XY least-squares yaw, XYZ mean translation; no roll/pitch or scale fit; horizontal and vertical components remain in GT ENU gravity frame",
+    "horizontal_rmse_m": 175.2677215365035,
+    "vertical_rmse_m": 655.6679363857602,
+    "vertical_median_absolute_m": 638.51374181037,
+    "vertical_max_absolute_m": 993.8894688486301,
+    "yaw_degrees": 78.54735237516567,
+    "rotation": [
+      [
+        0.19855800289254735,
+        -0.9800891385416549,
+        0.0
+      ],
+      [
+        0.9800891385416549,
+        0.19855800289254735,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "translation_m": [
+      -90.71361205287349,
+      -328.9422184185164,
+      -818.8825755933699
+    ]
+  },
+  "lever_arm_compensation": "none; RTK antenna -> sensor/IMU lever arm unknown",
+  "gt_attitude": "unavailable; no orientation RPE or invented quaternion",
+  "limitations": [
+    "RTK confirmed as GT by user; status4 retained rather than rejected",
+    "User identity LiDAR-IMU extrinsic assumption remains unverified by metadata",
+    "RTK antenna lever arm uncorrected; metrics include installation offset and attitude-dependent lever-arm motion",
+    "Altitude used as WGS84 ellipsoid height per NavSatFix; no separate vertical datum correction",
+    "Time offset not estimated; estimator-specific timestamps retained",
+    "Full-trajectory independent alignments use all associated samples, not a held-out fit",
+    "Different initialization windows mean each algorithm has its own association subset; not an exact common-time ranking"
+  ]
+}

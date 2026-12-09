@@ -1,0 +1,65 @@
+{
+  "input_scans": 1880,
+  "odom_count": 1878,
+  "input_scans_matched_by_native_scan_end": 1878,
+  "first_input_header": 1625135720.976542,
+  "first_input_end": 1625135721.0763884,
+  "last_input_end": 1625135908.9645474,
+  "last_output": 1625135908.9645474,
+  "last_output_minus_last_input_end_s": 0.0,
+  "last_imu": 1625135908.9992278,
+  "last_scan_has_imu_coverage": true,
+  "unmatched_input_indices": [
+    0,
+    1
+  ],
+  "registered_clouds_received": 1878,
+  "input_fields": [
+    {
+      "name": "x",
+      "offset": 0,
+      "datatype": 7
+    },
+    {
+      "name": "y",
+      "offset": 4,
+      "datatype": 7
+    },
+    {
+      "name": "z",
+      "offset": 8,
+      "datatype": 7
+    },
+    {
+      "name": "intensity",
+      "offset": 16,
+      "datatype": 7
+    },
+    {
+      "name": "t",
+      "offset": 20,
+      "datatype": 6
+    },
+    {
+      "name": "reflectivity",
+      "offset": 24,
+      "datatype": 4
+    },
+    {
+      "name": "ring",
+      "offset": 26,
+      "datatype": 2
+    },
+    {
+      "name": "ambient",
+      "offset": 28,
+      "datatype": 4
+    },
+    {
+      "name": "range",
+      "offset": 32,
+      "datatype": 6
+    }
+  ],
+  "rule": "header + max UINT32 t <= .2s; min/max range filter preserves end_stamp; synchronizer requires IMU >= end"
+}

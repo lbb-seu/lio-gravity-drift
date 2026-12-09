@@ -1,0 +1,14 @@
+{
+  "docs_build": "passed",
+  "bash_n_start_and_bunker_wrapper": "passed",
+  "python_compile_bunker_scripts": "passed",
+  "git_diff_check": "passed",
+  "source_locks": "passed FAST/BIEVR; DLIO HEAD recorded and git status clean",
+  "formal_runtime_runs": 9,
+  "smoke_runs": 3,
+  "trajectory_structural_checks": "passed",
+  "no_ros_residual_processes": "confirmed by final-container-processes.txt",
+  "pointcloud_files_retained": 0,
+  "accuracy": "not evaluated; all long-bag runs suspect height drift",
+  "total_result_bytes": 75613305
+}

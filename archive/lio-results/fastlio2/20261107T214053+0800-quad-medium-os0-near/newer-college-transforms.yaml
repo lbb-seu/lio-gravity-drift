@@ -1,0 +1,33 @@
+# Same values for all there collections
+# all translations are in meters
+# all rotations are in quaternion (qx, qy, qz, qw) 
+# rosrun tf tf_echo /base /os_sensor in https://github.com/ori-drs/halo_description 
+
+# os_sensor is the bottom of the lidar
+os_sensor_to_os_imu: # T_imu_sensor
+  translation : [0.014, -0.012, -0.015] 
+  rotation : [0.0, 0.0, 0.0, 1.0]
+
+os_imu_to_os_sensor: # T_sensor_imu
+  translation : [-0.014, 0.012, 0.015] 
+  rotation : [0.0, 0.0, 0.0, 1.0]
+
+# ouster imu to alphasense imu
+os_imu_to_as_imu: # T_as-imu_os-imu
+  translation : [-0.051, -0.021, -0.041] 
+  rotation : [1.0, 0.0, 0.0, 0.0]
+
+# ouster sensor to alphasense imu
+os_sensor_to_as_imu: # T_as_imu_os-sensor
+  translation : [-0.037, -0.008, -0.026] 
+  rotation : [1.0, 0.0, 0.0, 0.0]
+
+# ouster sensor to base (NUC bottom)
+os_sensor_to_base: # T_base_os-sensor
+  translation : [0.001, 0.000, 0.091] 
+  rotation : [0.0, 0.0, 0.0, 1.0]
+
+### alphasense imu to base (obtained from CAD)
+as_imu_to_base: # T_base_as-imu
+  translation : [0.038, -0.008, 0.065] 
+  rotation : [1.0, 0.0, 0.0, 0.0]

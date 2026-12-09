@@ -1,0 +1,8 @@
+{
+  "status": "invalid_intervention",
+  "reason": "b_acc_cov serialized as YAML1.1 string 1e-06; roscpp param<double> falls back to default1e-4",
+  "effective_b_acc_cov": 0.0001,
+  "intended_b_acc_cov": 1e-06,
+  "evidence": "../param-type-probe.log",
+  "historical_artifacts_preserved": true
+}

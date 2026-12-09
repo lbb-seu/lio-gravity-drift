@@ -1,0 +1,59 @@
+common:
+  imu_topic: /os_cloud_node/imu
+  lid_topic: /os_cloud_node/points
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+cube_side_length: 1000.0
+feature_extract_enable: false
+filter_size_map: 0.5
+filter_size_surf: 0.5
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 1.0e-06
+  b_gyr_cov: 0.0001
+  det_range: 150.0
+  extrinsic_R:
+  - 1
+  - 0
+  - 0
+  - 0
+  - 1
+  - 0
+  - 0
+  - 0
+  - 1
+  extrinsic_T:
+  - 0
+  - 0
+  - 0
+  extrinsic_est_en: false
+  fov_degree: 180
+  gyr_cov: 0.1
+max_iteration: 3
+pcd_save:
+  interval: -1
+  pcd_save_en: false
+point_filter_num: 4
+preprocess:
+  blind: 4
+  lidar_type: 3
+  scan_line: 64
+  timestamp_unit: 3
+publish:
+  dense_publish_en: true
+  path_en: false
+  scan_bodyframe_pub_en: false
+  scan_publish_en: false
+rosdistro: 'noetic
+
+  '
+roslaunch:
+  uris:
+    host_127_0_0_1__37059: http://127.0.0.1:37059/
+    host_127_0_0_1__41611: http://127.0.0.1:41611/
+rosversion: '1.17.4
+
+  '
+run_id: db9a9d70-de0e-11f1-b6c2-a20af63ed351
+runtime_pos_log_enable: false
+use_sim_time: true

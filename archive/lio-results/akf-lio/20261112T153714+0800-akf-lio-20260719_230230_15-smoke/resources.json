@@ -1,0 +1,48 @@
+{
+  "sampling_seconds": 5,
+  "scope": "sum RSS and cumulative CPU for live descendants of own launched processes; RSS may double-count shared pages; CPU may drop when a process exits; runner excluded",
+  "samples": [
+    {
+      "elapsed_s": 0.7638286839937791,
+      "process_group_rss_bytes": 157626368,
+      "live_process_cpu_seconds": 0.33999999999999997,
+      "processes": 6
+    },
+    {
+      "elapsed_s": 5.769265283001005,
+      "process_group_rss_bytes": 286842880,
+      "live_process_cpu_seconds": 16.730000000000004,
+      "processes": 7
+    },
+    {
+      "elapsed_s": 10.77507242000138,
+      "process_group_rss_bytes": 296804352,
+      "live_process_cpu_seconds": 32.63,
+      "processes": 7
+    },
+    {
+      "elapsed_s": 15.780444172996795,
+      "process_group_rss_bytes": 304836608,
+      "live_process_cpu_seconds": 49.77000000000001,
+      "processes": 7
+    },
+    {
+      "elapsed_s": 20.78638796399173,
+      "process_group_rss_bytes": 314273792,
+      "live_process_cpu_seconds": 67.57999999999998,
+      "processes": 7
+    },
+    {
+      "elapsed_s": 25.794288773002336,
+      "process_group_rss_bytes": 325906432,
+      "live_process_cpu_seconds": 85.96,
+      "processes": 7
+    },
+    {
+      "elapsed_s": 32.90210940199904,
+      "process_group_rss_bytes": 243879936,
+      "live_process_cpu_seconds": 90.49000000000001,
+      "processes": 5
+    }
+  ]
+}

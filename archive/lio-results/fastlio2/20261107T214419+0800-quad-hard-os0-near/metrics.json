@@ -1,0 +1,48 @@
+{
+  "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+  "source_commit": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+  "sequence": "quad-hard",
+  "poses": 1877,
+  "associated_poses": 1721,
+  "max_association_dt_s": 0.04490780830383301,
+  "coverage_start_s": 1625135721.372981,
+  "coverage_end_s": 1625135908.961141,
+  "trajectory_length_m": 232.8563234396094,
+  "ate_rmse_m": 0.04986606461921805,
+  "ate_median_m": 0.04076752298585515,
+  "ate_max_m": 0.1391970948643093,
+  "rpe_translation_1s_rmse_m": 0.05418534455854319,
+  "rpe_pairs": 1575,
+  "rpe_actual_interval_range_s": [
+    0.9578793048858643,
+    1.0412530899047852
+  ],
+  "alignment_R": [
+    [
+      0.4278205276806498,
+      -0.9035980615364619,
+      0.02191208074553132
+    ],
+    [
+      0.9036674064406075,
+      0.4281071248717749,
+      0.01046461518293059
+    ],
+    [
+      -0.018836523881948695,
+      0.01532425598749517,
+      0.9997051327999037
+    ]
+  ],
+  "alignment_t": [
+    6.417947297524773,
+    -56.50689485086228,
+    1.116542145493531
+  ],
+  "paper_result_reproduced": false,
+  "limitations": [
+    "Single run; upstream odometry stamped at scan end",
+    "Default online IMU calibration kept; no tuning against GT",
+    "Not all paper sequences/protocols tested"
+  ]
+}

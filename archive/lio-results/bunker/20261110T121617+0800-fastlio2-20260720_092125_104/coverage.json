@@ -1,0 +1,26 @@
+{
+  "input_scans": 1801,
+  "output_poses": 1796,
+  "scan_matches": 1796,
+  "match_source": "all odometry native scan end timestamps",
+  "monitor_limit": null,
+  "missing_input_indices": [
+    0,
+    1,
+    2,
+    3,
+    1800
+  ],
+  "last_scan_matched": false,
+  "last_input_header": 1784514267.0005577,
+  "last_native_target": 1784514267.0846014,
+  "last_output_stamp": 1784514266.9848282,
+  "last_stamp_delta_s": -0.09977316856384277,
+  "first_output_delay_from_first_header_s": 0.48410964012145996,
+  "last_input_scan_has_full_bag_imu_coverage": true,
+  "full_bag_last_imu": 1784514267.1172748,
+  "smoke_imu_coverage_note": null,
+  "tail_status": "partial",
+  "scan_coverage_status": "partial",
+  "batch_tail_gate": "abs last timestamp gap <=0.25s operational continuity gate, not precision or full coverage acceptance"
+}

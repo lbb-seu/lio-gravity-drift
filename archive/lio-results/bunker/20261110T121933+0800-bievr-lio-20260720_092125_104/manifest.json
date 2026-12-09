@@ -1,0 +1,783 @@
+{
+  "run_id": "20261110T121933+0800-bievr-lio-20260720_092125_104",
+  "algorithm": "bievr-lio",
+  "state": "completed",
+  "bag": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+  "bag_identity": {
+    "path": "/mnt/nvme/Bunker/20260720_092125_104.bag",
+    "bytes": 16871819701,
+    "mtime_ns": 1793336329360000000,
+    "start_record": 1784514087.1225233,
+    "end_record": 1784514267.110285,
+    "duration": 179.98776173591614,
+    "topics": {
+      "/handsfree/rtk/gnss": {
+        "type": "sensor_msgs/NavSatFix",
+        "messages": 1800,
+        "frequency": 9.992409749636092
+      },
+      "/left_camera/image": {
+        "type": "sensor_msgs/Image",
+        "messages": 1800,
+        "frequency": 9.997363785660996
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "messages": 17999,
+        "frequency": 104.91530341687928
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "messages": 1801,
+        "frequency": 9.967428784627414
+      }
+    },
+    "samples": [
+      {
+        "window": "start",
+        "record_start": 1784514087.1225233,
+        "topics": {
+          "/os_cloud_node/imu": {
+            "count": 51,
+            "frame": "os_imu",
+            "first_header": 1784514087.1185648,
+            "first_record": 1784514087.1225233,
+            "last_header": 1784514087.6185648,
+            "last_record": 1784514087.6180093,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.85754944211127,
+            "mean_acceleration": [
+              -0.5392587151022517,
+              0.3864523150275736,
+              9.83378428548177
+            ],
+            "mean_angular_velocity": [
+              -0.08033608194181185,
+              -0.12275344965693664,
+              0.006143547102898477
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514087.0005,
+            "first_record": 1784514087.1237125,
+            "last_header": 1784514087.500301,
+            "last_record": 1784514087.6175752,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -81.5923080444336,
+              87.69824981689453
+            ],
+            "y_range": [
+              -51.51237106323242,
+              61.36437225341797
+            ],
+            "z_range": [
+              -12.75938892364502,
+              19.937129974365234
+            ],
+            "intensity_range": [
+              0.0,
+              6733.0
+            ],
+            "t_range": [
+              0.0,
+              99915520.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              321.0,
+              6081.0
+            ],
+            "range_range": [
+              0.0,
+              99792.0
+            ]
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514087.1,
+            "first_record": 1784514087.1321697,
+            "last_header": 1784514087.5,
+            "last_record": 1784514087.5320847,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.679296880166667,
+              "longitude": 118.42902114066666,
+              "altitude": 44.3737,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      },
+      {
+        "window": "middle",
+        "record_start": 1784514177.116404,
+        "topics": {
+          "/os_cloud_node/imu": {
+            "count": 51,
+            "frame": "os_imu",
+            "first_header": 1784514177.1179137,
+            "first_record": 1784514177.1221342,
+            "last_header": 1784514177.6179137,
+            "last_record": 1784514177.614261,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.849052256947905,
+            "mean_acceleration": [
+              -0.846232924038756,
+              0.18937665680530022,
+              9.79364619882621
+            ],
+            "mean_angular_velocity": [
+              -0.08407234029465828,
+              -0.11615559860337761,
+              0.012519468065617594
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514177.000136,
+            "first_record": 1784514177.122703,
+            "last_header": 1784514177.5004594,
+            "last_record": 1784514177.6112247,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -189.67404174804688,
+              213.0867156982422
+            ],
+            "y_range": [
+              -56.97763442993164,
+              41.356014251708984
+            ],
+            "z_range": [
+              -18.191383361816406,
+              25.551660537719727
+            ],
+            "intensity_range": [
+              0.0,
+              6877.0
+            ],
+            "t_range": [
+              0.0,
+              100066048.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              280.0,
+              6204.0
+            ],
+            "range_range": [
+              0.0,
+              215196.0
+            ]
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514177.1,
+            "first_record": 1784514177.1314445,
+            "last_header": 1784514177.5,
+            "last_record": 1784514177.5302243,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.6808653415,
+              "longitude": 118.42819935733333,
+              "altitude": 42.393,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      },
+      {
+        "window": "end",
+        "record_start": 1784514266.610285,
+        "topics": {
+          "/os_cloud_node/points": {
+            "count": 6,
+            "frame": "os_sensor",
+            "first_header": 1784514266.5005322,
+            "first_record": 1784514266.6158583,
+            "last_header": 1784514267.0005577,
+            "last_record": 1784514267.1096401,
+            "width": 1024,
+            "height": 64,
+            "point_step": 48,
+            "row_step": 49152,
+            "bigendian": false,
+            "fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7,
+                "count": 1
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6,
+                "count": 1
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2,
+                "count": 1
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4,
+                "count": 1
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6,
+                "count": 1
+              }
+            ],
+            "x_range": [
+              -242.5404815673828,
+              252.5828399658203
+            ],
+            "y_range": [
+              -95.53326416015625,
+              87.57896423339844
+            ],
+            "z_range": [
+              -21.89810562133789,
+              27.0959415435791
+            ],
+            "intensity_range": [
+              0.0,
+              7019.0
+            ],
+            "t_range": [
+              0.0,
+              99679232.0
+            ],
+            "reflectivity_range": [
+              0.0,
+              255.0
+            ],
+            "ring_range": [
+              0.0,
+              63.0
+            ],
+            "ambient_range": [
+              0.0,
+              6093.0
+            ],
+            "range_range": [
+              0.0,
+              254247.0
+            ]
+          },
+          "/os_cloud_node/imu": {
+            "count": 50,
+            "frame": "os_imu",
+            "first_header": 1784514266.617172,
+            "first_record": 1784514266.6168592,
+            "last_header": 1784514267.1072748,
+            "last_record": 1784514267.1097853,
+            "orientation": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "orientation_covariance": [
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0,
+              -1.0
+            ],
+            "acceleration_covariance": [
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01,
+              0.0,
+              0.0,
+              0.0,
+              0.01
+            ],
+            "angular_velocity_covariance": [
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006,
+              0.0,
+              0.0,
+              0.0,
+              0.0006
+            ],
+            "acceleration_norm_mean": 9.874060442142412,
+            "mean_acceleration": [
+              -1.4027627526855466,
+              0.09864110839843748,
+              9.769108917968747
+            ],
+            "mean_angular_velocity": [
+              -0.079284968812749,
+              -0.12116317695424503,
+              0.011486213781511753
+            ],
+            "header_dt_median": 0.009999990463256836
+          },
+          "/handsfree/rtk/gnss": {
+            "count": 5,
+            "frame": "gps",
+            "first_header": 1784514266.6,
+            "first_record": 1784514266.629486,
+            "last_header": 1784514267.0,
+            "last_record": 1784514267.0283353,
+            "fix": {
+              "status": 4,
+              "service": 1,
+              "latitude": 30.684557906,
+              "longitude": 118.42442585966667,
+              "altitude": 39.6129,
+              "position_covariance": [
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1,
+                0.0,
+                0.0,
+                0.0,
+                0.1
+              ],
+              "covariance_type": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  "duration_limit": null,
+  "rate": 1,
+  "source": {
+    "source-lock.json": {
+      "repository": "https://github.com/ethz-asl/BIEVR-LIO",
+      "commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+      "archive_sha256": "b94291a7ac8ca932a5729091fb58cf19f0c5bb5077f918b2c963ee37772884c8",
+      "license": "BSD-3-Clause",
+      "submodules": []
+    },
+    "source-files-sha256.json": {
+      "LICENSE": "2d3bd64d93384c0048f574b2dde52cc5ac1fa13d61696b590e62aafa82625b42",
+      "README.md": "a93e174492ff8b958e4fce9f3a713645984f9aefaa66e7c2d8a7c9d9c22bd653",
+      "docker/Dockerfile_ros2": "02db55a7a7b6c031ffd3463329ead94c922f1de69810afbf6c62b2a0636c8bac",
+      "docker/run_docker_ros1.sh": "156938c693888016b16b1ba86464beb659ea4a986063eef7063b16592dd9a4ad",
+      "docker/run_docker_ros2.sh": "7a40840ebf8440cebba4b969c0f693e3c8078e99b956651a957f7b77f6cc837a",
+      "docker/Dockerfile_ros1": "3ccf154460a9c780aa8e8c1e130b16cce89f6f5e98959ed9a845a1c5b0550c2a",
+      "doc/bievr_final.svg": "8c6ff7f6a4321047d2d974de611d9377a850c98c8a6cabc5f389c24f216cffaf",
+      "doc/tunnel_detail.png": "f460601266f0cc2bc79c38ea72ff681d0241e860205ffa87fe5fb5897158dc9c",
+      "BIEVR/package.xml": "4c1b1f384b5ddc23bf9b0ec60b4fdc8916afe6dcd5f43b154419aabc9197bcc6",
+      "BIEVR/CMakeLists.txt": "9c048813612d3dbff56a26685721e9159a07f2cc9ecc60851110e55306d5f0c3",
+      "config/params.yaml": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426",
+      "config/bievr_ascii.txt": "68e28c6636a71c7247b3f77f368ca12cd2dd2be3ef1f095c7fc3c741ca8da404",
+      "interfaces/ros_common/package.xml": "2ea390363653532b5fbeb6aa9183c5b992657ceecb87d11a962f66c7db4b2ff2",
+      "interfaces/ros_common/CMakeLists.txt": "e894b5cfd917baa6c7738e9f18896835b1b5f4ea7bf076950325bf7187c42de2",
+      "interfaces/ros1/package.xml": "05a82f96a6f250036718df4ab65ffff69df786711f24764534d3dadbd110c8de",
+      "interfaces/ros1/CMakeLists.txt": "331e9c71de422b6ce5a42595d49f250a5d14a73738ffd666d7ae20ee7631cb43",
+      "interfaces/ros2/package.xml": "af14b7ef71e893cae4d247231370f0a609529d6c38ac8df62987fa3fffd446f8",
+      "interfaces/ros2/CMakeLists.txt": "bc369f92bdc969c3d82d5f944f6ff2f58efb31346028eac081df9bb72c6dfc47",
+      "interfaces/ros_common/cmake/bievr_ros_commonConfig.cmake.in": "a246b6d21671cc69de62f78b5f9412e29edac155d810e0c82756c4df0f072f6c",
+      "interfaces/ros_common/include/bievr_ros_common/publisher_base.h": "285ec2f42113449c390b05186fb7bfcf2ab016452afa8ac784bc3f7467070a6e",
+      "interfaces/ros_common/include/bievr_ros_common/conversions.h": "b2f1413f329eb89ec92d54ad480cf6a0ddcf8cc59998c3ec7e182df0b9d57e7c",
+      "interfaces/ros1/src/process_topics.cpp": "d638e6053bf20295cdaac0d551d5f5b1879f92c0ccab5db37ff89e2a84a1f2be",
+      "interfaces/ros1/src/process_bag.cpp": "b6e9f1574e79f08cf600f30ac9b293f06d9ced3933dc19a129fa94195fe37dea",
+      "interfaces/ros1/rviz/config.rviz": "2446d6b99488f1ca61a8017345afcf372b59e3aee594d457b9b4c614f24f82e0",
+      "interfaces/ros1/launch/process_topics.launch": "662cd31113dd0fd0ea691af38fca99035be16c5400fbaabe31f6ada4fc4a2a45",
+      "interfaces/ros1/launch/process_bag.launch": "41bfc035cee1973109d7829050d1a541b29f062739a806b2249c28947d76e5ae",
+      "interfaces/ros1/include/bievr_lio_ros/publisher.h": "5a9428c986e76a2295419b86a1b87d310958770ec6d182dd669bb9a01daf8cec",
+      "interfaces/ros2/src/process_topics.cpp": "d5f27d41d11086b7450e322f9a76e56769243e9c113fe353d328ee02c4f45718",
+      "interfaces/ros2/src/process_bag.cpp": "3c7d11f567a9113dff9516cadf61b820f355d63b8661827ad9753de9a85139a6",
+      "interfaces/ros2/rviz/config.rviz": "33f278923c7600221708dde423f1815ded1200446f818edd0da509c300f3a2e2",
+      "interfaces/ros2/launch/process_topics.launch.py": "904316e167deae06eddb23d8b4414e4a75bc81a238db17fbda5d549d09134958",
+      "interfaces/ros2/launch/process_bag.launch.py": "028c87c736e619fe56e2bcbe9a2d6f49f6513c01ee00461024e243747ead7513",
+      "interfaces/ros2/include/bievr_lio_ros2/publisher.h": "064ea0ddf575353e856c579756da9ec2922cc8883658026925330766ad285311",
+      "docker/scripts/install_deps_ros1.sh": "f4e4341c6bf54f5421fd83404d6b978e7a087c85e0ea6e8864ae45478324660c",
+      "docker/scripts/build_ros1.sh": "cd896f2fe4612cd725d200e189274cebdbf2e72e4d26d3d2d10c79932ec25f77",
+      "docker/scripts/build_ros2.sh": "8cf63207d9f195a2790926f206a8f87fac42250404725de632cc7fdc99009b50",
+      "docker/scripts/install_deps_ros2.sh": "a5b8ce4a4ffdf1cfa0d6b51d504e32bc6561a730b311b60eb66bb07c23c7ed58",
+      "docker/scripts/install_ceres.sh": "f7524132949ec87dfdc863c6c4eb7745eee8d2a299b27a18fc18ab167fca3ab9",
+      ".github/workflows/build_22_04.yaml": "07c18da2982683aedddc7bee1c4fc39af0f5f3e332497d8bef3847d9e15d47c1",
+      ".github/workflows/build_24_04.yaml": "daa80cc8ae386b6c27f8a5ea40186917c9a53b1d59ff39b47f734f5bb79bfaed",
+      ".github/workflows/build_20_04.yaml": "0739bbe513dc79475c499ea96bc6a0f5a6902a73c411bd06eb4ba13c21a260b9",
+      "BIEVR/src/common.cpp": "33e9048f0ae62432eecc0cc636ca62470e594abe9b3eb72cf97922052a8b7731",
+      "BIEVR/src/synchronizer.cpp": "0acdede8969b7fca9369738ec38a49301bf4c83941fb7ec96a82cc9b714b2846",
+      "BIEVR/src/timing.cpp": "178f4dcbf7019f89b6859016e4d4226e0548938024b3b2a9ec19c8e50dc15e77",
+      "BIEVR/src/prior_factor.cpp": "ddf621185b66163469baf665ab8a05493c6b1c5ca120108c5892a91ef379f096",
+      "BIEVR/src/imu_integrator.cpp": "25a8f8dda90e34dabe8e7e4344cfa7670b0463484b3c8e1227ccd78e998ba14b",
+      "BIEVR/src/undistort.cpp": "5371ecc277c1596bce218b60346b9c3461e3ca8f93927843d6bc1e71b18c812c",
+      "BIEVR/src/inertial_factor.cpp": "dca4ffc95c08605dd4a90138b07934eee9f0402c5e031a6210016eef41fa5047",
+      "BIEVR/src/utils.cpp": "a743538a5f70581ce941b0bf4a711dd6ffb90fc20677be6d8c36b7adcf8dcc78",
+      "BIEVR/src/preprocess.cpp": "9701b88d1ff15a056f9c7f709d4811c90583e47765ac34b767cd8dbcfcc1cc39",
+      "BIEVR/src/bievr_map.cpp": "223e12c3494fe0d46ed26e3f51fb860c2c257da918cd9e6376c7c9136acb2e71",
+      "BIEVR/src/ls_optimizer.cpp": "a003320eabce237be7dcb04dee7e3b8dd958f1c28285fd06129c3bb143a4a1b4",
+      "BIEVR/src/pipeline.cpp": "6e7be3b9baf701dda15420f2a195c96c50c24fce6e54220e020ab7631b971364",
+      "BIEVR/cmake/bievr_lioConfig.cmake.in": "fa691e09670502dce6dae7d656a5ba4cdfff3d4f816f318c14000031355a22e1",
+      "BIEVR/include/bievr_lio/inertial_factor.h": "51ef6db0ced26210cd103b46993a0f26a0971b49fe32e88b103d786811f5fe60",
+      "BIEVR/include/bievr_lio/log++.h": "4bda70efb1b35d39aa114cde2f81542e09c1f77b0be5bf904673d13aee64524a",
+      "BIEVR/include/bievr_lio/utils.h": "65b808cd2a747adcb3a01679cf6e85dd8589b6487dbd2b73e0a2ed40cc5085a4",
+      "BIEVR/include/bievr_lio/synchronizer.h": "e3d58957e52304710ba20c6e3b33df241d7190e650837c6e15e77a1465cc0fa3",
+      "BIEVR/include/bievr_lio/preprocess.h": "8199b31fcb72cbe4c825544db1c8b7a45f628285257c6d3712d1f0b962b02091",
+      "BIEVR/include/bievr_lio/config_loader.h": "6ac2899b421367e2af609d7c759ba14d766218b917891ba778a2aa864039eccd",
+      "BIEVR/include/bievr_lio/imu_integrator.h": "cb1184b93bfd367d5792298379ac10d6dd828d8cc26c1057529fc247774377a3",
+      "BIEVR/include/bievr_lio/bievr_map.h": "1a1e8cc7d73be752abc467c210516d6fb0cbe5c0e1c2bdd76182b7c6ea6e3ed1",
+      "BIEVR/include/bievr_lio/common.h": "1999da36724a9d48a0d9da6c316067f5e479da6f9bbe8db34dd2d12be6ec6bd1",
+      "BIEVR/include/bievr_lio/undistort.h": "8c2100133fcc291596f68eef1d404c62b4f812eb08a89348a9b383b35a9be74f",
+      "BIEVR/include/bievr_lio/pipeline.h": "34909f92a5d8e668db54fc78a9cf563a4a016401119e57f3f6be118d5c148961",
+      "BIEVR/include/bievr_lio/ls_optimizer.h": "77dc96b689cf58a1a128af9449f7387579a5eed230f1971f5adb5acead40ae85",
+      "BIEVR/include/bievr_lio/prior_factor.h": "ab0401739cf50ef635d04926d3ae9392c49b47621c8759a923c637ac6aee3d65",
+      "BIEVR/include/bievr_lio/timing.h": "e627af0ccb9d91a4e038985b0816c8b145bd214569978188f3dd9c4d1bf59db4",
+      "BIEVR/include/unordered_dense/unordered_dense.h": "34aa2e214341d88f68b668433fc60466432c7b842e71cbd6349f8db3e3eea343",
+      "BIEVR/include/unordered_dense/stl.h": "8bbcf33ab2a747f9b11ffbb2761c31bc1761d9bb61970dad454ef79c63f9adf9",
+      "config/sensor_configs/enwide.yaml": "f9fc6d9b142ba05699bc752d8ddfda982bd351a38fba4ca3634b4564e421464e",
+      "config/sensor_configs/mars.yaml": "e6439624c2be5fec6bad768a52cca6b9a6d65d119fede8f267803bdbb5cf1452",
+      "config/sensor_configs/ncd.yaml": "e78c98f4737e479e95a5f1bffb45578dbff90afdc8099a8296e610738ccfaf92",
+      "config/sensor_configs/gamma.yaml": "3c3eef00943e41f1843aa66ef306cd5842b28b117cc54cd90512e0771095af40",
+      "config/sensor_configs/grandtour.yaml": "b28cb46a7eb4562109007b031ef50a857a00ca59d98c4fe4bb7112119842ec11"
+    }
+  },
+  "started_at": "2026-11-10T12:19:33.882760+08:00",
+  "retention": {
+    "pointclouds": "disabled",
+    "map_saved": false
+  },
+  "accuracy": "not evaluated; no verified GT",
+  "calibration_assumption": {
+    "source": "User message 2026-11-10",
+    "user_statement": "\u597d\u50cf\u662foster\u768464\u7ebf\u96f7\u8fbe\uff0clidar\u548cimu\u5750\u6807\u7cfb\u662f\u91cd\u5408\u7684\uff0c\u7528\u7684\u5c31\u662f\u96f7\u8fbe\u7684\u5185\u7f6eimu",
+    "status": "user-provided operational assumption, not metadata-verified factory calibration",
+    "T_imu_sensor": {
+      "translation_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation_row_major": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "point_time": "UINT32 t treated as relative nanoseconds; supported by observed scan duration, not driver metadata",
+    "time_offset_seconds": 0,
+    "limitations": [
+      "exact Ouster model unknown",
+      "metadata unavailable",
+      "clock synchronization source and gyro unit not independently verified",
+      "no GT or accuracy claim"
+    ]
+  },
+  "config_sha256": {
+    "bunker.yaml": "a12a3cfd42f6fd30ef28605477dccb2a2fac0677f8f99519af75dcdc4cd05ab3",
+    "dependency-versions.tsv": "68370cc1aea04d927915d53f48c8948566d51b5bc24648225352f6481548efcf",
+    "calibration-assumption.json": "8f13444d4dac36eadb4c1e4e39aa1f3cf2a0e3233d42a4b9add2b3eaf9905424",
+    "run.py": "2256212525ce85f50e93cc097a9aa97b1c003a50399a7e75da608f40e294f538",
+    "params.yaml": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+  },
+  "trajectory_source": "all odometry messages",
+  "output_origin": "os_imu",
+  "timestamp_rule": "header + maximum valid t<=200ms; waits for future IMU",
+  "omp_threads": "4",
+  "playback_exit_code": 0,
+  "shutdown": "requested after playback completed and output stable",
+  "forced_descendant_cleanup": [],
+  "finished_at": "2026-11-10T12:22:42.771162+08:00",
+  "wall_seconds": 188.88771072699456,
+  "poses": 1798,
+  "trajectory_finite": true,
+  "timestamps_strictly_increasing": true,
+  "quaternions_normalized": true,
+  "first_stamp": 1784514087.4000027,
+  "last_stamp": 1784514267.100121,
+  "max_gap_s": 0.10056328773498535,
+  "peak_sampled_group_rss_bytes": 2842202112,
+  "process_exit_codes": [
+    0,
+    0,
+    0
+  ]
+}

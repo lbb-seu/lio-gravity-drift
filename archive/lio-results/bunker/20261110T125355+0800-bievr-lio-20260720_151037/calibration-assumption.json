@@ -1,0 +1,31 @@
+{
+  "source": "User message 2026-11-10",
+  "user_statement": "好像是oster的64线雷达，lidar和imu坐标系是重合的，用的就是雷达的内置imu",
+  "status": "user-provided operational assumption, not metadata-verified factory calibration",
+  "T_imu_sensor": {
+    "translation_m": [
+      0,
+      0,
+      0
+    ],
+    "rotation_row_major": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ]
+  },
+  "point_time": "UINT32 t treated as relative nanoseconds; supported by observed scan duration, not driver metadata",
+  "time_offset_seconds": 0,
+  "limitations": [
+    "exact Ouster model unknown",
+    "metadata unavailable",
+    "clock synchronization source and gyro unit not independently verified",
+    "no GT or accuracy claim"
+  ]
+}

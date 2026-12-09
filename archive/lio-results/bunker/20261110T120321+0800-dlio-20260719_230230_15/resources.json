@@ -1,0 +1,234 @@
+{
+  "sampling_seconds": 5,
+  "scope": "sum RSS and cumulative CPU for live own process groups; RSS may double-count shared pages; CPU may drop when a process exits; runner excluded",
+  "samples": [
+    {
+      "elapsed_s": 0.7685921720112674,
+      "process_group_rss_bytes": 90619904,
+      "live_process_cpu_seconds": 0.24,
+      "processes": 3
+    },
+    {
+      "elapsed_s": 5.77432094400865,
+      "process_group_rss_bytes": 160907264,
+      "live_process_cpu_seconds": 0.44999999999999996,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 10.780350749992067,
+      "process_group_rss_bytes": 160645120,
+      "live_process_cpu_seconds": 0.59,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 15.785250935005024,
+      "process_group_rss_bytes": 163393536,
+      "live_process_cpu_seconds": 0.74,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 20.79050394598744,
+      "process_group_rss_bytes": 163393536,
+      "live_process_cpu_seconds": 0.87,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 25.796519414987415,
+      "process_group_rss_bytes": 160247808,
+      "live_process_cpu_seconds": 1.02,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 30.80191832498531,
+      "process_group_rss_bytes": 160247808,
+      "live_process_cpu_seconds": 1.1600000000000001,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 35.80714221598464,
+      "process_group_rss_bytes": 160247808,
+      "live_process_cpu_seconds": 1.32,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 40.813280019006925,
+      "process_group_rss_bytes": 160247808,
+      "live_process_cpu_seconds": 1.4700000000000002,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 45.82175084098708,
+      "process_group_rss_bytes": 160116736,
+      "live_process_cpu_seconds": 1.62,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 50.82985622898559,
+      "process_group_rss_bytes": 160116736,
+      "live_process_cpu_seconds": 1.7800000000000002,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 55.839809980010614,
+      "process_group_rss_bytes": 160432128,
+      "live_process_cpu_seconds": 1.92,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 60.84545033800532,
+      "process_group_rss_bytes": 160432128,
+      "live_process_cpu_seconds": 2.07,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 65.85127764500794,
+      "process_group_rss_bytes": 163688448,
+      "live_process_cpu_seconds": 2.2199999999999998,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 70.8560226149857,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 2.3899999999999997,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 75.86193310498493,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 2.5599999999999996,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 80.86696529900655,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 2.71,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 85.87172486900818,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 2.87,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 90.87679612298962,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.01,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 95.88270943198586,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.1799999999999997,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 100.88838734099409,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.3,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 105.8938049080025,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.4699999999999998,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 110.89913218701258,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.5599999999999996,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 115.9042598970118,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.71,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 120.90848130200175,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 3.87,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 125.91371672900277,
+      "process_group_rss_bytes": 160673792,
+      "live_process_cpu_seconds": 4.01,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 130.92280609198497,
+      "process_group_rss_bytes": 163725312,
+      "live_process_cpu_seconds": 4.17,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 135.94066926799132,
+      "process_group_rss_bytes": 163594240,
+      "live_process_cpu_seconds": 4.32,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 140.94617127199308,
+      "process_group_rss_bytes": 160239616,
+      "live_process_cpu_seconds": 4.49,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 145.9576104200096,
+      "process_group_rss_bytes": 160276480,
+      "live_process_cpu_seconds": 4.63,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 150.96315713200602,
+      "process_group_rss_bytes": 160145408,
+      "live_process_cpu_seconds": 4.76,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 155.96825026499573,
+      "process_group_rss_bytes": 160014336,
+      "live_process_cpu_seconds": 4.89,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 160.97396446799394,
+      "process_group_rss_bytes": 160014336,
+      "live_process_cpu_seconds": 5.05,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 165.97990115301218,
+      "process_group_rss_bytes": 160014336,
+      "live_process_cpu_seconds": 5.17,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 170.9854726330086,
+      "process_group_rss_bytes": 160014336,
+      "live_process_cpu_seconds": 5.3100000000000005,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 175.99103071799618,
+      "process_group_rss_bytes": 160014336,
+      "live_process_cpu_seconds": 5.43,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 180.9967307279876,
+      "process_group_rss_bytes": 160145408,
+      "live_process_cpu_seconds": 5.56,
+      "processes": 4
+    },
+    {
+      "elapsed_s": 188.30406477599172,
+      "process_group_rss_bytes": 85880832,
+      "live_process_cpu_seconds": 0.59,
+      "processes": 2
+    }
+  ]
+}
