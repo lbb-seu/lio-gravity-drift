@@ -47,6 +47,10 @@ pgrep -af "fastlio_mapping|dlio_odom_node|roscore" || true
 
 C++ 编译可使用 `local/curl-lio-noetic-tools:20261008` 将本仓库挂载到 `/project` 并在被 `.gitignore` 忽略的 `ws/` 或 `ws_dlio/` 中构建，避免污染宿主机或原 `lio/` 目录。
 
+> **收尾清理说明（2026-12-09）**：项目收尾时，宿主机上的全部 `wt_*` 工作树与全部 `ws` / `ws_*` 构建目录均已删除（见 [ADR-0005](../decisions/0005-project-closure.md)）。如需从任意功能分支重建工作树与 catkin 构建环境：
+> 1. 在宿主机仓库根目录执行 `git worktree add wt_x <branch>`；
+> 2. 在挂载了 `/project` 的编译容器（`local/curl-lio-noetic-tools:20261008` 或 `lio-lab`）中新建对应的 `ws_*` 工作区（如 `ws/src`），引入对应分支源码后执行 `catkin_make` / `catkin build`。
+
 ### 开发集消融矩阵（Step 1）
 
 ```bash
@@ -126,10 +130,10 @@ scripts/boreas/run_smoke.sh <seq> <max_scans|0> outputs/boreas-smoke/<tag> 1.0  
 
 ## LIO-SAM 基线（6 轴开环，2026-12-08）
 
-- **源码与构建**：GTSAM 4.0.3 与 LIO-SAM 源码放在 `third_party/`（被 git 忽略），构建到 `third_party/install` 前缀，不安装系统包；catkin 工作区为 `ws_liosam/`。
+- **源码与构建（已清理，2026-12-09）**：原放在 `third_party/`（被 git 忽略）的 GTSAM 4.0.3 与 LIO-SAM 源码、`third_party/install` 安装前缀以及 `ws_liosam/` 构建目录已在项目收尾时一并删除，不安装系统包。
 - **重建步骤**：
-  1. 在 `third_party/` 下 clone GTSAM（tag 4.0.3）与 LIO-SAM；
+  1. 在 `third_party/` 下重新 clone GTSAM（tag 4.0.3）与 LIO-SAM；
   2. 对 LIO-SAM 应用 `experiments/baselines-liosam/liosam_6axis.patch`；
-  3. 在容器 `lio-lab` 内用 cmake/catkin 构建。
+  3. 在容器 `lio-lab` 内按 `experiments/baselines-liosam/REPORT.md` 中的 cmake / `catkin_make` 步骤重新构建到 `third_party/install` 与新的 `ws_liosam/`。
 - **配置与运行**：配置 `configs/baselines/liosam/odyssey_liosam.yaml`；运行与评测脚本在 `scripts/baselines/liosam/`，经 `scripts/common/slot.sh` 启动。
 - **公平性约束与结果**：见 `experiments/baselines-liosam/README.md`。

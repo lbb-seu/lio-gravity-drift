@@ -43,6 +43,8 @@ export default defineConfig({
           { text: 'ADR-0001 开发/测试集冻结与仓库边界', link: '/decisions/0001-dev-test-split-and-repo-scope' },
           { text: 'ADR-0002 投稿关卡制与 Boreas-RT', link: '/decisions/0002-target-venue-and-gates' },
           { text: 'ADR-0003 通用入图解耦（提议）', link: '/decisions/0003-generic-map-insertion-decoupling' },
+          { text: 'ADR-0004 IE-v2 盲测后数据划分', link: '/decisions/0004-post-blind-data-split' },
+          { text: 'ADR-0005 项目收尾与结论汇总', link: '/decisions/0005-project-closure' },
         ],
       },
     ],

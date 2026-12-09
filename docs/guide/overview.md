@@ -4,6 +4,8 @@ LIO 长距离重力与倾角漂移研究
 
 面向多公里级激光惯性里程计（LIO）的长期倾角与高程漂移机理分析、速度补偿重力锚定（VAG）原型与可复现实验基准。
 
+> **项目状态：已收尾（2026-12-09）**——重力补偿 / 地图倾角研究线已停止，本地工作树、构建目录与非归档大产物已清理，完整结论与归档规则见 [ADR-0005：项目收尾与研究结论汇总](../decisions/0005-project-closure.md)。
+
 ## 研究目标与目标期刊
 
 - **核心问题**：多公里级无回环驾驶中，纯 LiDAR 里程计（KISS-ICP）与主流 LIO（FAST-LIO2、DLIO、RKO-LIO，即使搭载导航级 RLG IMU）均出现系统性的 roll/pitch 累积与几十至上千米级高程漂移；标准 SE(3) 对齐评测与 100 m RPE 会掩盖该现象。
@@ -61,7 +63,7 @@ LIO 长距离重力与倾角漂移研究
   - 盲测后的数据重新划分见 [ADR-0004](../decisions/0004-post-blind-data-split.md)：留出数据仅剩 `HighwayTunnel2` 与 Boreas tunnel。
 - **停车漂移的根因已查明**（`experiments/ie-v3/`）：协方差杠杆（环 1）与写入/匹配系不一致（环 2）叠加，账本闭合误差 0.0009%。修法 C2、F1、F2、F4a、F4b 均被排除。
 - **因子图同样漂移**（`experiments/baselines-liosam/`）：6 轴开环 LIO-SAM 在 Highway1 上 Z 93 m、倾角 7.1°。只换估计框架不能消除倾角漂移。
-- **方向（待用户裁决）**：重设计一种**显式考虑地图倾角的地图管理方法**，见 [地图规范漂移设计 §7](../design/map-gauge-drift.md)。Carbon 的 ATMM 原型是负结果；Claude 的倾角链方案待离线检验。
+- **方向（已停止，2026-12-09）**：显式考虑地图倾角的地图管理方向（[地图规范漂移设计 §7](../design/map-gauge-drift.md)）随项目收尾停止；Carbon 的 ATMM 原型是负结果，Claude 的倾角链方案未执行。总结见 [ADR-0005](../decisions/0005-project-closure.md)。
 
 ## 范围、数据与约束
 

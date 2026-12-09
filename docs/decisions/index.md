@@ -8,6 +8,7 @@
 - [ADR-0002：投稿目标关卡制与第二数据集 Boreas-RT](./0002-target-venue-and-gates.md)（已接受，2026-12-05）
 - [ADR-0003：方法主线改为通用规范不变观测器 + 入图解耦](./0003-generic-map-insertion-decoupling.md)（提议，2026-12-05，待开发集 E1–E5）
 - [ADR-0004：IE-v2 盲测后的数据重新划分](./0004-post-blind-data-split.md)（已接受，2026-12-08；部分替代 ADR-0001、ADR-0002 的测试集定义）
+- [ADR-0005：项目收尾与研究结论汇总](./0005-project-closure.md)（已接受，2026-12-09）
 
 ## 文件命名
 
