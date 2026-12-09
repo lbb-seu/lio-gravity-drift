@@ -1,0 +1,66 @@
+--- configs/vs3/V2_rep1.yaml	2026-12-06 10:45:56.084515470 +0000
++++ configs/vs4/V7_rep1.yaml	2026-12-06 11:12:30.102436873 +0000
+@@ -35,9 +35,10 @@
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+     matched_kernel: true
++    vel_window: 7
+     init_from_meas: true
+     init_meas_T: 5.0
+-    diag_log_file: "/project/outputs/vs3/V2/rep1/vag_diag.csv"
++    diag_log_file: "/project/outputs/vs4/V7/rep1/vag_diag.csv"
+ 
+ publish:
+     path_en: true
+--- configs/vs3/V2_PG_rep1.yaml	2026-12-06 10:45:56.086745748 +0000
++++ configs/vs4/V7_PG_rep1.yaml	2026-12-06 11:12:30.102456983 +0000
+@@ -35,9 +35,10 @@
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+     matched_kernel: true
++    vel_window: 7
+     init_from_meas: true
+     init_meas_T: 5.0
+-    diag_log_file: "/project/outputs/vs3/V2_PG/rep1/vag_diag.csv"
++    diag_log_file: "/project/outputs/vs4/V7_PG/rep1/vag_diag.csv"
+ 
+ publish:
+     path_en: true
+--- configs/vs3/V2_rep1.yaml	2026-12-06 10:45:56.084515470 +0000
++++ configs/vs4/X7_A15_rep1.yaml	2026-12-06 11:12:30.102646143 +0000
+@@ -31,13 +31,14 @@
+     vel_comp_enable: true
+     lock_ba: false
+     ba_max_norm: 0.05
+-    gyro_comp_alpha: 0.05
++    gyro_comp_alpha: 0.15
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+     matched_kernel: true
++    vel_window: 7
+     init_from_meas: true
+     init_meas_T: 5.0
+-    diag_log_file: "/project/outputs/vs3/V2/rep1/vag_diag.csv"
++    diag_log_file: "/project/outputs/vs4/X7_A15/rep1/vag_diag.csv"
+ 
+ publish:
+     path_en: true
+--- configs/vs3/V2_PG_rep1.yaml	2026-12-06 10:45:56.086745748 +0000
++++ configs/vs4/X7_PG_A15_rep1.yaml	2026-12-06 11:12:30.102669932 +0000
+@@ -31,13 +31,14 @@
+     vel_comp_enable: true
+     lock_ba: false
+     ba_max_norm: 0.05
+-    gyro_comp_alpha: 0.05
++    gyro_comp_alpha: 0.15
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+     matched_kernel: true
++    vel_window: 7
+     init_from_meas: true
+     init_meas_T: 5.0
+-    diag_log_file: "/project/outputs/vs3/V2_PG/rep1/vag_diag.csv"
++    diag_log_file: "/project/outputs/vs4/X7_PG_A15/rep1/vag_diag.csv"
+ 
+ publish:
+     path_en: true

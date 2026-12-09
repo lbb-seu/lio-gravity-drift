@@ -1,0 +1,48 @@
+{
+  "host": "9950x",
+  "seq": "ParkingGarage1",
+  "max_scans": 300,
+  "rc": 0,
+  "diag_rows": 297,
+  "tum_rows": 297,
+  "static_log": "1761295919.042831104 INFO /laserMapping [/project/ws_ie/src/FAST_LIO/src/laserMapping.cpp:1381(main)] [topics: /rosout, /cloud_registered, /cloud_registered_body, /cloud_effected, /Laser_map, /Odometry, /path, /tf] [IE] Init start classification at elapsed=1.193s: static=0 (disp=0.2387m < 0.05, max_vel=0.6178m/s < 0.10, mean_gyr=0.1780deg/s < 0.50, n_imu=263)",
+  "relevel_log": "1761295922.942832896 INFO /laserMapping [/project/ws_ie/src/FAST_LIO/src/laserMapping.cpp:1441(main)] [topics: /rosout, /cloud_registered, /cloud_registered_body, /cloud_effected, /Laser_map, /Odometry, /path, /tf] [IE] Init relevel applied at elapsed=5.095s (valid=1): delta=[0.0281, 2.6311] deg (|delta|=2.6313 deg), theta_new=[0.0281, 2.6311] deg, sigma_init=0.2164 deg, cnt=39, wsum=38.98",
+  "relevel_t_s": 5.095,
+  "relevel_delta_deg_xy_norm": [
+    0.0281,
+    2.6311,
+    2.6313
+  ],
+  "ready_before_5s": 0,
+  "ready_after_5s": 250,
+  "theta_final_deg": [
+    -0.0661,
+    2.5538
+  ],
+  "tilt_pre_5s_mean_max_deg": [
+    2.7275,
+    3.2707
+  ],
+  "tilt_post_5s_mean_p90_max_deg": [
+    0.3429,
+    0.4279,
+    0.4457
+  ],
+  "tilt_post_10s_mean_p90_max_deg": [
+    0.3457,
+    0.4282,
+    0.4457
+  ],
+  "pos_step_around_5s_max_m": 0.2604,
+  "pos_step_base_median_m": 0.3065,
+  "pos_step_all_max_m": 0.4886,
+  "checks": {
+    "rc_zero": true,
+    "relevel_triggered": true,
+    "grav_suppressed_before_5s": true,
+    "post_relevel_tilt_ok": true,
+    "no_position_jump": true,
+    "no_nan": true
+  },
+  "all_pass": true
+}

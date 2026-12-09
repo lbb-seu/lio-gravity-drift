@@ -1,0 +1,24 @@
+{
+  "all_pass": true,
+  "test1_c0_chain_isometry": {
+    "c0_anchor_chain_discontinuity_m": 0.0,
+    "common_mode_body_residual_diff_max_m": 1.9131948672901813e-14,
+    "pass": true
+  },
+  "test2_25d_schur_c1_invariants": {
+    "max_nuisance_gain_inf": 0.0,
+    "max_c1_horizontal_rate_leak": 0.0,
+    "max_subspace_cross_leak": 0.0,
+    "max_C_phi_omega_cond": 1.5182939282844666e-18,
+    "W_range": [
+      0.000145,
+      0.19035
+    ],
+    "min_joseph_eig": 1.8207395975956367e-08,
+    "pass": true
+  },
+  "test3_rts_absorption_invariance": {
+    "rts_past_states_max_diff": 0.0,
+    "pass": true
+  }
+}

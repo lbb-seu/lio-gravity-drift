@@ -1,0 +1,1543 @@
+{
+  "host": "9950x",
+  "generated_utc": "2026-12-06T10:23:19Z",
+  "gt_cal": "odyssey",
+  "batch_health": {
+    "n_jobs": 12,
+    "n_healthy": 12,
+    "n_failed": 0,
+    "batch_wall_s": 564.3,
+    "load1_peak": 8.57,
+    "mem_avail_min_mib": 23209.0,
+    "post_leftover_procs": []
+  },
+  "groups": {
+    "C0": {
+      "ws": "ws_e1",
+      "source_config": "configs/step1/C0_base.yaml",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2d/C0/rep1",
+          "eval_json": "/project/outputs/vs2d/C0/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/C0/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/C0/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.147,
+          "yaw4dof_xy_rmse_m": 0.595,
+          "se3_ate_rmse_m": 2.073,
+          "tilt_drift_max_deg": 2.682,
+          "tilt_abs_rms_deg": 1.891,
+          "rpe_100m_m": 0.3809,
+          "kitti_pct": 0.5276,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 29.5885,
+          "pitch_1p5_3p0_welch_pct": 32.5855,
+          "drot_mean_deg": 0.015302,
+          "drot_max_deg": 0.07547,
+          "drot_max_after_10s_deg": 0.07547,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.7452,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 32.8609,
+          "rpe_first_0_100m_m": 0.2252,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1048,
+          "ape_t0_z_first_0_100m_m": 0.0231,
+          "ws": "ws_e1",
+          "rep": 1,
+          "group": "C0",
+          "yaw_drift_end_deg": 0.531,
+          "abs_yaw_drift_end_deg": 0.531,
+          "roll_drift_end_deg": 1.97,
+          "pitch_drift_end_deg": 1.821
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/C0/rep2",
+          "eval_json": "/project/outputs/vs2d/C0/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/C0/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/C0/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.147,
+          "yaw4dof_xy_rmse_m": 0.585,
+          "se3_ate_rmse_m": 2.063,
+          "tilt_drift_max_deg": 2.667,
+          "tilt_abs_rms_deg": 1.885,
+          "rpe_100m_m": 0.3811,
+          "kitti_pct": 0.5259,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 29.7493,
+          "pitch_1p5_3p0_welch_pct": 32.18,
+          "drot_mean_deg": 0.015365,
+          "drot_max_deg": 0.07547,
+          "drot_max_after_10s_deg": 0.07547,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.8592,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 32.1624,
+          "rpe_first_0_100m_m": 0.2252,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1048,
+          "ape_t0_z_first_0_100m_m": 0.0231,
+          "ws": "ws_e1",
+          "rep": 2,
+          "group": "C0",
+          "yaw_drift_end_deg": 0.527,
+          "abs_yaw_drift_end_deg": 0.527,
+          "roll_drift_end_deg": 1.978,
+          "pitch_drift_end_deg": 1.794
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/C0/rep3",
+          "eval_json": "/project/outputs/vs2d/C0/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/C0/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/C0/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.149,
+          "yaw4dof_xy_rmse_m": 0.584,
+          "se3_ate_rmse_m": 2.062,
+          "tilt_drift_max_deg": 2.663,
+          "tilt_abs_rms_deg": 1.883,
+          "rpe_100m_m": 0.3811,
+          "kitti_pct": 0.5255,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 30.1073,
+          "pitch_1p5_3p0_welch_pct": 32.6963,
+          "drot_mean_deg": 0.01541,
+          "drot_max_deg": 0.07547,
+          "drot_max_after_10s_deg": 0.07547,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.7854,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 32.1276,
+          "rpe_first_0_100m_m": 0.2252,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1048,
+          "ape_t0_z_first_0_100m_m": 0.0231,
+          "ws": "ws_e1",
+          "rep": 3,
+          "group": "C0",
+          "yaw_drift_end_deg": 0.537,
+          "abs_yaw_drift_end_deg": 0.537,
+          "roll_drift_end_deg": 1.979,
+          "pitch_drift_end_deg": 1.779
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.588,
+          "std": 0.004967,
+          "min": 0.584,
+          "max": 0.595,
+          "values": [
+            0.595,
+            0.585,
+            0.584
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 7.147667,
+          "std": 0.000943,
+          "min": 7.147,
+          "max": 7.149,
+          "values": [
+            7.147,
+            7.147,
+            7.149
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.381033,
+          "std": 9.4e-05,
+          "min": 0.3809,
+          "max": 0.3811,
+          "values": [
+            0.3809,
+            0.3811,
+            0.3811
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 2.670667,
+          "std": 0.008179,
+          "min": 2.663,
+          "max": 2.682,
+          "values": [
+            2.682,
+            2.667,
+            2.663
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 32.487267,
+          "std": 0.221929,
+          "min": 32.18,
+          "max": 32.6963,
+          "values": [
+            32.5855,
+            32.18,
+            32.6963
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 29.815033,
+          "std": 0.216839,
+          "min": 29.5885,
+          "max": 30.1073,
+          "values": [
+            29.5885,
+            29.7493,
+            30.1073
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.015359,
+          "std": 4.4e-05,
+          "min": 0.015302,
+          "max": 0.01541,
+          "values": [
+            0.015302,
+            0.015365,
+            0.01541
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 2.066,
+          "std": 0.004967,
+          "min": 2.062,
+          "max": 2.073,
+          "values": [
+            2.073,
+            2.063,
+            2.062
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.531667,
+          "std": 0.00411,
+          "min": 0.527,
+          "max": 0.537,
+          "values": [
+            0.531,
+            0.527,
+            0.537
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.531667,
+          "std": 0.00411,
+          "min": 0.527,
+          "max": 0.537,
+          "values": [
+            0.531,
+            0.527,
+            0.537
+          ]
+        }
+      }
+    },
+    "V05": {
+      "ws": "ws_e1",
+      "source_config": "configs/vs1/V05_rep1.yaml",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2d/V05/rep1",
+          "eval_json": "/project/outputs/vs2d/V05/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V05/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V05/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 1.008,
+          "yaw4dof_xy_rmse_m": 0.65,
+          "se3_ate_rmse_m": 0.688,
+          "tilt_drift_max_deg": 0.376,
+          "tilt_abs_rms_deg": 0.128,
+          "rpe_100m_m": 0.369,
+          "kitti_pct": 0.2331,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.6403,
+          "pitch_1p5_3p0_welch_pct": 57.1316,
+          "drot_mean_deg": 0.030005,
+          "drot_max_deg": 0.266746,
+          "drot_max_after_10s_deg": 0.266746,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.1554,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 56.5228,
+          "rpe_first_0_100m_m": 0.2364,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.104,
+          "ape_t0_z_first_0_100m_m": 0.0253,
+          "ws": "ws_e1",
+          "rep": 1,
+          "group": "V05",
+          "yaw_drift_end_deg": 0.594,
+          "abs_yaw_drift_end_deg": 0.594,
+          "roll_drift_end_deg": 0.1,
+          "pitch_drift_end_deg": 0.04
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/V05/rep2",
+          "eval_json": "/project/outputs/vs2d/V05/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V05/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V05/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 1.004,
+          "yaw4dof_xy_rmse_m": 0.611,
+          "se3_ate_rmse_m": 0.651,
+          "tilt_drift_max_deg": 0.387,
+          "tilt_abs_rms_deg": 0.127,
+          "rpe_100m_m": 0.3746,
+          "kitti_pct": 0.2309,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.2738,
+          "pitch_1p5_3p0_welch_pct": 56.5941,
+          "drot_mean_deg": 0.029687,
+          "drot_max_deg": 0.266746,
+          "drot_max_after_10s_deg": 0.266746,
+          "posthoc_roll_1p5_3p0_sfft_pct": 33.8754,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 56.4625,
+          "rpe_first_0_100m_m": 0.2364,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.104,
+          "ape_t0_z_first_0_100m_m": 0.0253,
+          "ws": "ws_e1",
+          "rep": 2,
+          "group": "V05",
+          "yaw_drift_end_deg": 0.546,
+          "abs_yaw_drift_end_deg": 0.546,
+          "roll_drift_end_deg": 0.094,
+          "pitch_drift_end_deg": 0.023
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/V05/rep3",
+          "eval_json": "/project/outputs/vs2d/V05/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V05/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V05/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 1.013,
+          "yaw4dof_xy_rmse_m": 0.651,
+          "se3_ate_rmse_m": 0.69,
+          "tilt_drift_max_deg": 0.376,
+          "tilt_abs_rms_deg": 0.128,
+          "rpe_100m_m": 0.369,
+          "kitti_pct": 0.2328,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.2017,
+          "pitch_1p5_3p0_welch_pct": 58.2316,
+          "drot_mean_deg": 0.030019,
+          "drot_max_deg": 0.266746,
+          "drot_max_after_10s_deg": 0.266746,
+          "posthoc_roll_1p5_3p0_sfft_pct": 33.5709,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 56.3005,
+          "rpe_first_0_100m_m": 0.2364,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.104,
+          "ape_t0_z_first_0_100m_m": 0.0253,
+          "ws": "ws_e1",
+          "rep": 3,
+          "group": "V05",
+          "yaw_drift_end_deg": 0.598,
+          "abs_yaw_drift_end_deg": 0.598,
+          "roll_drift_end_deg": 0.099,
+          "pitch_drift_end_deg": 0.032
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.637333,
+          "std": 0.018625,
+          "min": 0.611,
+          "max": 0.651,
+          "values": [
+            0.65,
+            0.611,
+            0.651
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 1.008333,
+          "std": 0.003682,
+          "min": 1.004,
+          "max": 1.013,
+          "values": [
+            1.008,
+            1.004,
+            1.013
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.370867,
+          "std": 0.00264,
+          "min": 0.369,
+          "max": 0.3746,
+          "values": [
+            0.369,
+            0.3746,
+            0.369
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.379667,
+          "std": 0.005185,
+          "min": 0.376,
+          "max": 0.387,
+          "values": [
+            0.376,
+            0.387,
+            0.376
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 57.3191,
+          "std": 0.681527,
+          "min": 56.5941,
+          "max": 58.2316,
+          "values": [
+            57.1316,
+            56.5941,
+            58.2316
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 45.371933,
+          "std": 0.192033,
+          "min": 45.2017,
+          "max": 45.6403,
+          "values": [
+            45.6403,
+            45.2738,
+            45.2017
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.029904,
+          "std": 0.000153,
+          "min": 0.029687,
+          "max": 0.030019,
+          "values": [
+            0.030005,
+            0.029687,
+            0.030019
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.676333,
+          "std": 0.017932,
+          "min": 0.651,
+          "max": 0.69,
+          "values": [
+            0.688,
+            0.651,
+            0.69
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.579333,
+          "std": 0.023627,
+          "min": 0.546,
+          "max": 0.598,
+          "values": [
+            0.594,
+            0.546,
+            0.598
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.579333,
+          "std": 0.023627,
+          "min": 0.546,
+          "max": 0.598,
+          "values": [
+            0.594,
+            0.546,
+            0.598
+          ]
+        }
+      }
+    },
+    "OFF": {
+      "ws": "ws_vs2",
+      "source_config": "configs/vs2/OFF_rep1.yaml",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2d/OFF/rep1",
+          "eval_json": "/project/outputs/vs2d/OFF/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/OFF/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/OFF/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.978,
+          "yaw4dof_xy_rmse_m": 0.681,
+          "se3_ate_rmse_m": 0.714,
+          "tilt_drift_max_deg": 0.384,
+          "tilt_abs_rms_deg": 0.127,
+          "rpe_100m_m": 0.3786,
+          "kitti_pct": 0.2322,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.6341,
+          "pitch_1p5_3p0_welch_pct": 56.0789,
+          "drot_mean_deg": 0.029307,
+          "drot_max_deg": 0.265605,
+          "drot_max_after_10s_deg": 0.265605,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.0193,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 54.4249,
+          "rpe_first_0_100m_m": 0.2351,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1038,
+          "ape_t0_z_first_0_100m_m": 0.0252,
+          "ws": "ws_vs2",
+          "rep": 1,
+          "group": "OFF",
+          "yaw_drift_end_deg": 0.616,
+          "abs_yaw_drift_end_deg": 0.616,
+          "roll_drift_end_deg": 0.107,
+          "pitch_drift_end_deg": 0.033
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/OFF/rep2",
+          "eval_json": "/project/outputs/vs2d/OFF/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/OFF/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/OFF/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.978,
+          "yaw4dof_xy_rmse_m": 0.681,
+          "se3_ate_rmse_m": 0.714,
+          "tilt_drift_max_deg": 0.384,
+          "tilt_abs_rms_deg": 0.127,
+          "rpe_100m_m": 0.3786,
+          "kitti_pct": 0.2322,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.6341,
+          "pitch_1p5_3p0_welch_pct": 56.0789,
+          "drot_mean_deg": 0.029307,
+          "drot_max_deg": 0.265605,
+          "drot_max_after_10s_deg": 0.265605,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.0193,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 54.4249,
+          "rpe_first_0_100m_m": 0.2351,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1038,
+          "ape_t0_z_first_0_100m_m": 0.0252,
+          "ws": "ws_vs2",
+          "rep": 2,
+          "group": "OFF",
+          "yaw_drift_end_deg": 0.616,
+          "abs_yaw_drift_end_deg": 0.616,
+          "roll_drift_end_deg": 0.107,
+          "pitch_drift_end_deg": 0.033
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/OFF/rep3",
+          "eval_json": "/project/outputs/vs2d/OFF/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/OFF/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/OFF/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.978,
+          "yaw4dof_xy_rmse_m": 0.681,
+          "se3_ate_rmse_m": 0.714,
+          "tilt_drift_max_deg": 0.384,
+          "tilt_abs_rms_deg": 0.127,
+          "rpe_100m_m": 0.3786,
+          "kitti_pct": 0.2322,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.6341,
+          "pitch_1p5_3p0_welch_pct": 56.0789,
+          "drot_mean_deg": 0.029307,
+          "drot_max_deg": 0.265605,
+          "drot_max_after_10s_deg": 0.265605,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.0193,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 54.4249,
+          "rpe_first_0_100m_m": 0.2351,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1038,
+          "ape_t0_z_first_0_100m_m": 0.0252,
+          "ws": "ws_vs2",
+          "rep": 3,
+          "group": "OFF",
+          "yaw_drift_end_deg": 0.616,
+          "abs_yaw_drift_end_deg": 0.616,
+          "roll_drift_end_deg": 0.107,
+          "pitch_drift_end_deg": 0.033
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.681,
+          "std": 0.0,
+          "min": 0.681,
+          "max": 0.681,
+          "values": [
+            0.681,
+            0.681,
+            0.681
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.978,
+          "std": 0.0,
+          "min": 0.978,
+          "max": 0.978,
+          "values": [
+            0.978,
+            0.978,
+            0.978
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3786,
+          "std": 0.0,
+          "min": 0.3786,
+          "max": 0.3786,
+          "values": [
+            0.3786,
+            0.3786,
+            0.3786
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.384,
+          "std": 0.0,
+          "min": 0.384,
+          "max": 0.384,
+          "values": [
+            0.384,
+            0.384,
+            0.384
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 56.0789,
+          "std": 0.0,
+          "min": 56.0789,
+          "max": 56.0789,
+          "values": [
+            56.0789,
+            56.0789,
+            56.0789
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 45.6341,
+          "std": 0.0,
+          "min": 45.6341,
+          "max": 45.6341,
+          "values": [
+            45.6341,
+            45.6341,
+            45.6341
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.029307,
+          "std": 0.0,
+          "min": 0.029307,
+          "max": 0.029307,
+          "values": [
+            0.029307,
+            0.029307,
+            0.029307
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.714,
+          "std": 0.0,
+          "min": 0.714,
+          "max": 0.714,
+          "values": [
+            0.714,
+            0.714,
+            0.714
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.616,
+          "std": 0.0,
+          "min": 0.616,
+          "max": 0.616,
+          "values": [
+            0.616,
+            0.616,
+            0.616
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.616,
+          "std": 0.0,
+          "min": 0.616,
+          "max": 0.616,
+          "values": [
+            0.616,
+            0.616,
+            0.616
+          ]
+        }
+      }
+    },
+    "V2": {
+      "ws": "ws_vs2",
+      "source_config": "configs/vs2/V2_rep1.yaml",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2d/V2/rep1",
+          "eval_json": "/project/outputs/vs2d/V2/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V2/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V2/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.874,
+          "yaw4dof_xy_rmse_m": 0.709,
+          "se3_ate_rmse_m": 0.743,
+          "tilt_drift_max_deg": 0.371,
+          "tilt_abs_rms_deg": 0.116,
+          "rpe_100m_m": 0.3682,
+          "kitti_pct": 0.2293,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 39.1216,
+          "pitch_1p5_3p0_welch_pct": 45.6122,
+          "drot_mean_deg": 0.017526,
+          "drot_max_deg": 0.069123,
+          "drot_max_after_10s_deg": 0.069123,
+          "posthoc_roll_1p5_3p0_sfft_pct": 39.3668,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 45.5336,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "ws": "ws_vs2",
+          "rep": 1,
+          "group": "V2",
+          "yaw_drift_end_deg": 0.661,
+          "abs_yaw_drift_end_deg": 0.661,
+          "roll_drift_end_deg": 0.09,
+          "pitch_drift_end_deg": 0.024
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/V2/rep2",
+          "eval_json": "/project/outputs/vs2d/V2/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V2/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V2/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.89,
+          "yaw4dof_xy_rmse_m": 0.671,
+          "se3_ate_rmse_m": 0.708,
+          "tilt_drift_max_deg": 0.371,
+          "tilt_abs_rms_deg": 0.117,
+          "rpe_100m_m": 0.3714,
+          "kitti_pct": 0.2286,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 38.9807,
+          "pitch_1p5_3p0_welch_pct": 42.2461,
+          "drot_mean_deg": 0.01731,
+          "drot_max_deg": 0.069123,
+          "drot_max_after_10s_deg": 0.069123,
+          "posthoc_roll_1p5_3p0_sfft_pct": 40.6932,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 42.7837,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "ws": "ws_vs2",
+          "rep": 2,
+          "group": "V2",
+          "yaw_drift_end_deg": 0.617,
+          "abs_yaw_drift_end_deg": 0.617,
+          "roll_drift_end_deg": 0.085,
+          "pitch_drift_end_deg": 0.036
+        },
+        {
+          "run_dir": "/project/outputs/vs2d/V2/rep3",
+          "eval_json": "/project/outputs/vs2d/V2/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2d/V2/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2d/V2/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.88,
+          "yaw4dof_xy_rmse_m": 0.714,
+          "se3_ate_rmse_m": 0.748,
+          "tilt_drift_max_deg": 0.367,
+          "tilt_abs_rms_deg": 0.116,
+          "rpe_100m_m": 0.373,
+          "kitti_pct": 0.2282,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 37.0218,
+          "pitch_1p5_3p0_welch_pct": 44.781,
+          "drot_mean_deg": 0.017314,
+          "drot_max_deg": 0.075515,
+          "drot_max_after_10s_deg": 0.075515,
+          "posthoc_roll_1p5_3p0_sfft_pct": 37.0853,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 40.01,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "ws": "ws_vs2",
+          "rep": 3,
+          "group": "V2",
+          "yaw_drift_end_deg": 0.655,
+          "abs_yaw_drift_end_deg": 0.655,
+          "roll_drift_end_deg": 0.092,
+          "pitch_drift_end_deg": 0.028
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.698,
+          "std": 0.019201,
+          "min": 0.671,
+          "max": 0.714,
+          "values": [
+            0.709,
+            0.671,
+            0.714
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.881333,
+          "std": 0.0066,
+          "min": 0.874,
+          "max": 0.89,
+          "values": [
+            0.874,
+            0.89,
+            0.88
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.370867,
+          "std": 0.001996,
+          "min": 0.3682,
+          "max": 0.373,
+          "values": [
+            0.3682,
+            0.3714,
+            0.373
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.369667,
+          "std": 0.001886,
+          "min": 0.367,
+          "max": 0.371,
+          "values": [
+            0.371,
+            0.371,
+            0.367
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 44.2131,
+          "std": 1.431675,
+          "min": 42.2461,
+          "max": 45.6122,
+          "values": [
+            45.6122,
+            42.2461,
+            44.781
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 38.3747,
+          "std": 0.958373,
+          "min": 37.0218,
+          "max": 39.1216,
+          "values": [
+            39.1216,
+            38.9807,
+            37.0218
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.017383,
+          "std": 0.000101,
+          "min": 0.01731,
+          "max": 0.017526,
+          "values": [
+            0.017526,
+            0.01731,
+            0.017314
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.733,
+          "std": 0.017795,
+          "min": 0.708,
+          "max": 0.748,
+          "values": [
+            0.743,
+            0.708,
+            0.748
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.644333,
+          "std": 0.019482,
+          "min": 0.617,
+          "max": 0.661,
+          "values": [
+            0.661,
+            0.617,
+            0.655
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.644333,
+          "std": 0.019482,
+          "min": 0.617,
+          "max": 0.661,
+          "values": [
+            0.661,
+            0.617,
+            0.655
+          ]
+        }
+      }
+    }
+  },
+  "same_batch_xy_ratios": {
+    "OFF_over_V05": {
+      "num": "OFF",
+      "den": "V05",
+      "num_mean": 0.681,
+      "den_mean": 0.637333,
+      "ratio": 1.068515,
+      "hist_num_mean": 0.681,
+      "hist_den_mean": 0.637333,
+      "hist_ratio": 1.068515
+    },
+    "V2_over_C0": {
+      "num": "V2",
+      "den": "C0",
+      "num_mean": 0.698,
+      "den_mean": 0.588,
+      "ratio": 1.187075,
+      "hist_num_mean": 0.701667,
+      "hist_den_mean": 0.583,
+      "hist_ratio": 1.203545
+    },
+    "V05_over_C0": {
+      "num": "V05",
+      "den": "C0",
+      "num_mean": 0.637333,
+      "den_mean": 0.588,
+      "ratio": 1.0839,
+      "hist_num_mean": 0.637333,
+      "hist_den_mean": 0.583,
+      "hist_ratio": 1.093196
+    },
+    "V2_over_OFF": {
+      "num": "V2",
+      "den": "OFF",
+      "num_mean": 0.698,
+      "den_mean": 0.681,
+      "ratio": 1.024963,
+      "hist_num_mean": 0.701667,
+      "hist_den_mean": 0.681,
+      "hist_ratio": 1.030348
+    },
+    "V2_over_V05": {
+      "num": "V2",
+      "den": "V05",
+      "num_mean": 0.698,
+      "den_mean": 0.637333,
+      "ratio": 1.095189,
+      "hist_num_mean": 0.701667,
+      "hist_den_mean": 0.637333,
+      "hist_ratio": 1.100943
+    }
+  },
+  "historical": {
+    "C0": {
+      "batch": "VS-1",
+      "source_verdict": "outputs/vs1/verdict.json",
+      "n_reps": 3,
+      "reps": [
+        {
+          "rep": 1,
+          "eval_json": "/project/outputs/vs1/C0/rep1/eval.json",
+          "yaw4dof_xy_rmse_m": 0.573,
+          "yaw4dof_z_rmse_m": 7.141,
+          "rpe_100m_m": 0.3828,
+          "tilt_drift_max_deg": 2.677,
+          "pitch_1p5_3p0_welch_pct": 33.2031,
+          "roll_1p5_3p0_welch_pct": 28.263,
+          "yaw_drift_end_deg": 0.525,
+          "abs_yaw_drift_end_deg": 0.525
+        },
+        {
+          "rep": 2,
+          "eval_json": "/project/outputs/vs1/C0/rep2/eval.json",
+          "yaw4dof_xy_rmse_m": 0.581,
+          "yaw4dof_z_rmse_m": 7.06,
+          "rpe_100m_m": 0.3789,
+          "tilt_drift_max_deg": 2.654,
+          "pitch_1p5_3p0_welch_pct": 32.8886,
+          "roll_1p5_3p0_welch_pct": 28.7585,
+          "yaw_drift_end_deg": 0.525,
+          "abs_yaw_drift_end_deg": 0.525
+        },
+        {
+          "rep": 3,
+          "eval_json": "/project/outputs/vs1/C0/rep3/eval.json",
+          "yaw4dof_xy_rmse_m": 0.595,
+          "yaw4dof_z_rmse_m": 7.139,
+          "rpe_100m_m": 0.3821,
+          "tilt_drift_max_deg": 2.674,
+          "pitch_1p5_3p0_welch_pct": 32.1228,
+          "roll_1p5_3p0_welch_pct": 28.9262,
+          "yaw_drift_end_deg": 0.542,
+          "abs_yaw_drift_end_deg": 0.542
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.583,
+          "std": 0.009092,
+          "min": 0.573,
+          "max": 0.595,
+          "values": [
+            0.573,
+            0.581,
+            0.595
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 7.113333,
+          "std": 0.037721,
+          "min": 7.06,
+          "max": 7.141,
+          "values": [
+            7.141,
+            7.06,
+            7.139
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.381267,
+          "std": 0.001698,
+          "min": 0.3789,
+          "max": 0.3828,
+          "values": [
+            0.3828,
+            0.3789,
+            0.3821
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 2.668333,
+          "std": 0.010209,
+          "min": 2.654,
+          "max": 2.677,
+          "values": [
+            2.677,
+            2.654,
+            2.674
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 32.738167,
+          "std": 0.453677,
+          "min": 32.1228,
+          "max": 33.2031,
+          "values": [
+            33.2031,
+            32.8886,
+            32.1228
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.530667,
+          "std": 0.008014,
+          "min": 0.525,
+          "max": 0.542,
+          "values": [
+            0.525,
+            0.525,
+            0.542
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.530667,
+          "std": 0.008014,
+          "min": 0.525,
+          "max": 0.542,
+          "values": [
+            0.525,
+            0.525,
+            0.542
+          ]
+        }
+      }
+    },
+    "V05": {
+      "batch": "VS-1",
+      "source_verdict": "outputs/vs1/verdict.json",
+      "n_reps": 3,
+      "reps": [
+        {
+          "rep": 1,
+          "eval_json": "/project/outputs/vs1/V05/rep1/eval.json",
+          "yaw4dof_xy_rmse_m": 0.617,
+          "yaw4dof_z_rmse_m": 0.991,
+          "rpe_100m_m": 0.376,
+          "tilt_drift_max_deg": 0.379,
+          "pitch_1p5_3p0_welch_pct": 54.9163,
+          "roll_1p5_3p0_welch_pct": 46.5901,
+          "yaw_drift_end_deg": 0.553,
+          "abs_yaw_drift_end_deg": 0.553
+        },
+        {
+          "rep": 2,
+          "eval_json": "/project/outputs/vs1/V05/rep2/eval.json",
+          "yaw4dof_xy_rmse_m": 0.644,
+          "yaw4dof_z_rmse_m": 1.019,
+          "rpe_100m_m": 0.3696,
+          "tilt_drift_max_deg": 0.376,
+          "pitch_1p5_3p0_welch_pct": 57.5929,
+          "roll_1p5_3p0_welch_pct": 45.2996,
+          "yaw_drift_end_deg": 0.589,
+          "abs_yaw_drift_end_deg": 0.589
+        },
+        {
+          "rep": 3,
+          "eval_json": "/project/outputs/vs1/V05/rep3/eval.json",
+          "yaw4dof_xy_rmse_m": 0.651,
+          "yaw4dof_z_rmse_m": 1.013,
+          "rpe_100m_m": 0.3689,
+          "tilt_drift_max_deg": 0.376,
+          "pitch_1p5_3p0_welch_pct": 58.1518,
+          "roll_1p5_3p0_welch_pct": 45.1876,
+          "yaw_drift_end_deg": 0.598,
+          "abs_yaw_drift_end_deg": 0.598
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.637333,
+          "std": 0.014659,
+          "min": 0.617,
+          "max": 0.651,
+          "values": [
+            0.617,
+            0.644,
+            0.651
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 1.007667,
+          "std": 0.012037,
+          "min": 0.991,
+          "max": 1.019,
+          "values": [
+            0.991,
+            1.019,
+            1.013
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3715,
+          "std": 0.003195,
+          "min": 0.3689,
+          "max": 0.376,
+          "values": [
+            0.376,
+            0.3696,
+            0.3689
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.377,
+          "std": 0.001414,
+          "min": 0.376,
+          "max": 0.379,
+          "values": [
+            0.379,
+            0.376,
+            0.376
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 56.887,
+          "std": 1.412052,
+          "min": 54.9163,
+          "max": 58.1518,
+          "values": [
+            54.9163,
+            57.5929,
+            58.1518
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.58,
+          "std": 0.019442,
+          "min": 0.553,
+          "max": 0.598,
+          "values": [
+            0.553,
+            0.589,
+            0.598
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.58,
+          "std": 0.019442,
+          "min": 0.553,
+          "max": 0.598,
+          "values": [
+            0.553,
+            0.589,
+            0.598
+          ]
+        }
+      }
+    },
+    "OFF": {
+      "batch": "VS-2",
+      "source_verdict": "outputs/vs2/verdict.json",
+      "n_reps": 1,
+      "reps": [
+        {
+          "rep": 1,
+          "eval_json": "/project/outputs/vs2/OFF/rep1/eval.json",
+          "yaw4dof_xy_rmse_m": 0.681,
+          "yaw4dof_z_rmse_m": 0.978,
+          "rpe_100m_m": 0.3786,
+          "tilt_drift_max_deg": 0.384,
+          "pitch_1p5_3p0_welch_pct": 56.0606,
+          "roll_1p5_3p0_welch_pct": 45.648,
+          "yaw_drift_end_deg": 0.62,
+          "abs_yaw_drift_end_deg": 0.62
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.681,
+          "std": 0.0,
+          "min": 0.681,
+          "max": 0.681,
+          "values": [
+            0.681
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.978,
+          "std": 0.0,
+          "min": 0.978,
+          "max": 0.978,
+          "values": [
+            0.978
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3786,
+          "std": 0.0,
+          "min": 0.3786,
+          "max": 0.3786,
+          "values": [
+            0.3786
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.384,
+          "std": 0.0,
+          "min": 0.384,
+          "max": 0.384,
+          "values": [
+            0.384
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 56.0606,
+          "std": 0.0,
+          "min": 56.0606,
+          "max": 56.0606,
+          "values": [
+            56.0606
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.62,
+          "std": 0.0,
+          "min": 0.62,
+          "max": 0.62,
+          "values": [
+            0.62
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.62,
+          "std": 0.0,
+          "min": 0.62,
+          "max": 0.62,
+          "values": [
+            0.62
+          ]
+        }
+      }
+    },
+    "V2": {
+      "batch": "VS-2",
+      "source_verdict": "outputs/vs2/verdict.json",
+      "n_reps": 3,
+      "reps": [
+        {
+          "rep": 1,
+          "eval_json": "/project/outputs/vs2/V2/rep1/eval.json",
+          "yaw4dof_xy_rmse_m": 0.716,
+          "yaw4dof_z_rmse_m": 0.878,
+          "rpe_100m_m": 0.3764,
+          "tilt_drift_max_deg": 0.374,
+          "pitch_1p5_3p0_welch_pct": 47.3548,
+          "roll_1p5_3p0_welch_pct": 36.329,
+          "yaw_drift_end_deg": 0.659,
+          "abs_yaw_drift_end_deg": 0.659
+        },
+        {
+          "rep": 2,
+          "eval_json": "/project/outputs/vs2/V2/rep2/eval.json",
+          "yaw4dof_xy_rmse_m": 0.675,
+          "yaw4dof_z_rmse_m": 0.894,
+          "rpe_100m_m": 0.3771,
+          "tilt_drift_max_deg": 0.383,
+          "pitch_1p5_3p0_welch_pct": 42.2224,
+          "roll_1p5_3p0_welch_pct": 35.9222,
+          "yaw_drift_end_deg": 0.624,
+          "abs_yaw_drift_end_deg": 0.624
+        },
+        {
+          "rep": 3,
+          "eval_json": "/project/outputs/vs2/V2/rep3/eval.json",
+          "yaw4dof_xy_rmse_m": 0.714,
+          "yaw4dof_z_rmse_m": 0.879,
+          "rpe_100m_m": 0.373,
+          "tilt_drift_max_deg": 0.367,
+          "pitch_1p5_3p0_welch_pct": 44.6555,
+          "roll_1p5_3p0_welch_pct": 36.9399,
+          "yaw_drift_end_deg": 0.654,
+          "abs_yaw_drift_end_deg": 0.654
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.701667,
+          "std": 0.018874,
+          "min": 0.675,
+          "max": 0.716,
+          "values": [
+            0.716,
+            0.675,
+            0.714
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.883667,
+          "std": 0.007318,
+          "min": 0.878,
+          "max": 0.894,
+          "values": [
+            0.878,
+            0.894,
+            0.879
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3755,
+          "std": 0.001791,
+          "min": 0.373,
+          "max": 0.3771,
+          "values": [
+            0.3764,
+            0.3771,
+            0.373
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.374667,
+          "std": 0.006549,
+          "min": 0.367,
+          "max": 0.383,
+          "values": [
+            0.374,
+            0.383,
+            0.367
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 44.744233,
+          "std": 2.096233,
+          "min": 42.2224,
+          "max": 47.3548,
+          "values": [
+            47.3548,
+            42.2224,
+            44.6555
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.645667,
+          "std": 0.015456,
+          "min": 0.624,
+          "max": 0.659,
+          "values": [
+            0.659,
+            0.624,
+            0.654
+          ]
+        },
+        "abs_yaw_drift_end_deg": {
+          "mean": 0.645667,
+          "std": 0.015456,
+          "min": 0.624,
+          "max": 0.659,
+          "values": [
+            0.659,
+            0.624,
+            0.654
+          ]
+        }
+      }
+    }
+  },
+  "yaw_xy_relationship": {
+    "vs2d_all_12": {
+      "abs_yaw": {
+        "n": 12,
+        "r": 0.989674,
+        "r2": 0.979454,
+        "slope": 0.985848,
+        "intercept": 0.06664
+      },
+      "abs_yaw_spearman": 0.93007,
+      "signed_yaw": {
+        "n": 12,
+        "r": 0.989674,
+        "r2": 0.979454,
+        "slope": 0.985848,
+        "intercept": 0.06664
+      }
+    },
+    "combined_all_22": {
+      "abs_yaw": {
+        "n": 22,
+        "r": 0.992375,
+        "r2": 0.984808,
+        "slope": 1.007554,
+        "intercept": 0.052672
+      },
+      "abs_yaw_spearman": 0.962733,
+      "signed_yaw": {
+        "n": 22,
+        "r": 0.992375,
+        "r2": 0.984808,
+        "slope": 1.007554,
+        "intercept": 0.052672
+      }
+    }
+  },
+  "diagnostic_notes": [
+    "二进制/构建效应（同批 OFF/V05）：1.0685（+6.85%），相对历史跨批 OFF/V05=1.0685。",
+    "V2 开关净效应（同批 V2/OFF）：1.0250（+2.50%）。",
+    "同批主判据比值：V05/C0=1.0839，V2/C0=1.1871（历史跨批 V2/C0=1.2035）。",
+    "跨批漂移（VS-2D 均值 - 历史均值）：C0 +0.0050 m，V05 +0.0000 m，OFF +0.0000 m，V2 -0.0037 m。",
+    "终点航向误差与 XY 相关性（VS-2D n=12）：|yaw_drift_end| vs 4-DoF XY Pearson r=0.9897（R²=0.9795），斜率=0.9858 m/deg。"
+  ]
+}

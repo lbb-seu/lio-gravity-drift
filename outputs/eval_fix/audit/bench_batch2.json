@@ -1,0 +1,219 @@
+{
+  "eval_mech_matrix.py": {
+    "raw": {
+      "ape_first_frame_m": 8.946,
+      "ape_first_frame_z_m": 7.0121,
+      "rpe_100m_m": 0.6661,
+      "kitti_pct": 0.5018,
+      "world_tilt_start_deg": 1.423,
+      "world_tilt_rms_deg": 2.618,
+      "world_tilt_end_deg": 3.119,
+      "dg_world_norm_end": 0.5341,
+      "corr_kf_norm_vs_dg_world": -0.172,
+      "median_kf_absorption_ratio": 0.915,
+      "median_cos_kf_dg_world": 0.8852
+    },
+    "cal": {
+      "ape_first_frame_m": 6.4597,
+      "ape_first_frame_z_m": 6.4249,
+      "rpe_100m_m": 0.626,
+      "kitti_pct": 0.4945,
+      "world_tilt_start_deg": 1.476,
+      "world_tilt_rms_deg": 2.414,
+      "world_tilt_end_deg": 2.973,
+      "dg_world_norm_end": 0.5092,
+      "corr_kf_norm_vs_dg_world": -0.1,
+      "median_kf_absorption_ratio": 1.014,
+      "median_cos_kf_dg_world": 0.8753
+    }
+  },
+  "e5_judge.py": {
+    "A_MAP_STEP_NOTR_Beltway1_rep1_t_conv_s": 1748861740.488,
+    "post_conv_raw": {
+      "valid": true,
+      "n_poses": 200,
+      "dist_after_conv_m": 134.88,
+      "rpe_100m_m": 0.6004,
+      "rpe_100m_n_segs": 1,
+      "yaw4dof_xy_rmse_m": 0.1216,
+      "yaw_drift_end_deg": 0.0486
+    },
+    "post_conv_cal": {
+      "valid": true,
+      "n_poses": 200,
+      "dist_after_conv_m": 134.88,
+      "rpe_100m_m": 0.6437,
+      "rpe_100m_n_segs": 1,
+      "yaw4dof_xy_rmse_m": 0.1216,
+      "yaw_drift_end_deg": 0.0486
+    }
+  },
+  "vag_gmeas_replay.py": {
+    "raw": "/project/outputs/step1/L050/Beltway1/rep1: g_meas angle error median posterior-vel 1.44 / GT-vel 0.94 deg; p95 4.58 / 3.49",
+    "cal": "/project/outputs/step1/L050/Beltway1/rep1: g_meas angle error median posterior-vel 1.44 / GT-vel 0.91 deg; p95 4.53 / 3.48"
+  },
+  "roll_mode_check.py": {
+    "raw": {
+      "e_roll_rms_deg": 0.2527,
+      "e_pitch_rms_deg": 0.4858,
+      "e_pitch_mean_deg": 0.4187,
+      "e_roll_prom_256": {
+        "prom": 5.349423574330574,
+        "dip_ratio": 1.4458881773329952,
+        "f_pk_tgt": 2.187648127572115,
+        "f_min_tgt": 2.3048435629777635,
+        "S_max_tgt": 0.004352460354369135,
+        "S_min_tgt": 0.0011764203902063291,
+        "S_mean_tgt": 0.002472333023207936,
+        "S_med_bg": 0.0008136316546804392
+      },
+      "e_pitch_prom_256": {
+        "prom": 2.679162413904016,
+        "dip_ratio": 1.1870530092607214,
+        "f_pk_tgt": 2.2657784178425473,
+        "f_min_tgt": 2.34390870811298,
+        "S_max_tgt": 0.003307648728661399,
+        "S_min_tgt": 0.0014655156240466647,
+        "S_mean_tgt": 0.002525222582800299,
+        "S_med_bg": 0.0012345831337046739
+      }
+    },
+    "cal": {
+      "e_roll_rms_deg": 0.1745,
+      "e_pitch_rms_deg": 0.185,
+      "e_pitch_mean_deg": 0.1481,
+      "e_roll_prom_256": {
+        "prom": 5.3253609361591625,
+        "dip_ratio": 1.441293745410568,
+        "f_pk_tgt": 2.187648127572115,
+        "f_min_tgt": 2.3048435629777635,
+        "S_max_tgt": 0.004330399357114692,
+        "S_min_tgt": 0.001172010232425833,
+        "S_mean_tgt": 0.002455852457148193,
+        "S_med_bg": 0.0008131654190256499
+      },
+      "e_pitch_prom_256": {
+        "prom": 2.6892310830165345,
+        "dip_ratio": 1.19625931142013,
+        "f_pk_tgt": 2.2657784178425473,
+        "f_min_tgt": 2.34390870811298,
+        "S_max_tgt": 0.0033303154309816123,
+        "S_min_tgt": 0.0014814349236991185,
+        "S_mean_tgt": 0.002538986970257885,
+        "S_med_bg": 0.0012383894608439406
+      }
+    }
+  },
+  "e1v2_src22.py": {
+    "raw": {
+      "mid_lag_scans": 4,
+      "roll(y)": {
+        "a_imu": {
+          "prom": 1.81,
+          "pk": 2.07,
+          "band_psd": 10.659190877114378
+        },
+        "a_gt_pos": {
+          "prom": 2.07,
+          "pk": 1.95,
+          "band_psd": 11.475968616886378
+        },
+        "a_dyn_vag": {
+          "prom": 1.38,
+          "pk": 2.07,
+          "band_psd": 1.4820712029384426
+        },
+        "meas_err": {
+          "prom": 2.22,
+          "pk": 2.34,
+          "band_psd": 6.279811123661742
+        },
+        "coh_aimu_agt": 0.23,
+        "coh_aimu_adyn": 0.58,
+        "coh_err_drot": 0.93,
+        "gain_adyn_over_aimu": 0.373
+      },
+      "pitch(x)": {
+        "a_imu": {
+          "prom": 2.35,
+          "pk": 2.23,
+          "band_psd": 9.598136777417466
+        },
+        "a_gt_pos": {
+          "prom": 4.45,
+          "pk": 2.3,
+          "band_psd": 49.162593053076876
+        },
+        "a_dyn_vag": {
+          "prom": 1.75,
+          "pk": 1.95,
+          "band_psd": 1.7429716654372343
+        },
+        "meas_err": {
+          "prom": 2.5,
+          "pk": 2.23,
+          "band_psd": 6.349584255945799
+        },
+        "coh_aimu_agt": 0.17,
+        "coh_aimu_adyn": 0.38,
+        "coh_err_drot": 0.96,
+        "gain_adyn_over_aimu": 0.426
+      }
+    },
+    "cal": {
+      "mid_lag_scans": 4,
+      "roll(y)": {
+        "a_imu": {
+          "prom": 1.81,
+          "pk": 2.07,
+          "band_psd": 10.658766553585162
+        },
+        "a_gt_pos": {
+          "prom": 2.07,
+          "pk": 1.95,
+          "band_psd": 11.475968616886378
+        },
+        "a_dyn_vag": {
+          "prom": 1.38,
+          "pk": 2.07,
+          "band_psd": 1.4820712029384426
+        },
+        "meas_err": {
+          "prom": 2.22,
+          "pk": 2.34,
+          "band_psd": 6.279639732923801
+        },
+        "coh_aimu_agt": 0.23,
+        "coh_aimu_adyn": 0.58,
+        "coh_err_drot": 0.93,
+        "gain_adyn_over_aimu": 0.373
+      },
+      "pitch(x)": {
+        "a_imu": {
+          "prom": 2.35,
+          "pk": 2.23,
+          "band_psd": 9.598581368993322
+        },
+        "a_gt_pos": {
+          "prom": 4.45,
+          "pk": 2.3,
+          "band_psd": 49.162593053076876
+        },
+        "a_dyn_vag": {
+          "prom": 1.75,
+          "pk": 1.95,
+          "band_psd": 1.7429716654372343
+        },
+        "meas_err": {
+          "prom": 2.5,
+          "pk": 2.23,
+          "band_psd": 6.349863092752162
+        },
+        "coh_aimu_agt": 0.17,
+        "coh_aimu_adyn": 0.38,
+        "coh_err_drot": 0.96,
+        "gain_adyn_over_aimu": 0.426
+      }
+    }
+  }
+}

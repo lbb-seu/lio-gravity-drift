@@ -1,0 +1,66 @@
+{
+  "seq": "ParkingGarage1",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/ie_v2/IEV2_PG/rep3",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2235,
+  "n_gt": 2239,
+  "coverage_pct": 99.8,
+  "dist_3d_m": 597.9,
+  "gt_z_span_m": 14.29,
+  "se3_ate_rmse_m": 0.1,
+  "se3_z_rmse_m": 0.058,
+  "yaw4dof_xy_rmse_m": 0.086,
+  "yaw4dof_z_rmse_m": 0.12,
+  "yaw4dof_z_max_m": 0.363,
+  "yaw4dof_z_end_err_m": 0.082,
+  "t0_z_rmse_m": 1.053,
+  "t0_z_end_err_m": 0.006,
+  "tilt_abs_rms_deg": 0.331,
+  "tilt_abs_end_deg": 0.679,
+  "tilt_drift_rms_deg": 2.675,
+  "tilt_drift_max_deg": 3.735,
+  "tilt_drift_end_deg": 3.388,
+  "roll_drift_end_deg": 1.524,
+  "pitch_drift_end_deg": -3.026,
+  "yaw_drift_end_deg": -0.084,
+  "reint_m300_3s_z_rmse_m": 0.468,
+  "reint_m300_3s_z_end_err_m": 1.395,
+  "reint_vcomp_1s_z_rmse_m": 0.113,
+  "reint_vcomp_1s_z_end_err_m": 0.161,
+  "gt_cal": "odyssey",
+  "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+  "state_info": {
+    "n_states": 2236,
+    "g_col": 51,
+    "g_init": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "g_end": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "g_tilt_drift_end_deg": 0.0,
+    "g_tilt_drift_max_deg": 0.0,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      -0.0019,
+      0.0074,
+      -0.0015
+    ],
+    "ba_max_norm": 0.0078,
+    "ba_end_norm": 0.0078,
+    "bg_end_deg_s": [
+      0.0175,
+      0.0587,
+      0.0153
+    ]
+  }
+}

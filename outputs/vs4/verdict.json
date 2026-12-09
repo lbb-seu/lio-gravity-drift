@@ -1,0 +1,2228 @@
+{
+  "host": "9950x",
+  "prelock_spec": "experiments/vag-stable/prelock/PRELOCK_VS4.md",
+  "prelock_sha256": "dfe1be07ac418abbcb1ca6fdc8f800f28e5bd3d54c5d470241736a2496da1409  PRELOCK_VS4.md  locked 2026-12-06 19:08:06 +0800",
+  "prelock_match": true,
+  "binary_sha256": "58a7a14cd240a4e735d84eb9a1c85af808d3d86c59a42f8e48b1e0bd4d8944fa  ws_vs2/devel/lib/fast_lio/fastlio_mapping",
+  "gt_cal": "odyssey",
+  "baseline_source": "same_batch_ws_vs2",
+  "vel_win_runtime_checks": {
+    "V2_rep1": true,
+    "V2_rep2": true,
+    "V2_rep3": true,
+    "V7_rep1": true,
+    "V7_rep2": true,
+    "V7_rep3": true,
+    "V7_PG_rep1": true,
+    "V7_PG_rep2": true,
+    "V7_PG_rep3": true,
+    "X7_A15_rep1": true,
+    "X7_PG_A15_rep1": true
+  },
+  "all_vel_win_verified": true,
+  "overall_verdict": "PASS",
+  "failed_gates": [],
+  "gates": [
+    {
+      "group": "ELIG",
+      "id": "ELIG_rate_and_coverage",
+      "criterion": "17 次运行 eff_rate >= 1.45x 且 coverage >= 99.5%",
+      "measured": {
+        "min_eff_rate": 1.5,
+        "min_coverage_pct": 99.8,
+        "n_runs": 17
+      },
+      "threshold": {
+        "eff_rate_min": 1.45,
+        "coverage_pct_min": 99.5
+      },
+      "measured_str": "min eff=1.500x, min cov=99.80% (17/17)",
+      "threshold_str": "eff >= 1.45x & cov >= 99.5%",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v7_4dof_z",
+      "criterion": "V7 4-DoF Z 均值 <= 1.30 m",
+      "measured": 0.973,
+      "threshold": 1.3,
+      "measured_str": "0.9730 m",
+      "threshold_str": "<= 1.3000 m",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v7_rpe_100m",
+      "criterion": "V7 100 m RPE 均值 <= 1.05 x 本批 C0 均值",
+      "measured": 0.374167,
+      "ratio": 1.0,
+      "baseline_c0": 0.374167,
+      "threshold": 0.392875,
+      "measured_str": "0.3742 m (1.0000x C0)",
+      "threshold_str": "<= 0.3929 m (1.05 x 0.3742)",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v7_4dof_xy",
+      "criterion": "V7 4-DoF XY 均值 <= 1.10 x 本批 C0 均值",
+      "measured": 0.655,
+      "ratio": 0.997461,
+      "baseline_c0": 0.656667,
+      "threshold": 0.722334,
+      "measured_str": "0.6550 m (0.9975x C0)",
+      "threshold_str": "<= 0.7223 m (1.10 x 0.6567)",
+      "pass": true
+    },
+    {
+      "group": "P2",
+      "id": "P2_v7_roll_pitch_1p5_3p0",
+      "criterion": "V7 横滚/俯仰 1.5-3.0 Hz 占比均值及 3/3 单次均 <= 45%",
+      "measured": {
+        "roll_mean_pct": 22.6315,
+        "pitch_mean_pct": 21.9424,
+        "roll_values_pct": [
+          22.9609,
+          22.3684,
+          22.5652
+        ],
+        "pitch_values_pct": [
+          22.031,
+          21.8235,
+          21.9727
+        ]
+      },
+      "threshold": 45.0,
+      "measured_str": "roll=22.63% (22.96,22.37,22.57), pitch=21.94% (22.03,21.82,21.97)",
+      "threshold_str": "mean & 3/3 all <= 45.00%",
+      "pass": true
+    },
+    {
+      "group": "P2",
+      "id": "P2_v7_drot_mean",
+      "criterion": "V7 ||drot|| 均值 <= 0.035 deg",
+      "measured": 0.014311,
+      "threshold": 0.035,
+      "measured_str": "0.01431 deg",
+      "threshold_str": "<= 0.03500 deg",
+      "pass": true
+    },
+    {
+      "group": "P2",
+      "id": "P2_v7_tilt_drift_max_all",
+      "criterion": "V7 tilt_drift_max <= 1.0 deg (3/3)",
+      "measured": [
+        0.368,
+        0.368,
+        0.368
+      ],
+      "threshold": 1.0,
+      "measured_str": "0.368 deg, 0.368 deg, 0.368 deg",
+      "threshold_str": "all <= 1.000 deg",
+      "pass": true
+    },
+    {
+      "group": "P3",
+      "id": "P3_X7_A15_tilt_drift_max",
+      "criterion": "X7_A15 Beltway1 tilt_drift_max <= 5.0 deg",
+      "measured": 0.438,
+      "threshold": 5.0,
+      "measured_str": "0.438 deg",
+      "threshold_str": "<= 5.000 deg",
+      "pass": true
+    },
+    {
+      "group": "P3",
+      "id": "P3_X7_PG_A15_drot_max_after_10s",
+      "criterion": "X7_PG_A15 PG1 t>=10s max||drot|| <= 1.0 deg",
+      "measured": 0.178046,
+      "threshold": 1.0,
+      "measured_str": "0.1780 deg",
+      "threshold_str": "<= 1.0000 deg",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v7_pg_rpe_100m",
+      "criterion": "V7_PG 100 m RPE 均值 <= 1.15 x 本批 C0_PG 均值",
+      "measured": 0.297333,
+      "ratio": 0.966412,
+      "baseline_c0_pg": 0.307667,
+      "threshold": 0.353817,
+      "measured_str": "0.2973 m (0.9664x C0_PG)",
+      "threshold_str": "<= 0.3538 m (1.15 x 0.3077)",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v7_pg_first_0_100m_rpe",
+      "criterion": "V7_PG 首段 0-100 m RPE 均值 <= 2.0 x 本批 C0_PG 首段均值",
+      "measured": 0.3053,
+      "ratio": 1.196786,
+      "baseline_c0_pg": 0.2551,
+      "threshold": 0.5102,
+      "measured_str": "0.3053 m (1.1968x C0_PG)",
+      "threshold_str": "<= 0.5102 m (2.0 x 0.2551)",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v7_pg_4dof_z",
+      "criterion": "V7_PG 4-DoF Z 均值 <= 1.02 x 本批 C0_PG 均值",
+      "measured": 0.448,
+      "ratio": 0.988236,
+      "baseline_c0_pg": 0.453333,
+      "threshold": 0.4624,
+      "measured_str": "0.4480 m (0.9882x C0_PG)",
+      "threshold_str": "<= 0.4624 m (1.02 x 0.4533)",
+      "pass": true
+    }
+  ],
+  "v2_control": {
+    "roll_1p5_3p0_welch_pct_mean": 36.636467,
+    "roll_1p5_3p0_welch_pct_values": [
+      38.7417,
+      34.4456,
+      36.7221
+    ],
+    "pitch_1p5_3p0_welch_pct_mean": 42.995867,
+    "pitch_1p5_3p0_welch_pct_values": [
+      42.3154,
+      44.7391,
+      41.9331
+    ],
+    "yaw4dof_z_rmse_m_mean": 0.89,
+    "yaw4dof_xy_rmse_m_mean": 0.691,
+    "rpe_100m_m_mean": 0.371167,
+    "drot_mean_deg_mean": 0.017421,
+    "tilt_drift_max_deg_max": 0.378
+  },
+  "summary_table": [
+    {
+      "name": "C0",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 7.320333,
+      "yaw4dof_xy_rmse_m": 0.656667,
+      "rpe_100m_m": 0.374167,
+      "rpe_first_0_100m_m": 0.225467,
+      "roll_1p5_3p0_welch_pct": 28.853667,
+      "pitch_1p5_3p0_welch_pct": 31.4976,
+      "drot_mean_deg": 0.01485,
+      "tilt_drift_max_deg": 2.702,
+      "drot_max_after_10s_deg": 0.078293
+    },
+    {
+      "name": "V2",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.89,
+      "yaw4dof_xy_rmse_m": 0.691,
+      "rpe_100m_m": 0.371167,
+      "rpe_first_0_100m_m": 0.221233,
+      "roll_1p5_3p0_welch_pct": 36.636467,
+      "pitch_1p5_3p0_welch_pct": 42.995867,
+      "drot_mean_deg": 0.017421,
+      "tilt_drift_max_deg": 0.378,
+      "drot_max_after_10s_deg": 0.077985
+    },
+    {
+      "name": "V7",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.973,
+      "yaw4dof_xy_rmse_m": 0.655,
+      "rpe_100m_m": 0.374167,
+      "rpe_first_0_100m_m": 0.2221,
+      "roll_1p5_3p0_welch_pct": 22.6315,
+      "pitch_1p5_3p0_welch_pct": 21.9424,
+      "drot_mean_deg": 0.014311,
+      "tilt_drift_max_deg": 0.368,
+      "drot_max_after_10s_deg": 0.051049
+    },
+    {
+      "name": "C0_PG",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.453333,
+      "yaw4dof_xy_rmse_m": 0.205,
+      "rpe_100m_m": 0.307667,
+      "rpe_first_0_100m_m": 0.2551,
+      "roll_1p5_3p0_welch_pct": 24.466133,
+      "pitch_1p5_3p0_welch_pct": 26.847833,
+      "drot_mean_deg": 0.018868,
+      "tilt_drift_max_deg": 1.177,
+      "drot_max_after_10s_deg": 0.098769
+    },
+    {
+      "name": "V7_PG",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.448,
+      "yaw4dof_xy_rmse_m": 0.206,
+      "rpe_100m_m": 0.297333,
+      "rpe_first_0_100m_m": 0.3053,
+      "roll_1p5_3p0_welch_pct": 23.626867,
+      "pitch_1p5_3p0_welch_pct": 24.336567,
+      "drot_mean_deg": 0.017741,
+      "tilt_drift_max_deg": 0.888,
+      "drot_max_after_10s_deg": 0.081601
+    },
+    {
+      "name": "X7_A15",
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.873,
+      "yaw4dof_xy_rmse_m": 0.689,
+      "rpe_100m_m": 0.3629,
+      "rpe_first_0_100m_m": 0.2244,
+      "roll_1p5_3p0_welch_pct": 31.7799,
+      "pitch_1p5_3p0_welch_pct": 30.6851,
+      "drot_mean_deg": 0.027919,
+      "tilt_drift_max_deg": 0.438,
+      "drot_max_after_10s_deg": 0.115505
+    },
+    {
+      "name": "X7_PG_A15",
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.455,
+      "yaw4dof_xy_rmse_m": 0.203,
+      "rpe_100m_m": 0.2752,
+      "rpe_first_0_100m_m": 0.3102,
+      "roll_1p5_3p0_welch_pct": 33.7347,
+      "pitch_1p5_3p0_welch_pct": 51.4128,
+      "drot_mean_deg": 0.034508,
+      "tilt_drift_max_deg": 1.029,
+      "drot_max_after_10s_deg": 0.178046
+    }
+  ],
+  "configs": {
+    "C0": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/C0/rep1",
+          "eval_json": "/project/outputs/vs4/C0/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.263,
+          "yaw4dof_xy_rmse_m": 0.666,
+          "se3_ate_rmse_m": 2.042,
+          "tilt_drift_max_deg": 2.685,
+          "tilt_abs_rms_deg": 1.896,
+          "rpe_100m_m": 0.373,
+          "kitti_pct": 0.5242,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 28.4866,
+          "pitch_1p5_3p0_welch_pct": 31.5889,
+          "drot_mean_deg": 0.014861,
+          "drot_max_deg": 0.078293,
+          "drot_max_after_10s_deg": 0.078293,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.4019,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 32.3033,
+          "rpe_first_0_100m_m": 0.2254,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1042,
+          "ape_t0_z_first_0_100m_m": 0.023,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        },
+        {
+          "run_dir": "/project/outputs/vs4/C0/rep2",
+          "eval_json": "/project/outputs/vs4/C0/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.33,
+          "yaw4dof_xy_rmse_m": 0.652,
+          "se3_ate_rmse_m": 2.051,
+          "tilt_drift_max_deg": 2.695,
+          "tilt_abs_rms_deg": 1.899,
+          "rpe_100m_m": 0.3758,
+          "kitti_pct": 0.528,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 30.1798,
+          "pitch_1p5_3p0_welch_pct": 31.721,
+          "drot_mean_deg": 0.01478,
+          "drot_max_deg": 0.078293,
+          "drot_max_after_10s_deg": 0.078293,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.7623,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 33.4252,
+          "rpe_first_0_100m_m": 0.2254,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1042,
+          "ape_t0_z_first_0_100m_m": 0.023,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        },
+        {
+          "run_dir": "/project/outputs/vs4/C0/rep3",
+          "eval_json": "/project/outputs/vs4/C0/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 7.368,
+          "yaw4dof_xy_rmse_m": 0.652,
+          "se3_ate_rmse_m": 2.088,
+          "tilt_drift_max_deg": 2.702,
+          "tilt_abs_rms_deg": 1.925,
+          "rpe_100m_m": 0.3737,
+          "kitti_pct": 0.5327,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 27.8946,
+          "pitch_1p5_3p0_welch_pct": 31.1829,
+          "drot_mean_deg": 0.014909,
+          "drot_max_deg": 0.075025,
+          "drot_max_after_10s_deg": 0.075025,
+          "posthoc_roll_1p5_3p0_sfft_pct": 29.0521,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 32.4323,
+          "rpe_first_0_100m_m": 0.2256,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1043,
+          "ape_t0_z_first_0_100m_m": 0.023,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 7.320333,
+          "std": 0.043408,
+          "min": 7.263,
+          "max": 7.368,
+          "values": [
+            7.263,
+            7.33,
+            7.368
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.656667,
+          "std": 0.0066,
+          "min": 0.652,
+          "max": 0.666,
+          "values": [
+            0.666,
+            0.652,
+            0.652
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 2.060333,
+          "std": 0.019905,
+          "min": 2.042,
+          "max": 2.088,
+          "values": [
+            2.042,
+            2.051,
+            2.088
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.374167,
+          "std": 0.00119,
+          "min": 0.373,
+          "max": 0.3758,
+          "values": [
+            0.373,
+            0.3758,
+            0.3737
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.5283,
+          "std": 0.003477,
+          "min": 0.5242,
+          "max": 0.5327,
+          "values": [
+            0.5242,
+            0.528,
+            0.5327
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 2.694,
+          "std": 0.006976,
+          "min": 2.685,
+          "max": 2.702,
+          "values": [
+            2.685,
+            2.695,
+            2.702
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 1.906667,
+          "std": 0.013021,
+          "min": 1.896,
+          "max": 1.925,
+          "values": [
+            1.896,
+            1.899,
+            1.925
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 28.853667,
+          "std": 0.968362,
+          "min": 27.8946,
+          "max": 30.1798,
+          "values": [
+            28.4866,
+            30.1798,
+            27.8946
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 31.4976,
+          "std": 0.228968,
+          "min": 31.1829,
+          "max": 31.721,
+          "values": [
+            31.5889,
+            31.721,
+            31.1829
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.01485,
+          "std": 5.3e-05,
+          "min": 0.01478,
+          "max": 0.014909,
+          "values": [
+            0.014861,
+            0.01478,
+            0.014909
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.077204,
+          "std": 0.001541,
+          "min": 0.075025,
+          "max": 0.078293,
+          "values": [
+            0.078293,
+            0.078293,
+            0.075025
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.077204,
+          "std": 0.001541,
+          "min": 0.075025,
+          "max": 0.078293,
+          "values": [
+            0.078293,
+            0.078293,
+            0.075025
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 28.0721,
+          "std": 0.708412,
+          "min": 27.4019,
+          "max": 29.0521,
+          "values": [
+            27.4019,
+            27.7623,
+            29.0521
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 32.720267,
+          "std": 0.501237,
+          "min": 32.3033,
+          "max": 33.4252,
+          "values": [
+            32.3033,
+            33.4252,
+            32.4323
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.225467,
+          "std": 9.4e-05,
+          "min": 0.2254,
+          "max": 0.2256,
+          "values": [
+            0.2254,
+            0.2254,
+            0.2256
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.104233,
+          "std": 4.7e-05,
+          "min": 0.1042,
+          "max": 0.1043,
+          "values": [
+            0.1042,
+            0.1042,
+            0.1043
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.023,
+          "std": 0.0,
+          "min": 0.023,
+          "max": 0.023,
+          "values": [
+            0.023,
+            0.023,
+            0.023
+          ]
+        }
+      }
+    },
+    "V2": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/V2/rep1",
+          "eval_json": "/project/outputs/vs4/V2/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V2/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V2/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.89,
+          "yaw4dof_xy_rmse_m": 0.671,
+          "se3_ate_rmse_m": 0.708,
+          "tilt_drift_max_deg": 0.371,
+          "tilt_abs_rms_deg": 0.117,
+          "rpe_100m_m": 0.3714,
+          "kitti_pct": 0.2286,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 38.7417,
+          "pitch_1p5_3p0_welch_pct": 42.3154,
+          "drot_mean_deg": 0.01738,
+          "drot_max_deg": 0.069123,
+          "drot_max_after_10s_deg": 0.069123,
+          "posthoc_roll_1p5_3p0_sfft_pct": 40.081,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 43.4104,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796555780.221141957]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=5 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V2/rep2",
+          "eval_json": "/project/outputs/vs4/V2/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V2/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V2/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.889,
+          "yaw4dof_xy_rmse_m": 0.725,
+          "se3_ate_rmse_m": 0.759,
+          "tilt_drift_max_deg": 0.367,
+          "tilt_abs_rms_deg": 0.116,
+          "rpe_100m_m": 0.3728,
+          "kitti_pct": 0.2294,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 34.4456,
+          "pitch_1p5_3p0_welch_pct": 44.7391,
+          "drot_mean_deg": 0.017427,
+          "drot_max_deg": 0.075515,
+          "drot_max_after_10s_deg": 0.075515,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.2671,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 40.8433,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556501.067999051]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=5 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V2/rep3",
+          "eval_json": "/project/outputs/vs4/V2/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V2/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V2/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.891,
+          "yaw4dof_xy_rmse_m": 0.677,
+          "se3_ate_rmse_m": 0.714,
+          "tilt_drift_max_deg": 0.378,
+          "tilt_abs_rms_deg": 0.117,
+          "rpe_100m_m": 0.3693,
+          "kitti_pct": 0.2282,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 36.7221,
+          "pitch_1p5_3p0_welch_pct": 41.9331,
+          "drot_mean_deg": 0.017455,
+          "drot_max_deg": 0.077985,
+          "drot_max_after_10s_deg": 0.077985,
+          "posthoc_roll_1p5_3p0_sfft_pct": 37.559,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 40.498,
+          "rpe_first_0_100m_m": 0.2215,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556483.099047840]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=5 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.89,
+          "std": 0.000816,
+          "min": 0.889,
+          "max": 0.891,
+          "values": [
+            0.89,
+            0.889,
+            0.891
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.691,
+          "std": 0.024166,
+          "min": 0.671,
+          "max": 0.725,
+          "values": [
+            0.671,
+            0.725,
+            0.677
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.727,
+          "std": 0.02276,
+          "min": 0.708,
+          "max": 0.759,
+          "values": [
+            0.708,
+            0.759,
+            0.714
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.371167,
+          "std": 0.001438,
+          "min": 0.3693,
+          "max": 0.3728,
+          "values": [
+            0.3714,
+            0.3728,
+            0.3693
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.228733,
+          "std": 0.000499,
+          "min": 0.2282,
+          "max": 0.2294,
+          "values": [
+            0.2286,
+            0.2294,
+            0.2282
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.372,
+          "std": 0.004546,
+          "min": 0.367,
+          "max": 0.378,
+          "values": [
+            0.371,
+            0.367,
+            0.378
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.116667,
+          "std": 0.000471,
+          "min": 0.116,
+          "max": 0.117,
+          "values": [
+            0.117,
+            0.116,
+            0.117
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 36.636467,
+          "std": 1.75492,
+          "min": 34.4456,
+          "max": 38.7417,
+          "values": [
+            38.7417,
+            34.4456,
+            36.7221
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 42.995867,
+          "std": 1.242494,
+          "min": 41.9331,
+          "max": 44.7391,
+          "values": [
+            42.3154,
+            44.7391,
+            41.9331
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.017421,
+          "std": 3.1e-05,
+          "min": 0.01738,
+          "max": 0.017455,
+          "values": [
+            0.01738,
+            0.017427,
+            0.017455
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.074208,
+          "std": 0.003734,
+          "min": 0.069123,
+          "max": 0.077985,
+          "values": [
+            0.069123,
+            0.075515,
+            0.077985
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.074208,
+          "std": 0.003734,
+          "min": 0.069123,
+          "max": 0.077985,
+          "values": [
+            0.069123,
+            0.075515,
+            0.077985
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 37.302367,
+          "std": 2.380442,
+          "min": 34.2671,
+          "max": 40.081,
+          "values": [
+            40.081,
+            34.2671,
+            37.559
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 41.5839,
+          "std": 1.299201,
+          "min": 40.498,
+          "max": 43.4104,
+          "values": [
+            43.4104,
+            40.8433,
+            40.498
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.221233,
+          "std": 0.000189,
+          "min": 0.2211,
+          "max": 0.2215,
+          "values": [
+            0.2211,
+            0.2211,
+            0.2215
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1054,
+          "std": 0.0,
+          "min": 0.1054,
+          "max": 0.1054,
+          "values": [
+            0.1054,
+            0.1054,
+            0.1054
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0268,
+          "std": 0.0,
+          "min": 0.0268,
+          "max": 0.0268,
+          "values": [
+            0.0268,
+            0.0268,
+            0.0268
+          ]
+        }
+      }
+    },
+    "V7": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/V7/rep1",
+          "eval_json": "/project/outputs/vs4/V7/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.976,
+          "yaw4dof_xy_rmse_m": 0.665,
+          "se3_ate_rmse_m": 0.702,
+          "tilt_drift_max_deg": 0.368,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3747,
+          "kitti_pct": 0.2267,
+          "n_states": 2295,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7207,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 22.9609,
+          "pitch_1p5_3p0_welch_pct": 22.031,
+          "drot_mean_deg": 0.014379,
+          "drot_max_deg": 0.051049,
+          "drot_max_after_10s_deg": 0.051049,
+          "posthoc_roll_1p5_3p0_sfft_pct": 25.2077,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 20.5529,
+          "rpe_first_0_100m_m": 0.2221,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1061,
+          "ape_t0_z_first_0_100m_m": 0.0267,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796555795.241052302]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V7/rep2",
+          "eval_json": "/project/outputs/vs4/V7/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.967,
+          "yaw4dof_xy_rmse_m": 0.635,
+          "se3_ate_rmse_m": 0.674,
+          "tilt_drift_max_deg": 0.368,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3731,
+          "kitti_pct": 0.2228,
+          "n_states": 2295,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7207,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 22.3684,
+          "pitch_1p5_3p0_welch_pct": 21.8235,
+          "drot_mean_deg": 0.014196,
+          "drot_max_deg": 0.046427,
+          "drot_max_after_10s_deg": 0.046427,
+          "posthoc_roll_1p5_3p0_sfft_pct": 23.5998,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 21.5865,
+          "rpe_first_0_100m_m": 0.2221,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1061,
+          "ape_t0_z_first_0_100m_m": 0.0267,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556107.240523506]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V7/rep3",
+          "eval_json": "/project/outputs/vs4/V7/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.976,
+          "yaw4dof_xy_rmse_m": 0.665,
+          "se3_ate_rmse_m": 0.702,
+          "tilt_drift_max_deg": 0.368,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3747,
+          "kitti_pct": 0.2267,
+          "n_states": 2295,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7207,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 22.5652,
+          "pitch_1p5_3p0_welch_pct": 21.9727,
+          "drot_mean_deg": 0.014358,
+          "drot_max_deg": 0.051049,
+          "drot_max_after_10s_deg": 0.051049,
+          "posthoc_roll_1p5_3p0_sfft_pct": 24.4865,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 20.782,
+          "rpe_first_0_100m_m": 0.2221,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1061,
+          "ape_t0_z_first_0_100m_m": 0.0267,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556656.168493177]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.973,
+          "std": 0.004243,
+          "min": 0.967,
+          "max": 0.976,
+          "values": [
+            0.976,
+            0.967,
+            0.976
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.655,
+          "std": 0.014142,
+          "min": 0.635,
+          "max": 0.665,
+          "values": [
+            0.665,
+            0.635,
+            0.665
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.692667,
+          "std": 0.013199,
+          "min": 0.674,
+          "max": 0.702,
+          "values": [
+            0.702,
+            0.674,
+            0.702
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.374167,
+          "std": 0.000754,
+          "min": 0.3731,
+          "max": 0.3747,
+          "values": [
+            0.3747,
+            0.3731,
+            0.3747
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.2254,
+          "std": 0.001838,
+          "min": 0.2228,
+          "max": 0.2267,
+          "values": [
+            0.2267,
+            0.2228,
+            0.2267
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.368,
+          "std": 0.0,
+          "min": 0.368,
+          "max": 0.368,
+          "values": [
+            0.368,
+            0.368,
+            0.368
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.121,
+          "std": 0.0,
+          "min": 0.121,
+          "max": 0.121,
+          "values": [
+            0.121,
+            0.121,
+            0.121
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 22.6315,
+          "std": 0.246388,
+          "min": 22.3684,
+          "max": 22.9609,
+          "values": [
+            22.9609,
+            22.3684,
+            22.5652
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 21.9424,
+          "std": 0.087379,
+          "min": 21.8235,
+          "max": 22.031,
+          "values": [
+            22.031,
+            21.8235,
+            21.9727
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.014311,
+          "std": 8.2e-05,
+          "min": 0.014196,
+          "max": 0.014379,
+          "values": [
+            0.014379,
+            0.014196,
+            0.014358
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.049508,
+          "std": 0.002179,
+          "min": 0.046427,
+          "max": 0.051049,
+          "values": [
+            0.051049,
+            0.046427,
+            0.051049
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.049508,
+          "std": 0.002179,
+          "min": 0.046427,
+          "max": 0.051049,
+          "values": [
+            0.051049,
+            0.046427,
+            0.051049
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 24.431333,
+          "std": 0.65758,
+          "min": 23.5998,
+          "max": 25.2077,
+          "values": [
+            25.2077,
+            23.5998,
+            24.4865
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 20.9738,
+          "std": 0.443225,
+          "min": 20.5529,
+          "max": 21.5865,
+          "values": [
+            20.5529,
+            21.5865,
+            20.782
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2221,
+          "std": 0.0,
+          "min": 0.2221,
+          "max": 0.2221,
+          "values": [
+            0.2221,
+            0.2221,
+            0.2221
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1061,
+          "std": 0.0,
+          "min": 0.1061,
+          "max": 0.1061,
+          "values": [
+            0.1061,
+            0.1061,
+            0.1061
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0267,
+          "std": 0.0,
+          "min": 0.0267,
+          "max": 0.0267,
+          "values": [
+            0.0267,
+            0.0267,
+            0.0267
+          ]
+        }
+      }
+    },
+    "C0_PG": {
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/C0_PG/rep1",
+          "eval_json": "/project/outputs/vs4/C0_PG/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0_PG/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0_PG/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.453,
+          "yaw4dof_xy_rmse_m": 0.205,
+          "se3_ate_rmse_m": 0.107,
+          "tilt_drift_max_deg": 1.174,
+          "tilt_abs_rms_deg": 2.607,
+          "rpe_100m_m": 0.308,
+          "kitti_pct": 0.1445,
+          "n_states": 2235,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8881,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 24.1076,
+          "pitch_1p5_3p0_welch_pct": 27.358,
+          "drot_mean_deg": 0.018866,
+          "drot_max_deg": 0.098769,
+          "drot_max_after_10s_deg": 0.098769,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.3077,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 27.8804,
+          "rpe_first_0_100m_m": 0.2551,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.1795,
+          "ape_t0_z_first_0_100m_m": 0.1685,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        },
+        {
+          "run_dir": "/project/outputs/vs4/C0_PG/rep2",
+          "eval_json": "/project/outputs/vs4/C0_PG/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0_PG/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0_PG/rep2/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.453,
+          "yaw4dof_xy_rmse_m": 0.205,
+          "se3_ate_rmse_m": 0.107,
+          "tilt_drift_max_deg": 1.177,
+          "tilt_abs_rms_deg": 2.607,
+          "rpe_100m_m": 0.3079,
+          "kitti_pct": 0.1445,
+          "n_states": 2235,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8881,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 24.4663,
+          "pitch_1p5_3p0_welch_pct": 26.7927,
+          "drot_mean_deg": 0.01877,
+          "drot_max_deg": 0.098769,
+          "drot_max_after_10s_deg": 0.098769,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.2954,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 27.243,
+          "rpe_first_0_100m_m": 0.2551,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.1795,
+          "ape_t0_z_first_0_100m_m": 0.1685,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        },
+        {
+          "run_dir": "/project/outputs/vs4/C0_PG/rep3",
+          "eval_json": "/project/outputs/vs4/C0_PG/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/C0_PG/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/C0_PG/rep3/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.454,
+          "yaw4dof_xy_rmse_m": 0.205,
+          "se3_ate_rmse_m": 0.107,
+          "tilt_drift_max_deg": 1.173,
+          "tilt_abs_rms_deg": 2.611,
+          "rpe_100m_m": 0.3071,
+          "kitti_pct": 0.1434,
+          "n_states": 2235,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8881,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 24.8245,
+          "pitch_1p5_3p0_welch_pct": 26.3928,
+          "drot_mean_deg": 0.018969,
+          "drot_max_deg": 0.082581,
+          "drot_max_after_10s_deg": 0.082581,
+          "posthoc_roll_1p5_3p0_sfft_pct": 27.3785,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 27.9139,
+          "rpe_first_0_100m_m": 0.2551,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.1795,
+          "ape_t0_z_first_0_100m_m": 0.1685,
+          "eff_rate": 1.5,
+          "vag_log_line": null
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.453333,
+          "std": 0.000471,
+          "min": 0.453,
+          "max": 0.454,
+          "values": [
+            0.453,
+            0.453,
+            0.454
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.205,
+          "std": 0.0,
+          "min": 0.205,
+          "max": 0.205,
+          "values": [
+            0.205,
+            0.205,
+            0.205
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.107,
+          "std": 0.0,
+          "min": 0.107,
+          "max": 0.107,
+          "values": [
+            0.107,
+            0.107,
+            0.107
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.307667,
+          "std": 0.000403,
+          "min": 0.3071,
+          "max": 0.308,
+          "values": [
+            0.308,
+            0.3079,
+            0.3071
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.144133,
+          "std": 0.000519,
+          "min": 0.1434,
+          "max": 0.1445,
+          "values": [
+            0.1445,
+            0.1445,
+            0.1434
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 1.174667,
+          "std": 0.0017,
+          "min": 1.173,
+          "max": 1.177,
+          "values": [
+            1.174,
+            1.177,
+            1.173
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.608333,
+          "std": 0.001886,
+          "min": 2.607,
+          "max": 2.611,
+          "values": [
+            2.607,
+            2.607,
+            2.611
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 24.466133,
+          "std": 0.292673,
+          "min": 24.1076,
+          "max": 24.8245,
+          "values": [
+            24.1076,
+            24.4663,
+            24.8245
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 26.847833,
+          "std": 0.395965,
+          "min": 26.3928,
+          "max": 27.358,
+          "values": [
+            27.358,
+            26.7927,
+            26.3928
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.018868,
+          "std": 8.1e-05,
+          "min": 0.01877,
+          "max": 0.018969,
+          "values": [
+            0.018866,
+            0.01877,
+            0.018969
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.093373,
+          "std": 0.007631,
+          "min": 0.082581,
+          "max": 0.098769,
+          "values": [
+            0.098769,
+            0.098769,
+            0.082581
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.093373,
+          "std": 0.007631,
+          "min": 0.082581,
+          "max": 0.098769,
+          "values": [
+            0.098769,
+            0.098769,
+            0.082581
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 27.3272,
+          "std": 0.03662,
+          "min": 27.2954,
+          "max": 27.3785,
+          "values": [
+            27.3077,
+            27.2954,
+            27.3785
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 27.6791,
+          "std": 0.308672,
+          "min": 27.243,
+          "max": 27.9139,
+          "values": [
+            27.8804,
+            27.243,
+            27.9139
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2551,
+          "std": 0.0,
+          "min": 0.2551,
+          "max": 0.2551,
+          "values": [
+            0.2551,
+            0.2551,
+            0.2551
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1795,
+          "std": 0.0,
+          "min": 0.1795,
+          "max": 0.1795,
+          "values": [
+            0.1795,
+            0.1795,
+            0.1795
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.1685,
+          "std": 0.0,
+          "min": 0.1685,
+          "max": 0.1685,
+          "values": [
+            0.1685,
+            0.1685,
+            0.1685
+          ]
+        }
+      }
+    },
+    "V7_PG": {
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/V7_PG/rep1",
+          "eval_json": "/project/outputs/vs4/V7_PG/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7_PG/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7_PG/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.448,
+          "yaw4dof_xy_rmse_m": 0.206,
+          "se3_ate_rmse_m": 0.138,
+          "tilt_drift_max_deg": 0.888,
+          "tilt_abs_rms_deg": 2.669,
+          "rpe_100m_m": 0.2973,
+          "kitti_pct": 0.1581,
+          "n_states": 2233,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8889,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 23.4851,
+          "pitch_1p5_3p0_welch_pct": 24.1327,
+          "drot_mean_deg": 0.017737,
+          "drot_max_deg": 0.081601,
+          "drot_max_after_10s_deg": 0.081601,
+          "posthoc_roll_1p5_3p0_sfft_pct": 22.9568,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 21.9547,
+          "rpe_first_0_100m_m": 0.3053,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2157,
+          "ape_t0_z_first_0_100m_m": 0.2038,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796555937.665994844]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V7_PG/rep2",
+          "eval_json": "/project/outputs/vs4/V7_PG/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7_PG/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7_PG/rep2/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.448,
+          "yaw4dof_xy_rmse_m": 0.206,
+          "se3_ate_rmse_m": 0.138,
+          "tilt_drift_max_deg": 0.888,
+          "tilt_abs_rms_deg": 2.669,
+          "rpe_100m_m": 0.2973,
+          "kitti_pct": 0.1581,
+          "n_states": 2233,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8889,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 23.4851,
+          "pitch_1p5_3p0_welch_pct": 24.1327,
+          "drot_mean_deg": 0.017737,
+          "drot_max_deg": 0.081601,
+          "drot_max_after_10s_deg": 0.081601,
+          "posthoc_roll_1p5_3p0_sfft_pct": 22.9568,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 21.9547,
+          "rpe_first_0_100m_m": 0.3053,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2157,
+          "ape_t0_z_first_0_100m_m": 0.2038,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556581.129397144]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        },
+        {
+          "run_dir": "/project/outputs/vs4/V7_PG/rep3",
+          "eval_json": "/project/outputs/vs4/V7_PG/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/V7_PG/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/V7_PG/rep3/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.448,
+          "yaw4dof_xy_rmse_m": 0.206,
+          "se3_ate_rmse_m": 0.139,
+          "tilt_drift_max_deg": 0.888,
+          "tilt_abs_rms_deg": 2.669,
+          "rpe_100m_m": 0.2974,
+          "kitti_pct": 0.1581,
+          "n_states": 2233,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8889,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 23.9104,
+          "pitch_1p5_3p0_welch_pct": 24.7443,
+          "drot_mean_deg": 0.017748,
+          "drot_max_deg": 0.081601,
+          "drot_max_after_10s_deg": 0.081601,
+          "posthoc_roll_1p5_3p0_sfft_pct": 23.1372,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 22.6806,
+          "rpe_first_0_100m_m": 0.3053,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2157,
+          "ape_t0_z_first_0_100m_m": 0.2038,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556749.709965093]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.050 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.448,
+          "std": 0.0,
+          "min": 0.448,
+          "max": 0.448,
+          "values": [
+            0.448,
+            0.448,
+            0.448
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.206,
+          "std": 0.0,
+          "min": 0.206,
+          "max": 0.206,
+          "values": [
+            0.206,
+            0.206,
+            0.206
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.138333,
+          "std": 0.000471,
+          "min": 0.138,
+          "max": 0.139,
+          "values": [
+            0.138,
+            0.138,
+            0.139
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.297333,
+          "std": 4.7e-05,
+          "min": 0.2973,
+          "max": 0.2974,
+          "values": [
+            0.2973,
+            0.2973,
+            0.2974
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.1581,
+          "std": 0.0,
+          "min": 0.1581,
+          "max": 0.1581,
+          "values": [
+            0.1581,
+            0.1581,
+            0.1581
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.888,
+          "std": 0.0,
+          "min": 0.888,
+          "max": 0.888,
+          "values": [
+            0.888,
+            0.888,
+            0.888
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.669,
+          "std": 0.0,
+          "min": 2.669,
+          "max": 2.669,
+          "values": [
+            2.669,
+            2.669,
+            2.669
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 23.626867,
+          "std": 0.200488,
+          "min": 23.4851,
+          "max": 23.9104,
+          "values": [
+            23.4851,
+            23.4851,
+            23.9104
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 24.336567,
+          "std": 0.288311,
+          "min": 24.1327,
+          "max": 24.7443,
+          "values": [
+            24.1327,
+            24.1327,
+            24.7443
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.017741,
+          "std": 5e-06,
+          "min": 0.017737,
+          "max": 0.017748,
+          "values": [
+            0.017737,
+            0.017737,
+            0.017748
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.081601,
+          "std": 0.0,
+          "min": 0.081601,
+          "max": 0.081601,
+          "values": [
+            0.081601,
+            0.081601,
+            0.081601
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.081601,
+          "std": 0.0,
+          "min": 0.081601,
+          "max": 0.081601,
+          "values": [
+            0.081601,
+            0.081601,
+            0.081601
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 23.016933,
+          "std": 0.085041,
+          "min": 22.9568,
+          "max": 23.1372,
+          "values": [
+            22.9568,
+            22.9568,
+            23.1372
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 22.196667,
+          "std": 0.342193,
+          "min": 21.9547,
+          "max": 22.6806,
+          "values": [
+            21.9547,
+            21.9547,
+            22.6806
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.3053,
+          "std": 0.0,
+          "min": 0.3053,
+          "max": 0.3053,
+          "values": [
+            0.3053,
+            0.3053,
+            0.3053
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.2157,
+          "std": 0.0,
+          "min": 0.2157,
+          "max": 0.2157,
+          "values": [
+            0.2157,
+            0.2157,
+            0.2157
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.2038,
+          "std": 0.0,
+          "min": 0.2038,
+          "max": 0.2038,
+          "values": [
+            0.2038,
+            0.2038,
+            0.2038
+          ]
+        }
+      }
+    },
+    "X7_A15": {
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/X7_A15/rep1",
+          "eval_json": "/project/outputs/vs4/X7_A15/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/X7_A15/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/X7_A15/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.873,
+          "yaw4dof_xy_rmse_m": 0.689,
+          "se3_ate_rmse_m": 0.722,
+          "tilt_drift_max_deg": 0.438,
+          "tilt_abs_rms_deg": 0.124,
+          "rpe_100m_m": 0.3629,
+          "kitti_pct": 0.2275,
+          "n_states": 2295,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7207,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 31.7799,
+          "pitch_1p5_3p0_welch_pct": 30.6851,
+          "drot_mean_deg": 0.027919,
+          "drot_max_deg": 0.115505,
+          "drot_max_after_10s_deg": 0.115505,
+          "posthoc_roll_1p5_3p0_sfft_pct": 29.168,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 29.7119,
+          "rpe_first_0_100m_m": 0.2244,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1059,
+          "ape_t0_z_first_0_100m_m": 0.0269,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556769.238072559]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.150 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.873,
+          "std": 0.0,
+          "min": 0.873,
+          "max": 0.873,
+          "values": [
+            0.873
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.689,
+          "std": 0.0,
+          "min": 0.689,
+          "max": 0.689,
+          "values": [
+            0.689
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.722,
+          "std": 0.0,
+          "min": 0.722,
+          "max": 0.722,
+          "values": [
+            0.722
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3629,
+          "std": 0.0,
+          "min": 0.3629,
+          "max": 0.3629,
+          "values": [
+            0.3629
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.2275,
+          "std": 0.0,
+          "min": 0.2275,
+          "max": 0.2275,
+          "values": [
+            0.2275
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.438,
+          "std": 0.0,
+          "min": 0.438,
+          "max": 0.438,
+          "values": [
+            0.438
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.124,
+          "std": 0.0,
+          "min": 0.124,
+          "max": 0.124,
+          "values": [
+            0.124
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 31.7799,
+          "std": 0.0,
+          "min": 31.7799,
+          "max": 31.7799,
+          "values": [
+            31.7799
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 30.6851,
+          "std": 0.0,
+          "min": 30.6851,
+          "max": 30.6851,
+          "values": [
+            30.6851
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.027919,
+          "std": 0.0,
+          "min": 0.027919,
+          "max": 0.027919,
+          "values": [
+            0.027919
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.115505,
+          "std": 0.0,
+          "min": 0.115505,
+          "max": 0.115505,
+          "values": [
+            0.115505
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.115505,
+          "std": 0.0,
+          "min": 0.115505,
+          "max": 0.115505,
+          "values": [
+            0.115505
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 29.168,
+          "std": 0.0,
+          "min": 29.168,
+          "max": 29.168,
+          "values": [
+            29.168
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 29.7119,
+          "std": 0.0,
+          "min": 29.7119,
+          "max": 29.7119,
+          "values": [
+            29.7119
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2244,
+          "std": 0.0,
+          "min": 0.2244,
+          "max": 0.2244,
+          "values": [
+            0.2244
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1059,
+          "std": 0.0,
+          "min": 0.1059,
+          "max": 0.1059,
+          "values": [
+            0.1059
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0269,
+          "std": 0.0,
+          "min": 0.0269,
+          "max": 0.0269,
+          "values": [
+            0.0269
+          ]
+        }
+      }
+    },
+    "X7_PG_A15": {
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs4/X7_PG_A15/rep1",
+          "eval_json": "/project/outputs/vs4/X7_PG_A15/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs4/X7_PG_A15/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs4/X7_PG_A15/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.455,
+          "yaw4dof_xy_rmse_m": 0.203,
+          "se3_ate_rmse_m": 0.153,
+          "tilt_drift_max_deg": 1.029,
+          "tilt_abs_rms_deg": 2.674,
+          "rpe_100m_m": 0.2752,
+          "kitti_pct": 0.1748,
+          "n_states": 2235,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8881,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 33.7347,
+          "pitch_1p5_3p0_welch_pct": 51.4128,
+          "drot_mean_deg": 0.034508,
+          "drot_max_deg": 0.178046,
+          "drot_max_after_10s_deg": 0.178046,
+          "posthoc_roll_1p5_3p0_sfft_pct": 37.8686,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 52.2416,
+          "rpe_first_0_100m_m": 0.3102,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2124,
+          "ape_t0_z_first_0_100m_m": 0.2008,
+          "eff_rate": 1.5,
+          "vag_log_line": "\u001b[0m[INFO] [1796556829.198043877]: [VAG] Enabled: lock_g=1 grav_factor=1 vel_comp=1 lock_ba=0 ba_max=0.050 alpha=0.150 gate_sig=0.600 w_ratio=0.5000 pitch_comp=0.000 roll_comp=0.000 vel_win=7 vel_src=posterior delay=0 exog_n=0 diag_log=1 matched_k=1 init_meas=1 init_T=5.00\u001b[0m"
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.455,
+          "std": 0.0,
+          "min": 0.455,
+          "max": 0.455,
+          "values": [
+            0.455
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.203,
+          "std": 0.0,
+          "min": 0.203,
+          "max": 0.203,
+          "values": [
+            0.203
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.153,
+          "std": 0.0,
+          "min": 0.153,
+          "max": 0.153,
+          "values": [
+            0.153
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.2752,
+          "std": 0.0,
+          "min": 0.2752,
+          "max": 0.2752,
+          "values": [
+            0.2752
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.1748,
+          "std": 0.0,
+          "min": 0.1748,
+          "max": 0.1748,
+          "values": [
+            0.1748
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 1.029,
+          "std": 0.0,
+          "min": 1.029,
+          "max": 1.029,
+          "values": [
+            1.029
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.674,
+          "std": 0.0,
+          "min": 2.674,
+          "max": 2.674,
+          "values": [
+            2.674
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 33.7347,
+          "std": 0.0,
+          "min": 33.7347,
+          "max": 33.7347,
+          "values": [
+            33.7347
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 51.4128,
+          "std": 0.0,
+          "min": 51.4128,
+          "max": 51.4128,
+          "values": [
+            51.4128
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.034508,
+          "std": 0.0,
+          "min": 0.034508,
+          "max": 0.034508,
+          "values": [
+            0.034508
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.178046,
+          "std": 0.0,
+          "min": 0.178046,
+          "max": 0.178046,
+          "values": [
+            0.178046
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.178046,
+          "std": 0.0,
+          "min": 0.178046,
+          "max": 0.178046,
+          "values": [
+            0.178046
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 37.8686,
+          "std": 0.0,
+          "min": 37.8686,
+          "max": 37.8686,
+          "values": [
+            37.8686
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 52.2416,
+          "std": 0.0,
+          "min": 52.2416,
+          "max": 52.2416,
+          "values": [
+            52.2416
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.3102,
+          "std": 0.0,
+          "min": 0.3102,
+          "max": 0.3102,
+          "values": [
+            0.3102
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.2124,
+          "std": 0.0,
+          "min": 0.2124,
+          "max": 0.2124,
+          "values": [
+            0.2124
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.2008,
+          "std": 0.0,
+          "min": 0.2008,
+          "max": 0.2008,
+          "values": [
+            0.2008
+          ]
+        }
+      }
+    }
+  }
+}

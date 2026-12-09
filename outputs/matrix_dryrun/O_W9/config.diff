@@ -1,0 +1,15 @@
+--- /project/configs/e1v2/O_W3.yaml
++++ /project/outputs/matrix_dryrun/O_W9/config.yaml
+@@ -34,10 +34,10 @@
+     gyro_comp_alpha: 0.15
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+-    vel_window: 3
++    vel_window: 9
+     vel_source: "exog_csv"
+     vel_exog_file: "/project/outputs/e1-v2/exog/Beltway1_C0rep1_vb.csv"
+-    diag_log_file: "/project/outputs/e1-v2/O_W3/vag_diag.csv"
++    diag_log_file: "/project/outputs/matrix_dryrun/O_W9/vag_diag.csv"
+ 
+ publish:
+     path_en: true

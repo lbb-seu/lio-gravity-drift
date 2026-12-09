@@ -1,0 +1,37 @@
+{
+  "source": "gt_refsys_DIAGNOSTIC_ONLY_GT",
+  "tag": "DIAGNOSTIC_ONLY_GT",
+  "diagnostic_only_gt": true,
+  "uses_gt": true,
+  "warning": "DIAGNOSTIC_ONLY_GT: derived from refsys ground truth poses; strictly for closed-loop vs open-loop mechanism diagnosis, never for benchmark reporting.",
+  "seq": "ParkingGarage1",
+  "input_path": "/mnt/sata/datasets/odyssey/ParkingGarage1/refsys/lidar_poses_ref.txt",
+  "timestamp_source": "/mnt/sata/datasets/odyssey/ParkingGarage1/metadata/lidar_timestamps.txt",
+  "dt_valid_range_s": [
+    0.001,
+    1.0
+  ],
+  "n_input_poses": 2239,
+  "n_skipped_malformed_rows": 0,
+  "n_skipped_dt": 0,
+  "output_csv": "/project/outputs/e1-v2/exog/ParkingGarage1_DIAGNOSTIC_ONLY_GT_vb.csv",
+  "output_csv_sha256": "177d8ed22bba2b1f274c3de2debeec98749fa5fbe9d081cb0888e62920dbdf75",
+  "n_output_rows": 2238,
+  "t_min": 1761295917.9002337,
+  "t_max": 1761296141.600054,
+  "dt_min_s": 0.09976077079772949,
+  "dt_median_s": 0.09997475147247314,
+  "dt_max_s": 0.10033440589904785,
+  "v_b_rms_mps": [
+    3.027875,
+    0.21934,
+    0.058763
+  ],
+  "v_b_max_abs_mps": [
+    5.218133,
+    1.262673,
+    2.40295
+  ],
+  "speed_mean_mps": 2.671925,
+  "speed_max_mps": 5.221442
+}

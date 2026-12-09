@@ -1,0 +1,57 @@
+{
+  "sequence": "ParkingGarage1",
+  "taus_frames": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    300
+  ],
+  "jump_pair": [
+    485,
+    486
+  ],
+  "calibration_source": "gt_jitter_h.run_calibration_and_residuals",
+  "bias_method": "stationary_segment_mean",
+  "gyro_bias_rad_s": [
+    -7.065868151153376e-05,
+    -0.00032815633237941524,
+    -4.499330070347977e-05
+  ],
+  "R_lg": [
+    [
+      0.9999879054587816,
+      0.004615187011073718,
+      -0.0016997014477076547
+    ],
+    [
+      -0.004614930364912617,
+      0.9999893391572107,
+      0.00015488593239678175
+    ],
+    [
+      0.0017003981550016486,
+      -0.0001470400553004311,
+      0.9999985435116076
+    ]
+  ],
+  "R_lg_angle_deg": 0.2819273821945553,
+  "time_offset_ms": -3,
+  "multi_lag_method": "binary_lifting_1frame_gyro_vs_R_kT_R_k_plus_tau",
+  "multi_lag_row_count": 17226,
+  "stationary_definition": {
+    "speed_lt_mps": 0.05,
+    "omega_lt_rad_s": 0.02,
+    "min_duration_s": 2.0
+  },
+  "leveling_method": "load_gt_leveled_world_up_to_lidar_then_R_lg_T_to_imu_vs_refsys_acc_mean",
+  "g_world_gt": [
+    0.28977191819478154,
+    0.040984730718326354,
+    9.803697547721116
+  ],
+  "stationary_segment_count": 3
+}

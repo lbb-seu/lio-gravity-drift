@@ -1,0 +1,66 @@
+{
+  "C0_R": {
+    "reps": [
+      {
+        "run_dir": "/project/outputs/e3/C0_R/Beltway1/rep1",
+        "yaw4dof_z_rmse_m": 7.339,
+        "yaw4dof_xy_rmse_m": 0.658,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.93,
+        "tilt_drift_end_deg": 2.705
+      },
+      {
+        "run_dir": "/project/outputs/e3/C0_R/Beltway1/rep2",
+        "yaw4dof_z_rmse_m": 7.406,
+        "yaw4dof_xy_rmse_m": 0.673,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.93,
+        "tilt_drift_end_deg": 2.703
+      },
+      {
+        "run_dir": "/project/outputs/e3/C0_R/Beltway1/rep3",
+        "yaw4dof_z_rmse_m": 7.406,
+        "yaw4dof_xy_rmse_m": 0.673,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.93,
+        "tilt_drift_end_deg": 2.703
+      }
+    ],
+    "z_min": 7.339,
+    "z_max": 7.406,
+    "xy_min": 0.658,
+    "xy_max": 0.673
+  },
+  "OFF_R": {
+    "reps": [
+      {
+        "run_dir": "/project/outputs/e5/OFF_R/Beltway1/rep1",
+        "yaw4dof_z_rmse_m": 7.262,
+        "yaw4dof_xy_rmse_m": 0.666,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.914,
+        "tilt_drift_end_deg": 2.678
+      },
+      {
+        "run_dir": "/project/outputs/e5/OFF_R/Beltway1/rep2",
+        "yaw4dof_z_rmse_m": 7.391,
+        "yaw4dof_xy_rmse_m": 0.696,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.915,
+        "tilt_drift_end_deg": 2.673
+      },
+      {
+        "run_dir": "/project/outputs/e5/OFF_R/Beltway1/rep3",
+        "yaw4dof_z_rmse_m": 7.338,
+        "yaw4dof_xy_rmse_m": 0.658,
+        "rpe_100m_m": null,
+        "tilt_drift_rms_deg": 1.928,
+        "tilt_drift_end_deg": 2.693
+      }
+    ],
+    "z_min": 7.262,
+    "z_max": 7.391,
+    "xy_min": 0.658,
+    "xy_max": 0.696
+  }
+}

@@ -1,0 +1,64 @@
+common:
+  lid_topic: /os_cloud_node/points
+  imu_topic: /os_cloud_node/imu
+  time_sync_en: false
+  time_offset_lidar_to_imu: 0.0
+preprocess:
+  lidar_type: 3
+  scan_line: 128
+  timestamp_unit: 3
+  scan_rate: 10
+  blind: 0.3
+mapping:
+  acc_cov: 0.1
+  gyr_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  fov_degree: 360
+  det_range: 150.0
+  extrinsic_est_en: false
+  extrinsic_T:
+  - -0.006253
+  - 0.011775
+  - -0.007645
+  extrinsic_R:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+vag:
+  enable: false
+ie:
+  enable: true
+  no_theta: false
+  latitude_deg: 51.75
+  warm_sigma_dph: 15.0
+  cold_start: true
+  vel_window: 7
+  norm_gate_sigma: 0.6
+  sigma_vsm_deg: 0.3182
+  sigma_gz: 0.3
+  q_theta_deg2_per_m: 0.0025
+  v_static_thresh: 0.05
+  gyr_cov: 6.854e-08
+  acc_cov: 0.25
+  b_gyr_cov_xy: 4.231e-10
+  b_gyr_cov_z: 4.231e-10
+  b_acc_cov: 1.732e-07
+  init_sigma_common_deg: 3.0
+  init_sigma_rot_xy_deg: 0.1
+  init_sigma_ba_mg: 16.67
+  diag_log_file: /project/outputs/blind/NC_cloister/IEV2_cold/rep3/ie_diag.csv
+publish:
+  path_en: true
+  scan_publish_en: false
+  dense_publish_en: false
+  scan_bodyframe_pub_en: false
+pcd_save:
+  pcd_save_en: false
+  interval: -1

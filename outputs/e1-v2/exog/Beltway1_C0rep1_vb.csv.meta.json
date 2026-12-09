@@ -1,0 +1,36 @@
+{
+  "source": "states_csv",
+  "tag": "C0_base_rep1_openloop_zero_gt",
+  "diagnostic_only_gt": false,
+  "uses_gt": false,
+  "seq": "Beltway1",
+  "input_path": "/project/outputs/step1/C0_base/Beltway1/rep1/states.csv",
+  "timestamp_col": "lidar_end (col 1)",
+  "dt_valid_range_s": [
+    0.001,
+    1.0
+  ],
+  "n_input_poses": 2297,
+  "n_skipped_malformed_rows": 1,
+  "n_skipped_dt": 0,
+  "output_csv": "/project/outputs/e1-v2/exog/Beltway1_C0rep1_vb.csv",
+  "output_csv_sha256": "72759c8f749646ddb811a35ddcba8ae92d72435180a10312b8ee3362b99244d3",
+  "n_output_rows": 2296,
+  "t_min": 1748861530.8880076,
+  "t_max": 1748861760.39268,
+  "dt_min_s": 0.08621883392333984,
+  "dt_median_s": 0.09999322891235352,
+  "dt_max_s": 0.10886502265930176,
+  "v_b_rms_mps": [
+    9.78252,
+    0.049399,
+    0.081897
+  ],
+  "v_b_max_abs_mps": [
+    16.287119,
+    0.269686,
+    0.271557
+  ],
+  "speed_mean_mps": 7.68828,
+  "speed_max_mps": 16.287698
+}

@@ -1,0 +1,415 @@
+{
+  "total_runs": 209,
+  "eval_inconsistent_count": 9,
+  "eval_inconsistent": [
+    {
+      "rel": "e1-v2/_invalidated_p10/G_W5_DIAGNOSTIC_ONLY_GT",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/G_W5_DIAGNOSTIC_ONLY_GT",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/G_W5_DIAGNOSTIC_ONLY_GT"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/NV_W5",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/NV_W5",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/NV_W5"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/O_W3",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/O_W3",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/O_W3"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/O_W5_a",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/O_W5_a",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/O_W5_a"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/O_W5_b",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/O_W5_b",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/O_W5_b"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/O_W7",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/O_W7",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/O_W7"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/O_W9",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/O_W9",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/O_W9"
+        }
+      ]
+    },
+    {
+      "rel": "e1-v2/_invalidated_p10/S_W5",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "/project/outputs/e1-v2/S_W5",
+          "none": "/project/outputs/e1-v2/_invalidated_p10/S_W5"
+        }
+      ]
+    },
+    {
+      "rel": "step1/_a3_regression/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "run_dir",
+          "orig": "outputs/step1/_a3_regression/ParkingGarage1",
+          "none": "/project/outputs/step1/_a3_regression/ParkingGarage1"
+        }
+      ]
+    }
+  ],
+  "off_inconsistent_count": 18,
+  "off_inconsistent": [
+    {
+      "rel": "rko_mech/A_default/Beltway1",
+      "diffs": [
+        {
+          "key": "kitti_pct",
+          "orig": 0.5018,
+          "none": 0.502
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/A_default/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4775,
+          "none": 0.477
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2974,
+          "none": 0.297
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1989,
+          "none": 0.199
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/B_nobeta/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 9.0445,
+          "none": 9.044
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.6743,
+          "none": 0.674
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5097,
+          "none": 0.51
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/B_nobeta/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4883,
+          "none": 0.488
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2863,
+          "none": 0.286
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1897,
+          "none": 0.19
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p003/Beltway1",
+      "diffs": [
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.6819,
+          "none": 0.682
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5054,
+          "none": 0.505
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p003/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4376,
+          "none": 0.438
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2988,
+          "none": 0.299
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1954,
+          "none": 0.195
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p03/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 9.2657,
+          "none": 9.266
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5074,
+          "none": 0.507
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p03/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2738,
+          "none": 0.274
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p3/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 9.0135,
+          "none": 9.013
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_0p3/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4846,
+          "none": 0.485
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2877,
+          "none": 0.288
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1845,
+          "none": 0.184
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_1e-5/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 7.5982,
+          "none": 7.598
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.6819,
+          "none": 0.682
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5036,
+          "none": 0.504
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/C_jerk_1e-5/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4526,
+          "none": 0.453
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2966,
+          "none": 0.297
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1895,
+          "none": 0.19
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/D_beta_20/Beltway1",
+      "diffs": [
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.6675,
+          "none": 0.667
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5064,
+          "none": 0.506
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/D_beta_20/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2895,
+          "none": 0.29
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1888,
+          "none": 0.189
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/D_beta_50/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 8.9952,
+          "none": 8.995
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.6653,
+          "none": 0.665
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.5005,
+          "none": 0.501
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/D_beta_50/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 0.4736,
+          "none": 0.474
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.2863,
+          "none": 0.286
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.1944,
+          "none": 0.194
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/E_jerk_1e-5_beta_50/Beltway1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 9.7001,
+          "none": 9.7
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.7048,
+          "none": 0.705
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 0.6598,
+          "none": 0.66
+        }
+      ]
+    },
+    {
+      "rel": "rko_mech/E_jerk_1e-5_beta_50/ParkingGarage1",
+      "diffs": [
+        {
+          "key": "ape_first_frame_m",
+          "orig": 2.9573,
+          "none": 2.957
+        },
+        {
+          "key": "rpe_100m_m",
+          "orig": 0.7582,
+          "none": 0.758
+        },
+        {
+          "key": "kitti_pct",
+          "orig": 1.0973,
+          "none": 1.097
+        }
+      ]
+    }
+  ],
+  "off_missing_orig": [
+    "step1/_stageB_p4/run1",
+    "step1/_stageB_p4/run2",
+    "step1/_stageB_p4/run3",
+    "step1/_stageB_p4/run4"
+  ]
+}

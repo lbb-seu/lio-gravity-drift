@@ -1,0 +1,15 @@
+{
+ "seq": "Boreas_freeway",
+ "tag": "IEV2_warmstat",
+ "rep": 2,
+ "config": "/project/outputs/ie_v3/diag/runs/_configs/Boreas_freeway_IEV2_warmstat_rep2.yaml",
+ "overrides": [
+  "ie/warm_bg_rad_s=[-1.6514137e-04,1.1587814e-05,6.1286048e-05]"
+ ],
+ "base": "/project/outputs/blind/_configs/Boreas_freeway_IEV2_rep1.yaml",
+ "binary_sha256": "677924b5b53ac78db87c568ee9c26d4e10f71d841fe93d6898ce2b5ebc093b3d",
+ "start": "2026-12-08 00:22:44",
+ "rc": 0,
+ "wall_s": 1895.4,
+ "end": "2026-12-08 00:54:20"
+}

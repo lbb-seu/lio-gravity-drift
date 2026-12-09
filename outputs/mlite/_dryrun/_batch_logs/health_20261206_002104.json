@@ -1,0 +1,84 @@
+{
+  "host": "9950x",
+  "matrix": "/project/outputs/mlite/_dryrun/matrix_dryrun.json",
+  "ws": "/project/ws_e5",
+  "max_parallel": 1,
+  "slot_max": 4,
+  "rate": 1.5,
+  "batch_wall_s": 162.5,
+  "machine_load1_peak": 0.96,
+  "machine_mem_avail_min_mib": 25671.5,
+  "post_global_lio_procs": [],
+  "results": [
+    {
+      "cfg": "DRYRUN_ORACLE",
+      "seq": "Beltway1",
+      "rep": 1,
+      "port": 12290,
+      "out_dir": "/project/outputs/mlite/_dryrun/DRYRUN_ORACLE/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 161.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "trajectory_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "code_git_hash": "42b36d5759ef073cfc1db1ae0e11aaf3c339fe0d",
+      "fastlio_bin_sha256": "ea6dd7c89096595a7933551f40e9986c1c05adc7431b0a10a7d1ef842e3e90b6",
+      "echoed_params_line": "[INFO] [1796516466.113697956]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/mlite/_dryrun/DRYRUN_ORACLE/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/mlite/_dryrun/DRYRUN_ORACLE/Beltway1/rep1/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796516466.113955535]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/mlite/_dryrun/DRYRUN_ORACLE/Beltway1/rep1/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/mlite/_dryrun/DRYRUN_ORACLE/Beltway1/rep1/insert_log.csv"
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "max_abs_delta": 0.001116391605,
+        "valid_rows": 2297,
+        "sources": {
+          "none": 1,
+          "oracle_gt": 2297
+        }
+      },
+      "obs_log": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "valid_rows": 2297,
+        "sources": {
+          "oracle_gt": 2298
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 31,
+        "cpu_pct_peak": 126.0,
+        "cpu_pct_mean": 118.0,
+        "rss_mib_peak": 800.3,
+        "rss_mib_mean": 624.3,
+        "load1_peak": 0.96
+      },
+      "leftover": [],
+      "port_still_open": false
+    }
+  ]
+}

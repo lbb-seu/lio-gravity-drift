@@ -1,0 +1,36 @@
+{
+  "source": "states_csv",
+  "tag": "C0_base_rep1_openloop_zero_gt",
+  "diagnostic_only_gt": false,
+  "uses_gt": false,
+  "seq": "ParkingGarage1",
+  "input_path": "/project/outputs/step1/C0_base/ParkingGarage1/rep1/states.csv",
+  "timestamp_col": "lidar_end (col 1)",
+  "dt_valid_range_s": [
+    0.001,
+    1.0
+  ],
+  "n_input_poses": 2232,
+  "n_skipped_malformed_rows": 1,
+  "n_skipped_dt": 0,
+  "output_csv": "/project/outputs/e1-v2/exog/ParkingGarage1_C0rep1_vb.csv",
+  "output_csv_sha256": "8ea40b5a62c9a98dea38bc8cf157407231d1ab34e461284c74930f42da266330",
+  "n_output_rows": 2231,
+  "t_min": 1761295918.292941,
+  "t_max": 1761296141.295177,
+  "dt_min_s": 0.08718323707580566,
+  "dt_median_s": 0.0999917984008789,
+  "dt_max_s": 0.11262154579162598,
+  "v_b_rms_mps": [
+    3.034999,
+    0.217473,
+    0.034577
+  ],
+  "v_b_max_abs_mps": [
+    5.220412,
+    0.55653,
+    0.171486
+  ],
+  "speed_mean_mps": 2.6814,
+  "speed_max_mps": 5.22314
+}

@@ -1,0 +1,249 @@
+{
+  "gt_cal": "/project/configs/eval/odyssey_gt_cal.json",
+  "inputs": {
+    "Beltway1": "/project/outputs/e3/C0_R/Beltway1/rep1/states.csv",
+    "ParkingGarage1": "/project/outputs/e3/C0_R/ParkingGarage1/rep1/states.csv"
+  },
+  "variants": {
+    "Beltway1": {
+      "speed_stats": {
+        "total_dist_m": 1765.233946787263,
+        "duration_s": 229.60446524620056,
+        "v_mean_all_mps": 7.688219684917051,
+        "v_median_moving_mps": 11.540499579037991,
+        "v_mean_moving_mps": 10.674850656750387,
+        "v_p75_moving_mps": 14.688951787097125,
+        "v_p95_moving_mps": 15.685303686796637,
+        "v_max_mps": 16.287214326132126
+      },
+      "legacy_e4_core": {
+        "seq": "Beltway1",
+        "n_windows": 72,
+        "nees_2d_mean": 1.4800280043177092,
+        "b_end_mps2": [
+          -0.0008180095252573495,
+          0.03834516511935038
+        ],
+        "b_max_norm_mps2": 0.21565789016250778,
+        "roll": {
+          "rms_err_deg": 0.4266814051663586,
+          "rms_true_deg": 2.930722302946478,
+          "end_err_deg": 0.1409574751794263,
+          "end_hat_deg": 3.726955450130596,
+          "end_true_deg": 3.58599797495117,
+          "nees_mean": 0.6143138890793911,
+          "sigma_med_deg": 0.46010518996121086,
+          "demean10s_rms_err_deg": 0.4218571616994462
+        },
+        "pitch": {
+          "rms_err_deg": 0.6297769629202998,
+          "rms_true_deg": 1.4970760002484262,
+          "end_err_deg": 0.04224941279173946,
+          "end_hat_deg": 2.223904640929701,
+          "end_true_deg": 2.2661540537214404,
+          "nees_mean": 2.1925139160458187,
+          "sigma_med_deg": 0.4886366391706915,
+          "demean10s_rms_err_deg": 0.6300750132895554
+        },
+        "mid_to_end_s": {
+          "mean": 1.5251450737317402,
+          "median": 1.5002681016921997,
+          "min": 1.495417833328247,
+          "max": 1.6000118255615234
+        }
+      },
+      "lite_bugfix_only_qb1e4": {
+        "seq": "Beltway1",
+        "n_windows": 72,
+        "nees_2d_mean": 1.4836818020084515,
+        "b_end_mps2": [
+          -0.0008206636679186259,
+          0.0383732323347874
+        ],
+        "b_max_norm_mps2": 0.21581257512229746,
+        "roll": {
+          "rms_err_deg": 0.4278732378475212,
+          "rms_true_deg": 2.930722302946478,
+          "end_err_deg": 0.14111966493688344,
+          "end_hat_deg": 3.727117639888053,
+          "end_true_deg": 3.58599797495117,
+          "nees_mean": 0.6175637288089226,
+          "sigma_med_deg": 0.4678248004057308,
+          "demean10s_rms_err_deg": 0.4214926944995465
+        },
+        "pitch": {
+          "rms_err_deg": 0.6304880619440898,
+          "rms_true_deg": 1.4970760002484262,
+          "end_err_deg": 0.04226211425613184,
+          "end_hat_deg": 2.2238919394653087,
+          "end_true_deg": 2.2661540537214404,
+          "nees_mean": 2.19612847311806,
+          "sigma_med_deg": 0.49595760516362203,
+          "demean10s_rms_err_deg": 0.6354707799205308
+        },
+        "mid_to_end_s": {
+          "mean": 1.5251450737317402,
+          "median": 1.5002681016921997,
+          "min": 1.495417833328247,
+          "max": 1.6000118255615234
+        }
+      },
+      "mlite_default_qb1e8": {
+        "seq": "Beltway1",
+        "n_windows": 72,
+        "nees_2d_mean": 4.107385824168803,
+        "b_end_mps2": [
+          -0.024971160584486785,
+          0.08900752760397561
+        ],
+        "b_max_norm_mps2": 0.11690547634300458,
+        "roll": {
+          "rms_err_deg": 0.3094079444358307,
+          "rms_true_deg": 2.930722302946478,
+          "end_err_deg": 0.44922581356073404,
+          "end_hat_deg": 4.035223788511904,
+          "end_true_deg": 3.58599797495117,
+          "nees_mean": 0.5842998559545258,
+          "sigma_med_deg": 0.43032836821631193,
+          "demean10s_rms_err_deg": 0.3030950636437798
+        },
+        "pitch": {
+          "rms_err_deg": 0.42059347855144286,
+          "rms_true_deg": 1.4970760002484262,
+          "end_err_deg": 0.045675291834119044,
+          "end_hat_deg": 2.3118293455555596,
+          "end_true_deg": 2.2661540537214404,
+          "nees_mean": 7.572351500806139,
+          "sigma_med_deg": 0.4345984607711898,
+          "demean10s_rms_err_deg": 0.42509664271269076
+        },
+        "mid_to_end_s": {
+          "mean": 1.5251450737317402,
+          "median": 1.5002681016921997,
+          "min": 1.495417833328247,
+          "max": 1.6000118255615234
+        }
+      }
+    },
+    "ParkingGarage1": {
+      "speed_stats": {
+        "total_dist_m": 598.1988490312515,
+        "duration_s": 223.40239667892456,
+        "v_mean_all_mps": 2.6778625363958146,
+        "v_median_moving_mps": 2.935670280973129,
+        "v_mean_moving_mps": 3.0060066529543987,
+        "v_p75_moving_mps": 3.7690648408640723,
+        "v_p95_moving_mps": 5.0342563599342265,
+        "v_max_mps": 5.222476266676811
+      },
+      "legacy_e4_core": {
+        "seq": "ParkingGarage1",
+        "n_windows": 70,
+        "nees_2d_mean": 0.554074815453186,
+        "b_end_mps2": [
+          0.003973729218972781,
+          0.036244246980053005
+        ],
+        "b_max_norm_mps2": 0.04852695110929719,
+        "roll": {
+          "rms_err_deg": 0.124088794232435,
+          "rms_true_deg": 0.23001730742221377,
+          "end_err_deg": 0.4340278294200975,
+          "end_hat_deg": 0.2278852302677927,
+          "end_true_deg": -0.2061425991523048,
+          "nees_mean": 0.21399980396304344,
+          "sigma_med_deg": 0.28954707674391383,
+          "demean10s_rms_err_deg": 0.13145867943638415
+        },
+        "pitch": {
+          "rms_err_deg": 0.24692906441324042,
+          "rms_true_deg": 1.562635086534836,
+          "end_err_deg": 0.5184276712133403,
+          "end_hat_deg": -1.6503802502399398,
+          "end_true_deg": -2.16880792145328,
+          "nees_mean": 0.8921043321608888,
+          "sigma_med_deg": 0.29353838597379805,
+          "demean10s_rms_err_deg": 0.2534560884526163
+        },
+        "mid_to_end_s": {
+          "mean": 1.5203788587025233,
+          "median": 1.5003520250320435,
+          "min": 1.4904565811157227,
+          "max": 1.5998320579528809
+        }
+      },
+      "lite_bugfix_only_qb1e4": {
+        "seq": "ParkingGarage1",
+        "n_windows": 70,
+        "nees_2d_mean": 0.5537206750988742,
+        "b_end_mps2": [
+          0.003973730150073407,
+          0.03624424605088593
+        ],
+        "b_max_norm_mps2": 0.04852358347910232,
+        "roll": {
+          "rms_err_deg": 0.12421114563781675,
+          "rms_true_deg": 0.23001730742221377,
+          "end_err_deg": 0.43402782202789963,
+          "end_hat_deg": 0.22788522287559487,
+          "end_true_deg": -0.2061425991523048,
+          "nees_mean": 0.21425463608052034,
+          "sigma_med_deg": 0.28954707514694783,
+          "demean10s_rms_err_deg": 0.13202314919638808
+        },
+        "pitch": {
+          "rms_err_deg": 0.24662259032201053,
+          "rms_true_deg": 1.562635086534836,
+          "end_err_deg": 0.5184276692003845,
+          "end_hat_deg": -1.6503802522528956,
+          "end_true_deg": -2.16880792145328,
+          "nees_mean": 0.8911393154714428,
+          "sigma_med_deg": 0.29353838599654974,
+          "demean10s_rms_err_deg": 0.24908476291071632
+        },
+        "mid_to_end_s": {
+          "mean": 1.5203788587025233,
+          "median": 1.5003520250320435,
+          "min": 1.4904565811157227,
+          "max": 1.5998320579528809
+        }
+      },
+      "mlite_default_qb1e8": {
+        "seq": "ParkingGarage1",
+        "n_windows": 70,
+        "nees_2d_mean": 1.1522455826673417,
+        "b_end_mps2": [
+          0.006607330916469612,
+          0.015603701887183808
+        ],
+        "b_max_norm_mps2": 0.02078761158620141,
+        "roll": {
+          "rms_err_deg": 0.1122260661584426,
+          "rms_true_deg": 0.23001730742221377,
+          "end_err_deg": 0.3235904810299773,
+          "end_hat_deg": 0.11744788187767251,
+          "end_true_deg": -0.2061425991523048,
+          "nees_mean": 0.34388051619217846,
+          "sigma_med_deg": 0.22763814881414812,
+          "demean10s_rms_err_deg": 0.11812707963926256
+        },
+        "pitch": {
+          "rms_err_deg": 0.24831822580444304,
+          "rms_true_deg": 1.562635086534836,
+          "end_err_deg": 0.5633231772987356,
+          "end_hat_deg": -1.6054847441545446,
+          "end_true_deg": -2.16880792145328,
+          "nees_mean": 1.9135063622135744,
+          "sigma_med_deg": 0.2312797294924988,
+          "demean10s_rms_err_deg": 0.24943583429017688
+        },
+        "mid_to_end_s": {
+          "mean": 1.5203788587025233,
+          "median": 1.5003520250320435,
+          "min": 1.4904565811157227,
+          "max": 1.5998320579528809
+        }
+      }
+    }
+  }
+}

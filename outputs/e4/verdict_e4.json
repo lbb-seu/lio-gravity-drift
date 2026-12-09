@@ -1,0 +1,35 @@
+{
+  "experiment": "E4",
+  "overall_verdict": "FAIL",
+  "allow_e5_b": false,
+  "item_verdicts": {
+    "E4-0": "PASS",
+    "E4-1": "SUPPORT",
+    "E4-2": "SUPPORT",
+    "E4-3": "FAIL",
+    "E4-4": "FALSIFIED"
+  },
+  "states_csv_columns_verified": {
+    "lidar_end_time": 1,
+    "p_IM": "35:38",
+    "q_IM_xyzw": "38:42"
+  },
+  "m300_imu_columns_verified": {
+    "timestamp_ns": 0,
+    "gyr_rad_s": "8:11",
+    "acc_mps2": "14:17"
+  },
+  "source_hashes": {
+    "e4_0": "3ecd16973936ff19f2e41bfde0573763fffa395558a82291c839bd104837ba04",
+    "e4_1": "3e390e0d54705758677df57fc1eacf764e9f294ef9923c4557f0223798b6cf94",
+    "e4_2": "1cbdb8fe9f08d87417f8e39418193ef1034276412f1062deab17c03877dbae14",
+    "e4_3": "4d7980bb9394d387e4ca46d7be3cc483abaaf9ae18722354501c1d3dbd1f53a5",
+    "e4_4": "93763f10f28ba32bc2807d65efb64885238367b9469892d91feb8c0b259cb10f",
+    "sensitivity": "92f5e3b1fd31a99dc8aafbae14b1018448ecf80774238b00997c6b2b78043bb2"
+  },
+  "key_findings": {
+    "e4_0_fix": "Added exact half-window arc-length split and causal covariance propagation (t_c -> t_end); improved 10-seed mean NEES from (1.87, 1.02) to (1.04, 0.99), 10/10 pass.",
+    "e4_3_root_cause": "Raw window observation z_body is accurate to std ~0.04-0.05 deg (end error 0.038/0.017 deg, NEES 0.58/1.05), but with locked D_theta=1e-2 deg^2/m, P_b(0)=(0.2 m/s^2)^2, and q_b=1e-4, Beltway1's ballistic highway drift at 15 m/s (ds~50 m/win) leaks into b_hat (up to +0.177 m/s^2), raising RMS to 0.389/0.448 deg (>0.30 deg).",
+    "e4_4_root_cause": "(a) Bias convergence passes strongly on both sequences (0.0014 m/s^2 Beltway1, 0.0055 m/s^2 PG1 <= 0.02); PG1 (b) rho=0.905 passes (>=0.6). However on Beltway1: (b) rho=0.063 (and -0.119 net) because the 50 s red-light stop (J=0, ds=0) has 16x smaller R_obs and zero Q_theta, inflating tr(P_b^-1) at J=0; (c) Beltway1 has no isolated [150, 210] deg turn bout (cloverleaf is ~253 deg, other turns ~85/79/131 deg)."
+  }
+}

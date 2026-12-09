@@ -1,0 +1,1907 @@
+{
+  "host": "9950x",
+  "prelock_spec": "experiments/mlite/prelock/PRELOCK_MLITE.md",
+  "gt_cal": "odyssey",
+  "mlite_root": "/project/outputs/mlite/_fake",
+  "is_smoke_test": true,
+  "intervals": {
+    "Beltway1": {
+      "t_start": null,
+      "t_end": 1748861760.4927442,
+      "t0_lv_source": "no_lv_dir"
+    },
+    "ParkingGarage1": {
+      "t_start": null,
+      "t_end": 1761296141.5953577,
+      "t0_lv_source": "no_lv_dir"
+    }
+  },
+  "lv_present": false,
+  "lv_vag050_present": false,
+  "candidates": [
+    {
+      "name": "ML_L100",
+      "L0_m": 100,
+      "is_diagnostic_only": false,
+      "n_reps": 1,
+      "z_mean_m": 7.1463,
+      "z_min_m": 7.1463,
+      "z_max_m": 7.1463,
+      "z_range_m": 0.0,
+      "M1": {
+        "status": "FAIL",
+        "pass": false,
+        "ml_z_m": 7.1463,
+        "c0_z_m": 7.1149,
+        "ratio_ml_over_c0": 1.0044,
+        "threshold": 0.5
+      },
+      "M2": {
+        "status": "PASS",
+        "pass": true,
+        "ml_rpe100_m": 0.381,
+        "c0_rpe100_m": 0.3803,
+        "rpe100_ratio": 1.0018,
+        "rpe100_threshold": 1.05,
+        "ml_xy_m": 0.595,
+        "c0_xy_m": 0.5848,
+        "xy_ratio": 1.0174,
+        "xy_threshold": 1.1
+      },
+      "M3a": {
+        "status": "FAIL",
+        "pass": false,
+        "c0_tilt_abs_rms_deg": 1.8798,
+        "p95_floor_deg": 0.3,
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/mlite/_fake/ML_L100/Beltway1/rep1",
+            "p95_h1_deg": 1.348,
+            "p95_h2_deg": 2.6328,
+            "p95_h2_limit_deg": 2.022,
+            "p95_pass": false,
+            "tilt_abs_rms_deg": 1.8908,
+            "c0_tilt_abs_rms_deg": 1.8798,
+            "rms_pass": false,
+            "pass": false
+          }
+        ]
+      },
+      "M3b": {
+        "status": "PASS",
+        "pass": true,
+        "thresholds": {
+          "eff_feat_mean_min": 5593.66,
+          "eff_feat_5s_p5_min": 3186.77,
+          "band_2hz_roll_frac_max": 0.344743,
+          "band_2hz_pitch_frac_max": 0.413704,
+          "drot_mean_deg_max": 0.01839,
+          "drot_5s_p95_deg_max": 0.035387
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/mlite/_fake/ML_L100/Beltway1/rep1",
+            "eff_feat_mean": 6214.07,
+            "eff_feat_mean_pass": true,
+            "eff_feat_5s_p5": 3980.44,
+            "eff_feat_5s_p5_pass": true,
+            "band_2hz_roll_frac": 0.275457,
+            "band_2hz_roll_pass": true,
+            "band_2hz_pitch_frac": 0.328638,
+            "band_2hz_pitch_pass": true,
+            "drot_mean_deg": 0.015213,
+            "drot_mean_pass": true,
+            "drot_5s_p95_deg": 0.023664,
+            "drot_5s_p95_pass": true,
+            "pass": true
+          }
+        ]
+      },
+      "M4": {
+        "status": "PENDING_LV",
+        "pass": null,
+        "non_blocking": true,
+        "branch": null,
+        "note": "LV run not present"
+      },
+      "gates_m1_m2_m3a_m3b_pass": false
+    }
+  ],
+  "selected_L0": null,
+  "selection": {
+    "dev_set_pass": false,
+    "reason": "L0 in {100, 300} 均未全部通过 M1/M2/M3a/M3b，判定开发集失败，不进入测试集",
+    "eligible": []
+  },
+  "vag_comparison": {
+    "selected_L0": null,
+    "method_note": "非配对均值差 + 双方各自 3 次重复极差（min–max），仅反映单序列线程波动，不做显著性检验。差值在 ±5% 以内或极差区间重叠判持平。",
+    "stability_phrasing_note": "稳定性维度仅报告常速工况下代理指标更低/持平/更高，不作“稳定性优于 VAG”结论；抗失控能力留待测试集 HT2 裁定。",
+    "group1_total_vs_vag": {
+      "ML_L100": {
+        "VAG015": {
+          "z_4dof": {
+            "a_mean": 7.1463,
+            "a_min": 7.1463,
+            "a_max": 7.1463,
+            "b_mean": 1.625767,
+            "b_min": 1.6228,
+            "b_max": 1.6273,
+            "diff_a_minus_b": 5.520533,
+            "rel_diff_pct": 339.56,
+            "range_overlap": false,
+            "within_5pct": false,
+            "tier": "劣于"
+          },
+          "stability_proxies": {
+            "band_2hz_roll_frac": {
+              "a_mean": 0.275457,
+              "a_min": 0.275457,
+              "a_max": 0.275457,
+              "b_mean": 0.366133,
+              "b_min": 0.365191,
+              "b_max": 0.366975,
+              "diff_a_minus_b": -0.090676,
+              "rel_diff_pct": -24.77,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "band_2hz_pitch_frac": {
+              "a_mean": 0.328638,
+              "a_min": 0.328638,
+              "a_max": 0.328638,
+              "b_mean": 0.578128,
+              "b_min": 0.575239,
+              "b_max": 0.580777,
+              "diff_a_minus_b": -0.24949,
+              "rel_diff_pct": -43.15,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "drot_mean_deg": {
+              "a_mean": 0.015213,
+              "a_min": 0.015213,
+              "a_max": 0.015213,
+              "b_mean": 0.037107,
+              "b_min": 0.03694,
+              "b_max": 0.037196,
+              "diff_a_minus_b": -0.021894,
+              "rel_diff_pct": -59.0,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "drot_5s_p95_deg": {
+              "a_mean": 0.023664,
+              "a_min": 0.023664,
+              "a_max": 0.023664,
+              "b_mean": 0.049289,
+              "b_min": 0.049289,
+              "b_max": 0.049289,
+              "diff_a_minus_b": -0.025625,
+              "rel_diff_pct": -51.99,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "eff_feat_mean": {
+              "a_mean": 6214.07,
+              "a_min": 6214.07,
+              "a_max": 6214.07,
+              "b_mean": 6073.806667,
+              "b_min": 6073.44,
+              "b_max": 6074.23,
+              "diff_a_minus_b": 140.263333,
+              "rel_diff_pct": 2.31,
+              "range_overlap": false,
+              "within_5pct": true,
+              "tier": "常速工况下代理指标持平"
+            },
+            "eff_feat_5s_p5": {
+              "a_mean": 3980.44,
+              "a_min": 3980.44,
+              "a_max": 3980.44,
+              "b_mean": 3945.523333,
+              "b_min": 3940.99,
+              "b_max": 3947.79,
+              "diff_a_minus_b": 34.916667,
+              "rel_diff_pct": 0.88,
+              "range_overlap": false,
+              "within_5pct": true,
+              "tier": "常速工况下代理指标持平"
+            }
+          }
+        },
+        "VAG050": {
+          "z_4dof": {
+            "a_mean": 7.1463,
+            "a_min": 7.1463,
+            "a_max": 7.1463,
+            "b_mean": 0.951367,
+            "b_min": 0.923,
+            "b_max": 0.9996,
+            "diff_a_minus_b": 6.194933,
+            "rel_diff_pct": 651.16,
+            "range_overlap": false,
+            "within_5pct": false,
+            "tier": "劣于"
+          },
+          "stability_proxies": {
+            "band_2hz_roll_frac": {
+              "a_mean": 0.275457,
+              "a_min": 0.275457,
+              "a_max": 0.275457,
+              "b_mean": 0.461492,
+              "b_min": 0.451459,
+              "b_max": 0.466683,
+              "diff_a_minus_b": -0.186035,
+              "rel_diff_pct": -40.31,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "band_2hz_pitch_frac": {
+              "a_mean": 0.328638,
+              "a_min": 0.328638,
+              "a_max": 0.328638,
+              "b_mean": 0.687562,
+              "b_min": 0.680502,
+              "b_max": 0.696892,
+              "diff_a_minus_b": -0.358924,
+              "rel_diff_pct": -52.2,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "drot_mean_deg": {
+              "a_mean": 0.015213,
+              "a_min": 0.015213,
+              "a_max": 0.015213,
+              "b_mean": 0.10557,
+              "b_min": 0.104959,
+              "b_max": 0.106089,
+              "diff_a_minus_b": -0.090357,
+              "rel_diff_pct": -85.59,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "drot_5s_p95_deg": {
+              "a_mean": 0.023664,
+              "a_min": 0.023664,
+              "a_max": 0.023664,
+              "b_mean": 0.15918,
+              "b_min": 0.153664,
+              "b_max": 0.163918,
+              "diff_a_minus_b": -0.135516,
+              "rel_diff_pct": -85.13,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更低"
+            },
+            "eff_feat_mean": {
+              "a_mean": 6214.07,
+              "a_min": 6214.07,
+              "a_max": 6214.07,
+              "b_mean": 5477.22,
+              "b_min": 5472.01,
+              "b_max": 5485.63,
+              "diff_a_minus_b": 736.85,
+              "rel_diff_pct": 13.45,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更高"
+            },
+            "eff_feat_5s_p5": {
+              "a_mean": 3980.44,
+              "a_min": 3980.44,
+              "a_max": 3980.44,
+              "b_mean": 3688.066667,
+              "b_min": 3686.03,
+              "b_max": 3691.99,
+              "diff_a_minus_b": 292.373333,
+              "rel_diff_pct": 7.93,
+              "range_overlap": false,
+              "within_5pct": false,
+              "tier": "常速工况下代理指标更高"
+            }
+          }
+        }
+      }
+    },
+    "group2_mechanism_vs_lv_vag050": {}
+  },
+  "pg1_report_only": {
+    "C0": {
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.4513,
+      "yaw4dof_z_min_m": 0.451,
+      "yaw4dof_z_max_m": 0.452,
+      "tilt_abs_rms_deg": 2.6009,
+      "tilt_abs_p95_h1_deg": 2.9147,
+      "tilt_abs_p95_h2_deg": 2.8895
+    },
+    "VAG015": {
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.1653,
+      "yaw4dof_z_min_m": 0.1653,
+      "yaw4dof_z_max_m": 0.1654,
+      "tilt_abs_rms_deg": 0.4701,
+      "tilt_abs_p95_h1_deg": 1.6769,
+      "tilt_abs_p95_h2_deg": 0.5146
+    },
+    "VAG050": {
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.2265,
+      "yaw4dof_z_min_m": 0.2221,
+      "yaw4dof_z_max_m": 0.2354,
+      "tilt_abs_rms_deg": 0.3905,
+      "tilt_abs_p95_h1_deg": 0.5664,
+      "tilt_abs_p95_h2_deg": 0.6709
+    }
+  },
+  "baselines_on_unified_interval": {
+    "C0": {
+      "Beltway1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/C0_base/Beltway1/rep1",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 7.1463,
+            "yaw4dof_xy_rmse_m": 0.595,
+            "se3_ate_rmse_m": 2.0719,
+            "ape_t0_m": 12.164,
+            "ape_t0_xy_m": 3.0995,
+            "ape_t0_z_m": 11.7625,
+            "rpe_100m_m": 0.381,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9123,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.5272,
+            "tilt_abs_rms_deg": 1.8908,
+            "tilt_abs_p95_h1_deg": 1.348,
+            "tilt_abs_p95_h2_deg": 2.6328,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2297,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7201,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.275457,
+            "band_2hz_pitch_frac": 0.328638,
+            "band_2hz_roll_pct": 27.5457,
+            "band_2hz_pitch_pct": 32.8638,
+            "drot_mean_deg": 0.015213,
+            "drot_5s_p95_deg": 0.023664,
+            "eff_feat_mean": 6214.07,
+            "eff_feat_5s_p5": 3980.44
+          },
+          {
+            "run_dir": "/project/outputs/step1/C0_base/Beltway1/rep2",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 7.1464,
+            "yaw4dof_xy_rmse_m": 0.5847,
+            "se3_ate_rmse_m": 2.0628,
+            "ape_t0_m": 12.1606,
+            "ape_t0_xy_m": 3.0713,
+            "ape_t0_z_m": 11.7663,
+            "rpe_100m_m": 0.3809,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9096,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.5258,
+            "tilt_abs_rms_deg": 1.8853,
+            "tilt_abs_p95_h1_deg": 1.3465,
+            "tilt_abs_p95_h2_deg": 2.6254,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2297,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7201,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.278041,
+            "band_2hz_pitch_frac": 0.320941,
+            "band_2hz_roll_pct": 27.8041,
+            "band_2hz_pitch_pct": 32.0941,
+            "drot_mean_deg": 0.015379,
+            "drot_5s_p95_deg": 0.023597,
+            "eff_feat_mean": 6212.71,
+            "eff_feat_5s_p5": 3981.31
+          },
+          {
+            "run_dir": "/project/outputs/step1/C0_base/Beltway1/rep3",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 7.052,
+            "yaw4dof_xy_rmse_m": 0.5747,
+            "se3_ate_rmse_m": 2.0209,
+            "ape_t0_m": 12.0326,
+            "ape_t0_xy_m": 3.0667,
+            "ape_t0_z_m": 11.6353,
+            "rpe_100m_m": 0.3791,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9029,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.5196,
+            "tilt_abs_rms_deg": 1.8634,
+            "tilt_abs_p95_h1_deg": 1.3465,
+            "tilt_abs_p95_h2_deg": 2.6044,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2297,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7201,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.25836,
+            "band_2hz_pitch_frac": 0.334681,
+            "band_2hz_roll_pct": 25.836,
+            "band_2hz_pitch_pct": 33.4681,
+            "drot_mean_deg": 0.015383,
+            "drot_5s_p95_deg": 0.023511,
+            "eff_feat_mean": 6218.76,
+            "eff_feat_5s_p5": 3988.62
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 7.1149,
+            "min": 7.052,
+            "max": 7.1464,
+            "range": 0.0944
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.5848,
+            "min": 0.5747,
+            "max": 0.595,
+            "range": 0.0203
+          },
+          "se3_ate_rmse_m": {
+            "mean": 2.051867,
+            "min": 2.0209,
+            "max": 2.0719,
+            "range": 0.051
+          },
+          "ape_t0_m": {
+            "mean": 12.119067,
+            "min": 12.0326,
+            "max": 12.164,
+            "range": 0.1314
+          },
+          "rpe_100m_m": {
+            "mean": 0.380333,
+            "min": 0.3791,
+            "max": 0.381,
+            "range": 0.0019
+          },
+          "rpe_200m_m": {
+            "mean": 0.908267,
+            "min": 0.9029,
+            "max": 0.9123,
+            "range": 0.0094
+          },
+          "kitti_pct": {
+            "mean": 0.5242,
+            "min": 0.5196,
+            "max": 0.5272,
+            "range": 0.0076
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 1.879833,
+            "min": 1.8634,
+            "max": 1.8908,
+            "range": 0.0274
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 1.347,
+            "min": 1.3465,
+            "max": 1.348,
+            "range": 0.0015
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 2.620867,
+            "min": 2.6044,
+            "max": 2.6328,
+            "range": 0.0284
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.270619,
+            "min": 0.25836,
+            "max": 0.278041,
+            "range": 0.019681
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.328087,
+            "min": 0.320941,
+            "max": 0.334681,
+            "range": 0.01374
+          },
+          "band_2hz_roll_pct": {
+            "mean": 27.061933,
+            "min": 25.836,
+            "max": 27.8041,
+            "range": 1.9681
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 32.808667,
+            "min": 32.0941,
+            "max": 33.4681,
+            "range": 1.374
+          },
+          "drot_mean_deg": {
+            "mean": 0.015325,
+            "min": 0.015213,
+            "max": 0.015383,
+            "range": 0.00017
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.023591,
+            "min": 0.023511,
+            "max": 0.023664,
+            "range": 0.000153
+          },
+          "eff_feat_mean": {
+            "mean": 6215.18,
+            "min": 6212.71,
+            "max": 6218.76,
+            "range": 6.05
+          },
+          "eff_feat_5s_p5": {
+            "mean": 3983.456667,
+            "min": 3980.44,
+            "max": 3988.62,
+            "range": 8.18
+          }
+        }
+      },
+      "ParkingGarage1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/C0_base/ParkingGarage1/rep1",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.451,
+            "yaw4dof_xy_rmse_m": 0.2044,
+            "se3_ate_rmse_m": 0.1072,
+            "ape_t0_m": 0.402,
+            "ape_t0_xy_m": 0.0978,
+            "ape_t0_z_m": 0.3899,
+            "rpe_100m_m": 0.3099,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.3531,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1462,
+            "tilt_abs_rms_deg": 2.5999,
+            "tilt_abs_p95_h1_deg": 2.9147,
+            "tilt_abs_p95_h2_deg": 2.8898,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2232,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8893,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.270262,
+            "band_2hz_pitch_frac": 0.22919,
+            "band_2hz_roll_pct": 27.0262,
+            "band_2hz_pitch_pct": 22.919,
+            "drot_mean_deg": 0.018981,
+            "drot_5s_p95_deg": 0.028772,
+            "eff_feat_mean": 2947.56,
+            "eff_feat_5s_p5": 1744.39
+          },
+          {
+            "run_dir": "/project/outputs/step1/C0_base/ParkingGarage1/rep2",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.451,
+            "yaw4dof_xy_rmse_m": 0.2044,
+            "se3_ate_rmse_m": 0.1072,
+            "ape_t0_m": 0.402,
+            "ape_t0_xy_m": 0.0978,
+            "ape_t0_z_m": 0.3899,
+            "rpe_100m_m": 0.3099,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.3531,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1462,
+            "tilt_abs_rms_deg": 2.5999,
+            "tilt_abs_p95_h1_deg": 2.9147,
+            "tilt_abs_p95_h2_deg": 2.8898,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.270262,
+            "band_2hz_pitch_frac": 0.22919,
+            "band_2hz_roll_pct": 27.0262,
+            "band_2hz_pitch_pct": 22.919,
+            "drot_mean_deg": 0.018981,
+            "drot_5s_p95_deg": 0.028772,
+            "eff_feat_mean": 2947.56,
+            "eff_feat_5s_p5": 1744.39
+          },
+          {
+            "run_dir": "/project/outputs/step1/C0_base/ParkingGarage1/rep3",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.452,
+            "yaw4dof_xy_rmse_m": 0.2045,
+            "se3_ate_rmse_m": 0.107,
+            "ape_t0_m": 0.4017,
+            "ape_t0_xy_m": 0.0975,
+            "ape_t0_z_m": 0.3897,
+            "rpe_100m_m": 0.3086,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.349,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1468,
+            "tilt_abs_rms_deg": 2.603,
+            "tilt_abs_p95_h1_deg": 2.9147,
+            "tilt_abs_p95_h2_deg": 2.889,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2232,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8893,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.265688,
+            "band_2hz_pitch_frac": 0.217553,
+            "band_2hz_roll_pct": 26.5688,
+            "band_2hz_pitch_pct": 21.7553,
+            "drot_mean_deg": 0.01895,
+            "drot_5s_p95_deg": 0.028106,
+            "eff_feat_mean": 2947.66,
+            "eff_feat_5s_p5": 1746.93
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.451333,
+            "min": 0.451,
+            "max": 0.452,
+            "range": 0.001
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.204433,
+            "min": 0.2044,
+            "max": 0.2045,
+            "range": 0.0001
+          },
+          "se3_ate_rmse_m": {
+            "mean": 0.107133,
+            "min": 0.107,
+            "max": 0.1072,
+            "range": 0.0002
+          },
+          "ape_t0_m": {
+            "mean": 0.4019,
+            "min": 0.4017,
+            "max": 0.402,
+            "range": 0.0003
+          },
+          "rpe_100m_m": {
+            "mean": 0.309467,
+            "min": 0.3086,
+            "max": 0.3099,
+            "range": 0.0013
+          },
+          "rpe_200m_m": {
+            "mean": 0.351733,
+            "min": 0.349,
+            "max": 0.3531,
+            "range": 0.0041
+          },
+          "kitti_pct": {
+            "mean": 0.1464,
+            "min": 0.1462,
+            "max": 0.1468,
+            "range": 0.0006
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 2.600933,
+            "min": 2.5999,
+            "max": 2.603,
+            "range": 0.0031
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 2.9147,
+            "min": 2.9147,
+            "max": 2.9147,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 2.889533,
+            "min": 2.889,
+            "max": 2.8898,
+            "range": 0.0008
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.268737,
+            "min": 0.265688,
+            "max": 0.270262,
+            "range": 0.004574
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.225311,
+            "min": 0.217553,
+            "max": 0.22919,
+            "range": 0.011637
+          },
+          "band_2hz_roll_pct": {
+            "mean": 26.873733,
+            "min": 26.5688,
+            "max": 27.0262,
+            "range": 0.4574
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 22.5311,
+            "min": 21.7553,
+            "max": 22.919,
+            "range": 1.1637
+          },
+          "drot_mean_deg": {
+            "mean": 0.018971,
+            "min": 0.01895,
+            "max": 0.018981,
+            "range": 3.1e-05
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.02855,
+            "min": 0.028106,
+            "max": 0.028772,
+            "range": 0.000666
+          },
+          "eff_feat_mean": {
+            "mean": 2947.593333,
+            "min": 2947.56,
+            "max": 2947.66,
+            "range": 0.1
+          },
+          "eff_feat_5s_p5": {
+            "mean": 1745.236667,
+            "min": 1744.39,
+            "max": 1746.93,
+            "range": 2.54
+          }
+        }
+      }
+    },
+    "VAG015": {
+      "Beltway1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/L015/Beltway1/rep1",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 1.6272,
+            "yaw4dof_xy_rmse_m": 0.7095,
+            "se3_ate_rmse_m": 0.7449,
+            "ape_t0_m": 4.3512,
+            "ape_t0_xy_m": 3.2995,
+            "ape_t0_z_m": 2.8366,
+            "rpe_100m_m": 0.3589,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.8599,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2485,
+            "tilt_abs_rms_deg": 0.1696,
+            "tilt_abs_p95_h1_deg": 0.2974,
+            "tilt_abs_p95_h2_deg": 0.3198,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.365191,
+            "band_2hz_pitch_frac": 0.575239,
+            "band_2hz_roll_pct": 36.5191,
+            "band_2hz_pitch_pct": 57.5239,
+            "drot_mean_deg": 0.037185,
+            "drot_5s_p95_deg": 0.049289,
+            "eff_feat_mean": 6073.44,
+            "eff_feat_5s_p5": 3947.79
+          },
+          {
+            "run_dir": "/project/outputs/step1/L015/Beltway1/rep2",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 1.6273,
+            "yaw4dof_xy_rmse_m": 0.7093,
+            "se3_ate_rmse_m": 0.7447,
+            "ape_t0_m": 4.351,
+            "ape_t0_xy_m": 3.2992,
+            "ape_t0_z_m": 2.8367,
+            "rpe_100m_m": 0.3589,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.8599,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2484,
+            "tilt_abs_rms_deg": 0.1696,
+            "tilt_abs_p95_h1_deg": 0.2974,
+            "tilt_abs_p95_h2_deg": 0.3198,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.366233,
+            "band_2hz_pitch_frac": 0.578369,
+            "band_2hz_roll_pct": 36.6233,
+            "band_2hz_pitch_pct": 57.8369,
+            "drot_mean_deg": 0.037196,
+            "drot_5s_p95_deg": 0.049289,
+            "eff_feat_mean": 6073.75,
+            "eff_feat_5s_p5": 3947.79
+          },
+          {
+            "run_dir": "/project/outputs/step1/L015/Beltway1/rep3",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 1.6228,
+            "yaw4dof_xy_rmse_m": 0.6863,
+            "se3_ate_rmse_m": 0.722,
+            "ape_t0_m": 4.3079,
+            "ape_t0_xy_m": 3.2481,
+            "ape_t0_z_m": 2.8297,
+            "rpe_100m_m": 0.3573,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.8542,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2478,
+            "tilt_abs_rms_deg": 0.1702,
+            "tilt_abs_p95_h1_deg": 0.2974,
+            "tilt_abs_p95_h2_deg": 0.315,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.366975,
+            "band_2hz_pitch_frac": 0.580777,
+            "band_2hz_roll_pct": 36.6975,
+            "band_2hz_pitch_pct": 58.0777,
+            "drot_mean_deg": 0.03694,
+            "drot_5s_p95_deg": 0.049289,
+            "eff_feat_mean": 6074.23,
+            "eff_feat_5s_p5": 3940.99
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 1.625767,
+            "min": 1.6228,
+            "max": 1.6273,
+            "range": 0.0045
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.7017,
+            "min": 0.6863,
+            "max": 0.7095,
+            "range": 0.0232
+          },
+          "se3_ate_rmse_m": {
+            "mean": 0.7372,
+            "min": 0.722,
+            "max": 0.7449,
+            "range": 0.0229
+          },
+          "ape_t0_m": {
+            "mean": 4.3367,
+            "min": 4.3079,
+            "max": 4.3512,
+            "range": 0.0433
+          },
+          "rpe_100m_m": {
+            "mean": 0.358367,
+            "min": 0.3573,
+            "max": 0.3589,
+            "range": 0.0016
+          },
+          "rpe_200m_m": {
+            "mean": 0.858,
+            "min": 0.8542,
+            "max": 0.8599,
+            "range": 0.0057
+          },
+          "kitti_pct": {
+            "mean": 0.248233,
+            "min": 0.2478,
+            "max": 0.2485,
+            "range": 0.0007
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 0.1698,
+            "min": 0.1696,
+            "max": 0.1702,
+            "range": 0.0006
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 0.2974,
+            "min": 0.2974,
+            "max": 0.2974,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 0.3182,
+            "min": 0.315,
+            "max": 0.3198,
+            "range": 0.0048
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.366133,
+            "min": 0.365191,
+            "max": 0.366975,
+            "range": 0.001784
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.578128,
+            "min": 0.575239,
+            "max": 0.580777,
+            "range": 0.005538
+          },
+          "band_2hz_roll_pct": {
+            "mean": 36.6133,
+            "min": 36.5191,
+            "max": 36.6975,
+            "range": 0.1784
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 57.812833,
+            "min": 57.5239,
+            "max": 58.0777,
+            "range": 0.5538
+          },
+          "drot_mean_deg": {
+            "mean": 0.037107,
+            "min": 0.03694,
+            "max": 0.037196,
+            "range": 0.000256
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.049289,
+            "min": 0.049289,
+            "max": 0.049289,
+            "range": 0.0
+          },
+          "eff_feat_mean": {
+            "mean": 6073.806667,
+            "min": 6073.44,
+            "max": 6074.23,
+            "range": 0.79
+          },
+          "eff_feat_5s_p5": {
+            "mean": 3945.523333,
+            "min": 3940.99,
+            "max": 3947.79,
+            "range": 6.8
+          }
+        }
+      },
+      "ParkingGarage1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/L015/ParkingGarage1/rep1",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.1653,
+            "yaw4dof_xy_rmse_m": 0.098,
+            "se3_ate_rmse_m": 0.11,
+            "ape_t0_m": 0.9477,
+            "ape_t0_xy_m": 0.2787,
+            "ape_t0_z_m": 0.9058,
+            "rpe_100m_m": 0.4809,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.4895,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1439,
+            "tilt_abs_rms_deg": 0.4701,
+            "tilt_abs_p95_h1_deg": 1.6769,
+            "tilt_abs_p95_h2_deg": 0.5168,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.428744,
+            "band_2hz_pitch_frac": 0.52442,
+            "band_2hz_roll_pct": 42.8744,
+            "band_2hz_pitch_pct": 52.442,
+            "drot_mean_deg": 0.040666,
+            "drot_5s_p95_deg": 0.059288,
+            "eff_feat_mean": 2749.12,
+            "eff_feat_5s_p5": 1655.72
+          },
+          {
+            "run_dir": "/project/outputs/step1/L015/ParkingGarage1/rep2",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.1654,
+            "yaw4dof_xy_rmse_m": 0.0979,
+            "se3_ate_rmse_m": 0.1099,
+            "ape_t0_m": 0.9476,
+            "ape_t0_xy_m": 0.2782,
+            "ape_t0_z_m": 0.9058,
+            "rpe_100m_m": 0.4802,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.4903,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1439,
+            "tilt_abs_rms_deg": 0.4701,
+            "tilt_abs_p95_h1_deg": 1.6769,
+            "tilt_abs_p95_h2_deg": 0.5103,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.425085,
+            "band_2hz_pitch_frac": 0.515026,
+            "band_2hz_roll_pct": 42.5085,
+            "band_2hz_pitch_pct": 51.5026,
+            "drot_mean_deg": 0.040533,
+            "drot_5s_p95_deg": 0.058392,
+            "eff_feat_mean": 2749.66,
+            "eff_feat_5s_p5": 1655.08
+          },
+          {
+            "run_dir": "/project/outputs/step1/L015/ParkingGarage1/rep3",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.1653,
+            "yaw4dof_xy_rmse_m": 0.098,
+            "se3_ate_rmse_m": 0.11,
+            "ape_t0_m": 0.9477,
+            "ape_t0_xy_m": 0.2787,
+            "ape_t0_z_m": 0.9058,
+            "rpe_100m_m": 0.4809,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.4895,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1439,
+            "tilt_abs_rms_deg": 0.4701,
+            "tilt_abs_p95_h1_deg": 1.6769,
+            "tilt_abs_p95_h2_deg": 0.5168,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.428744,
+            "band_2hz_pitch_frac": 0.52442,
+            "band_2hz_roll_pct": 42.8744,
+            "band_2hz_pitch_pct": 52.442,
+            "drot_mean_deg": 0.040666,
+            "drot_5s_p95_deg": 0.059288,
+            "eff_feat_mean": 2749.12,
+            "eff_feat_5s_p5": 1655.72
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.165333,
+            "min": 0.1653,
+            "max": 0.1654,
+            "range": 0.0001
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.097967,
+            "min": 0.0979,
+            "max": 0.098,
+            "range": 0.0001
+          },
+          "se3_ate_rmse_m": {
+            "mean": 0.109967,
+            "min": 0.1099,
+            "max": 0.11,
+            "range": 0.0001
+          },
+          "ape_t0_m": {
+            "mean": 0.947667,
+            "min": 0.9476,
+            "max": 0.9477,
+            "range": 0.0001
+          },
+          "rpe_100m_m": {
+            "mean": 0.480667,
+            "min": 0.4802,
+            "max": 0.4809,
+            "range": 0.0007
+          },
+          "rpe_200m_m": {
+            "mean": 0.489767,
+            "min": 0.4895,
+            "max": 0.4903,
+            "range": 0.0008
+          },
+          "kitti_pct": {
+            "mean": 0.1439,
+            "min": 0.1439,
+            "max": 0.1439,
+            "range": 0.0
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 0.4701,
+            "min": 0.4701,
+            "max": 0.4701,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 1.6769,
+            "min": 1.6769,
+            "max": 1.6769,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 0.514633,
+            "min": 0.5103,
+            "max": 0.5168,
+            "range": 0.0065
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.427524,
+            "min": 0.425085,
+            "max": 0.428744,
+            "range": 0.003659
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.521289,
+            "min": 0.515026,
+            "max": 0.52442,
+            "range": 0.009394
+          },
+          "band_2hz_roll_pct": {
+            "mean": 42.752433,
+            "min": 42.5085,
+            "max": 42.8744,
+            "range": 0.3659
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 52.128867,
+            "min": 51.5026,
+            "max": 52.442,
+            "range": 0.9394
+          },
+          "drot_mean_deg": {
+            "mean": 0.040622,
+            "min": 0.040533,
+            "max": 0.040666,
+            "range": 0.000133
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.058989,
+            "min": 0.058392,
+            "max": 0.059288,
+            "range": 0.000896
+          },
+          "eff_feat_mean": {
+            "mean": 2749.3,
+            "min": 2749.12,
+            "max": 2749.66,
+            "range": 0.54
+          },
+          "eff_feat_5s_p5": {
+            "mean": 1655.506667,
+            "min": 1655.08,
+            "max": 1655.72,
+            "range": 0.64
+          }
+        }
+      }
+    },
+    "VAG050": {
+      "Beltway1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/L050/Beltway1/rep1",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 0.9996,
+            "yaw4dof_xy_rmse_m": 0.6291,
+            "se3_ate_rmse_m": 0.6648,
+            "ape_t0_m": 3.4835,
+            "ape_t0_xy_m": 3.1184,
+            "ape_t0_z_m": 1.5527,
+            "rpe_100m_m": 0.3644,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9181,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2458,
+            "tilt_abs_rms_deg": 0.1654,
+            "tilt_abs_p95_h1_deg": 0.3925,
+            "tilt_abs_p95_h2_deg": 0.3141,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.466683,
+            "band_2hz_pitch_frac": 0.685291,
+            "band_2hz_roll_pct": 46.6683,
+            "band_2hz_pitch_pct": 68.5291,
+            "drot_mean_deg": 0.106089,
+            "drot_5s_p95_deg": 0.163918,
+            "eff_feat_mean": 5472.01,
+            "eff_feat_5s_p5": 3686.18
+          },
+          {
+            "run_dir": "/project/outputs/step1/L050/Beltway1/rep2",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 0.923,
+            "yaw4dof_xy_rmse_m": 0.6425,
+            "se3_ate_rmse_m": 0.6733,
+            "ape_t0_m": 3.4806,
+            "ape_t0_xy_m": 3.1688,
+            "ape_t0_z_m": 1.44,
+            "rpe_100m_m": 0.3559,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9101,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2426,
+            "tilt_abs_rms_deg": 0.1578,
+            "tilt_abs_p95_h1_deg": 0.3925,
+            "tilt_abs_p95_h2_deg": 0.2838,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.466333,
+            "band_2hz_pitch_frac": 0.680502,
+            "band_2hz_roll_pct": 46.6333,
+            "band_2hz_pitch_pct": 68.0502,
+            "drot_mean_deg": 0.105663,
+            "drot_5s_p95_deg": 0.153664,
+            "eff_feat_mean": 5485.63,
+            "eff_feat_5s_p5": 3686.03
+          },
+          {
+            "run_dir": "/project/outputs/step1/L050/Beltway1/rep3",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 0.9315,
+            "yaw4dof_xy_rmse_m": 0.6152,
+            "se3_ate_rmse_m": 0.6538,
+            "ape_t0_m": 3.3859,
+            "ape_t0_xy_m": 3.0681,
+            "ape_t0_z_m": 1.4322,
+            "rpe_100m_m": 0.3553,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.8787,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.2397,
+            "tilt_abs_rms_deg": 0.1606,
+            "tilt_abs_p95_h1_deg": 0.3925,
+            "tilt_abs_p95_h2_deg": 0.299,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2295,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7207,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.451459,
+            "band_2hz_pitch_frac": 0.696892,
+            "band_2hz_roll_pct": 45.1459,
+            "band_2hz_pitch_pct": 69.6892,
+            "drot_mean_deg": 0.104959,
+            "drot_5s_p95_deg": 0.159957,
+            "eff_feat_mean": 5474.02,
+            "eff_feat_5s_p5": 3691.99
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.951367,
+            "min": 0.923,
+            "max": 0.9996,
+            "range": 0.0766
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.628933,
+            "min": 0.6152,
+            "max": 0.6425,
+            "range": 0.0273
+          },
+          "se3_ate_rmse_m": {
+            "mean": 0.663967,
+            "min": 0.6538,
+            "max": 0.6733,
+            "range": 0.0195
+          },
+          "ape_t0_m": {
+            "mean": 3.45,
+            "min": 3.3859,
+            "max": 3.4835,
+            "range": 0.0976
+          },
+          "rpe_100m_m": {
+            "mean": 0.358533,
+            "min": 0.3553,
+            "max": 0.3644,
+            "range": 0.0091
+          },
+          "rpe_200m_m": {
+            "mean": 0.9023,
+            "min": 0.8787,
+            "max": 0.9181,
+            "range": 0.0394
+          },
+          "kitti_pct": {
+            "mean": 0.2427,
+            "min": 0.2397,
+            "max": 0.2458,
+            "range": 0.0061
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 0.161267,
+            "min": 0.1578,
+            "max": 0.1654,
+            "range": 0.0076
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 0.3925,
+            "min": 0.3925,
+            "max": 0.3925,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 0.298967,
+            "min": 0.2838,
+            "max": 0.3141,
+            "range": 0.0303
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.461492,
+            "min": 0.451459,
+            "max": 0.466683,
+            "range": 0.015224
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.687562,
+            "min": 0.680502,
+            "max": 0.696892,
+            "range": 0.01639
+          },
+          "band_2hz_roll_pct": {
+            "mean": 46.149167,
+            "min": 45.1459,
+            "max": 46.6683,
+            "range": 1.5224
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 68.756167,
+            "min": 68.0502,
+            "max": 69.6892,
+            "range": 1.639
+          },
+          "drot_mean_deg": {
+            "mean": 0.10557,
+            "min": 0.104959,
+            "max": 0.106089,
+            "range": 0.00113
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.15918,
+            "min": 0.153664,
+            "max": 0.163918,
+            "range": 0.010254
+          },
+          "eff_feat_mean": {
+            "mean": 5477.22,
+            "min": 5472.01,
+            "max": 5485.63,
+            "range": 13.62
+          },
+          "eff_feat_5s_p5": {
+            "mean": 3688.066667,
+            "min": 3686.03,
+            "max": 3691.99,
+            "range": 5.96
+          }
+        }
+      },
+      "ParkingGarage1": {
+        "n_reps": 3,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/step1/L050/ParkingGarage1/rep1",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.2354,
+            "yaw4dof_xy_rmse_m": 0.0861,
+            "se3_ate_rmse_m": 0.1567,
+            "ape_t0_m": 1.5094,
+            "ape_t0_xy_m": 0.3537,
+            "ape_t0_z_m": 1.4674,
+            "rpe_100m_m": 0.7228,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.7176,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1865,
+            "tilt_abs_rms_deg": 0.3897,
+            "tilt_abs_p95_h1_deg": 0.5593,
+            "tilt_abs_p95_h2_deg": 0.6684,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.532862,
+            "band_2hz_pitch_frac": 0.680144,
+            "band_2hz_roll_pct": 53.2862,
+            "band_2hz_pitch_pct": 68.0144,
+            "drot_mean_deg": 0.094637,
+            "drot_5s_p95_deg": 0.159326,
+            "eff_feat_mean": 2466.69,
+            "eff_feat_5s_p5": 1463.12
+          },
+          {
+            "run_dir": "/project/outputs/step1/L050/ParkingGarage1/rep2",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.2221,
+            "yaw4dof_xy_rmse_m": 0.0836,
+            "se3_ate_rmse_m": 0.1526,
+            "ape_t0_m": 1.4905,
+            "ape_t0_xy_m": 0.3532,
+            "ape_t0_z_m": 1.448,
+            "rpe_100m_m": 0.7208,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.7118,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1795,
+            "tilt_abs_rms_deg": 0.3909,
+            "tilt_abs_p95_h1_deg": 0.57,
+            "tilt_abs_p95_h2_deg": 0.6722,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.525495,
+            "band_2hz_pitch_frac": 0.675168,
+            "band_2hz_roll_pct": 52.5495,
+            "band_2hz_pitch_pct": 67.5168,
+            "drot_mean_deg": 0.094279,
+            "drot_5s_p95_deg": 0.163028,
+            "eff_feat_mean": 2476.14,
+            "eff_feat_5s_p5": 1462.0
+          },
+          {
+            "run_dir": "/project/outputs/step1/L050/ParkingGarage1/rep3",
+            "seq": "ParkingGarage1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1761295918.192961,
+            "t_interval_end": 1761296141.5953577,
+            "n_assoc": 2235,
+            "dist_3d_m": 597.91,
+            "yaw4dof_z_rmse_m": 0.2221,
+            "yaw4dof_xy_rmse_m": 0.0836,
+            "se3_ate_rmse_m": 0.1526,
+            "ape_t0_m": 1.4905,
+            "ape_t0_xy_m": 0.3532,
+            "ape_t0_z_m": 1.448,
+            "rpe_100m_m": 0.7208,
+            "rpe_100m_n_segs": 5,
+            "rpe_200m_m": 0.7118,
+            "rpe_200m_n_segs": 2,
+            "kitti_pct": 0.1795,
+            "tilt_abs_rms_deg": 0.3909,
+            "tilt_abs_p95_h1_deg": 0.57,
+            "tilt_abs_p95_h2_deg": 0.6722,
+            "dist_mid_m": 298.96,
+            "n_states_interval": 2235,
+            "n_states_moving": 1985,
+            "moving_frac": 0.8881,
+            "dt_s": 0.099992,
+            "win_5s_frames": 50,
+            "n_win_5s": 1834,
+            "band_2hz_roll_frac": 0.525495,
+            "band_2hz_pitch_frac": 0.675168,
+            "band_2hz_roll_pct": 52.5495,
+            "band_2hz_pitch_pct": 67.5168,
+            "drot_mean_deg": 0.094279,
+            "drot_5s_p95_deg": 0.163028,
+            "eff_feat_mean": 2476.14,
+            "eff_feat_5s_p5": 1462.0
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.226533,
+            "min": 0.2221,
+            "max": 0.2354,
+            "range": 0.0133
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.084433,
+            "min": 0.0836,
+            "max": 0.0861,
+            "range": 0.0025
+          },
+          "se3_ate_rmse_m": {
+            "mean": 0.153967,
+            "min": 0.1526,
+            "max": 0.1567,
+            "range": 0.0041
+          },
+          "ape_t0_m": {
+            "mean": 1.4968,
+            "min": 1.4905,
+            "max": 1.5094,
+            "range": 0.0189
+          },
+          "rpe_100m_m": {
+            "mean": 0.721467,
+            "min": 0.7208,
+            "max": 0.7228,
+            "range": 0.002
+          },
+          "rpe_200m_m": {
+            "mean": 0.713733,
+            "min": 0.7118,
+            "max": 0.7176,
+            "range": 0.0058
+          },
+          "kitti_pct": {
+            "mean": 0.181833,
+            "min": 0.1795,
+            "max": 0.1865,
+            "range": 0.007
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 0.3905,
+            "min": 0.3897,
+            "max": 0.3909,
+            "range": 0.0012
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 0.566433,
+            "min": 0.5593,
+            "max": 0.57,
+            "range": 0.0107
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 0.670933,
+            "min": 0.6684,
+            "max": 0.6722,
+            "range": 0.0038
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.527951,
+            "min": 0.525495,
+            "max": 0.532862,
+            "range": 0.007367
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.676827,
+            "min": 0.675168,
+            "max": 0.680144,
+            "range": 0.004976
+          },
+          "band_2hz_roll_pct": {
+            "mean": 52.795067,
+            "min": 52.5495,
+            "max": 53.2862,
+            "range": 0.7367
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 67.682667,
+            "min": 67.5168,
+            "max": 68.0144,
+            "range": 0.4976
+          },
+          "drot_mean_deg": {
+            "mean": 0.094398,
+            "min": 0.094279,
+            "max": 0.094637,
+            "range": 0.000358
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.161794,
+            "min": 0.159326,
+            "max": 0.163028,
+            "range": 0.003702
+          },
+          "eff_feat_mean": {
+            "mean": 2472.99,
+            "min": 2466.69,
+            "max": 2476.14,
+            "range": 9.45
+          },
+          "eff_feat_5s_p5": {
+            "mean": 1462.373333,
+            "min": 1462.0,
+            "max": 1463.12,
+            "range": 1.12
+          }
+        }
+      }
+    }
+  },
+  "lv_metrics": null,
+  "lv_vag050_metrics": null,
+  "ml_metrics": {
+    "ML_L100": {
+      "Beltway1": {
+        "n_reps": 1,
+        "reps": [
+          {
+            "run_dir": "/project/outputs/mlite/_fake/ML_L100/Beltway1/rep1",
+            "seq": "Beltway1",
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "t_interval_start": 1748861530.7882147,
+            "t_interval_end": 1748861760.4927442,
+            "n_assoc": 2297,
+            "dist_3d_m": 1763.83,
+            "yaw4dof_z_rmse_m": 7.1463,
+            "yaw4dof_xy_rmse_m": 0.595,
+            "se3_ate_rmse_m": 2.0719,
+            "ape_t0_m": 12.164,
+            "ape_t0_xy_m": 3.0995,
+            "ape_t0_z_m": 11.7625,
+            "rpe_100m_m": 0.381,
+            "rpe_100m_n_segs": 17,
+            "rpe_200m_m": 0.9123,
+            "rpe_200m_n_segs": 8,
+            "kitti_pct": 0.5272,
+            "tilt_abs_rms_deg": 1.8908,
+            "tilt_abs_p95_h1_deg": 1.348,
+            "tilt_abs_p95_h2_deg": 2.6328,
+            "dist_mid_m": 881.92,
+            "n_states_interval": 2297,
+            "n_states_moving": 1654,
+            "moving_frac": 0.7201,
+            "dt_s": 0.099993,
+            "win_5s_frames": 50,
+            "n_win_5s": 1556,
+            "band_2hz_roll_frac": 0.275457,
+            "band_2hz_pitch_frac": 0.328638,
+            "band_2hz_roll_pct": 27.5457,
+            "band_2hz_pitch_pct": 32.8638,
+            "drot_mean_deg": 0.015213,
+            "drot_5s_p95_deg": 0.023664,
+            "eff_feat_mean": 6214.07,
+            "eff_feat_5s_p5": 3980.44
+          }
+        ],
+        "summary": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 7.1463,
+            "min": 7.1463,
+            "max": 7.1463,
+            "range": 0.0
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.595,
+            "min": 0.595,
+            "max": 0.595,
+            "range": 0.0
+          },
+          "se3_ate_rmse_m": {
+            "mean": 2.0719,
+            "min": 2.0719,
+            "max": 2.0719,
+            "range": 0.0
+          },
+          "ape_t0_m": {
+            "mean": 12.164,
+            "min": 12.164,
+            "max": 12.164,
+            "range": 0.0
+          },
+          "rpe_100m_m": {
+            "mean": 0.381,
+            "min": 0.381,
+            "max": 0.381,
+            "range": 0.0
+          },
+          "rpe_200m_m": {
+            "mean": 0.9123,
+            "min": 0.9123,
+            "max": 0.9123,
+            "range": 0.0
+          },
+          "kitti_pct": {
+            "mean": 0.5272,
+            "min": 0.5272,
+            "max": 0.5272,
+            "range": 0.0
+          },
+          "tilt_abs_rms_deg": {
+            "mean": 1.8908,
+            "min": 1.8908,
+            "max": 1.8908,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h1_deg": {
+            "mean": 1.348,
+            "min": 1.348,
+            "max": 1.348,
+            "range": 0.0
+          },
+          "tilt_abs_p95_h2_deg": {
+            "mean": 2.6328,
+            "min": 2.6328,
+            "max": 2.6328,
+            "range": 0.0
+          },
+          "band_2hz_roll_frac": {
+            "mean": 0.275457,
+            "min": 0.275457,
+            "max": 0.275457,
+            "range": 0.0
+          },
+          "band_2hz_pitch_frac": {
+            "mean": 0.328638,
+            "min": 0.328638,
+            "max": 0.328638,
+            "range": 0.0
+          },
+          "band_2hz_roll_pct": {
+            "mean": 27.5457,
+            "min": 27.5457,
+            "max": 27.5457,
+            "range": 0.0
+          },
+          "band_2hz_pitch_pct": {
+            "mean": 32.8638,
+            "min": 32.8638,
+            "max": 32.8638,
+            "range": 0.0
+          },
+          "drot_mean_deg": {
+            "mean": 0.015213,
+            "min": 0.015213,
+            "max": 0.015213,
+            "range": 0.0
+          },
+          "drot_5s_p95_deg": {
+            "mean": 0.023664,
+            "min": 0.023664,
+            "max": 0.023664,
+            "range": 0.0
+          },
+          "eff_feat_mean": {
+            "mean": 6214.07,
+            "min": 6214.07,
+            "max": 6214.07,
+            "range": 0.0
+          },
+          "eff_feat_5s_p5": {
+            "mean": 3980.44,
+            "min": 3980.44,
+            "max": 3980.44,
+            "range": 0.0
+          }
+        }
+      }
+    }
+  }
+}

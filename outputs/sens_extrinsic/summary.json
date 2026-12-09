@@ -1,0 +1,945 @@
+{
+  "experiment": "Neon-S: LIO extrinsic_R yaw sensitivity (+0.38 deg Ouster<-m300)",
+  "host": "9950x",
+  "extrinsic_R_convention": {
+    "definition": "R_{IMU<-LiDAR} = R_{m300<-Ouster} (p_body_imu = offset_R_L_I * p_body_lidar + offset_T_L_I)",
+    "code_evidence": [
+      "/workspace/algorithms/fastlio2-covariance/src/FAST_LIO/src/laserMapping.cpp:214,810,836",
+      "/project/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp:227,914,953",
+      "/workspace/algorithms/fastlio2-covariance/src/FAST_LIO/include/common_lib.h:30 (row-major MAT_FROM_ARRAY)"
+    ],
+    "ouster_from_m300_yaw_deg": 0.38,
+    "extrinsic_R_applied": "R_z(-0.38 deg), roll=0, pitch=0",
+    "configs": [
+      "configs/sens_extrinsic/C0_base.yaml",
+      "configs/sens_extrinsic/L050.yaml"
+    ]
+  },
+  "eval_calibrations": {
+    "sens_Rz_m038": "outputs/sens_extrinsic/cal/cal_m300_from_pose.json",
+    "baseline_I": "configs/eval/odyssey_gt_cal.json",
+    "baseline_I_source": "configs/eval/odyssey_gt_cal.json (version=final_plan_b)"
+  },
+  "run_status": {
+    "total": 12,
+    "succeeded": 12,
+    "failed": 0,
+    "leftovers": 0,
+    "wall_total_s": 707.8
+  },
+  "verdict": {
+    "all_within_2pct": false,
+    "all_within_1sigma_base": false,
+    "all_within_1sigma_pooled": false,
+    "all_within_2pct_or_1sigma_pooled": false,
+    "max_abs_rel_diff_pct": 21.252
+  },
+  "comparison": {
+    "C0_base": {
+      "Beltway1": {
+        "yaw4dof_z_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              7.146,
+              7.146,
+              7.052
+            ],
+            "mean": 7.114667,
+            "std": 0.054271
+          },
+          "sens_Rz_m038": {
+            "values": [
+              7.138,
+              7.138,
+              7.192
+            ],
+            "mean": 7.156,
+            "std": 0.031177
+          },
+          "diff_sens_minus_base": 0.041333,
+          "rel_diff_pct": 0.581,
+          "diff_over_base_std": 0.762,
+          "pooled_std": 0.044257,
+          "diff_over_pooled_std": 0.934,
+          "within_2pct": true,
+          "within_1sigma_base": true,
+          "within_1sigma_pooled": true
+        },
+        "yaw4dof_xy_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.595,
+              0.585,
+              0.575
+            ],
+            "mean": 0.585,
+            "std": 0.01
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.667,
+              0.667,
+              0.63
+            ],
+            "mean": 0.654667,
+            "std": 0.021362
+          },
+          "diff_sens_minus_base": 0.069667,
+          "rel_diff_pct": 11.909,
+          "diff_over_base_std": 6.967,
+          "pooled_std": 0.016678,
+          "diff_over_pooled_std": 4.177,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "se3_ate_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              2.072,
+              2.063,
+              2.021
+            ],
+            "mean": 2.052,
+            "std": 0.027221
+          },
+          "sens_Rz_m038": {
+            "values": [
+              2.066,
+              2.066,
+              2.068
+            ],
+            "mean": 2.066667,
+            "std": 0.001155
+          },
+          "diff_sens_minus_base": 0.014667,
+          "rel_diff_pct": 0.715,
+          "diff_over_base_std": 0.539,
+          "pooled_std": 0.019265,
+          "diff_over_pooled_std": 0.761,
+          "within_2pct": true,
+          "within_1sigma_base": true,
+          "within_1sigma_pooled": true
+        },
+        "tilt_drift_rms_deg": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "deg",
+          "baseline_I": {
+            "values": [
+              1.909,
+              1.904,
+              1.881
+            ],
+            "mean": 1.898,
+            "std": 0.014933
+          },
+          "sens_Rz_m038": {
+            "values": [
+              1.912,
+              1.912,
+              1.922
+            ],
+            "mean": 1.915333,
+            "std": 0.005774
+          },
+          "diff_sens_minus_base": 0.017333,
+          "rel_diff_pct": 0.913,
+          "diff_over_base_std": 1.161,
+          "pooled_std": 0.011321,
+          "diff_over_pooled_std": 1.531,
+          "within_2pct": true,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "rpe_100m_m": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.381,
+              0.3809,
+              0.3791
+            ],
+            "mean": 0.380333,
+            "std": 0.001069
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.363,
+              0.3628,
+              0.365
+            ],
+            "mean": 0.3636,
+            "std": 0.001217
+          },
+          "diff_sens_minus_base": -0.016733,
+          "rel_diff_pct": -4.4,
+          "diff_over_base_std": -15.653,
+          "pooled_std": 0.001145,
+          "diff_over_pooled_std": -14.609,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        }
+      },
+      "ParkingGarage1": {
+        "yaw4dof_z_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.451,
+              0.451,
+              0.452
+            ],
+            "mean": 0.451333,
+            "std": 0.000577
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.458,
+              0.458,
+              0.458
+            ],
+            "mean": 0.458,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.006667,
+          "rel_diff_pct": 1.477,
+          "diff_over_base_std": 11.555,
+          "pooled_std": 0.000408,
+          "diff_over_pooled_std": 16.341,
+          "within_2pct": true,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "yaw4dof_xy_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.204,
+              0.204,
+              0.204
+            ],
+            "mean": 0.204,
+            "std": 0.0
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.205,
+              0.205,
+              0.205
+            ],
+            "mean": 0.205,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.001,
+          "rel_diff_pct": 0.49,
+          "diff_over_base_std": null,
+          "pooled_std": 0.0,
+          "diff_over_pooled_std": null,
+          "within_2pct": true,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "se3_ate_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.107,
+              0.107,
+              0.107
+            ],
+            "mean": 0.107,
+            "std": 0.0
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.108,
+              0.108,
+              0.108
+            ],
+            "mean": 0.108,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.001,
+          "rel_diff_pct": 0.935,
+          "diff_over_base_std": null,
+          "pooled_std": 0.0,
+          "diff_over_pooled_std": null,
+          "within_2pct": true,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "tilt_drift_rms_deg": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "deg",
+          "baseline_I": {
+            "values": [
+              0.396,
+              0.396,
+              0.397
+            ],
+            "mean": 0.396333,
+            "std": 0.000577
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.373,
+              0.372,
+              0.372
+            ],
+            "mean": 0.372333,
+            "std": 0.000577
+          },
+          "diff_sens_minus_base": -0.024,
+          "rel_diff_pct": -6.056,
+          "diff_over_base_std": -41.594,
+          "pooled_std": 0.000577,
+          "diff_over_pooled_std": -41.594,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "rpe_100m_m": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.3099,
+              0.3099,
+              0.3086
+            ],
+            "mean": 0.309467,
+            "std": 0.000751
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.3019,
+              0.3005,
+              0.3005
+            ],
+            "mean": 0.300967,
+            "std": 0.000808
+          },
+          "diff_sens_minus_base": -0.0085,
+          "rel_diff_pct": -2.747,
+          "diff_over_base_std": -11.318,
+          "pooled_std": 0.00078,
+          "diff_over_pooled_std": -10.897,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        }
+      }
+    },
+    "L050": {
+      "Beltway1": {
+        "yaw4dof_z_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              1.0,
+              0.923,
+              0.931
+            ],
+            "mean": 0.951333,
+            "std": 0.042336
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.786,
+              0.784,
+              0.785
+            ],
+            "mean": 0.785,
+            "std": 0.001
+          },
+          "diff_sens_minus_base": -0.166333,
+          "rel_diff_pct": -17.484,
+          "diff_over_base_std": -3.929,
+          "pooled_std": 0.029944,
+          "diff_over_pooled_std": -5.555,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "yaw4dof_xy_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.629,
+              0.642,
+              0.615
+            ],
+            "mean": 0.628667,
+            "std": 0.013503
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.705,
+              0.702,
+              0.705
+            ],
+            "mean": 0.704,
+            "std": 0.001732
+          },
+          "diff_sens_minus_base": 0.075333,
+          "rel_diff_pct": 11.983,
+          "diff_over_base_std": 5.579,
+          "pooled_std": 0.009626,
+          "diff_over_pooled_std": 7.826,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "se3_ate_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.665,
+              0.673,
+              0.654
+            ],
+            "mean": 0.664,
+            "std": 0.009539
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.73,
+              0.73,
+              0.731
+            ],
+            "mean": 0.730333,
+            "std": 0.000577
+          },
+          "diff_sens_minus_base": 0.066333,
+          "rel_diff_pct": 9.99,
+          "diff_over_base_std": 6.954,
+          "pooled_std": 0.006757,
+          "diff_over_pooled_std": 9.816,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "tilt_drift_rms_deg": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "deg",
+          "baseline_I": {
+            "values": [
+              0.179,
+              0.172,
+              0.176
+            ],
+            "mean": 0.175667,
+            "std": 0.003512
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.213,
+              0.213,
+              0.213
+            ],
+            "mean": 0.213,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.037333,
+          "rel_diff_pct": 21.252,
+          "diff_over_base_std": 10.63,
+          "pooled_std": 0.002483,
+          "diff_over_pooled_std": 15.033,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "rpe_100m_m": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.3644,
+              0.3559,
+              0.3553
+            ],
+            "mean": 0.358533,
+            "std": 0.00509
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.354,
+              0.3621,
+              0.3533
+            ],
+            "mean": 0.356467,
+            "std": 0.004891
+          },
+          "diff_sens_minus_base": -0.002066,
+          "rel_diff_pct": -0.576,
+          "diff_over_base_std": -0.406,
+          "pooled_std": 0.004991,
+          "diff_over_pooled_std": -0.414,
+          "within_2pct": true,
+          "within_1sigma_base": true,
+          "within_1sigma_pooled": true
+        }
+      },
+      "ParkingGarage1": {
+        "yaw4dof_z_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.235,
+              0.222,
+              0.222
+            ],
+            "mean": 0.226333,
+            "std": 0.007506
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.236,
+              0.236,
+              0.236
+            ],
+            "mean": 0.236,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.009667,
+          "rel_diff_pct": 4.271,
+          "diff_over_base_std": 1.288,
+          "pooled_std": 0.005308,
+          "diff_over_pooled_std": 1.821,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "yaw4dof_xy_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.086,
+              0.084,
+              0.084
+            ],
+            "mean": 0.084667,
+            "std": 0.001155
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.084,
+              0.084,
+              0.084
+            ],
+            "mean": 0.084,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": -0.000667,
+          "rel_diff_pct": -0.788,
+          "diff_over_base_std": -0.577,
+          "pooled_std": 0.000817,
+          "diff_over_pooled_std": -0.817,
+          "within_2pct": true,
+          "within_1sigma_base": true,
+          "within_1sigma_pooled": true
+        },
+        "se3_ate_rmse_m": {
+          "category": "primary_extrinsic_invariant",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.157,
+              0.153,
+              0.153
+            ],
+            "mean": 0.154333,
+            "std": 0.002309
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.16,
+              0.16,
+              0.16
+            ],
+            "mean": 0.16,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": 0.005667,
+          "rel_diff_pct": 3.672,
+          "diff_over_base_std": 2.454,
+          "pooled_std": 0.001633,
+          "diff_over_pooled_std": 3.471,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "tilt_drift_rms_deg": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "deg",
+          "baseline_I": {
+            "values": [
+              2.684,
+              2.673,
+              2.673
+            ],
+            "mean": 2.676667,
+            "std": 0.006351
+          },
+          "sens_Rz_m038": {
+            "values": [
+              2.66,
+              2.66,
+              2.66
+            ],
+            "mean": 2.66,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": -0.016667,
+          "rel_diff_pct": -0.623,
+          "diff_over_base_std": -2.624,
+          "pooled_std": 0.004491,
+          "diff_over_pooled_std": -3.711,
+          "within_2pct": true,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        },
+        "rpe_100m_m": {
+          "category": "secondary_extrinsic_dependent",
+          "unit": "m",
+          "baseline_I": {
+            "values": [
+              0.7228,
+              0.7208,
+              0.7208
+            ],
+            "mean": 0.721467,
+            "std": 0.001155
+          },
+          "sens_Rz_m038": {
+            "values": [
+              0.649,
+              0.649,
+              0.649
+            ],
+            "mean": 0.649,
+            "std": 0.0
+          },
+          "diff_sens_minus_base": -0.072467,
+          "rel_diff_pct": -10.044,
+          "diff_over_base_std": -62.742,
+          "pooled_std": 0.000817,
+          "diff_over_pooled_std": -88.731,
+          "within_2pct": false,
+          "within_1sigma_base": false,
+          "within_1sigma_pooled": false
+        }
+      }
+    }
+  },
+  "per_run": {
+    "baseline_I": {
+      "C0_base": {
+        "Beltway1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.146,
+            "yaw4dof_xy_rmse_m": 0.595,
+            "se3_ate_rmse_m": 2.072,
+            "tilt_drift_rms_deg": 1.909,
+            "rpe_100m_m": 0.381
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.146,
+            "yaw4dof_xy_rmse_m": 0.585,
+            "se3_ate_rmse_m": 2.063,
+            "tilt_drift_rms_deg": 1.904,
+            "rpe_100m_m": 0.3809
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/Beltway1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.052,
+            "yaw4dof_xy_rmse_m": 0.575,
+            "se3_ate_rmse_m": 2.021,
+            "tilt_drift_rms_deg": 1.881,
+            "rpe_100m_m": 0.3791
+          }
+        ],
+        "ParkingGarage1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.451,
+            "yaw4dof_xy_rmse_m": 0.204,
+            "se3_ate_rmse_m": 0.107,
+            "tilt_drift_rms_deg": 0.396,
+            "rpe_100m_m": 0.3099
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.451,
+            "yaw4dof_xy_rmse_m": 0.204,
+            "se3_ate_rmse_m": 0.107,
+            "tilt_drift_rms_deg": 0.396,
+            "rpe_100m_m": 0.3099
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/C0_base/ParkingGarage1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.452,
+            "yaw4dof_xy_rmse_m": 0.204,
+            "se3_ate_rmse_m": 0.107,
+            "tilt_drift_rms_deg": 0.397,
+            "rpe_100m_m": 0.3086
+          }
+        ]
+      },
+      "L050": {
+        "Beltway1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 1.0,
+            "yaw4dof_xy_rmse_m": 0.629,
+            "se3_ate_rmse_m": 0.665,
+            "tilt_drift_rms_deg": 0.179,
+            "rpe_100m_m": 0.3644
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.923,
+            "yaw4dof_xy_rmse_m": 0.642,
+            "se3_ate_rmse_m": 0.673,
+            "tilt_drift_rms_deg": 0.172,
+            "rpe_100m_m": 0.3559
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/Beltway1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.931,
+            "yaw4dof_xy_rmse_m": 0.615,
+            "se3_ate_rmse_m": 0.654,
+            "tilt_drift_rms_deg": 0.176,
+            "rpe_100m_m": 0.3553
+          }
+        ],
+        "ParkingGarage1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.235,
+            "yaw4dof_xy_rmse_m": 0.086,
+            "se3_ate_rmse_m": 0.157,
+            "tilt_drift_rms_deg": 2.684,
+            "rpe_100m_m": 0.7228
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.222,
+            "yaw4dof_xy_rmse_m": 0.084,
+            "se3_ate_rmse_m": 0.153,
+            "tilt_drift_rms_deg": 2.673,
+            "rpe_100m_m": 0.7208
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/baseline_eval/L050/ParkingGarage1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.222,
+            "yaw4dof_xy_rmse_m": 0.084,
+            "se3_ate_rmse_m": 0.153,
+            "tilt_drift_rms_deg": 2.673,
+            "rpe_100m_m": 0.7208
+          }
+        ]
+      }
+    },
+    "sens_Rz_m038": {
+      "C0_base": {
+        "Beltway1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.138,
+            "yaw4dof_xy_rmse_m": 0.667,
+            "se3_ate_rmse_m": 2.066,
+            "tilt_drift_rms_deg": 1.912,
+            "rpe_100m_m": 0.363
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.138,
+            "yaw4dof_xy_rmse_m": 0.667,
+            "se3_ate_rmse_m": 2.066,
+            "tilt_drift_rms_deg": 1.912,
+            "rpe_100m_m": 0.3628
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/Beltway1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 7.192,
+            "yaw4dof_xy_rmse_m": 0.63,
+            "se3_ate_rmse_m": 2.068,
+            "tilt_drift_rms_deg": 1.922,
+            "rpe_100m_m": 0.365
+          }
+        ],
+        "ParkingGarage1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.458,
+            "yaw4dof_xy_rmse_m": 0.205,
+            "se3_ate_rmse_m": 0.108,
+            "tilt_drift_rms_deg": 0.373,
+            "rpe_100m_m": 0.3019
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.458,
+            "yaw4dof_xy_rmse_m": 0.205,
+            "se3_ate_rmse_m": 0.108,
+            "tilt_drift_rms_deg": 0.372,
+            "rpe_100m_m": 0.3005
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/C0_base/ParkingGarage1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.458,
+            "yaw4dof_xy_rmse_m": 0.205,
+            "se3_ate_rmse_m": 0.108,
+            "tilt_drift_rms_deg": 0.372,
+            "rpe_100m_m": 0.3005
+          }
+        ]
+      },
+      "L050": {
+        "Beltway1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/L050/Beltway1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/Beltway1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.786,
+            "yaw4dof_xy_rmse_m": 0.705,
+            "se3_ate_rmse_m": 0.73,
+            "tilt_drift_rms_deg": 0.213,
+            "rpe_100m_m": 0.354
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/L050/Beltway1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/Beltway1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.784,
+            "yaw4dof_xy_rmse_m": 0.702,
+            "se3_ate_rmse_m": 0.73,
+            "tilt_drift_rms_deg": 0.213,
+            "rpe_100m_m": 0.3621
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/L050/Beltway1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/Beltway1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.785,
+            "yaw4dof_xy_rmse_m": 0.705,
+            "se3_ate_rmse_m": 0.731,
+            "tilt_drift_rms_deg": 0.213,
+            "rpe_100m_m": 0.3533
+          }
+        ],
+        "ParkingGarage1": [
+          {
+            "rep": 1,
+            "eval_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep1/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep1/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.236,
+            "yaw4dof_xy_rmse_m": 0.084,
+            "se3_ate_rmse_m": 0.16,
+            "tilt_drift_rms_deg": 2.66,
+            "rpe_100m_m": 0.649
+          },
+          {
+            "rep": 2,
+            "eval_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep2/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep2/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.236,
+            "yaw4dof_xy_rmse_m": 0.084,
+            "se3_ate_rmse_m": 0.16,
+            "tilt_drift_rms_deg": 2.66,
+            "rpe_100m_m": 0.649
+          },
+          {
+            "rep": 3,
+            "eval_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep3/eval.json",
+            "official_metrics_json": "outputs/sens_extrinsic/L050/ParkingGarage1/rep3/official_metrics.json",
+            "coverage_pct": 99.8,
+            "yaw4dof_z_rmse_m": 0.236,
+            "yaw4dof_xy_rmse_m": 0.084,
+            "se3_ate_rmse_m": 0.16,
+            "tilt_drift_rms_deg": 2.66,
+            "rpe_100m_m": 0.649
+          }
+        ]
+      }
+    }
+  }
+}

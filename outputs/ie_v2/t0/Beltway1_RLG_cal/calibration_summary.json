@@ -1,0 +1,25 @@
+{
+  "host": "9950x",
+  "seq": "Beltway1",
+  "condition": "Beltway1_RLG_cal",
+  "pose_mode": "rlg",
+  "start_frame": 310,
+  "end_frame": 1305,
+  "step": 5,
+  "init_pitch_deg": 0.33,
+  "cal_passes": 1,
+  "Q_e2_to_rlg_rotvec_deg": [
+    -0.024070125811682976,
+    -0.02509468615360115,
+    2.4611075262803383e-06
+  ],
+  "best": {
+    "stage": "best",
+    "dt_ms": 0.0,
+    "ext_roll_deg": -0.15,
+    "ext_pitch_deg": 0.28,
+    "ext_yaw_deg": -0.15,
+    "mean_res_m": 0.05618393799
+  },
+  "wall_s": 773.16
+}

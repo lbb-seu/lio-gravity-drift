@@ -1,0 +1,221 @@
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp
+@@ -39,6 +39,11 @@
+   double init_sigma_ba_mg = 0.51;     // initial ba prior (mg): 0.51 (M), 5.196 (E)
+   double g_mag = 9.81;
+   std::string diag_log_file = "";
++  // Experimental IEV3-D3 runtime switch (default "none" = bit-exact IE-v2):
++  //   none | C2 | F1 | F2 | F1F2
++  std::string v3_variant = "none";
++  int v3_tilt_mode = 0;               // 0=none(IE-v2), 1=C2, 2=F2
++  bool v3_map_frame_insert = false;   // true for F1 and F1F2
+ };
+ 
+ class IeGravityObs {
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp
+@@ -2052,7 +2052,8 @@
+ 		return en;
+ 	}
+ 
+-	void update_iterated_dyn_share_ie(double R, double &solve_time) {
++	// ie_tilt_mode: 0 = IE-v2 default (bit-exact), 1 = C2 (rot_W,xy in Pi_0), 2 = F2 (common-mode U_B in Pi_0)
++	void update_iterated_dyn_share_ie(double R, double &solve_time, int ie_tilt_mode = 0) {
+ 		static_assert(n == 25, "update_iterated_dyn_share_ie requires 25-DOF IE-v2 state");
+ 		dyn_share_datastruct<scalar_type> dyn_share;
+ 		dyn_share.valid = true;
+@@ -2230,29 +2231,87 @@
+ 				for (int c = 0; c < 16; ++c)
+ 					P_n(r, c) = P_w(kAct[4 + r], kAct[4 + c]);
+ 
+-			Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
+-			{
+-				Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
+-				Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+-				Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
+-				C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
+-			}
+-			{
+-				Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
+-				Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
+-				Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
+-				C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
+-			}
+-
+ 			Matrix<scalar_type, 20, 20> M_20;
+ 			for (int r = 0; r < 20; ++r)
+ 				for (int c = 0; c < 20; ++c)
+ 					M_20(r, c) = M_w(kAct[r], kAct[c]);
+ 
+-			Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
+-			W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
+-			Matrix<scalar_type, 20, 20> S_20 = C_act * W_20.llt().solve(C_act.transpose());
+-			S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
++			Matrix<scalar_type, 20, 20> S_20;
++			if (ie_tilt_mode == 0) {
++				Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
++				{
++					Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
++					Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++					Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
++					C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
++				}
++				{
++					Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
++					Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++					Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
++					C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
++				}
++
++				Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
++				W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
++				S_20 = C_act * W_20.llt().solve(C_act.transpose());
++				S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
++			} else {
++				// Experimental IEV3-D3 subspace constraint in the 4D tilt block {3, 4, 21, 22} (in (Q_W, G(Theta^-)) chart):
++				//   ie_tilt_mode == 1 (C2): U_2 selects {21, 22}, placing rot_W,xy {3, 4} into Pi_0 (zero LiDAR gain).
++				//   ie_tilt_mode == 2 (F2): U_2 = U_D (orthonormal complement of B_t(Theta^-)), placing common mode U_B into Pi_0
++				//                           (minimum-variance constrained update K_F2 = Pi_{B^perp} K_uncon, exact Joseph SPD).
++				Matrix<scalar_type, 4, 2> U_2 = Matrix<scalar_type, 4, 2>::Zero();
++				if (ie_tilt_mode == 1) {
++					U_2(2, 0) = scalar_type(1.0);
++					U_2(3, 1) = scalar_type(1.0);
++				} else {
++					Matrix<scalar_type, 3, 2> B_5_21_22;
++					B_5_21_22.row(0) = JE_prior.row(2);
++					B_5_21_22.template bottomRows<2>().setIdentity();
++					const Matrix<scalar_type, 3, 2> GB = G_th * B_5_21_22;
++					Matrix<scalar_type, 4, 2> B_t;
++					B_t.template topRows<2>() = JE_prior.template topRows<2>();
++					B_t.template bottomRows<2>() = GB.template bottomRows<2>();
++					Eigen::HouseholderQR<Matrix<scalar_type, 4, 2>> qr_bt(B_t);
++					Matrix<scalar_type, 4, 4> Q4_bt = qr_bt.householderQ();
++					U_2 = Q4_bt.template rightCols<2>();
++				}
++				Matrix<scalar_type, 2, 2> P_t2 = U_2.transpose() * P_t * U_2;
++				P_t2 = scalar_type(0.5) * (P_t2 + P_t2.transpose());
++
++				Matrix<scalar_type, 18, 18> C_act18 = Matrix<scalar_type, 18, 18>::Zero();
++				{
++					Eigen::LDLT<Matrix<scalar_type, 2, 2>> ldlt_t2(P_t2);
++					Matrix<scalar_type, 2, 1> d_t2 = ldlt_t2.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++					Matrix<scalar_type, 2, 2> L_t2 = ldlt_t2.matrixL();
++					C_act18.template block<2, 2>(0, 0) = ldlt_t2.transpositionsP().transpose() * (L_t2 * d_t2.asDiagonal());
++				}
++				{
++					Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
++					Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++					Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
++					C_act18.template block<16, 16>(2, 2) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
++				}
++
++				Matrix<scalar_type, 18, 18> M_18;
++				M_18.template block<2, 2>(0, 0) = U_2.transpose() * M_20.template block<4, 4>(0, 0) * U_2;
++				M_18.template block<2, 16>(0, 2) = U_2.transpose() * M_20.template block<4, 16>(0, 4);
++				M_18.template block<16, 2>(2, 0) = M_18.template block<2, 16>(0, 2).transpose();
++				M_18.template block<16, 16>(2, 2) = M_20.template block<16, 16>(4, 4);
++				M_18 = scalar_type(0.5) * (M_18 + M_18.transpose());
++
++				Matrix<scalar_type, 18, 18> W_18 = Matrix<scalar_type, 18, 18>::Identity() + C_act18.transpose() * M_18 * C_act18;
++				W_18 = scalar_type(0.5) * (W_18 + W_18.transpose());
++				Matrix<scalar_type, 18, 18> S_18 = C_act18 * W_18.llt().solve(C_act18.transpose());
++				S_18 = scalar_type(0.5) * (S_18 + S_18.transpose());
++
++				S_20.template block<4, 4>(0, 0) = U_2 * S_18.template block<2, 2>(0, 0) * U_2.transpose();
++				S_20.template block<4, 16>(0, 4) = U_2 * S_18.template block<2, 16>(0, 2);
++				S_20.template block<16, 4>(4, 0) = S_20.template block<4, 16>(0, 4).transpose();
++				S_20.template block<16, 16>(4, 4) = S_18.template block<16, 16>(2, 2);
++				S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
++			}
+ 
+ 			cov S_tilde = cov::Zero();
+ 			for (int r = 0; r < 20; ++r)
+--- a/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
+@@ -201,7 +201,9 @@
+ inline void pointBodyToWorld_ie(PointType const * const pi, PointType * const po, const state_ie &s)
+ {
+     V3D p_body(pi->x, pi->y, pi->z);
+-    V3D p_w = ie_point_to_world(s, p_body);
++    V3D p_w = ie_grav_obs.cfg.v3_map_frame_insert
++        ? ie_point_to_map(s, p_body)
++        : ie_point_to_world(s, p_body);
+     po->x = p_w(0);
+     po->y = p_w(1);
+     po->z = p_w(2);
+@@ -228,7 +230,9 @@
+ {
+     if (ie_grav_obs.cfg.enable) {
+         V3D p_body(pi[0], pi[1], pi[2]);
+-        V3D p_w = ie_point_to_world(state_ie_point, p_body);
++        V3D p_w = ie_grav_obs.cfg.v3_map_frame_insert
++            ? ie_point_to_map(state_ie_point, p_body)
++            : ie_point_to_world(state_ie_point, p_body);
+         po[0] = p_w(0);
+         po[1] = p_w(1);
+         po[2] = p_w(2);
+@@ -1145,6 +1149,33 @@
+     nh.param<double>("ie/init_sigma_rot_xy_deg", ie_grav_obs.cfg.init_sigma_rot_xy_deg, 0.1);
+     nh.param<double>("ie/init_sigma_ba_mg", ie_grav_obs.cfg.init_sigma_ba_mg, 0.51);
+     nh.param<std::string>("ie/diag_log_file", ie_grav_obs.cfg.diag_log_file, "");
++    nh.param<std::string>("ie/v3_variant", ie_grav_obs.cfg.v3_variant, "none");
++    if (ie_grav_obs.cfg.v3_variant == "none") {
++        ie_grav_obs.cfg.v3_tilt_mode = 0;
++        ie_grav_obs.cfg.v3_map_frame_insert = false;
++    } else if (ie_grav_obs.cfg.v3_variant == "C2") {
++        ie_grav_obs.cfg.v3_tilt_mode = 1;
++        ie_grav_obs.cfg.v3_map_frame_insert = false;
++    } else if (ie_grav_obs.cfg.v3_variant == "F1") {
++        ie_grav_obs.cfg.v3_tilt_mode = 0;
++        ie_grav_obs.cfg.v3_map_frame_insert = true;
++    } else if (ie_grav_obs.cfg.v3_variant == "F2") {
++        ie_grav_obs.cfg.v3_tilt_mode = 2;
++        ie_grav_obs.cfg.v3_map_frame_insert = false;
++    } else if (ie_grav_obs.cfg.v3_variant == "F1F2") {
++        ie_grav_obs.cfg.v3_tilt_mode = 2;
++        ie_grav_obs.cfg.v3_map_frame_insert = true;
++    } else {
++        ROS_FATAL("[IE-v3] Unknown ie/v3_variant '%s' (allowed: none|C2|F1|F2|F1F2); aborting.",
++                  ie_grav_obs.cfg.v3_variant.c_str());
++        return 1;
++    }
++    if (ie_grav_obs.cfg.enable) {
++        ROS_INFO("[IE-v3] v3_variant=%s (tilt_mode=%d, map_frame_insert=%d)",
++                 ie_grav_obs.cfg.v3_variant.c_str(),
++                 ie_grav_obs.cfg.v3_tilt_mode,
++                 ie_grav_obs.cfg.v3_map_frame_insert ? 1 : 0);
++    }
+     ie_grav_obs.reset();
+     if (ie_grav_obs.cfg.enable) {
+         if (!ie_grav_obs.cfg.diag_log_file.empty() && !ie_grav_obs.openDiagLog()) {
+@@ -1342,7 +1373,9 @@
+                         V3D(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]));
+                 }
+                 ie_trace_prev_t = Measures.lidar_end_time;
+-                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
++                pos_lid = ie_grav_obs.cfg.v3_map_frame_insert
++                    ? V3D(state_ie_point.pos + ie_R_theta(state_ie_point.theta).transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I))
++                    : V3D(state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I);
+             } else {
+                 p_imu->Process(Measures, kf, feats_undistort);
+                 state_point = kf.get_x();
+@@ -1435,7 +1468,7 @@
+                 covariance_callbacks = 0;
+ 
+                 // Step 1: Subspace-decoupled point-to-plane IESKF update (25x25 Joseph)
+-                kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time);
++                kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time, ie_grav_obs.cfg.v3_tilt_mode);
+ 
+                 // Step 2: Sequential full-state B2 gravity update (unprojected, 25x25 Joseph)
+                 if (ie_grav_obs.isReady()) {
+@@ -1540,7 +1573,9 @@
+                 }
+ 
+                 euler_cur = SO3ToEuler(state_ie_point.rot);
+-                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
++                pos_lid = ie_grav_obs.cfg.v3_map_frame_insert
++                    ? V3D(state_ie_point.pos + R_th_post.transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I))
++                    : V3D(state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I);
+                 geoQuat.x = state_ie_point.rot.coeffs()[0];
+                 geoQuat.y = state_ie_point.rot.coeffs()[1];
+                 geoQuat.z = state_ie_point.rot.coeffs()[2];

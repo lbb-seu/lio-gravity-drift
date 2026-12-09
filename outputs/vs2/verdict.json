@@ -1,0 +1,2911 @@
+{
+  "host": "9950x",
+  "prelock_spec": "experiments/vag-stable/prelock/PRELOCK_VS2.md",
+  "prelock_sha256": "3de1520aa47161a5bd051632af50f5d80a123f2ebef40eefc5e132f2ee694577  PRELOCK_VS2.md  locked 2026-12-06 17:45:19 +0800",
+  "binary_sha256": "58a7a14cd240a4e735d84eb9a1c85af808d3d86c59a42f8e48b1e0bd4d8944fa  /project/ws_vs2/devel/lib/fast_lio/fastlio_mapping",
+  "gt_cal": "odyssey",
+  "vs1_reference_verdict": "/project/outputs/vs1/verdict.json",
+  "overall_verdict": "FAIL",
+  "failed_gates": [
+    "P0_off_4dof_xy",
+    "P1_v2_4dof_xy"
+  ],
+  "gates": [
+    {
+      "group": "P0",
+      "id": "P0_off_4dof_z",
+      "criterion": "OFF 4-DoF Z 与 VS-1 V05 均值差 <= 3%",
+      "measured": 2.9441,
+      "threshold": 3.0,
+      "measured_str": "0.9780 m vs 1.0077 m (diff=2.94%)",
+      "threshold_str": "<= 3.00%",
+      "pass": true
+    },
+    {
+      "group": "P0",
+      "id": "P0_off_4dof_xy",
+      "criterion": "OFF 4-DoF XY 与 VS-1 V05 均值差 <= 3%",
+      "measured": 6.8515,
+      "threshold": 3.0,
+      "measured_str": "0.6810 m vs 0.6373 m (diff=6.85%)",
+      "threshold_str": "<= 3.00%",
+      "pass": false
+    },
+    {
+      "group": "P0",
+      "id": "P0_off_tilt_drift_max",
+      "criterion": "OFF tilt_drift_max 与 VS-1 V05 均值差 <= 0.05 deg",
+      "measured": 0.007,
+      "threshold": 0.05,
+      "measured_str": "0.384 vs 0.377 deg (diff=0.0070 deg)",
+      "threshold_str": "<= 0.050 deg",
+      "pass": true
+    },
+    {
+      "group": "P0",
+      "id": "P0_off_pitch_positive_ctrl",
+      "criterion": "OFF 俯仰 1.5-3.0 Hz 占比与 VS-1 V05 差 <= 3 pp 且 > 53% (阳性对照)",
+      "measured": {
+        "off_pct": 56.0606,
+        "diff_pp": 0.8264
+      },
+      "threshold": {
+        "diff_pp_max": 3.0,
+        "min_pct": 53.0
+      },
+      "measured_str": "56.06% vs 56.89% (diff=0.83 pp)",
+      "threshold_str": "diff <= 3.00 pp & > 53.00%",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v2_4dof_z",
+      "criterion": "V2 4-DoF Z 均值 <= 1.30 m",
+      "measured": 0.883667,
+      "threshold": 1.3,
+      "measured_str": "0.8837 m",
+      "threshold_str": "<= 1.3000 m",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v2_rpe_100m",
+      "criterion": "V2 100 m RPE 均值 <= 1.05 x VS-1 C0 均值",
+      "measured": 0.3755,
+      "threshold": 0.40033,
+      "measured_str": "0.3755 m",
+      "threshold_str": "<= 0.4003 m (1.05 x 0.3813)",
+      "pass": true
+    },
+    {
+      "group": "P1",
+      "id": "P1_v2_4dof_xy",
+      "criterion": "V2 4-DoF XY 均值 <= 1.10 x VS-1 C0 均值",
+      "measured": 0.701667,
+      "threshold": 0.6413,
+      "measured_str": "0.7017 m",
+      "threshold_str": "<= 0.6413 m (1.10 x 0.5830)",
+      "pass": false
+    },
+    {
+      "group": "P2",
+      "id": "P2_v2_roll_pitch_1p5_3p0",
+      "criterion": "V2 横滚/俯仰 1.5-3.0 Hz 功率占比均值均 <= 45%",
+      "measured": {
+        "roll_pct": 36.397033,
+        "pitch_pct": 44.744233
+      },
+      "threshold": 45.0,
+      "measured_str": "roll=36.40%, pitch=44.74%",
+      "threshold_str": "both <= 45.00%",
+      "pass": true
+    },
+    {
+      "group": "P2",
+      "id": "P2_v2_drot_mean",
+      "criterion": "V2 ||drot|| 均值 <= 0.035 deg",
+      "measured": 0.017268,
+      "threshold": 0.035,
+      "measured_str": "0.01727 deg",
+      "threshold_str": "<= 0.03500 deg",
+      "pass": true
+    },
+    {
+      "group": "P2",
+      "id": "P2_v2_tilt_drift_max_all",
+      "criterion": "V2 tilt_drift_max <= 1.0 deg (3/3)",
+      "measured": [
+        0.374,
+        0.383,
+        0.367
+      ],
+      "threshold": 1.0,
+      "measured_str": "0.374 deg, 0.383 deg, 0.367 deg",
+      "threshold_str": "all <= 1.000 deg",
+      "pass": true
+    },
+    {
+      "group": "P3",
+      "id": "P3_X2_W3_all",
+      "criterion": "X2_W3 Beltway1 3/3 不失控 (tilt_drift_max <= 5.0 deg)",
+      "measured": [
+        0.375,
+        0.375,
+        0.375
+      ],
+      "threshold": 5.0,
+      "measured_str": "0.375 deg, 0.375 deg, 0.375 deg",
+      "threshold_str": "all <= 5.000 deg",
+      "pass": true
+    },
+    {
+      "group": "P3",
+      "id": "P3_X2_PG_W3_all",
+      "criterion": "X2_PG_W3 PG1 3/3 不失控 (t>=10s max||drot|| <= 1.0 deg)",
+      "measured": [
+        0.109632,
+        0.126765,
+        0.109632
+      ],
+      "threshold": 1.0,
+      "measured_str": "0.1096 deg, 0.1268 deg, 0.1096 deg",
+      "threshold_str": "all <= 1.0000 deg",
+      "pass": true
+    },
+    {
+      "group": "P3",
+      "id": "P3_X2_A15_margin",
+      "criterion": "X2_A15 不失控 (tilt_drift_max <= 5.0 deg, 裕度 >= 3x)",
+      "measured": 0.793,
+      "threshold": 5.0,
+      "measured_str": "0.793 deg",
+      "threshold_str": "<= 5.000 deg",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v2_pg_rpe_100m",
+      "criterion": "V2_PG 100 m RPE 均值 <= 1.15 x VS-1 C0_PG 均值",
+      "measured": 0.2981,
+      "threshold": 0.354813,
+      "measured_str": "0.2981 m",
+      "threshold_str": "<= 0.3548 m (1.15 x 0.3085)",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v2_pg_first_0_100m_rpe",
+      "criterion": "V2_PG 首段 0-100 m RPE 均值 <= 2.0 x VS-1 C0_PG 首段均值",
+      "measured": 0.2999,
+      "threshold": 0.5126,
+      "measured_str": "0.2999 m",
+      "threshold_str": "<= 0.5126 m (2.0 x 0.2563)",
+      "pass": true
+    },
+    {
+      "group": "P4",
+      "id": "P4_v2_pg_4dof_z",
+      "criterion": "V2_PG 4-DoF Z 均值 <= VS-1 C0_PG 均值",
+      "measured": 0.452,
+      "threshold": 0.452,
+      "measured_str": "0.4520 m",
+      "threshold_str": "<= 0.4520 m",
+      "pass": true
+    }
+  ],
+  "p3_alpha_sweep": [
+    {
+      "name": "V2",
+      "alpha": 0.05,
+      "tilt_drift_max_deg": 0.383,
+      "diverged": false,
+      "yaw4dof_z_rmse_m": 0.883667,
+      "rpe_100m_m": 0.3755,
+      "roll_1p5_3p0_welch_pct": 36.397033,
+      "pitch_1p5_3p0_welch_pct": 44.744233,
+      "drot_mean_deg": 0.017268
+    },
+    {
+      "name": "X2_A15",
+      "alpha": 0.15,
+      "tilt_drift_max_deg": 0.793,
+      "diverged": false,
+      "yaw4dof_z_rmse_m": 0.731,
+      "rpe_100m_m": 0.3872,
+      "roll_1p5_3p0_welch_pct": 71.3997,
+      "pitch_1p5_3p0_welch_pct": 75.7039,
+      "drot_mean_deg": 0.05713
+    },
+    {
+      "name": "X2_A25",
+      "alpha": 0.25,
+      "tilt_drift_max_deg": 10.754,
+      "diverged": true,
+      "yaw4dof_z_rmse_m": 0.886,
+      "rpe_100m_m": 0.4905,
+      "roll_1p5_3p0_welch_pct": 82.5982,
+      "pitch_1p5_3p0_welch_pct": 61.9069,
+      "drot_mean_deg": 0.164797
+    }
+  ],
+  "ablation_table": [
+    {
+      "name": "C0 (VS-1)",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 7.113333,
+      "yaw4dof_xy_rmse_m": 0.583,
+      "rpe_100m_m": 0.381267,
+      "rpe_first_0_100m_m": 0.2252,
+      "roll_1p5_3p0_welch_pct": 28.649233,
+      "pitch_1p5_3p0_welch_pct": 32.738167,
+      "drot_mean_deg": 0.015333,
+      "tilt_drift_max_deg": 2.677,
+      "drot_max_after_10s_deg": 0.077425
+    },
+    {
+      "name": "V05 (VS-1)",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 1.007667,
+      "yaw4dof_xy_rmse_m": 0.637333,
+      "rpe_100m_m": 0.3715,
+      "rpe_first_0_100m_m": 0.2364,
+      "roll_1p5_3p0_welch_pct": 45.692433,
+      "pitch_1p5_3p0_welch_pct": 56.887,
+      "drot_mean_deg": 0.029912,
+      "tilt_drift_max_deg": 0.379,
+      "drot_max_after_10s_deg": 0.266746
+    },
+    {
+      "name": "OFF",
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.978,
+      "yaw4dof_xy_rmse_m": 0.681,
+      "rpe_100m_m": 0.3786,
+      "rpe_first_0_100m_m": 0.2351,
+      "roll_1p5_3p0_welch_pct": 45.648,
+      "pitch_1p5_3p0_welch_pct": 56.0606,
+      "drot_mean_deg": 0.029368,
+      "tilt_drift_max_deg": 0.384,
+      "drot_max_after_10s_deg": 0.265605
+    },
+    {
+      "name": "MK",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.947333,
+      "yaw4dof_xy_rmse_m": 0.692333,
+      "rpe_100m_m": 0.375467,
+      "rpe_first_0_100m_m": 0.224267,
+      "roll_1p5_3p0_welch_pct": 38.097933,
+      "pitch_1p5_3p0_welch_pct": 43.034333,
+      "drot_mean_deg": 0.017089,
+      "tilt_drift_max_deg": 0.376,
+      "drot_max_after_10s_deg": 0.063299
+    },
+    {
+      "name": "V2",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.883667,
+      "yaw4dof_xy_rmse_m": 0.701667,
+      "rpe_100m_m": 0.3755,
+      "rpe_first_0_100m_m": 0.221133,
+      "roll_1p5_3p0_welch_pct": 36.397033,
+      "pitch_1p5_3p0_welch_pct": 44.744233,
+      "drot_mean_deg": 0.017268,
+      "tilt_drift_max_deg": 0.383,
+      "drot_max_after_10s_deg": 0.075964
+    },
+    {
+      "name": "X2_W3",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.871333,
+      "yaw4dof_xy_rmse_m": 0.705333,
+      "rpe_100m_m": 0.376867,
+      "rpe_first_0_100m_m": 0.2171,
+      "roll_1p5_3p0_welch_pct": 47.669167,
+      "pitch_1p5_3p0_welch_pct": 50.792367,
+      "drot_mean_deg": 0.027934,
+      "tilt_drift_max_deg": 0.375,
+      "drot_max_after_10s_deg": 0.107385
+    },
+    {
+      "name": "X2_A15",
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.731,
+      "yaw4dof_xy_rmse_m": 0.683,
+      "rpe_100m_m": 0.3872,
+      "rpe_first_0_100m_m": 0.2437,
+      "roll_1p5_3p0_welch_pct": 71.3997,
+      "pitch_1p5_3p0_welch_pct": 75.7039,
+      "drot_mean_deg": 0.05713,
+      "tilt_drift_max_deg": 0.793,
+      "drot_max_after_10s_deg": 0.905003
+    },
+    {
+      "name": "X2_A25",
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.886,
+      "yaw4dof_xy_rmse_m": 0.665,
+      "rpe_100m_m": 0.4905,
+      "rpe_first_0_100m_m": 1.2926,
+      "roll_1p5_3p0_welch_pct": 82.5982,
+      "pitch_1p5_3p0_welch_pct": 61.9069,
+      "drot_mean_deg": 0.164797,
+      "tilt_drift_max_deg": 10.754,
+      "drot_max_after_10s_deg": 5.695012
+    },
+    {
+      "name": "C0_PG (VS-1)",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.452,
+      "yaw4dof_xy_rmse_m": 0.204667,
+      "rpe_100m_m": 0.308533,
+      "rpe_first_0_100m_m": 0.2563,
+      "roll_1p5_3p0_welch_pct": 25.4282,
+      "pitch_1p5_3p0_welch_pct": 23.083733,
+      "drot_mean_deg": 0.018987,
+      "tilt_drift_max_deg": 1.18,
+      "drot_max_after_10s_deg": 0.096713
+    },
+    {
+      "name": "V05_PG (VS-1)",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.307,
+      "yaw4dof_xy_rmse_m": 0.087,
+      "rpe_100m_m": 0.617567,
+      "rpe_first_0_100m_m": 1.256,
+      "roll_1p5_3p0_welch_pct": 40.211867,
+      "pitch_1p5_3p0_welch_pct": 38.194267,
+      "drot_mean_deg": 0.03559,
+      "tilt_drift_max_deg": 3.47,
+      "drot_max_after_10s_deg": 0.166622
+    },
+    {
+      "name": "MK_PG",
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.348,
+      "yaw4dof_xy_rmse_m": 0.087,
+      "rpe_100m_m": 0.623,
+      "rpe_first_0_100m_m": 1.2566,
+      "roll_1p5_3p0_welch_pct": 33.4621,
+      "pitch_1p5_3p0_welch_pct": 35.202,
+      "drot_mean_deg": 0.024915,
+      "tilt_drift_max_deg": 3.435,
+      "drot_max_after_10s_deg": 0.096863
+    },
+    {
+      "name": "INIT_PG",
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "yaw4dof_z_rmse_m": 0.451,
+      "yaw4dof_xy_rmse_m": 0.205,
+      "rpe_100m_m": 0.3109,
+      "rpe_first_0_100m_m": 0.296,
+      "roll_1p5_3p0_welch_pct": 41.2633,
+      "pitch_1p5_3p0_welch_pct": 40.5952,
+      "drot_mean_deg": 0.031015,
+      "tilt_drift_max_deg": 0.904,
+      "drot_max_after_10s_deg": 0.137239
+    },
+    {
+      "name": "V2_PG",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.452,
+      "yaw4dof_xy_rmse_m": 0.207,
+      "rpe_100m_m": 0.2981,
+      "rpe_first_0_100m_m": 0.2999,
+      "roll_1p5_3p0_welch_pct": 32.1541,
+      "pitch_1p5_3p0_welch_pct": 34.377,
+      "drot_mean_deg": 0.019537,
+      "tilt_drift_max_deg": 0.894,
+      "drot_max_after_10s_deg": 0.08517
+    },
+    {
+      "name": "X2_PG_W3",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "yaw4dof_z_rmse_m": 0.451667,
+      "yaw4dof_xy_rmse_m": 0.207333,
+      "rpe_100m_m": 0.304867,
+      "rpe_first_0_100m_m": 0.2915,
+      "roll_1p5_3p0_welch_pct": 41.638633,
+      "pitch_1p5_3p0_welch_pct": 41.1122,
+      "drot_mean_deg": 0.027387,
+      "tilt_drift_max_deg": 0.913,
+      "drot_max_after_10s_deg": 0.126765
+    }
+  ],
+  "configs": {
+    "OFF": {
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/OFF/rep1",
+          "eval_json": "/project/outputs/vs2/OFF/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/OFF/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/OFF/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.978,
+          "yaw4dof_xy_rmse_m": 0.681,
+          "se3_ate_rmse_m": 0.714,
+          "tilt_drift_max_deg": 0.384,
+          "tilt_abs_rms_deg": 0.127,
+          "rpe_100m_m": 0.3786,
+          "kitti_pct": 0.2322,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 45.648,
+          "pitch_1p5_3p0_welch_pct": 56.0606,
+          "drot_mean_deg": 0.029368,
+          "drot_max_deg": 0.265605,
+          "drot_max_after_10s_deg": 0.265605,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.099,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 54.3118,
+          "rpe_first_0_100m_m": 0.2351,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1038,
+          "ape_t0_z_first_0_100m_m": 0.0252
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.978,
+          "std": 0.0,
+          "min": 0.978,
+          "max": 0.978,
+          "values": [
+            0.978
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.681,
+          "std": 0.0,
+          "min": 0.681,
+          "max": 0.681,
+          "values": [
+            0.681
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.714,
+          "std": 0.0,
+          "min": 0.714,
+          "max": 0.714,
+          "values": [
+            0.714
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3786,
+          "std": 0.0,
+          "min": 0.3786,
+          "max": 0.3786,
+          "values": [
+            0.3786
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.2322,
+          "std": 0.0,
+          "min": 0.2322,
+          "max": 0.2322,
+          "values": [
+            0.2322
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.384,
+          "std": 0.0,
+          "min": 0.384,
+          "max": 0.384,
+          "values": [
+            0.384
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.127,
+          "std": 0.0,
+          "min": 0.127,
+          "max": 0.127,
+          "values": [
+            0.127
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 45.648,
+          "std": 0.0,
+          "min": 45.648,
+          "max": 45.648,
+          "values": [
+            45.648
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 56.0606,
+          "std": 0.0,
+          "min": 56.0606,
+          "max": 56.0606,
+          "values": [
+            56.0606
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.029368,
+          "std": 0.0,
+          "min": 0.029368,
+          "max": 0.029368,
+          "values": [
+            0.029368
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.265605,
+          "std": 0.0,
+          "min": 0.265605,
+          "max": 0.265605,
+          "values": [
+            0.265605
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.265605,
+          "std": 0.0,
+          "min": 0.265605,
+          "max": 0.265605,
+          "values": [
+            0.265605
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 34.099,
+          "std": 0.0,
+          "min": 34.099,
+          "max": 34.099,
+          "values": [
+            34.099
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 54.3118,
+          "std": 0.0,
+          "min": 54.3118,
+          "max": 54.3118,
+          "values": [
+            54.3118
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2351,
+          "std": 0.0,
+          "min": 0.2351,
+          "max": 0.2351,
+          "values": [
+            0.2351
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1038,
+          "std": 0.0,
+          "min": 0.1038,
+          "max": 0.1038,
+          "values": [
+            0.1038
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0252,
+          "std": 0.0,
+          "min": 0.0252,
+          "max": 0.0252,
+          "values": [
+            0.0252
+          ]
+        }
+      }
+    },
+    "V2": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/V2/rep1",
+          "eval_json": "/project/outputs/vs2/V2/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.878,
+          "yaw4dof_xy_rmse_m": 0.716,
+          "se3_ate_rmse_m": 0.75,
+          "tilt_drift_max_deg": 0.374,
+          "tilt_abs_rms_deg": 0.116,
+          "rpe_100m_m": 0.3764,
+          "kitti_pct": 0.2289,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 36.329,
+          "pitch_1p5_3p0_welch_pct": 47.3548,
+          "drot_mean_deg": 0.017452,
+          "drot_max_deg": 0.067569,
+          "drot_max_after_10s_deg": 0.067569,
+          "posthoc_roll_1p5_3p0_sfft_pct": 36.5553,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 45.8605,
+          "rpe_first_0_100m_m": 0.2212,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1055,
+          "ape_t0_z_first_0_100m_m": 0.0268
+        },
+        {
+          "run_dir": "/project/outputs/vs2/V2/rep2",
+          "eval_json": "/project/outputs/vs2/V2/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.894,
+          "yaw4dof_xy_rmse_m": 0.675,
+          "se3_ate_rmse_m": 0.712,
+          "tilt_drift_max_deg": 0.383,
+          "tilt_abs_rms_deg": 0.117,
+          "rpe_100m_m": 0.3771,
+          "kitti_pct": 0.228,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 35.9222,
+          "pitch_1p5_3p0_welch_pct": 42.2224,
+          "drot_mean_deg": 0.016979,
+          "drot_max_deg": 0.075964,
+          "drot_max_after_10s_deg": 0.075964,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.2608,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 41.5754,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268
+        },
+        {
+          "run_dir": "/project/outputs/vs2/V2/rep3",
+          "eval_json": "/project/outputs/vs2/V2/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.879,
+          "yaw4dof_xy_rmse_m": 0.714,
+          "se3_ate_rmse_m": 0.748,
+          "tilt_drift_max_deg": 0.367,
+          "tilt_abs_rms_deg": 0.116,
+          "rpe_100m_m": 0.373,
+          "kitti_pct": 0.2282,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 36.9399,
+          "pitch_1p5_3p0_welch_pct": 44.6555,
+          "drot_mean_deg": 0.017373,
+          "drot_max_deg": 0.075515,
+          "drot_max_after_10s_deg": 0.075515,
+          "posthoc_roll_1p5_3p0_sfft_pct": 37.161,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 40.445,
+          "rpe_first_0_100m_m": 0.2211,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1054,
+          "ape_t0_z_first_0_100m_m": 0.0268
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.883667,
+          "std": 0.007318,
+          "min": 0.878,
+          "max": 0.894,
+          "values": [
+            0.878,
+            0.894,
+            0.879
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.701667,
+          "std": 0.018874,
+          "min": 0.675,
+          "max": 0.716,
+          "values": [
+            0.716,
+            0.675,
+            0.714
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.736667,
+          "std": 0.017461,
+          "min": 0.712,
+          "max": 0.75,
+          "values": [
+            0.75,
+            0.712,
+            0.748
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3755,
+          "std": 0.001791,
+          "min": 0.373,
+          "max": 0.3771,
+          "values": [
+            0.3764,
+            0.3771,
+            0.373
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.228367,
+          "std": 0.000386,
+          "min": 0.228,
+          "max": 0.2289,
+          "values": [
+            0.2289,
+            0.228,
+            0.2282
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.374667,
+          "std": 0.006549,
+          "min": 0.367,
+          "max": 0.383,
+          "values": [
+            0.374,
+            0.383,
+            0.367
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.116333,
+          "std": 0.000471,
+          "min": 0.116,
+          "max": 0.117,
+          "values": [
+            0.116,
+            0.117,
+            0.116
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 36.397033,
+          "std": 0.41825,
+          "min": 35.9222,
+          "max": 36.9399,
+          "values": [
+            36.329,
+            35.9222,
+            36.9399
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 44.744233,
+          "std": 2.096233,
+          "min": 42.2224,
+          "max": 47.3548,
+          "values": [
+            47.3548,
+            42.2224,
+            44.6555
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.017268,
+          "std": 0.000207,
+          "min": 0.016979,
+          "max": 0.017452,
+          "values": [
+            0.017452,
+            0.016979,
+            0.017373
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.073016,
+          "std": 0.003856,
+          "min": 0.067569,
+          "max": 0.075964,
+          "values": [
+            0.067569,
+            0.075964,
+            0.075515
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.073016,
+          "std": 0.003856,
+          "min": 0.067569,
+          "max": 0.075964,
+          "values": [
+            0.067569,
+            0.075964,
+            0.075515
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 35.992367,
+          "std": 1.249122,
+          "min": 34.2608,
+          "max": 37.161,
+          "values": [
+            36.5553,
+            34.2608,
+            37.161
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 42.626967,
+          "std": 2.33256,
+          "min": 40.445,
+          "max": 45.8605,
+          "values": [
+            45.8605,
+            41.5754,
+            40.445
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.221133,
+          "std": 4.7e-05,
+          "min": 0.2211,
+          "max": 0.2212,
+          "values": [
+            0.2212,
+            0.2211,
+            0.2211
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.105433,
+          "std": 4.7e-05,
+          "min": 0.1054,
+          "max": 0.1055,
+          "values": [
+            0.1055,
+            0.1054,
+            0.1054
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0268,
+          "std": 0.0,
+          "min": 0.0268,
+          "max": 0.0268,
+          "values": [
+            0.0268,
+            0.0268,
+            0.0268
+          ]
+        }
+      }
+    },
+    "V2_PG": {
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/V2_PG/rep1",
+          "eval_json": "/project/outputs/vs2/V2_PG/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2_PG/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2_PG/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.452,
+          "yaw4dof_xy_rmse_m": 0.207,
+          "se3_ate_rmse_m": 0.136,
+          "tilt_drift_max_deg": 0.894,
+          "tilt_abs_rms_deg": 2.687,
+          "rpe_100m_m": 0.2981,
+          "kitti_pct": 0.155,
+          "n_states": 2233,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8889,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 32.1541,
+          "pitch_1p5_3p0_welch_pct": 34.377,
+          "drot_mean_deg": 0.019537,
+          "drot_max_deg": 0.08517,
+          "drot_max_after_10s_deg": 0.08517,
+          "posthoc_roll_1p5_3p0_sfft_pct": 32.5309,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 33.743,
+          "rpe_first_0_100m_m": 0.2999,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2135,
+          "ape_t0_z_first_0_100m_m": 0.2013
+        },
+        {
+          "run_dir": "/project/outputs/vs2/V2_PG/rep2",
+          "eval_json": "/project/outputs/vs2/V2_PG/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2_PG/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2_PG/rep2/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.452,
+          "yaw4dof_xy_rmse_m": 0.207,
+          "se3_ate_rmse_m": 0.136,
+          "tilt_drift_max_deg": 0.894,
+          "tilt_abs_rms_deg": 2.687,
+          "rpe_100m_m": 0.2981,
+          "kitti_pct": 0.155,
+          "n_states": 2233,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8889,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 32.1541,
+          "pitch_1p5_3p0_welch_pct": 34.377,
+          "drot_mean_deg": 0.019537,
+          "drot_max_deg": 0.08517,
+          "drot_max_after_10s_deg": 0.08517,
+          "posthoc_roll_1p5_3p0_sfft_pct": 32.5309,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 33.743,
+          "rpe_first_0_100m_m": 0.2999,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2135,
+          "ape_t0_z_first_0_100m_m": 0.2013
+        },
+        {
+          "run_dir": "/project/outputs/vs2/V2_PG/rep3",
+          "eval_json": "/project/outputs/vs2/V2_PG/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/V2_PG/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/V2_PG/rep3/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.452,
+          "yaw4dof_xy_rmse_m": 0.207,
+          "se3_ate_rmse_m": 0.136,
+          "tilt_drift_max_deg": 0.894,
+          "tilt_abs_rms_deg": 2.687,
+          "rpe_100m_m": 0.2981,
+          "kitti_pct": 0.155,
+          "n_states": 2234,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8885,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 32.1541,
+          "pitch_1p5_3p0_welch_pct": 34.377,
+          "drot_mean_deg": 0.019537,
+          "drot_max_deg": 0.08517,
+          "drot_max_after_10s_deg": 0.08517,
+          "posthoc_roll_1p5_3p0_sfft_pct": 32.5309,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 33.743,
+          "rpe_first_0_100m_m": 0.2999,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2135,
+          "ape_t0_z_first_0_100m_m": 0.2013
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.452,
+          "std": 0.0,
+          "min": 0.452,
+          "max": 0.452,
+          "values": [
+            0.452,
+            0.452,
+            0.452
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.207,
+          "std": 0.0,
+          "min": 0.207,
+          "max": 0.207,
+          "values": [
+            0.207,
+            0.207,
+            0.207
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.136,
+          "std": 0.0,
+          "min": 0.136,
+          "max": 0.136,
+          "values": [
+            0.136,
+            0.136,
+            0.136
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.2981,
+          "std": 0.0,
+          "min": 0.2981,
+          "max": 0.2981,
+          "values": [
+            0.2981,
+            0.2981,
+            0.2981
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.155,
+          "std": 0.0,
+          "min": 0.155,
+          "max": 0.155,
+          "values": [
+            0.155,
+            0.155,
+            0.155
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.894,
+          "std": 0.0,
+          "min": 0.894,
+          "max": 0.894,
+          "values": [
+            0.894,
+            0.894,
+            0.894
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.687,
+          "std": 0.0,
+          "min": 2.687,
+          "max": 2.687,
+          "values": [
+            2.687,
+            2.687,
+            2.687
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 32.1541,
+          "std": 0.0,
+          "min": 32.1541,
+          "max": 32.1541,
+          "values": [
+            32.1541,
+            32.1541,
+            32.1541
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 34.377,
+          "std": 0.0,
+          "min": 34.377,
+          "max": 34.377,
+          "values": [
+            34.377,
+            34.377,
+            34.377
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.019537,
+          "std": 0.0,
+          "min": 0.019537,
+          "max": 0.019537,
+          "values": [
+            0.019537,
+            0.019537,
+            0.019537
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.08517,
+          "std": 0.0,
+          "min": 0.08517,
+          "max": 0.08517,
+          "values": [
+            0.08517,
+            0.08517,
+            0.08517
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.08517,
+          "std": 0.0,
+          "min": 0.08517,
+          "max": 0.08517,
+          "values": [
+            0.08517,
+            0.08517,
+            0.08517
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 32.5309,
+          "std": 0.0,
+          "min": 32.5309,
+          "max": 32.5309,
+          "values": [
+            32.5309,
+            32.5309,
+            32.5309
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 33.743,
+          "std": 0.0,
+          "min": 33.743,
+          "max": 33.743,
+          "values": [
+            33.743,
+            33.743,
+            33.743
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2999,
+          "std": 0.0,
+          "min": 0.2999,
+          "max": 0.2999,
+          "values": [
+            0.2999,
+            0.2999,
+            0.2999
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.2135,
+          "std": 0.0,
+          "min": 0.2135,
+          "max": 0.2135,
+          "values": [
+            0.2135,
+            0.2135,
+            0.2135
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.2013,
+          "std": 0.0,
+          "min": 0.2013,
+          "max": 0.2013,
+          "values": [
+            0.2013,
+            0.2013,
+            0.2013
+          ]
+        }
+      }
+    },
+    "MK": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/MK/rep1",
+          "eval_json": "/project/outputs/vs2/MK/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/MK/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/MK/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.954,
+          "yaw4dof_xy_rmse_m": 0.665,
+          "se3_ate_rmse_m": 0.703,
+          "tilt_drift_max_deg": 0.371,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3728,
+          "kitti_pct": 0.2255,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 37.056,
+          "pitch_1p5_3p0_welch_pct": 41.0142,
+          "drot_mean_deg": 0.017093,
+          "drot_max_deg": 0.061478,
+          "drot_max_after_10s_deg": 0.061478,
+          "posthoc_roll_1p5_3p0_sfft_pct": 40.713,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 35.319,
+          "rpe_first_0_100m_m": 0.224,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1042,
+          "ape_t0_z_first_0_100m_m": 0.0253
+        },
+        {
+          "run_dir": "/project/outputs/vs2/MK/rep2",
+          "eval_json": "/project/outputs/vs2/MK/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/MK/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/MK/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.944,
+          "yaw4dof_xy_rmse_m": 0.706,
+          "se3_ate_rmse_m": 0.741,
+          "tilt_drift_max_deg": 0.376,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3768,
+          "kitti_pct": 0.2299,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 38.6189,
+          "pitch_1p5_3p0_welch_pct": 44.0444,
+          "drot_mean_deg": 0.017087,
+          "drot_max_deg": 0.063299,
+          "drot_max_after_10s_deg": 0.063299,
+          "posthoc_roll_1p5_3p0_sfft_pct": 41.6039,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 45.2496,
+          "rpe_first_0_100m_m": 0.2244,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1042,
+          "ape_t0_z_first_0_100m_m": 0.0253
+        },
+        {
+          "run_dir": "/project/outputs/vs2/MK/rep3",
+          "eval_json": "/project/outputs/vs2/MK/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/MK/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/MK/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.944,
+          "yaw4dof_xy_rmse_m": 0.706,
+          "se3_ate_rmse_m": 0.741,
+          "tilt_drift_max_deg": 0.376,
+          "tilt_abs_rms_deg": 0.121,
+          "rpe_100m_m": 0.3768,
+          "kitti_pct": 0.2299,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 38.6189,
+          "pitch_1p5_3p0_welch_pct": 44.0444,
+          "drot_mean_deg": 0.017087,
+          "drot_max_deg": 0.063299,
+          "drot_max_after_10s_deg": 0.063299,
+          "posthoc_roll_1p5_3p0_sfft_pct": 41.6039,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 45.2496,
+          "rpe_first_0_100m_m": 0.2244,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1042,
+          "ape_t0_z_first_0_100m_m": 0.0253
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.947333,
+          "std": 0.004714,
+          "min": 0.944,
+          "max": 0.954,
+          "values": [
+            0.954,
+            0.944,
+            0.944
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.692333,
+          "std": 0.019328,
+          "min": 0.665,
+          "max": 0.706,
+          "values": [
+            0.665,
+            0.706,
+            0.706
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.728333,
+          "std": 0.017913,
+          "min": 0.703,
+          "max": 0.741,
+          "values": [
+            0.703,
+            0.741,
+            0.741
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.375467,
+          "std": 0.001886,
+          "min": 0.3728,
+          "max": 0.3768,
+          "values": [
+            0.3728,
+            0.3768,
+            0.3768
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.228433,
+          "std": 0.002074,
+          "min": 0.2255,
+          "max": 0.2299,
+          "values": [
+            0.2255,
+            0.2299,
+            0.2299
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.374333,
+          "std": 0.002357,
+          "min": 0.371,
+          "max": 0.376,
+          "values": [
+            0.371,
+            0.376,
+            0.376
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.121,
+          "std": 0.0,
+          "min": 0.121,
+          "max": 0.121,
+          "values": [
+            0.121,
+            0.121,
+            0.121
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 38.097933,
+          "std": 0.736758,
+          "min": 37.056,
+          "max": 38.6189,
+          "values": [
+            37.056,
+            38.6189,
+            38.6189
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 43.034333,
+          "std": 1.42845,
+          "min": 41.0142,
+          "max": 44.0444,
+          "values": [
+            41.0142,
+            44.0444,
+            44.0444
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.017089,
+          "std": 3e-06,
+          "min": 0.017087,
+          "max": 0.017093,
+          "values": [
+            0.017093,
+            0.017087,
+            0.017087
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.062692,
+          "std": 0.000858,
+          "min": 0.061478,
+          "max": 0.063299,
+          "values": [
+            0.061478,
+            0.063299,
+            0.063299
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.062692,
+          "std": 0.000858,
+          "min": 0.061478,
+          "max": 0.063299,
+          "values": [
+            0.061478,
+            0.063299,
+            0.063299
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 41.306933,
+          "std": 0.419974,
+          "min": 40.713,
+          "max": 41.6039,
+          "values": [
+            40.713,
+            41.6039,
+            41.6039
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 41.9394,
+          "std": 4.68133,
+          "min": 35.319,
+          "max": 45.2496,
+          "values": [
+            35.319,
+            45.2496,
+            45.2496
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.224267,
+          "std": 0.000189,
+          "min": 0.224,
+          "max": 0.2244,
+          "values": [
+            0.224,
+            0.2244,
+            0.2244
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1042,
+          "std": 0.0,
+          "min": 0.1042,
+          "max": 0.1042,
+          "values": [
+            0.1042,
+            0.1042,
+            0.1042
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0253,
+          "std": 0.0,
+          "min": 0.0253,
+          "max": 0.0253,
+          "values": [
+            0.0253,
+            0.0253,
+            0.0253
+          ]
+        }
+      }
+    },
+    "MK_PG": {
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/MK_PG/rep1",
+          "eval_json": "/project/outputs/vs2/MK_PG/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/MK_PG/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/MK_PG/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.348,
+          "yaw4dof_xy_rmse_m": 0.087,
+          "se3_ate_rmse_m": 0.224,
+          "tilt_drift_max_deg": 3.435,
+          "tilt_abs_rms_deg": 0.437,
+          "rpe_100m_m": 0.623,
+          "kitti_pct": 0.2589,
+          "n_states": 2234,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8885,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 33.4621,
+          "pitch_1p5_3p0_welch_pct": 35.202,
+          "drot_mean_deg": 0.024915,
+          "drot_max_deg": 0.200275,
+          "drot_max_after_10s_deg": 0.096863,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.042,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 33.7247,
+          "rpe_first_0_100m_m": 1.2566,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.6642,
+          "ape_t0_z_first_0_100m_m": 0.6503
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.348,
+          "std": 0.0,
+          "min": 0.348,
+          "max": 0.348,
+          "values": [
+            0.348
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.087,
+          "std": 0.0,
+          "min": 0.087,
+          "max": 0.087,
+          "values": [
+            0.087
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.224,
+          "std": 0.0,
+          "min": 0.224,
+          "max": 0.224,
+          "values": [
+            0.224
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.623,
+          "std": 0.0,
+          "min": 0.623,
+          "max": 0.623,
+          "values": [
+            0.623
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.2589,
+          "std": 0.0,
+          "min": 0.2589,
+          "max": 0.2589,
+          "values": [
+            0.2589
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 3.435,
+          "std": 0.0,
+          "min": 3.435,
+          "max": 3.435,
+          "values": [
+            3.435
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.437,
+          "std": 0.0,
+          "min": 0.437,
+          "max": 0.437,
+          "values": [
+            0.437
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 33.4621,
+          "std": 0.0,
+          "min": 33.4621,
+          "max": 33.4621,
+          "values": [
+            33.4621
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 35.202,
+          "std": 0.0,
+          "min": 35.202,
+          "max": 35.202,
+          "values": [
+            35.202
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.024915,
+          "std": 0.0,
+          "min": 0.024915,
+          "max": 0.024915,
+          "values": [
+            0.024915
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.200275,
+          "std": 0.0,
+          "min": 0.200275,
+          "max": 0.200275,
+          "values": [
+            0.200275
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.096863,
+          "std": 0.0,
+          "min": 0.096863,
+          "max": 0.096863,
+          "values": [
+            0.096863
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 34.042,
+          "std": 0.0,
+          "min": 34.042,
+          "max": 34.042,
+          "values": [
+            34.042
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 33.7247,
+          "std": 0.0,
+          "min": 33.7247,
+          "max": 33.7247,
+          "values": [
+            33.7247
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 1.2566,
+          "std": 0.0,
+          "min": 1.2566,
+          "max": 1.2566,
+          "values": [
+            1.2566
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.6642,
+          "std": 0.0,
+          "min": 0.6642,
+          "max": 0.6642,
+          "values": [
+            0.6642
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.6503,
+          "std": 0.0,
+          "min": 0.6503,
+          "max": 0.6503,
+          "values": [
+            0.6503
+          ]
+        }
+      }
+    },
+    "INIT_PG": {
+      "seq": "ParkingGarage1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/INIT_PG/rep1",
+          "eval_json": "/project/outputs/vs2/INIT_PG/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/INIT_PG/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/INIT_PG/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.451,
+          "yaw4dof_xy_rmse_m": 0.205,
+          "se3_ate_rmse_m": 0.129,
+          "tilt_drift_max_deg": 0.904,
+          "tilt_abs_rms_deg": 2.68,
+          "rpe_100m_m": 0.3109,
+          "kitti_pct": 0.1459,
+          "n_states": 2234,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8885,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 41.2633,
+          "pitch_1p5_3p0_welch_pct": 40.5952,
+          "drot_mean_deg": 0.031015,
+          "drot_max_deg": 0.137239,
+          "drot_max_after_10s_deg": 0.137239,
+          "posthoc_roll_1p5_3p0_sfft_pct": 41.5548,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 40.672,
+          "rpe_first_0_100m_m": 0.296,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2116,
+          "ape_t0_z_first_0_100m_m": 0.1993
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.451,
+          "std": 0.0,
+          "min": 0.451,
+          "max": 0.451,
+          "values": [
+            0.451
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.205,
+          "std": 0.0,
+          "min": 0.205,
+          "max": 0.205,
+          "values": [
+            0.205
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.129,
+          "std": 0.0,
+          "min": 0.129,
+          "max": 0.129,
+          "values": [
+            0.129
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3109,
+          "std": 0.0,
+          "min": 0.3109,
+          "max": 0.3109,
+          "values": [
+            0.3109
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.1459,
+          "std": 0.0,
+          "min": 0.1459,
+          "max": 0.1459,
+          "values": [
+            0.1459
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.904,
+          "std": 0.0,
+          "min": 0.904,
+          "max": 0.904,
+          "values": [
+            0.904
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.68,
+          "std": 0.0,
+          "min": 2.68,
+          "max": 2.68,
+          "values": [
+            2.68
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 41.2633,
+          "std": 0.0,
+          "min": 41.2633,
+          "max": 41.2633,
+          "values": [
+            41.2633
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 40.5952,
+          "std": 0.0,
+          "min": 40.5952,
+          "max": 40.5952,
+          "values": [
+            40.5952
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.031015,
+          "std": 0.0,
+          "min": 0.031015,
+          "max": 0.031015,
+          "values": [
+            0.031015
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.137239,
+          "std": 0.0,
+          "min": 0.137239,
+          "max": 0.137239,
+          "values": [
+            0.137239
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.137239,
+          "std": 0.0,
+          "min": 0.137239,
+          "max": 0.137239,
+          "values": [
+            0.137239
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 41.5548,
+          "std": 0.0,
+          "min": 41.5548,
+          "max": 41.5548,
+          "values": [
+            41.5548
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 40.672,
+          "std": 0.0,
+          "min": 40.672,
+          "max": 40.672,
+          "values": [
+            40.672
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.296,
+          "std": 0.0,
+          "min": 0.296,
+          "max": 0.296,
+          "values": [
+            0.296
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.2116,
+          "std": 0.0,
+          "min": 0.2116,
+          "max": 0.2116,
+          "values": [
+            0.2116
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.1993,
+          "std": 0.0,
+          "min": 0.1993,
+          "max": 0.1993,
+          "values": [
+            0.1993
+          ]
+        }
+      }
+    },
+    "X2_W3": {
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/X2_W3/rep1",
+          "eval_json": "/project/outputs/vs2/X2_W3/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_W3/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_W3/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.857,
+          "yaw4dof_xy_rmse_m": 0.708,
+          "se3_ate_rmse_m": 0.742,
+          "tilt_drift_max_deg": 0.375,
+          "tilt_abs_rms_deg": 0.117,
+          "rpe_100m_m": 0.377,
+          "kitti_pct": 0.2282,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 47.3364,
+          "pitch_1p5_3p0_welch_pct": 50.9873,
+          "drot_mean_deg": 0.027344,
+          "drot_max_deg": 0.102838,
+          "drot_max_after_10s_deg": 0.102838,
+          "posthoc_roll_1p5_3p0_sfft_pct": 52.7172,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 55.7557,
+          "rpe_first_0_100m_m": 0.2171,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1083,
+          "ape_t0_z_first_0_100m_m": 0.037
+        },
+        {
+          "run_dir": "/project/outputs/vs2/X2_W3/rep2",
+          "eval_json": "/project/outputs/vs2/X2_W3/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_W3/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_W3/rep2/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.879,
+          "yaw4dof_xy_rmse_m": 0.704,
+          "se3_ate_rmse_m": 0.74,
+          "tilt_drift_max_deg": 0.375,
+          "tilt_abs_rms_deg": 0.118,
+          "rpe_100m_m": 0.3767,
+          "kitti_pct": 0.2286,
+          "n_states": 2295,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7207,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 48.0281,
+          "pitch_1p5_3p0_welch_pct": 50.6148,
+          "drot_mean_deg": 0.028155,
+          "drot_max_deg": 0.107385,
+          "drot_max_after_10s_deg": 0.107385,
+          "posthoc_roll_1p5_3p0_sfft_pct": 52.4628,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 51.4073,
+          "rpe_first_0_100m_m": 0.2171,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1083,
+          "ape_t0_z_first_0_100m_m": 0.037
+        },
+        {
+          "run_dir": "/project/outputs/vs2/X2_W3/rep3",
+          "eval_json": "/project/outputs/vs2/X2_W3/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_W3/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_W3/rep3/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.878,
+          "yaw4dof_xy_rmse_m": 0.704,
+          "se3_ate_rmse_m": 0.74,
+          "tilt_drift_max_deg": 0.375,
+          "tilt_abs_rms_deg": 0.118,
+          "rpe_100m_m": 0.3769,
+          "kitti_pct": 0.2287,
+          "n_states": 2294,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.721,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 47.643,
+          "pitch_1p5_3p0_welch_pct": 50.775,
+          "drot_mean_deg": 0.028302,
+          "drot_max_deg": 0.1057,
+          "drot_max_after_10s_deg": 0.1057,
+          "posthoc_roll_1p5_3p0_sfft_pct": 52.2488,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 51.9098,
+          "rpe_first_0_100m_m": 0.2171,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1083,
+          "ape_t0_z_first_0_100m_m": 0.037
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.871333,
+          "std": 0.010143,
+          "min": 0.857,
+          "max": 0.879,
+          "values": [
+            0.857,
+            0.879,
+            0.878
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.705333,
+          "std": 0.001886,
+          "min": 0.704,
+          "max": 0.708,
+          "values": [
+            0.708,
+            0.704,
+            0.704
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.740667,
+          "std": 0.000943,
+          "min": 0.74,
+          "max": 0.742,
+          "values": [
+            0.742,
+            0.74,
+            0.74
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.376867,
+          "std": 0.000125,
+          "min": 0.3767,
+          "max": 0.377,
+          "values": [
+            0.377,
+            0.3767,
+            0.3769
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.2285,
+          "std": 0.000216,
+          "min": 0.2282,
+          "max": 0.2287,
+          "values": [
+            0.2282,
+            0.2286,
+            0.2287
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.375,
+          "std": 0.0,
+          "min": 0.375,
+          "max": 0.375,
+          "values": [
+            0.375,
+            0.375,
+            0.375
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.117667,
+          "std": 0.000471,
+          "min": 0.117,
+          "max": 0.118,
+          "values": [
+            0.117,
+            0.118,
+            0.118
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 47.669167,
+          "std": 0.282991,
+          "min": 47.3364,
+          "max": 48.0281,
+          "values": [
+            47.3364,
+            48.0281,
+            47.643
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 50.792367,
+          "std": 0.152568,
+          "min": 50.6148,
+          "max": 50.9873,
+          "values": [
+            50.9873,
+            50.6148,
+            50.775
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.027934,
+          "std": 0.000421,
+          "min": 0.027344,
+          "max": 0.028302,
+          "values": [
+            0.027344,
+            0.028155,
+            0.028302
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.105308,
+          "std": 0.001877,
+          "min": 0.102838,
+          "max": 0.107385,
+          "values": [
+            0.102838,
+            0.107385,
+            0.1057
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.105308,
+          "std": 0.001877,
+          "min": 0.102838,
+          "max": 0.107385,
+          "values": [
+            0.102838,
+            0.107385,
+            0.1057
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 52.476267,
+          "std": 0.19146,
+          "min": 52.2488,
+          "max": 52.7172,
+          "values": [
+            52.7172,
+            52.4628,
+            52.2488
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 53.024267,
+          "std": 1.942279,
+          "min": 51.4073,
+          "max": 55.7557,
+          "values": [
+            55.7557,
+            51.4073,
+            51.9098
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2171,
+          "std": 0.0,
+          "min": 0.2171,
+          "max": 0.2171,
+          "values": [
+            0.2171,
+            0.2171,
+            0.2171
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1083,
+          "std": 0.0,
+          "min": 0.1083,
+          "max": 0.1083,
+          "values": [
+            0.1083,
+            0.1083,
+            0.1083
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.037,
+          "std": 0.0,
+          "min": 0.037,
+          "max": 0.037,
+          "values": [
+            0.037,
+            0.037,
+            0.037
+          ]
+        }
+      }
+    },
+    "X2_PG_W3": {
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/X2_PG_W3/rep1",
+          "eval_json": "/project/outputs/vs2/X2_PG_W3/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_PG_W3/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_PG_W3/rep1/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.452,
+          "yaw4dof_xy_rmse_m": 0.207,
+          "se3_ate_rmse_m": 0.131,
+          "tilt_drift_max_deg": 0.913,
+          "tilt_abs_rms_deg": 2.686,
+          "rpe_100m_m": 0.3057,
+          "kitti_pct": 0.1489,
+          "n_states": 2232,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8893,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 43.0456,
+          "pitch_1p5_3p0_welch_pct": 41.7628,
+          "drot_mean_deg": 0.027365,
+          "drot_max_deg": 0.109632,
+          "drot_max_after_10s_deg": 0.109632,
+          "posthoc_roll_1p5_3p0_sfft_pct": 39.3466,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 43.1208,
+          "rpe_first_0_100m_m": 0.2916,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2099,
+          "ape_t0_z_first_0_100m_m": 0.1976
+        },
+        {
+          "run_dir": "/project/outputs/vs2/X2_PG_W3/rep2",
+          "eval_json": "/project/outputs/vs2/X2_PG_W3/rep2/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_PG_W3/rep2/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_PG_W3/rep2/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.451,
+          "yaw4dof_xy_rmse_m": 0.208,
+          "se3_ate_rmse_m": 0.132,
+          "tilt_drift_max_deg": 0.913,
+          "tilt_abs_rms_deg": 2.687,
+          "rpe_100m_m": 0.3032,
+          "kitti_pct": 0.1496,
+          "n_states": 2232,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8893,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 38.8247,
+          "pitch_1p5_3p0_welch_pct": 39.811,
+          "drot_mean_deg": 0.027432,
+          "drot_max_deg": 0.126765,
+          "drot_max_after_10s_deg": 0.126765,
+          "posthoc_roll_1p5_3p0_sfft_pct": 34.9471,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 41.4032,
+          "rpe_first_0_100m_m": 0.2913,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.21,
+          "ape_t0_z_first_0_100m_m": 0.1977
+        },
+        {
+          "run_dir": "/project/outputs/vs2/X2_PG_W3/rep3",
+          "eval_json": "/project/outputs/vs2/X2_PG_W3/rep3/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_PG_W3/rep3/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_PG_W3/rep3/states.csv",
+          "seq": "ParkingGarage1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.452,
+          "yaw4dof_xy_rmse_m": 0.207,
+          "se3_ate_rmse_m": 0.131,
+          "tilt_drift_max_deg": 0.913,
+          "tilt_abs_rms_deg": 2.686,
+          "rpe_100m_m": 0.3057,
+          "kitti_pct": 0.1489,
+          "n_states": 2232,
+          "n_states_moving": 1985,
+          "n_states_moving_after_10s": 1890,
+          "moving_frac": 0.8893,
+          "dt_s": 0.099992,
+          "roll_1p5_3p0_welch_pct": 43.0456,
+          "pitch_1p5_3p0_welch_pct": 41.7628,
+          "drot_mean_deg": 0.027365,
+          "drot_max_deg": 0.109632,
+          "drot_max_after_10s_deg": 0.109632,
+          "posthoc_roll_1p5_3p0_sfft_pct": 39.3466,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 43.1208,
+          "rpe_first_0_100m_m": 0.2916,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.06
+          ],
+          "ape_t0_first_0_100m_m": 0.2099,
+          "ape_t0_z_first_0_100m_m": 0.1976
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.451667,
+          "std": 0.000471,
+          "min": 0.451,
+          "max": 0.452,
+          "values": [
+            0.452,
+            0.451,
+            0.452
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.207333,
+          "std": 0.000471,
+          "min": 0.207,
+          "max": 0.208,
+          "values": [
+            0.207,
+            0.208,
+            0.207
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.131333,
+          "std": 0.000471,
+          "min": 0.131,
+          "max": 0.132,
+          "values": [
+            0.131,
+            0.132,
+            0.131
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.304867,
+          "std": 0.001179,
+          "min": 0.3032,
+          "max": 0.3057,
+          "values": [
+            0.3057,
+            0.3032,
+            0.3057
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.149133,
+          "std": 0.00033,
+          "min": 0.1489,
+          "max": 0.1496,
+          "values": [
+            0.1489,
+            0.1496,
+            0.1489
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.913,
+          "std": 0.0,
+          "min": 0.913,
+          "max": 0.913,
+          "values": [
+            0.913,
+            0.913,
+            0.913
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 2.686333,
+          "std": 0.000471,
+          "min": 2.686,
+          "max": 2.687,
+          "values": [
+            2.686,
+            2.687,
+            2.686
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 41.638633,
+          "std": 1.989751,
+          "min": 38.8247,
+          "max": 43.0456,
+          "values": [
+            43.0456,
+            38.8247,
+            43.0456
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 41.1122,
+          "std": 0.920087,
+          "min": 39.811,
+          "max": 41.7628,
+          "values": [
+            41.7628,
+            39.811,
+            41.7628
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.027387,
+          "std": 3.2e-05,
+          "min": 0.027365,
+          "max": 0.027432,
+          "values": [
+            0.027365,
+            0.027432,
+            0.027365
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.115343,
+          "std": 0.008077,
+          "min": 0.109632,
+          "max": 0.126765,
+          "values": [
+            0.109632,
+            0.126765,
+            0.109632
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.115343,
+          "std": 0.008077,
+          "min": 0.109632,
+          "max": 0.126765,
+          "values": [
+            0.109632,
+            0.126765,
+            0.109632
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 37.8801,
+          "std": 2.073944,
+          "min": 34.9471,
+          "max": 39.3466,
+          "values": [
+            39.3466,
+            34.9471,
+            39.3466
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 42.548267,
+          "std": 0.809684,
+          "min": 41.4032,
+          "max": 43.1208,
+          "values": [
+            43.1208,
+            41.4032,
+            43.1208
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2915,
+          "std": 0.000141,
+          "min": 0.2913,
+          "max": 0.2916,
+          "values": [
+            0.2916,
+            0.2913,
+            0.2916
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.209933,
+          "std": 4.7e-05,
+          "min": 0.2099,
+          "max": 0.21,
+          "values": [
+            0.2099,
+            0.21,
+            0.2099
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.197633,
+          "std": 4.7e-05,
+          "min": 0.1976,
+          "max": 0.1977,
+          "values": [
+            0.1976,
+            0.1977,
+            0.1976
+          ]
+        }
+      }
+    },
+    "X2_A15": {
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/X2_A15/rep1",
+          "eval_json": "/project/outputs/vs2/X2_A15/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_A15/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_A15/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.731,
+          "yaw4dof_xy_rmse_m": 0.683,
+          "se3_ate_rmse_m": 0.713,
+          "tilt_drift_max_deg": 0.793,
+          "tilt_abs_rms_deg": 0.141,
+          "rpe_100m_m": 0.3872,
+          "kitti_pct": 0.233,
+          "n_states": 2297,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7201,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 71.3997,
+          "pitch_1p5_3p0_welch_pct": 75.7039,
+          "drot_mean_deg": 0.05713,
+          "drot_max_deg": 0.905003,
+          "drot_max_after_10s_deg": 0.905003,
+          "posthoc_roll_1p5_3p0_sfft_pct": 67.6511,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 70.4647,
+          "rpe_first_0_100m_m": 0.2437,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.1081,
+          "ape_t0_z_first_0_100m_m": 0.0313
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.731,
+          "std": 0.0,
+          "min": 0.731,
+          "max": 0.731,
+          "values": [
+            0.731
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.683,
+          "std": 0.0,
+          "min": 0.683,
+          "max": 0.683,
+          "values": [
+            0.683
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.713,
+          "std": 0.0,
+          "min": 0.713,
+          "max": 0.713,
+          "values": [
+            0.713
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.3872,
+          "std": 0.0,
+          "min": 0.3872,
+          "max": 0.3872,
+          "values": [
+            0.3872
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.233,
+          "std": 0.0,
+          "min": 0.233,
+          "max": 0.233,
+          "values": [
+            0.233
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 0.793,
+          "std": 0.0,
+          "min": 0.793,
+          "max": 0.793,
+          "values": [
+            0.793
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.141,
+          "std": 0.0,
+          "min": 0.141,
+          "max": 0.141,
+          "values": [
+            0.141
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 71.3997,
+          "std": 0.0,
+          "min": 71.3997,
+          "max": 71.3997,
+          "values": [
+            71.3997
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 75.7039,
+          "std": 0.0,
+          "min": 75.7039,
+          "max": 75.7039,
+          "values": [
+            75.7039
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.05713,
+          "std": 0.0,
+          "min": 0.05713,
+          "max": 0.05713,
+          "values": [
+            0.05713
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 0.905003,
+          "std": 0.0,
+          "min": 0.905003,
+          "max": 0.905003,
+          "values": [
+            0.905003
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 0.905003,
+          "std": 0.0,
+          "min": 0.905003,
+          "max": 0.905003,
+          "values": [
+            0.905003
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 67.6511,
+          "std": 0.0,
+          "min": 67.6511,
+          "max": 67.6511,
+          "values": [
+            67.6511
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 70.4647,
+          "std": 0.0,
+          "min": 70.4647,
+          "max": 70.4647,
+          "values": [
+            70.4647
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 0.2437,
+          "std": 0.0,
+          "min": 0.2437,
+          "max": 0.2437,
+          "values": [
+            0.2437
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.1081,
+          "std": 0.0,
+          "min": 0.1081,
+          "max": 0.1081,
+          "values": [
+            0.1081
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.0313,
+          "std": 0.0,
+          "min": 0.0313,
+          "max": 0.0313,
+          "values": [
+            0.0313
+          ]
+        }
+      }
+    },
+    "X2_A25": {
+      "seq": "Beltway1",
+      "n_reps": 1,
+      "reps": [
+        {
+          "run_dir": "/project/outputs/vs2/X2_A25/rep1",
+          "eval_json": "/project/outputs/vs2/X2_A25/rep1/eval.json",
+          "official_metrics_json": "/project/outputs/vs2/X2_A25/rep1/official_metrics.json",
+          "states_csv": "/project/outputs/vs2/X2_A25/rep1/states.csv",
+          "seq": "Beltway1",
+          "gt_cal": "odyssey",
+          "coverage_pct": 99.8,
+          "yaw4dof_z_rmse_m": 0.886,
+          "yaw4dof_xy_rmse_m": 0.665,
+          "se3_ate_rmse_m": 0.737,
+          "tilt_drift_max_deg": 10.754,
+          "tilt_abs_rms_deg": 0.903,
+          "rpe_100m_m": 0.4905,
+          "kitti_pct": 0.3091,
+          "n_states": 2296,
+          "n_states_moving": 1654,
+          "n_states_moving_after_10s": 1618,
+          "moving_frac": 0.7204,
+          "dt_s": 0.099993,
+          "roll_1p5_3p0_welch_pct": 82.5982,
+          "pitch_1p5_3p0_welch_pct": 61.9069,
+          "drot_mean_deg": 0.164797,
+          "drot_max_deg": 5.695012,
+          "drot_max_after_10s_deg": 5.695012,
+          "posthoc_roll_1p5_3p0_sfft_pct": 86.3776,
+          "posthoc_pitch_1p5_3p0_sfft_pct": 80.245,
+          "rpe_first_0_100m_m": 1.2926,
+          "rpe_first_seg_range_m": [
+            0.0,
+            100.26
+          ],
+          "ape_t0_first_0_100m_m": 0.8959,
+          "ape_t0_z_first_0_100m_m": 0.8424
+        }
+      ],
+      "summary": {
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.886,
+          "std": 0.0,
+          "min": 0.886,
+          "max": 0.886,
+          "values": [
+            0.886
+          ]
+        },
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.665,
+          "std": 0.0,
+          "min": 0.665,
+          "max": 0.665,
+          "values": [
+            0.665
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.737,
+          "std": 0.0,
+          "min": 0.737,
+          "max": 0.737,
+          "values": [
+            0.737
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.4905,
+          "std": 0.0,
+          "min": 0.4905,
+          "max": 0.4905,
+          "values": [
+            0.4905
+          ]
+        },
+        "kitti_pct": {
+          "mean": 0.3091,
+          "std": 0.0,
+          "min": 0.3091,
+          "max": 0.3091,
+          "values": [
+            0.3091
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 10.754,
+          "std": 0.0,
+          "min": 10.754,
+          "max": 10.754,
+          "values": [
+            10.754
+          ]
+        },
+        "tilt_abs_rms_deg": {
+          "mean": 0.903,
+          "std": 0.0,
+          "min": 0.903,
+          "max": 0.903,
+          "values": [
+            0.903
+          ]
+        },
+        "roll_1p5_3p0_welch_pct": {
+          "mean": 82.5982,
+          "std": 0.0,
+          "min": 82.5982,
+          "max": 82.5982,
+          "values": [
+            82.5982
+          ]
+        },
+        "pitch_1p5_3p0_welch_pct": {
+          "mean": 61.9069,
+          "std": 0.0,
+          "min": 61.9069,
+          "max": 61.9069,
+          "values": [
+            61.9069
+          ]
+        },
+        "drot_mean_deg": {
+          "mean": 0.164797,
+          "std": 0.0,
+          "min": 0.164797,
+          "max": 0.164797,
+          "values": [
+            0.164797
+          ]
+        },
+        "drot_max_deg": {
+          "mean": 5.695012,
+          "std": 0.0,
+          "min": 5.695012,
+          "max": 5.695012,
+          "values": [
+            5.695012
+          ]
+        },
+        "drot_max_after_10s_deg": {
+          "mean": 5.695012,
+          "std": 0.0,
+          "min": 5.695012,
+          "max": 5.695012,
+          "values": [
+            5.695012
+          ]
+        },
+        "posthoc_roll_1p5_3p0_sfft_pct": {
+          "mean": 86.3776,
+          "std": 0.0,
+          "min": 86.3776,
+          "max": 86.3776,
+          "values": [
+            86.3776
+          ]
+        },
+        "posthoc_pitch_1p5_3p0_sfft_pct": {
+          "mean": 80.245,
+          "std": 0.0,
+          "min": 80.245,
+          "max": 80.245,
+          "values": [
+            80.245
+          ]
+        },
+        "rpe_first_0_100m_m": {
+          "mean": 1.2926,
+          "std": 0.0,
+          "min": 1.2926,
+          "max": 1.2926,
+          "values": [
+            1.2926
+          ]
+        },
+        "ape_t0_first_0_100m_m": {
+          "mean": 0.8959,
+          "std": 0.0,
+          "min": 0.8959,
+          "max": 0.8959,
+          "values": [
+            0.8959
+          ]
+        },
+        "ape_t0_z_first_0_100m_m": {
+          "mean": 0.8424,
+          "std": 0.0,
+          "min": 0.8424,
+          "max": 0.8424,
+          "values": [
+            0.8424
+          ]
+        }
+      }
+    }
+  }
+}

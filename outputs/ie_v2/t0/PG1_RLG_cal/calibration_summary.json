@@ -1,0 +1,25 @@
+{
+  "host": "9950x",
+  "seq": "ParkingGarage1",
+  "condition": "PG1_RLG_cal",
+  "pose_mode": "rlg",
+  "start_frame": 1198,
+  "end_frame": 2193,
+  "step": 5,
+  "init_pitch_deg": 0.35,
+  "cal_passes": 1,
+  "Q_e2_to_rlg_rotvec_deg": [
+    0.08819029094656647,
+    0.04585559757604222,
+    1.7979210168265315e-07
+  ],
+  "best": {
+    "stage": "best",
+    "dt_ms": 8.0,
+    "ext_roll_deg": 0.0,
+    "ext_pitch_deg": 0.35,
+    "ext_yaw_deg": -0.2,
+    "mean_res_m": 0.05086804303
+  },
+  "wall_s": 238.02
+}

@@ -1,0 +1,193 @@
+{
+  "C0_OFF": {
+    "g_init": [
+      0.1415,
+      -0.2229,
+      -9.8054
+    ],
+    "g_init_tilt_to_z_deg": 1.5428,
+    "init_tilt_to_ez_deg": 1.538,
+    "init_tilt_to_g0_deg": 0.061,
+    "rms_tilt_to_ez_deg": 3.297,
+    "end_tilt_to_ez_deg": 4.243,
+    "by_dist": [
+      {
+        "dist_m": 0.0,
+        "tilt_to_ez_deg": 1.538,
+        "tilt_to_g0_deg": 0.061
+      },
+      {
+        "dist_m": 100.3,
+        "tilt_to_ez_deg": 1.639,
+        "tilt_to_g0_deg": 0.202
+      },
+      {
+        "dist_m": 200.0,
+        "tilt_to_ez_deg": 1.811,
+        "tilt_to_g0_deg": 0.454
+      },
+      {
+        "dist_m": 399.4,
+        "tilt_to_ez_deg": 2.254,
+        "tilt_to_g0_deg": 0.937
+      },
+      {
+        "dist_m": 600.4,
+        "tilt_to_ez_deg": 2.428,
+        "tilt_to_g0_deg": 1.377
+      },
+      {
+        "dist_m": 999.7,
+        "tilt_to_ez_deg": 2.868,
+        "tilt_to_g0_deg": 1.371
+      },
+      {
+        "dist_m": 1399.5,
+        "tilt_to_ez_deg": 3.811,
+        "tilt_to_g0_deg": 2.269
+      },
+      {
+        "dist_m": 1763.0,
+        "tilt_to_ez_deg": 4.244,
+        "tilt_to_g0_deg": 2.702
+      }
+    ]
+  },
+  "ORACLE_LITE_L100": {
+    "g_init": [
+      0.1415,
+      -0.2229,
+      -9.8054
+    ],
+    "g_init_tilt_to_z_deg": 1.5428,
+    "init_tilt_to_ez_deg": 1.538,
+    "init_tilt_to_g0_deg": 0.061,
+    "rms_tilt_to_ez_deg": 1.59,
+    "end_tilt_to_ez_deg": 1.718,
+    "by_dist": [
+      {
+        "dist_m": 0.0,
+        "tilt_to_ez_deg": 1.538,
+        "tilt_to_g0_deg": 0.061
+      },
+      {
+        "dist_m": 100.3,
+        "tilt_to_ez_deg": 1.573,
+        "tilt_to_g0_deg": 0.165
+      },
+      {
+        "dist_m": 200.0,
+        "tilt_to_ez_deg": 1.581,
+        "tilt_to_g0_deg": 0.337
+      },
+      {
+        "dist_m": 399.4,
+        "tilt_to_ez_deg": 1.603,
+        "tilt_to_g0_deg": 0.498
+      },
+      {
+        "dist_m": 600.4,
+        "tilt_to_ez_deg": 1.479,
+        "tilt_to_g0_deg": 0.995
+      },
+      {
+        "dist_m": 999.7,
+        "tilt_to_ez_deg": 1.422,
+        "tilt_to_g0_deg": 0.122
+      },
+      {
+        "dist_m": 1399.5,
+        "tilt_to_ez_deg": 1.688,
+        "tilt_to_g0_deg": 0.33
+      },
+      {
+        "dist_m": 1763.0,
+        "tilt_to_ez_deg": 1.714,
+        "tilt_to_g0_deg": 0.386
+      }
+    ]
+  },
+  "STARTUP_LEVEL_ONLY": {
+    "g_init": [
+      0.0,
+      0.0,
+      -9.809
+    ],
+    "g_init_tilt_to_z_deg": 0.0,
+    "init_tilt_to_ez_deg": 0.061,
+    "init_tilt_to_g0_deg": 0.061,
+    "rms_tilt_to_ez_deg": 1.905,
+    "end_tilt_to_ez_deg": 2.69,
+    "by_dist": [
+      {
+        "dist_m": 0.0,
+        "tilt_to_ez_deg": 0.061,
+        "tilt_to_g0_deg": 0.061
+      },
+      {
+        "dist_m": 100.3,
+        "tilt_to_ez_deg": 0.215,
+        "tilt_to_g0_deg": 0.215
+      },
+      {
+        "dist_m": 200.0,
+        "tilt_to_ez_deg": 0.422,
+        "tilt_to_g0_deg": 0.422
+      },
+      {
+        "dist_m": 399.4,
+        "tilt_to_ez_deg": 0.942,
+        "tilt_to_g0_deg": 0.942
+      },
+      {
+        "dist_m": 600.4,
+        "tilt_to_ez_deg": 1.403,
+        "tilt_to_g0_deg": 1.403
+      },
+      {
+        "dist_m": 999.7,
+        "tilt_to_ez_deg": 1.374,
+        "tilt_to_g0_deg": 1.374
+      },
+      {
+        "dist_m": 1399.5,
+        "tilt_to_ez_deg": 2.241,
+        "tilt_to_g0_deg": 2.241
+      },
+      {
+        "dist_m": 1763.0,
+        "tilt_to_ez_deg": 2.688,
+        "tilt_to_g0_deg": 2.688
+      }
+    ]
+  },
+  "insert_log_check": {
+    "n_rows": 2298,
+    "columns": [
+      "lidar_end_time",
+      "msg_stamp",
+      "lag",
+      "valid",
+      "source",
+      "theta_x",
+      "theta_y",
+      "delta_x",
+      "delta_y",
+      "K_xx",
+      "K_xy",
+      "K_yy",
+      "eta",
+      "ds",
+      "R_eff",
+      "tr_clipped",
+      "pt_ins_shift_med",
+      "pt_ins_shift_max",
+      "mode"
+    ],
+    "modes": [
+      "lite"
+    ],
+    "tr_clipped_sum": 0,
+    "max_formula_err_rad": 2.610250882627285e-13
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "matrix": "/project/configs/e3/matrix_e3.json",
+  "max_parallel": 1,
+  "slot_max": 1,
+  "rate": 1.5,
+  "batch_wall_s": 173.1,
+  "machine_load1_peak": 1.0,
+  "machine_mem_avail_min_mib": 24926.9,
+  "post_residual_procs": [],
+  "results": [
+    {
+      "cfg": "C0",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3_smoke/C0/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "\u001b[0m[INFO] [1796483168.541499936]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3_smoke/C0/Beltway1/rep1/map_stats.csv\u001b[0m",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3_smoke/C0/Beltway1/rep1/map_stats.csv\u001b[0m"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.396,
+        "n_match_mean": 6207.1,
+        "age_summary": {
+          "total": 14263924,
+          "mean": 77.13,
+          "median": 19,
+          "p90": 281,
+          "max": 1014
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 125.0,
+        "cpu_pct_mean": 118.2,
+        "rss_mib_peak": 803.8,
+        "rss_mib_mean": 630.4,
+        "load1_peak": 1.0
+      },
+      "leftover": []
+    }
+  ]
+}

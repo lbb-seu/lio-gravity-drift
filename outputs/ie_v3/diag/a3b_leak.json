@@ -1,0 +1,148 @@
+{
+ "CountryRoad1/IEV2": {
+  "slope_leak": 0.19452902952703952,
+  "corr": 0.19105710693180047,
+  "n_win": 22,
+  "openloop_yaw_end_deg": 9.909592322922245,
+  "meas_yaw_end_deg": 1.88006040587901,
+  "meas_yaw_absmax_deg": 2.111972124855938,
+  "bgz_err_mean_dph": -52.02301903760034
+ },
+ "CountryRoad1/IEV2_cold": {
+  "slope_leak": 0.13549728925735927,
+  "corr": 0.2531652975608342,
+  "n_win": 22,
+  "openloop_yaw_end_deg": -1.622855351156886,
+  "meas_yaw_end_deg": 0.049268985742384426,
+  "meas_yaw_absmax_deg": 1.3961049757786335,
+  "bgz_err_mean_dph": 9.002444372508233
+ },
+ "CountryRoad1/IEV2_noTheta": {
+  "slope_leak": 0.20215253287096405,
+  "corr": 0.2578330585567199,
+  "n_win": 22,
+  "openloop_yaw_end_deg": 9.94488096363102,
+  "meas_yaw_end_deg": 1.9269940439567772,
+  "meas_yaw_absmax_deg": 2.260647905828742,
+  "bgz_err_mean_dph": -52.20815524919925
+ },
+ "CountryRoad1/C0": {
+  "slope_leak": 0.8931971996794407,
+  "corr": 0.7012875068406458,
+  "n_win": 22,
+  "openloop_yaw_end_deg": 0.7463181404616772,
+  "meas_yaw_end_deg": 0.5665173557452887,
+  "meas_yaw_absmax_deg": 2.113779155668689,
+  "bgz_err_mean_dph": -3.895672272707846
+ },
+ "ForestRoad1/IEV2": {
+  "slope_leak": -0.048187978113290744,
+  "corr": 0.41300902431616054,
+  "n_win": 11,
+  "openloop_yaw_end_deg": -4.3707917928513815,
+  "meas_yaw_end_deg": 0.18267271947086008,
+  "meas_yaw_absmax_deg": 0.6795449354896143,
+  "bgz_err_mean_dph": 45.7235136675918
+ },
+ "ForestRoad1/IEV2_cold": {
+  "slope_leak": -0.23932218999592778,
+  "corr": 0.2416744734919255,
+  "n_win": 11,
+  "openloop_yaw_end_deg": -2.782832282610486,
+  "meas_yaw_end_deg": 1.018150121865308,
+  "meas_yaw_absmax_deg": 1.3832789870306184,
+  "bgz_err_mean_dph": 29.32103898232132
+ },
+ "ForestRoad1/IEV2_noTheta": {
+  "slope_leak": -0.06040063622951996,
+  "corr": 0.44936925867402205,
+  "n_win": 11,
+  "openloop_yaw_end_deg": -4.333007737526937,
+  "meas_yaw_end_deg": 0.23977444801407735,
+  "meas_yaw_absmax_deg": 0.7415398107477474,
+  "bgz_err_mean_dph": 45.324852182898255
+ },
+ "ForestRoad1/C0": {
+  "slope_leak": 0.9672308542474592,
+  "corr": 0.6855390048414258,
+  "n_win": 11,
+  "openloop_yaw_end_deg": 1.5655531414809862,
+  "meas_yaw_end_deg": 1.2645893127794827,
+  "meas_yaw_absmax_deg": 1.5656699030183179,
+  "bgz_err_mean_dph": -16.513054860293014
+ },
+ "Highway1/IEV2": {
+  "slope_leak": 0.37659954562448095,
+  "corr": -0.07822049897631253,
+  "n_win": 23,
+  "openloop_yaw_end_deg": -3.4544649228873343,
+  "meas_yaw_end_deg": -1.3072481181501803,
+  "meas_yaw_absmax_deg": 1.6084112565563427,
+  "bgz_err_mean_dph": 17.801030090060728
+ },
+ "Highway1/IEV2_noTheta": {
+  "slope_leak": 0.34712875118337666,
+  "corr": 0.24206715365576262,
+  "n_win": 23,
+  "openloop_yaw_end_deg": -2.8637770406555374,
+  "meas_yaw_end_deg": -0.09745426831447103,
+  "meas_yaw_absmax_deg": 1.3974920162549713,
+  "bgz_err_mean_dph": 14.755372211775944
+ },
+ "Highway1/C0": {
+  "slope_leak": 0.14175293220258672,
+  "corr": 0.0625520873328291,
+  "n_win": 23,
+  "openloop_yaw_end_deg": -0.9576505105291742,
+  "meas_yaw_end_deg": -0.45115983610617405,
+  "meas_yaw_absmax_deg": 1.5073090779539864,
+  "bgz_err_mean_dph": 5.051240645627409
+ },
+ "InnerCity1/IEV2": {
+  "slope_leak": -0.2815726074832551,
+  "corr": 0.08053232957261232,
+  "n_win": 9,
+  "openloop_yaw_end_deg": -0.2952677553064058,
+  "meas_yaw_end_deg": 0.1756055299901922,
+  "meas_yaw_absmax_deg": 0.27675621784274096,
+  "bgz_err_mean_dph": 3.6586982029890818
+ },
+ "InnerCity1/IEV2_noTheta": {
+  "slope_leak": -1.3154859225266726,
+  "corr": -0.1187852219481693,
+  "n_win": 9,
+  "openloop_yaw_end_deg": -0.09693680035883945,
+  "meas_yaw_end_deg": 0.3554168675437694,
+  "meas_yaw_absmax_deg": 0.38023005731598236,
+  "bgz_err_mean_dph": 1.1949195784177962
+ },
+ "InnerCity1/C0": {
+  "slope_leak": -0.020885798678736644,
+  "corr": -0.149633295176115,
+  "n_win": 9,
+  "openloop_yaw_end_deg": -7.086110571569268,
+  "meas_yaw_end_deg": 0.3344574128237156,
+  "meas_yaw_absmax_deg": 0.35672823671521614,
+  "bgz_err_mean_dph": 62.669636729122566
+ },
+ "pooled/IEV2": {
+  "slope_leak": 0.15287804431894483,
+  "corr": 0.275640098387955,
+  "n_win": 65
+ },
+ "pooled/IEV2_cold": {
+  "slope_leak": 0.08149366316541246,
+  "corr": 0.19910813693769847,
+  "n_win": 33
+ },
+ "pooled/IEV2_noTheta": {
+  "slope_leak": 0.15059870578235596,
+  "corr": 0.1985942395439985,
+  "n_win": 65
+ },
+ "pooled/C0": {
+  "slope_leak": 0.15645661826285243,
+  "corr": 0.19494532448561577,
+  "n_win": 65
+ }
+}

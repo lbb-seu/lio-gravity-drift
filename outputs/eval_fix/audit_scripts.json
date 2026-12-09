@@ -1,0 +1,691 @@
+{
+  "host": "9950x",
+  "audit_scope": "All scripts under scripts/ and wt_e5/scripts/e5/ using GT poses, excluding the 3 scripts being fixed in parallel (scripts/odyssey/eval_odyssey.py, scripts/step1/official_metrics_ref.py, scripts/rko/official_metrics.py).",
+  "cal_reference": {
+    "file": "experiments/e5-insertion-hook/prelock/CAL_APPEND.md",
+    "canonical_config": "configs/eval/odyssey_gt_cal.json",
+    "convention": "v^L = dR_cal @ v^G => R_est_G = R_est_L @ dR_cal; R_gt_L = R_gt_G @ dR_cal.T; u^M = R_est_L @ dR_cal @ R_gt_G.T @ e_z",
+    "zyx_euler_deg": {
+      "roll": 0.1115,
+      "pitch": -0.3072,
+      "yaw": 0.4851
+    }
+  },
+  "summary_counts": {
+    "total_audited_scripts": 42,
+    "affected_direct": 11,
+    "affected_partial_or_indirect": 3,
+    "unaffected_already_calibrated": 17,
+    "unaffected_no_est_vs_gt_attitude": 11
+  },
+  "affected_scripts": [
+    {
+      "script": "scripts/analysis/segment_analysis.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L457-464",
+        "L470-492",
+        "L500-505",
+        "L514-516",
+        "L558-690"
+      ],
+      "supported_reports": [
+        "experiments/segment-analysis/REPORT.md (Table 1 RPE/vert share; §2(2) +0.35 deg pitch offset & drift-cancellation)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json",
+      "bias_numbers": {
+        "Beltway1_L050_rep1_rpe100m_m": {
+          "raw": 0.692,
+          "cal": 0.6164,
+          "delta": -0.0756
+        },
+        "Beltway1_C0_base_rep1_rpe100m_m": {
+          "raw": 0.5763,
+          "cal": 0.6262,
+          "delta": 0.0499
+        },
+        "Beltway1_L050_vs_C0_delta_rpe_m": {
+          "raw": 0.1158,
+          "cal": -0.0098,
+          "pct_worse_raw": 82.4,
+          "pct_worse_cal": 35.3
+        },
+        "Beltway1_L050_vert_mse_share": {
+          "raw": 0.7476,
+          "cal": 0.2275
+        },
+        "Beltway1_L050_seg_err_vert_mean_m": {
+          "raw": 0.4513,
+          "cal": -0.0122
+        },
+        "Beltway1_L050_seg_pitch_abs_err_mean_deg": {
+          "raw": 0.4156,
+          "cal": 0.0959
+        }
+      },
+      "suggested_fix": "Load dR_cal from configs/eval/odyssey_gt_cal.json (with --gt-cal none option) and set R_est_raw = quat_xyzw_to_R(T[:,4:8]) @ dR_cal in load_run() (L457)."
+    },
+    {
+      "script": "scripts/step1/metrics_step1.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L83-88",
+        "L91-106",
+        "L113-128",
+        "L131-142"
+      ],
+      "supported_reports": [
+        "experiments/step1-lambda-sweep/REPORT.md (60-run official APE_t0/RPE_100m/KITTI%)",
+        "experiments/e1-window/REPORT.md"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json",
+      "bias_numbers": {
+        "Beltway1_C0_base_rep1": {
+          "rpe100m_raw": 0.5763,
+          "rpe100m_cal": 0.6262,
+          "ape_z_raw": 13.1703,
+          "ape_z_cal": 12.5815
+        },
+        "Beltway1_L050_rep1": {
+          "rpe100m_raw": 0.692,
+          "rpe100m_cal": 0.6164,
+          "ape_z_raw": 3.0608,
+          "ape_z_cal": 2.3755
+        },
+        "ParkingGarage1_C0_base_rep1": {
+          "rpe100m_raw": 0.2817,
+          "rpe100m_cal": 0.3713,
+          "ape_z_raw": 0.3257,
+          "ape_z_cal": 0.3582
+        },
+        "ParkingGarage1_L050_rep1": {
+          "rpe100m_raw": 0.6668,
+          "rpe100m_cal": 0.7513,
+          "ape_z_raw": 1.3779,
+          "ape_z_cal": 1.4401
+        }
+      },
+      "suggested_fix": "Load dR_cal from configs/eval/odyssey_gt_cal.json in load_eg() and apply q2R(t[4:8]) @ dR_cal (L83), matching updated official_metrics_ref.py."
+    },
+    {
+      "script": "scripts/step1/analyze_step1.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L16",
+        "L159-160"
+      ],
+      "supported_reports": [
+        "experiments/step1-lambda-sweep/REPORT.md (segment RPE delta vs motion correlations & 60-run aggregation)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json",
+      "bias_numbers": {
+        "Beltway1_L050_vs_C0_non_ov_rpe_delta_mean_m": {
+          "raw": 0.117,
+          "cal": -0.0107
+        },
+        "Beltway1_L050_non_ov_rpe_z_mean_m": {
+          "raw": 0.504,
+          "cal": 0.2014
+        },
+        "Beltway1_sliding_spearman_yaw_rate": {
+          "raw": -0.448,
+          "cal": 0.309
+        },
+        "Beltway1_sliding_spearman_a_lat": {
+          "raw": -0.347,
+          "cal": 0.291
+        },
+        "Beltway1_sliding_spearman_a_dyn": {
+          "raw": -0.151,
+          "cal": 0.355
+        },
+        "Beltway1_sliding_spearman_speed": {
+          "raw": 0.367,
+          "cal": -0.257
+        }
+      },
+      "suggested_fix": "Fixing metrics_step1.load_eg() automatically fixes segment_rpe_analysis(); re-aggregate after upstream eval.json/official_metrics.json refresh."
+    },
+    {
+      "script": "scripts/step1/diagnose_step1.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L6",
+        "L65-74"
+      ],
+      "supported_reports": [
+        "experiments/step1-lambda-sweep/REPORT.md (t=0 tilt & segment diagnostics)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json (via metrics_step1.load_eg)",
+      "bias_numbers": {
+        "note": "Calls metrics_step1.load_eg() for tilt_t0; same ~0.2-0.3 deg tilt offset as metrics_step1/eval_odyssey."
+      },
+      "suggested_fix": "Fixed automatically once metrics_step1.load_eg() applies dR_cal."
+    },
+    {
+      "script": "scripts/analysis/tilt_xy_attribution.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L17",
+        "L20-23",
+        "L27-28"
+      ],
+      "supported_reports": [
+        "experiments/vag-xy-degradation/REPORT.md (NoYaw XY, yaw rms/end, tilt_drift p50/p95/max, >3 deg excursions)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json",
+      "bias_numbers": {
+        "Beltway1_C0_base_rep1": {
+          "NoYaw_XY_m": [
+            0.29,
+            0.24
+          ],
+          "tilt_p50_p95_max_deg": [
+            [
+              2.6,
+              2.95,
+              3.06
+            ],
+            [
+              2.18,
+              2.77,
+              2.82
+            ]
+          ],
+          "gt3deg_pct": [
+            2.8,
+            0.0
+          ]
+        },
+        "Beltway1_L050_rep1": {
+          "NoYaw_XY_m": [
+            0.39,
+            0.35
+          ],
+          "tilt_p50_p95_max_deg": [
+            [
+              0.46,
+              0.82,
+              1.1
+            ],
+            [
+              0.21,
+              0.41,
+              0.61
+            ]
+          ]
+        }
+      },
+      "suggested_fix": "Add optional --gt-cal (defaulting to configs/eval/odyssey_gt_cal.json on Odyssey, none on Boreas) and right-multiply Re by dR_cal (L17)."
+    },
+    {
+      "script": "scripts/analysis/map_gravity_tracking.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L23-25",
+        "L42"
+      ],
+      "supported_reports": [
+        "experiments/vag-xy-degradation/REPORT.md §2.3 (Beltway1 C0_base rep1 online-g tracking & incremental leveling)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch1.json",
+      "bias_numbers": {
+        "Beltway1_C0_base_rep1_fixed_g_tilt_rms_end_deg": {
+          "raw": [
+            2.09,
+            2.88
+          ],
+          "cal": [
+            1.89,
+            2.73
+          ]
+        },
+        "Beltway1_C0_base_rep1_online_g_tilt_rms_end_deg": {
+          "raw": [
+            1.39,
+            1.7
+          ],
+          "cal": [
+            1.17,
+            1.46
+          ]
+        }
+      },
+      "suggested_fix": "Right-multiply R by dR_cal at L23 (fixes both L25 up_true and L42 tilt)."
+    },
+    {
+      "script": "scripts/rko/eval_mech_matrix.py",
+      "affected": "yes",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L86-101 (delegates to rko/official_metrics.py)",
+        "L119 (delegates to eval_odyssey.py)",
+        "L147-158",
+        "L167-169",
+        "L253-256"
+      ],
+      "supported_reports": [
+        "experiments/rko-mechanism/REPORT.md (Table 1 APE_t0/RPE_100m/world_tilt/dg_world_norm/kf_abs_ratio/corr_kf_dg)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch2.json",
+      "bias_numbers": {
+        "Beltway1_A_default": {
+          "ape_first_frame_m": {
+            "raw": 8.946,
+            "cal": 6.4597
+          },
+          "rpe_100m_m": {
+            "raw": 0.6661,
+            "cal": 0.626
+          },
+          "world_tilt_rms_end_deg": {
+            "raw": [
+              2.618,
+              3.119
+            ],
+            "cal": [
+              2.414,
+              2.973
+            ]
+          },
+          "dg_world_norm_end": {
+            "raw": 0.5341,
+            "cal": 0.5092
+          },
+          "median_kf_absorption_ratio": {
+            "raw": 0.915,
+            "cal": 1.014
+          },
+          "corr_kf_norm_vs_dg_world": {
+            "raw": -0.172,
+            "cal": -0.1
+          }
+        }
+      },
+      "suggested_fix": "Right-multiply R_e (L139) and R_ig_arr[ie] (L254) by dR_cal from configs/eval/odyssey_gt_cal.json (L86/L119 already benefit from fixed official_metrics.py/eval_odyssey.py)."
+    },
+    {
+      "script": "wt_e5/scripts/e5/e5_judge.py",
+      "affected": "partial",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": true,
+      "evidence_lines": [
+        "L38-46,L91 (OK: compute_theta_true_series uses dR_cal)",
+        "L27,L140-151 (BUG: calls uncalibrated metrics_step1.load_eg)",
+        "L168 (BUG: yaw_from_R without dR_cal)",
+        "L68-69,L612-617,L669-674 (reads uncalibrated eval.json/official_metrics.json)"
+      ],
+      "supported_reports": [
+        "outputs/e5/e5_A_verdict.json (E5-1/2/3/8 verdicts; E5-5/7 unaffected)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch2.json & outputs/e5/step1_rpe_cal.json",
+      "bias_numbers": {
+        "A_MAP_STEP_NOTR_Beltway1_rep1_post_conv_rpe100m_m": {
+          "raw": 0.6004,
+          "cal": 0.6437
+        },
+        "step1_rpe_cal_Beltway1_ge300m_clean_vert_rmse_m": {
+          "C0": 0.2249,
+          "A_FULL": 0.0665,
+          "A_MAP_STEP_NOTR": 0.0557
+        }
+      },
+      "suggested_fix": "Fix metrics_step1.load_eg(), apply dR_cal at L168 (R_MI @ dR_cal), and re-run eval_odyssey/metrics_step1 on E5 runs before re-judging."
+    },
+    {
+      "script": "scripts/analysis/roll_mode_check.py",
+      "affected": "yes_minor_on_psd",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L947-957",
+        "L1153-1155",
+        "L1188-1192"
+      ],
+      "supported_reports": [
+        "experiments/e1-roll-mode/REPORT.md (2.1 Hz spectral peak unaffected; time-domain e_pitch mean/RMS biased)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch2.json",
+      "bias_numbers": {
+        "Beltway1_L050_rep1_e_pitch_mean_deg": {
+          "raw": 0.4187,
+          "cal": 0.1481
+        },
+        "Beltway1_L050_rep1_e_pitch_rms_deg": {
+          "raw": 0.4858,
+          "cal": 0.185
+        },
+        "Beltway1_L050_rep1_e_roll_prom_256": {
+          "raw": 5.349,
+          "cal": 5.325
+        },
+        "Beltway1_L050_rep1_e_pitch_prom_256": {
+          "raw": 2.679,
+          "cal": 2.689
+        }
+      },
+      "suggested_fix": "Right-multiply R_pre/R_post by dR_cal at L942-943 and left-multiply u_true by dR_cal at L1188."
+    },
+    {
+      "script": "scripts/analysis/vag_gmeas_replay.py",
+      "affected": "yes_minor",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L63-65"
+      ],
+      "supported_reports": [
+        "experiments/vag-xy-degradation/REPORT.md §2.2 (originally run on Boreas, not Odyssey)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch2.json",
+      "bias_numbers": {
+        "Beltway1_L050_rep1_gmeas_median_post_gtv_deg": {
+          "raw": [
+            1.44,
+            0.94
+          ],
+          "cal": [
+            1.44,
+            0.91
+          ]
+        },
+        "Beltway1_L050_rep1_gmeas_p95_post_gtv_deg": {
+          "raw": [
+            4.58,
+            3.49
+          ],
+          "cal": [
+            4.53,
+            3.48
+          ]
+        }
+      },
+      "suggested_fix": "For Odyssey runs, set up_true = dR_cal @ Rg.T @ e_z at L63."
+    },
+    {
+      "script": "scripts/analysis/e1v2_src22.py",
+      "affected": "yes_negligible_on_2p2hz",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L35-41"
+      ],
+      "supported_reports": [
+        "experiments/e1-v2/REPORT.md §3 (2.2 Hz band PSD/coherence unaffected)"
+      ],
+      "bias_measurement_source": "outputs/eval_fix/audit/bench_batch2.json",
+      "bias_numbers": {
+        "Beltway1_O_W5_a_pitch_meas_err_2p2hz": {
+          "raw_prom": 2.5,
+          "cal_prom": 2.5,
+          "raw_band_psd": 6.3496,
+          "cal_band_psd": 6.3499
+        }
+      },
+      "suggested_fix": "Set u = dR_cal @ Rq.T @ e_z at L38 (negligible effect on 1.95-2.35 Hz narrowband conclusions)."
+    },
+    {
+      "script": "wt_e5/scripts/e5/analyze_e5_A_rpe_segments.py",
+      "affected": "yes_superseded",
+      "direct_est_vs_gt_no_cal": true,
+      "has_extrinsic_cal": false,
+      "evidence_lines": [
+        "L114-120"
+      ],
+      "supported_reports": [
+        "outputs/e5/e5_A_rpe_segments.json (already superseded by analyze_rpe_cal.py -> outputs/e5/step1_rpe_cal.json)"
+      ],
+      "bias_measurement_source": "outputs/e5/step1_rpe_cal.json",
+      "bias_numbers": {
+        "sanity_check_all_vert_rmse_m": {
+          "without_cal": 0.4918,
+          "with_cal": 0.0
+        }
+      },
+      "suggested_fix": "Already superseded by wt_e5/scripts/e5/analyze_rpe_cal.py --cal."
+    }
+  ],
+  "indirect_upstream_only_scripts": [
+    {
+      "script": "scripts/analysis/e1_window_analysis.py",
+      "evidence_lines": [
+        "L306-326"
+      ],
+      "note": "Reads eval.json and official_metrics.json only; no direct R_gt comparison. Re-run after upstream refresh."
+    },
+    {
+      "script": "scripts/analysis/e1v2_verdict.py",
+      "evidence_lines": [
+        "L19-20"
+      ],
+      "note": "Reads eval.json and official_metrics.json only; no direct R_gt comparison. Re-run after upstream refresh."
+    }
+  ],
+  "unaffected_already_calibrated_scripts": [
+    {
+      "script": "scripts/e4/e4_common.py",
+      "evidence_lines": [
+        "L34-38",
+        "L125"
+      ],
+      "mechanism": "Uses locked DELTA_R_CAL from CAL_APPEND.md: R_ML @ delta_R_cal @ (R_lvl.T @ e_z)."
+    },
+    {
+      "script": "wt_e5/scripts/e5/oracle_gt_node.py",
+      "evidence_lines": [
+        "L42-58",
+        "L131"
+      ],
+      "mechanism": "Loads dR_cal from CAL_APPEND.md: R_ML @ dR_cal @ R_gt_lvl.T @ e_z."
+    },
+    {
+      "script": "wt_e5/scripts/e5/analyze_rpe_cal.py",
+      "evidence_lines": [
+        "L69-77",
+        "L113-135"
+      ],
+      "mechanism": "Applies R_est_L @ dR_cal under --cal."
+    },
+    {
+      "script": "scripts/analysis/e2_g2_nees.py",
+      "evidence_lines": [
+        "L25-35"
+      ],
+      "mechanism": "Kabsch hand-eye X."
+    },
+    {
+      "script": "scripts/analysis/e3_nees_g.py",
+      "evidence_lines": [
+        "L19-21"
+      ],
+      "mechanism": "Kabsch hand-eye X (gt_up = X @ R_lvl.T @ e_z)."
+    },
+    {
+      "script": "scripts/analysis/e3_predict.py",
+      "evidence_lines": [
+        "L33-50"
+      ],
+      "mechanism": "Kabsch hand-eye X (Rt = R_lvl0 @ X.T @ R_e0.T @ R_e @ X)."
+    },
+    {
+      "script": "scripts/analysis/e3_predict_v2.py",
+      "evidence_lines": [
+        "L32-48"
+      ],
+      "mechanism": "Kabsch hand-eye X."
+    },
+    {
+      "script": "scripts/analysis/e3_predict_dg_v2.py",
+      "evidence_lines": [
+        "L49-63"
+      ],
+      "mechanism": "Kabsch hand-eye X."
+    },
+    {
+      "script": "scripts/analysis/e3_predict_x.py",
+      "evidence_lines": [
+        "L37-53"
+      ],
+      "mechanism": "Kabsch hand-eye X (source of CAL_APPEND.md)."
+    },
+    {
+      "script": "scripts/analysis/e3_selftest.py",
+      "evidence_lines": [
+        "L24-31"
+      ],
+      "mechanism": "Synthetic hand-eye X recovery test."
+    },
+    {
+      "script": "scripts/analysis/e3_selftest_v2.py",
+      "evidence_lines": [
+        "L38-44"
+      ],
+      "mechanism": "Synthetic hand-eye X recovery test."
+    },
+    {
+      "script": "scripts/analysis/e3_selftest_dg_v2.py",
+      "evidence_lines": [
+        "L28-36"
+      ],
+      "mechanism": "Synthetic hand-eye X recovery test."
+    },
+    {
+      "script": "scripts/e2/gt_jitter_h.py",
+      "evidence_lines": [
+        "L195-244"
+      ],
+      "mechanism": "refsys gyro vs refsys GT with Kabsch R_lg."
+    },
+    {
+      "script": "scripts/e2/gt_slow_bound_h.py",
+      "evidence_lines": [
+        "L174-234"
+      ],
+      "mechanism": "refsys gyro/acc vs refsys GT with Kabsch R_lg."
+    },
+    {
+      "script": "scripts/e2/run_e2.py",
+      "evidence_lines": [
+        "L461-476"
+      ],
+      "mechanism": "refsys gyro vs refsys GT with Kabsch R_L_G."
+    },
+    {
+      "script": "scripts/e2/run_e2_dg_v2.py",
+      "evidence_lines": [
+        "L463-478"
+      ],
+      "mechanism": "refsys gyro vs refsys GT with Kabsch R_L_G."
+    },
+    {
+      "script": "scripts/e2/run_e2_vx.py",
+      "evidence_lines": [
+        "L461-478"
+      ],
+      "mechanism": "refsys gyro vs refsys GT with Kabsch R_L_G."
+    }
+  ],
+  "unaffected_no_est_vs_gt_attitude_scripts": [
+    {
+      "script": "scripts/analysis/e2_g1_refine.py",
+      "evidence_lines": [
+        "L2",
+        "L10"
+      ],
+      "reason": "Fits R_lg misalignment on refsys gyro vs GT."
+    },
+    {
+      "script": "scripts/analysis/gt_pitch_offset.py",
+      "evidence_lines": [
+        "L7",
+        "L33"
+      ],
+      "reason": "Measures the refsys-Ouster pitch offset itself."
+    },
+    {
+      "script": "scripts/analysis/e3a2_formula.py",
+      "evidence_lines": [
+        "L9",
+        "L28"
+      ],
+      "reason": "Theoretical ballistic formula using GT R_lvl only."
+    },
+    {
+      "script": "scripts/analysis/e3d_diff.py",
+      "evidence_lines": [
+        "L6",
+        "L10"
+      ],
+      "reason": "Delegates to calibrated e3_predict; loads GT distance only."
+    },
+    {
+      "script": "scripts/analysis/e3d_diff_dg_v2.py",
+      "evidence_lines": [
+        "L10",
+        "L31"
+      ],
+      "reason": "Delegates to calibrated e3_predict_dg_v2; loads GT distance only."
+    },
+    {
+      "script": "scripts/analysis/e3d_diff_kappa_v2.py",
+      "evidence_lines": [
+        "L4",
+        "L9"
+      ],
+      "reason": "Delegates to calibrated e3_predict_v2; loads GT distance only."
+    },
+    {
+      "script": "scripts/analysis/e3l_linearity.py",
+      "evidence_lines": [
+        "L12"
+      ],
+      "reason": "Self-referenced linearity test; no R_est vs R_gt comparison."
+    },
+    {
+      "script": "scripts/analysis/make_exog_velocity.py",
+      "evidence_lines": [
+        "L102-108"
+      ],
+      "reason": "Computes GT body velocity v_b = R_gt^T dp/dt only."
+    },
+    {
+      "script": "scripts/e3/gt_z_check_h.py",
+      "evidence_lines": [
+        "L81-88"
+      ],
+      "reason": "GT self-consistency (static/revisit Z) only."
+    },
+    {
+      "script": "scripts/odyssey/make_gt_from_refsys.py",
+      "evidence_lines": [
+        "L15-27"
+      ],
+      "reason": "Rebuilds GT poses from refsys navsatfix/imu only."
+    },
+    {
+      "script": "scripts/boreas/make_view.py",
+      "evidence_lines": [
+        "L112-116"
+      ],
+      "reason": "Boreas dataset converter (non-Odyssey); check_view.py & gate0/residual_and_shortbags.py also non-Odyssey."
+    }
+  ],
+  "risks_and_uncertainties": [
+    "ParkingGarage1 GT has spiral-ramp attitude confounding (E2 verdict): applying dR_cal increases PG1 100 m RPE by ~0.085-0.090 m on C0_base/L050 (bench_batch1.json), consistent with E4/E5 prelock treating PG1 tilt/Z as report-only.",
+    "Upstream eval_odyssey.py, official_metrics_ref.py, and rko/official_metrics.py were updated in parallel to load configs/eval/odyssey_gt_cal.json, but historical eval.json/official_metrics.json files on disk still reflect uncalibrated runs until recomputed.",
+    "Boreas runs (e.g. vag-xy-degradation/REPORT.md) use Applanix GT, not Odyssey refsys; scripts supporting both datasets (tilt_xy_attribution.py, vag_gmeas_replay.py) must gate dR_cal by dataset or --gt-cal flag."
+  ]
+}

@@ -1,0 +1,689 @@
+{
+  "host": "9950x",
+  "eval_protocol": {
+    "eval_script": "scripts/odyssey/eval_odyssey.py --gt-cal odyssey",
+    "official_metrics_script": "scripts/step1/metrics_step1.py --gt-cal odyssey",
+    "dev_seqs": [
+      "Beltway1",
+      "ParkingGarage1"
+    ],
+    "repeats": 3
+  },
+  "arxiv_2609_13675_assessment": {
+    "repo": "github.com/jiejie567/rethink-lio-gravity",
+    "online_gravity_vs_C0": "equivalent",
+    "online_gravity_notes": "Standard 23D FAST-LIO2 (online g in S^2 and ba in R^3, extrinsic_est_en=false, nominal b_acc_cov=1e-4) matches our C0 (configs/step1/C0_base.yaml); only evaluation alignment protocol differs (prefix SE(3) vs Odyssey 4-DoF/t0).",
+    "fixed_gravity_vs_G0": "not_strictly_equivalent",
+    "fixed_gravity_differences": [
+      "State manifold implementation: arXiv:2609.13675 FixG removes g at compile time (23D->21D executable), whereas our G0 (ws_e1 lock_gravity=true) keeps the 23D state and resets x.grav=g_init while zeroing gravity covariance cross-terms and clamping P_gg=1e-10 after each update.",
+      "Accelerometer bias random walk: arXiv:2609.13675 nominal FixG keeps b_acc_cov=1e-4 (same as Online; reduced b_acc_cov is tested separately in exp_tuning_tightba.yaml), whereas our G0 (configs/step1/C3_lockg.yaml) lowers b_acc_cov by 100x to 1e-6."
+    ],
+    "rerun_decision": "Not rerun per VS-B instructions."
+  },
+  "baselines": {
+    "Beltway1": {
+      "C0_base": {
+        "label": "C0 (FAST-LIO2 online-g, step1)",
+        "kind": "existing_readonly",
+        "n_reps": 3,
+        "source_json": "outputs/eval_fix/reeval_final_by_config.json",
+        "source_csv": "outputs/eval_fix/reeval_final_summary.csv",
+        "reeval_key": "step1/C0_base/Beltway1",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 7.1147,
+            "std": 0.0443,
+            "min": 7.052,
+            "max": 7.146,
+            "values": [
+              7.146,
+              7.146,
+              7.052
+            ],
+            "reeval_by_config_mean": 7.1147
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.585,
+            "std": 0.0082,
+            "min": 0.575,
+            "max": 0.595,
+            "values": [
+              0.595,
+              0.585,
+              0.575
+            ],
+            "reeval_by_config_mean": 0.585
+          },
+          "rpe_100m_m": {
+            "mean": 0.3803,
+            "std": 0.0009,
+            "min": 0.3791,
+            "max": 0.381,
+            "values": [
+              0.381,
+              0.3809,
+              0.3791
+            ],
+            "reeval_by_config_mean": 0.3803
+          },
+          "kitti_pct": {
+            "mean": 0.5242,
+            "std": 0.0033,
+            "min": 0.5196,
+            "max": 0.5272,
+            "values": [
+              0.5272,
+              0.5258,
+              0.5196
+            ],
+            "reeval_by_config_mean": 0.5242
+          },
+          "tilt_drift_max_deg": {
+            "mean": 2.6683,
+            "std": 0.0129,
+            "min": 2.651,
+            "max": 2.682,
+            "values": [
+              2.682,
+              2.672,
+              2.651
+            ],
+            "reeval_by_config_mean": 2.6683
+          }
+        }
+      },
+      "L050": {
+        "label": "step1 L050 (VAG alpha=0.15, w=0.50)",
+        "kind": "existing_readonly",
+        "n_reps": 3,
+        "source_json": "outputs/eval_fix/reeval_final_by_config.json",
+        "source_csv": "outputs/eval_fix/reeval_final_summary.csv",
+        "reeval_key": "step1/L050/Beltway1",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.9513,
+            "std": 0.0346,
+            "min": 0.923,
+            "max": 1.0,
+            "values": [
+              1.0,
+              0.923,
+              0.931
+            ],
+            "reeval_by_config_mean": 0.9513
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.6287,
+            "std": 0.011,
+            "min": 0.615,
+            "max": 0.642,
+            "values": [
+              0.629,
+              0.642,
+              0.615
+            ],
+            "reeval_by_config_mean": 0.6287
+          },
+          "rpe_100m_m": {
+            "mean": 0.3585,
+            "std": 0.0042,
+            "min": 0.3553,
+            "max": 0.3644,
+            "values": [
+              0.3644,
+              0.3559,
+              0.3553
+            ],
+            "reeval_by_config_mean": 0.3585
+          },
+          "kitti_pct": {
+            "mean": 0.2427,
+            "std": 0.0025,
+            "min": 0.2397,
+            "max": 0.2458,
+            "values": [
+              0.2458,
+              0.2426,
+              0.2397
+            ],
+            "reeval_by_config_mean": 0.2427
+          },
+          "tilt_drift_max_deg": {
+            "mean": 0.538,
+            "std": 0.0,
+            "min": 0.538,
+            "max": 0.538,
+            "values": [
+              0.538,
+              0.538,
+              0.538
+            ],
+            "reeval_by_config_mean": 0.538
+          }
+        }
+      },
+      "G0": {
+        "label": "G0 (FAST-LIO2 lock_g, ws_e1 + C3_lockg.yaml)",
+        "kind": "new_vsb",
+        "n_reps": 3,
+        "source_dir": "outputs/vsb/G0_Beltway1/rep{1..3}/",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 7.0617,
+            "std": 0.0192,
+            "min": 7.036,
+            "max": 7.082,
+            "values": [
+              7.067,
+              7.036,
+              7.082
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.564,
+            "std": 0.0192,
+            "min": 0.537,
+            "max": 0.58,
+            "values": [
+              0.537,
+              0.575,
+              0.58
+            ]
+          },
+          "rpe_100m_m": {
+            "mean": 0.3766,
+            "std": 0.0012,
+            "min": 0.3757,
+            "max": 0.3783,
+            "values": [
+              0.3783,
+              0.3758,
+              0.3757
+            ]
+          },
+          "kitti_pct": {
+            "mean": 0.5226,
+            "std": 0.001,
+            "min": 0.5214,
+            "max": 0.5239,
+            "values": [
+              0.5226,
+              0.5214,
+              0.5239
+            ]
+          },
+          "tilt_drift_max_deg": {
+            "mean": 2.6417,
+            "std": 0.0077,
+            "min": 2.631,
+            "max": 2.649,
+            "values": [
+              2.649,
+              2.631,
+              2.645
+            ]
+          }
+        },
+        "health": [
+          {
+            "rep": 1,
+            "coverage_pct": 99.8,
+            "n_assoc": 2297,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_Beltway1/rep1/eval.json",
+            "official_file": "outputs/vsb/G0_Beltway1/rep1/official_metrics.json"
+          },
+          {
+            "rep": 2,
+            "coverage_pct": 99.8,
+            "n_assoc": 2297,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_Beltway1/rep2/eval.json",
+            "official_file": "outputs/vsb/G0_Beltway1/rep2/official_metrics.json"
+          },
+          {
+            "rep": 3,
+            "coverage_pct": 99.8,
+            "n_assoc": 2297,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_Beltway1/rep3/eval.json",
+            "official_file": "outputs/vsb/G0_Beltway1/rep3/official_metrics.json"
+          }
+        ]
+      },
+      "rko_default": {
+        "label": "RKO-LIO default (v0.4.3, ws_rko/venv)",
+        "kind": "new_vsb",
+        "n_reps": 3,
+        "source_dir": "outputs/vsb/rko_default_Beltway1/rep{1..3}/",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 3.482,
+            "std": 0.0,
+            "min": 3.482,
+            "max": 3.482,
+            "values": [
+              3.482,
+              3.482,
+              3.482
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.484,
+            "std": 0.0,
+            "min": 0.484,
+            "max": 0.484,
+            "values": [
+              0.484,
+              0.484,
+              0.484
+            ]
+          },
+          "rpe_100m_m": {
+            "mean": 0.3618,
+            "std": 0.0,
+            "min": 0.3618,
+            "max": 0.3618,
+            "values": [
+              0.3618,
+              0.3618,
+              0.3618
+            ]
+          },
+          "kitti_pct": {
+            "mean": 0.3295,
+            "std": 0.0,
+            "min": 0.3295,
+            "max": 0.3295,
+            "values": [
+              0.3295,
+              0.3295,
+              0.3295
+            ]
+          },
+          "tilt_drift_max_deg": {
+            "mean": 1.446,
+            "std": 0.0,
+            "min": 1.446,
+            "max": 1.446,
+            "values": [
+              1.446,
+              1.446,
+              1.446
+            ]
+          }
+        },
+        "health": [
+          {
+            "rep": 1,
+            "coverage_pct": 100.0,
+            "n_assoc": 2300,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_Beltway1/rep1/eval.json",
+            "official_file": "outputs/vsb/rko_default_Beltway1/rep1/official_metrics.json"
+          },
+          {
+            "rep": 2,
+            "coverage_pct": 100.0,
+            "n_assoc": 2300,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_Beltway1/rep2/eval.json",
+            "official_file": "outputs/vsb/rko_default_Beltway1/rep2/official_metrics.json"
+          },
+          {
+            "rep": 3,
+            "coverage_pct": 100.0,
+            "n_assoc": 2300,
+            "n_gt": 2301,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_Beltway1/rep3/eval.json",
+            "official_file": "outputs/vsb/rko_default_Beltway1/rep3/official_metrics.json"
+          }
+        ]
+      }
+    },
+    "ParkingGarage1": {
+      "C0_base": {
+        "label": "C0 (FAST-LIO2 online-g, step1)",
+        "kind": "existing_readonly",
+        "n_reps": 3,
+        "source_json": "outputs/eval_fix/reeval_final_by_config.json",
+        "source_csv": "outputs/eval_fix/reeval_final_summary.csv",
+        "reeval_key": "step1/C0_base/ParkingGarage1",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.4513,
+            "std": 0.0005,
+            "min": 0.451,
+            "max": 0.452,
+            "values": [
+              0.451,
+              0.451,
+              0.452
+            ],
+            "reeval_by_config_mean": 0.4513
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.204,
+            "std": 0.0,
+            "min": 0.204,
+            "max": 0.204,
+            "values": [
+              0.204,
+              0.204,
+              0.204
+            ],
+            "reeval_by_config_mean": 0.204
+          },
+          "rpe_100m_m": {
+            "mean": 0.3095,
+            "std": 0.0006,
+            "min": 0.3086,
+            "max": 0.3099,
+            "values": [
+              0.3099,
+              0.3099,
+              0.3086
+            ],
+            "reeval_by_config_mean": 0.3095
+          },
+          "kitti_pct": {
+            "mean": 0.1464,
+            "std": 0.0003,
+            "min": 0.1462,
+            "max": 0.1468,
+            "values": [
+              0.1462,
+              0.1462,
+              0.1468
+            ],
+            "reeval_by_config_mean": 0.1464
+          },
+          "tilt_drift_max_deg": {
+            "mean": 1.1793,
+            "std": 0.0009,
+            "min": 1.178,
+            "max": 1.18,
+            "values": [
+              1.18,
+              1.18,
+              1.178
+            ],
+            "reeval_by_config_mean": 1.1793
+          }
+        }
+      },
+      "L050": {
+        "label": "step1 L050 (VAG alpha=0.15, w=0.50)",
+        "kind": "existing_readonly",
+        "n_reps": 3,
+        "source_json": "outputs/eval_fix/reeval_final_by_config.json",
+        "source_csv": "outputs/eval_fix/reeval_final_summary.csv",
+        "reeval_key": "step1/L050/ParkingGarage1",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.2263,
+            "std": 0.0061,
+            "min": 0.222,
+            "max": 0.235,
+            "values": [
+              0.235,
+              0.222,
+              0.222
+            ],
+            "reeval_by_config_mean": 0.2263
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.0847,
+            "std": 0.0009,
+            "min": 0.084,
+            "max": 0.086,
+            "values": [
+              0.086,
+              0.084,
+              0.084
+            ],
+            "reeval_by_config_mean": 0.0847
+          },
+          "rpe_100m_m": {
+            "mean": 0.7215,
+            "std": 0.0009,
+            "min": 0.7208,
+            "max": 0.7228,
+            "values": [
+              0.7228,
+              0.7208,
+              0.7208
+            ],
+            "reeval_by_config_mean": 0.7215
+          },
+          "kitti_pct": {
+            "mean": 0.1818,
+            "std": 0.0033,
+            "min": 0.1795,
+            "max": 0.1865,
+            "values": [
+              0.1865,
+              0.1795,
+              0.1795
+            ],
+            "reeval_by_config_mean": 0.1818
+          },
+          "tilt_drift_max_deg": {
+            "mean": 3.594,
+            "std": 0.0099,
+            "min": 3.58,
+            "max": 3.601,
+            "values": [
+              3.58,
+              3.601,
+              3.601
+            ],
+            "reeval_by_config_mean": 3.594
+          }
+        }
+      },
+      "G0": {
+        "label": "G0 (FAST-LIO2 lock_g, ws_e1 + C3_lockg.yaml)",
+        "kind": "new_vsb",
+        "n_reps": 3,
+        "source_dir": "outputs/vsb/G0_ParkingGarage1/rep{1..3}/",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.451,
+            "std": 0.0,
+            "min": 0.451,
+            "max": 0.451,
+            "values": [
+              0.451,
+              0.451,
+              0.451
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.211,
+            "std": 0.0,
+            "min": 0.211,
+            "max": 0.211,
+            "values": [
+              0.211,
+              0.211,
+              0.211
+            ]
+          },
+          "rpe_100m_m": {
+            "mean": 0.3096,
+            "std": 0.0,
+            "min": 0.3096,
+            "max": 0.3097,
+            "values": [
+              0.3096,
+              0.3096,
+              0.3097
+            ]
+          },
+          "kitti_pct": {
+            "mean": 0.1529,
+            "std": 0.0,
+            "min": 0.1529,
+            "max": 0.1529,
+            "values": [
+              0.1529,
+              0.1529,
+              0.1529
+            ]
+          },
+          "tilt_drift_max_deg": {
+            "mean": 1.179,
+            "std": 0.0028,
+            "min": 1.175,
+            "max": 1.181,
+            "values": [
+              1.181,
+              1.181,
+              1.175
+            ]
+          }
+        },
+        "health": [
+          {
+            "rep": 1,
+            "coverage_pct": 99.8,
+            "n_assoc": 2235,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_ParkingGarage1/rep1/eval.json",
+            "official_file": "outputs/vsb/G0_ParkingGarage1/rep1/official_metrics.json"
+          },
+          {
+            "rep": 2,
+            "coverage_pct": 99.8,
+            "n_assoc": 2235,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_ParkingGarage1/rep2/eval.json",
+            "official_file": "outputs/vsb/G0_ParkingGarage1/rep2/official_metrics.json"
+          },
+          {
+            "rep": 3,
+            "coverage_pct": 99.8,
+            "n_assoc": 2235,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/G0_ParkingGarage1/rep3/eval.json",
+            "official_file": "outputs/vsb/G0_ParkingGarage1/rep3/official_metrics.json"
+          }
+        ]
+      },
+      "rko_default": {
+        "label": "RKO-LIO default (v0.4.3, ws_rko/venv)",
+        "kind": "new_vsb",
+        "n_reps": 3,
+        "source_dir": "outputs/vsb/rko_default_ParkingGarage1/rep{1..3}/",
+        "metrics": {
+          "yaw4dof_z_rmse_m": {
+            "mean": 0.247,
+            "std": 0.0,
+            "min": 0.247,
+            "max": 0.247,
+            "values": [
+              0.247,
+              0.247,
+              0.247
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "mean": 0.1,
+            "std": 0.0,
+            "min": 0.1,
+            "max": 0.1,
+            "values": [
+              0.1,
+              0.1,
+              0.1
+            ]
+          },
+          "rpe_100m_m": {
+            "mean": 0.3318,
+            "std": 0.0,
+            "min": 0.3318,
+            "max": 0.3318,
+            "values": [
+              0.3318,
+              0.3318,
+              0.3318
+            ]
+          },
+          "kitti_pct": {
+            "mean": 0.1853,
+            "std": 0.0,
+            "min": 0.1853,
+            "max": 0.1853,
+            "values": [
+              0.1853,
+              0.1853,
+              0.1853
+            ]
+          },
+          "tilt_drift_max_deg": {
+            "mean": 1.339,
+            "std": 0.0,
+            "min": 1.339,
+            "max": 1.339,
+            "values": [
+              1.339,
+              1.339,
+              1.339
+            ]
+          }
+        },
+        "health": [
+          {
+            "rep": 1,
+            "coverage_pct": 100.0,
+            "n_assoc": 2238,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_ParkingGarage1/rep1/eval.json",
+            "official_file": "outputs/vsb/rko_default_ParkingGarage1/rep1/official_metrics.json"
+          },
+          {
+            "rep": 2,
+            "coverage_pct": 100.0,
+            "n_assoc": 2238,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_ParkingGarage1/rep2/eval.json",
+            "official_file": "outputs/vsb/rko_default_ParkingGarage1/rep2/official_metrics.json"
+          },
+          {
+            "rep": 3,
+            "coverage_pct": 100.0,
+            "n_assoc": 2238,
+            "n_gt": 2239,
+            "gt_cal": "odyssey",
+            "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+            "eval_file": "outputs/vsb/rko_default_ParkingGarage1/rep3/eval.json",
+            "official_file": "outputs/vsb/rko_default_ParkingGarage1/rep3/official_metrics.json"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "n_windows_published": 72,
+  "msg_len": [
+    8
+  ],
+  "source_labels": [
+    "observer_mlite"
+  ],
+  "source_ids": [
+    3.0
+  ],
+  "matched_offline_windows": 72,
+  "max_online_vs_offline_theta_diff_rad": 1.966170000000135e-06,
+  "latency_s": {
+    "mid_to_end_mean": 1.5251451068454318,
+    "mid_to_end_median": 1.5002679824829102,
+    "mid_to_end_max": 1.600010871887207,
+    "proc_compute_mean_ms": 21.99765277777778,
+    "proc_compute_p95_ms": 25.936950000000003,
+    "proc_compute_max_ms": 28.317,
+    "ros_e2e_mean_ms": 24.572135734868223,
+    "T_mid_to_pub_mean_s": 1.5471427596232097,
+    "T_mid_to_pub_p95_s": 1.6228519489891053,
+    "T_mid_to_pub_max_s": 1.626633057952881,
+    "T_effective_with_zoh_avg_s": 3.0471427596232097
+  },
+  "beltway1_speed_mps": {
+    "total_dist_m": 1765.233946787263,
+    "duration_s": 229.60446524620056,
+    "v_mean_all_mps": 7.688219684917051,
+    "v_median_moving_mps": 11.540499579037991,
+    "v_mean_moving_mps": 10.674850656750387,
+    "v_p75_moving_mps": 14.688951787097125,
+    "v_p95_moving_mps": 15.685303686796637,
+    "v_max_mps": 16.287214326132126
+  },
+  "delay_distance_d_m": {
+    "at_v_mean_all_Tpub": 11.89477341991205,
+    "at_v_mean_moving_Tpub": 16.515517903650426,
+    "at_v_median_moving_Tpub": 17.854800366143326,
+    "at_v_p75_moving_Tpub": 22.725905403861724,
+    "at_v_p95_moving_Tpub": 24.267404031518655,
+    "at_v_max_Tpub": 25.198645719106732,
+    "at_v_median_moving_Tzoh_avg": 35.16554973470031,
+    "at_v_p95_moving_Tzoh_avg": 47.79535956171361
+  },
+  "L0_stability_lower_bound_m": {
+    "criterion": "d / L0 < 1 (for 1st-order delay loop theta_dot = -(1/L0) theta(s-d), exact Nyquist stability limit is d/L0 < pi/2 \u2248 1.57, oscillatory onset at d/L0 > 1/e \u2248 0.37, strong oscillation at d/L0 >= 1)",
+    "L0_min_typical_Tpub_m": 17.854800366143326,
+    "L0_min_p95_Tpub_m": 24.267404031518655,
+    "L0_min_typical_with_zoh_m": 35.16554973470031,
+    "L0_min_p95_with_zoh_m": 47.79535956171361,
+    "L0_recommended_safe_min_m": 50.0
+  }
+}

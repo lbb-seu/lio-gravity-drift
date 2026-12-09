@@ -1,0 +1,208 @@
+{
+  "host": "9950x",
+  "batch_wall_s": 120.1,
+  "slot_max": 4,
+  "slot_max_procs": 4,
+  "rate": 1.5,
+  "n_jobs": 12,
+  "n_healthy": 0,
+  "n_failed": 12,
+  "load_csv": "/project/outputs/vs3/_batch_logs/vs3_loadavg_20261206T104902Z.csv",
+  "load1_peak": 0.16,
+  "mem_avail_min_mib": 26812.1,
+  "post_leftover_procs": [],
+  "results": [
+    {
+      "job_id": "C0_rep1",
+      "name": "C0",
+      "rep": 1,
+      "seq": "Beltway1",
+      "ws": "ws_vs2",
+      "vag_enabled": false,
+      "attempt": 2,
+      "rc": 2,
+      "wall_s": 60.0,
+      "leftover": [],
+      "healthy": false,
+      "health_reasons": [
+        "rc=2"
+      ],
+      "previous_invalid_attempt": {
+        "job_id": "C0_rep1",
+        "name": "C0",
+        "rep": 1,
+        "seq": "Beltway1",
+        "ws": "ws_vs2",
+        "vag_enabled": false,
+        "attempt": 1,
+        "rc": 2,
+        "wall_s": 15.0,
+        "leftover": [],
+        "healthy": false,
+        "health_reasons": [
+          "rc=2"
+        ]
+      },
+      "previous_invalid_dir": "/project/outputs/vs3/C0/rep1_invalid_attempt1_20261206T104917Z",
+      "abort_reason": "failed_after_retry"
+    },
+    {
+      "job_id": "V2_rep1",
+      "name": "V2",
+      "rep": 1,
+      "seq": "Beltway1",
+      "ws": "ws_vs2",
+      "vag_enabled": true,
+      "attempt": 2,
+      "rc": 2,
+      "wall_s": 60.0,
+      "leftover": [],
+      "healthy": false,
+      "health_reasons": [
+        "rc=2"
+      ],
+      "previous_invalid_attempt": {
+        "job_id": "V2_rep1",
+        "name": "V2",
+        "rep": 1,
+        "seq": "Beltway1",
+        "ws": "ws_vs2",
+        "vag_enabled": true,
+        "attempt": 1,
+        "rc": 2,
+        "wall_s": 29.5,
+        "leftover": [],
+        "healthy": false,
+        "health_reasons": [
+          "rc=2"
+        ]
+      },
+      "previous_invalid_dir": "/project/outputs/vs3/V2/rep1_invalid_attempt1_20261206T104932Z",
+      "abort_reason": "failed_after_retry"
+    },
+    {
+      "job_id": "C0_PG_rep1",
+      "name": "C0_PG",
+      "rep": 1,
+      "seq": "ParkingGarage1",
+      "ws": "ws_vs2",
+      "vag_enabled": false,
+      "attempt": 2,
+      "rc": 2,
+      "wall_s": 60.0,
+      "leftover": [],
+      "healthy": false,
+      "health_reasons": [
+        "rc=2"
+      ],
+      "previous_invalid_attempt": {
+        "job_id": "C0_PG_rep1",
+        "name": "C0_PG",
+        "rep": 1,
+        "seq": "ParkingGarage1",
+        "ws": "ws_vs2",
+        "vag_enabled": false,
+        "attempt": 1,
+        "rc": 2,
+        "wall_s": 44.0,
+        "leftover": [],
+        "healthy": false,
+        "health_reasons": [
+          "rc=2"
+        ]
+      },
+      "previous_invalid_dir": "/project/outputs/vs3/C0_PG/rep1_invalid_attempt1_20261206T104947Z",
+      "abort_reason": "failed_after_retry"
+    },
+    {
+      "job_id": "V2_PG_rep1",
+      "name": "V2_PG",
+      "rep": 1,
+      "seq": "ParkingGarage1",
+      "ws": "ws_vs2",
+      "vag_enabled": true,
+      "attempt": 2,
+      "rc": 2,
+      "wall_s": 60.0,
+      "leftover": [],
+      "healthy": false,
+      "health_reasons": [
+        "rc=2"
+      ],
+      "previous_invalid_attempt": {
+        "job_id": "V2_PG_rep1",
+        "name": "V2_PG",
+        "rep": 1,
+        "seq": "ParkingGarage1",
+        "ws": "ws_vs2",
+        "vag_enabled": true,
+        "attempt": 1,
+        "rc": 2,
+        "wall_s": 58.5,
+        "leftover": [],
+        "healthy": false,
+        "health_reasons": [
+          "rc=2"
+        ]
+      },
+      "previous_invalid_dir": "/project/outputs/vs3/V2_PG/rep1_invalid_attempt1_20261206T105002Z",
+      "abort_reason": "failed_after_retry"
+    },
+    {
+      "job_id": "C0_rep2",
+      "name": "C0",
+      "rep": 2,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "V2_rep2",
+      "name": "V2",
+      "rep": 2,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "C0_PG_rep2",
+      "name": "C0_PG",
+      "rep": 2,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "V2_PG_rep2",
+      "name": "V2_PG",
+      "rep": 2,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "C0_rep3",
+      "name": "C0",
+      "rep": 3,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "V2_rep3",
+      "name": "V2",
+      "rep": 3,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "C0_PG_rep3",
+      "name": "C0_PG",
+      "rep": 3,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    },
+    {
+      "job_id": "V2_PG_rep3",
+      "name": "V2_PG",
+      "rep": 3,
+      "skipped_due_to_abort": true,
+      "healthy": false
+    }
+  ]
+}

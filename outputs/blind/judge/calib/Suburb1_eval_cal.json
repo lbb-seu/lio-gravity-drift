@@ -1,0 +1,201 @@
+{
+  "version": "final_plan_b",
+  "host": "9950x",
+  "sequence": "Suburb1",
+  "qualified": true,
+  "failed_gates": [],
+  "gates": {
+    "min_turn_windows": 100,
+    "max_half_diff_deg": 0.2,
+    "max_bootstrap_yaw_std_deg": 0.1,
+    "max_static_residual_deg": 0.25,
+    "n_turn_windows": 528,
+    "half_diff_deg": 0.043632,
+    "bootstrap_yaw_std_deg": 0.01901,
+    "static_residual_deg": null,
+    "pass_turn_windows": true,
+    "pass_half_diff": true,
+    "pass_bootstrap_yaw_std": true,
+    "pass_static_residual": true,
+    "static_status": "无静止段、免检"
+  },
+  "dR_cal": [
+    [
+      0.9999770073352667,
+      -0.00400532280946519,
+      -0.0054719457230508785
+    ],
+    [
+      0.004001616253438878,
+      0.999991756721047,
+      -0.0006881550081831594
+    ],
+    [
+      0.0054746568992268315,
+      0.0006662425587216089,
+      0.9999847920107032
+    ]
+  ],
+  "quat_xyzw": [
+    0.0003386013574792425,
+    -0.0027366665433102375,
+    0.0020017463868816305,
+    0.9999941944915252
+  ],
+  "euler_zyx_deg": [
+    0.038173,
+    -0.313676,
+    0.22928
+  ],
+  "rotvec_deg": [
+    0.038801,
+    -0.313599,
+    0.229384
+  ],
+  "r_seq_m300_from_pose": {
+    "n_windows": 528,
+    "kabsch_mode": "centered",
+    "dR": [
+      [
+        0.9999831953916181,
+        0.002655928665864775,
+        -0.005153152170391133
+      ],
+      [
+        -0.0026584820787954253,
+        0.9999963468069596,
+        -0.000488718500268273
+      ],
+      [
+        0.005151835343457325,
+        0.0005024098502386951,
+        0.9999866029987288
+      ]
+    ],
+    "quat_xyzw": [
+      0.00024778313621010906,
+      -0.00257625778082254,
+      -0.0013286083086484649,
+      0.9999957681407088
+    ],
+    "euler_zyx_deg": [
+      0.028786,
+      -0.29518,
+      -0.152322
+    ],
+    "rotvec_deg": [
+      0.028394,
+      -0.295218,
+      -0.152248
+    ],
+    "est_bias_deg_s": [
+      0.006725,
+      0.076746,
+      0.001836
+    ],
+    "bootstrap": {
+      "n_resamples": 200,
+      "seed": 20261206,
+      "rpy_mean_deg": [
+        0.029023,
+        -0.295204,
+        -0.150419
+      ],
+      "rpy_std_deg": [
+        0.002306,
+        0.004545,
+        0.01901
+      ]
+    },
+    "half_split": {
+      "n_half1": 264,
+      "n_half2": 264,
+      "half1_rpy_deg": [
+        0.030834,
+        -0.295973,
+        -0.166073
+      ],
+      "half2_rpy_deg": [
+        0.023695,
+        -0.292195,
+        -0.123159
+      ],
+      "half1_vs_half2_rotvec_deg": [
+        -0.006919,
+        0.003798,
+        0.042912
+      ],
+      "half_diff_deg": 0.043632
+    },
+    "residual_vec_deg": {
+      "mean": 0.009031,
+      "median": 0.00741,
+      "rms": 0.011158,
+      "p95": 0.020993,
+      "per_axis_mean": [
+        0.0,
+        0.0,
+        -0.0
+      ],
+      "per_axis_std": [
+        0.006218,
+        0.005539,
+        0.007427
+      ]
+    }
+  },
+  "r_rig_ouster_from_m300": {
+    "rig_path": "configs/eval/odyssey_rig_ouster_m300.json",
+    "rig_sha256": "78708a07ff8003756ffe57de01e97e52ffc8140cc503d45c50c0be60804d3931",
+    "dR_rig": [
+      [
+        0.9999777630305805,
+        -0.006661054889348566,
+        -0.00032216783998566094
+      ],
+      [
+        0.006661001947622904,
+        0.9999778016471077,
+        -0.00016512441218920781
+      ],
+      [
+        0.00032326059116342444,
+        0.00016297477971309298,
+        0.9999999344709035
+      ]
+    ],
+    "euler_zyx_deg": [
+      0.009338,
+      -0.018521,
+      0.38165
+    ],
+    "rotvec_deg": [
+      0.009399,
+      -0.01849,
+      0.381652
+    ]
+  },
+  "n_turn_windows": 528,
+  "n_total_windows": 1966,
+  "n_excluded_step_windows": 0,
+  "excluded_step_frames": [],
+  "gt_quality_filter": {
+    "ref_imu_available": true,
+    "max_ref_gyro_vs_pose_deg": 0.1,
+    "n_turn_windows_candidate": 528,
+    "n_rejected_gt_quality": 0,
+    "n_passed_gt_quality": 528
+  },
+  "static_verification_m300": {
+    "has_static_segment": false,
+    "status": "无静止段、免检",
+    "n_segments": 0,
+    "total_duration_s": 0.0,
+    "static_residual_deg": null,
+    "uncalibrated_residual_deg": null,
+    "segments": []
+  },
+  "operator": "scripts/odyssey/calib_gt_extrinsic.py",
+  "operator_sha256": "7f23b12715aa52909c483df9133baa86dfd7ee47686d1a03349e1e9b85a4596e",
+  "rig_sha256": "78708a07ff8003756ffe57de01e97e52ffc8140cc503d45c50c0be60804d3931"
+}

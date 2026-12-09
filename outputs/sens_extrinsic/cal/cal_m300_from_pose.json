@@ -1,0 +1,54 @@
+{
+  "name": "sens_extrinsic_m300_from_pose",
+  "convention": {
+    "pose_map": "R_est_G = R_est_m300 @ R(m300<-pose)"
+  },
+  "per_seq": {
+    "Beltway1": {
+      "sequence": "Beltway1",
+      "qualified": true,
+      "source": "outputs/eval_fix/calib_v3_Beltway1.json (m300_from_pose.after_gt_filter.dR)",
+      "source_sha256": "04dcc6022cf484d8e593d9192917a16dccb9fd51d63460fb55f490df8dcb0d79",
+      "dR_cal": [
+        [
+          0.9999823777521121,
+          0.002690786474156409,
+          -0.0052918667201102025
+        ],
+        [
+          -0.002693395714483182,
+          0.9999962547040872,
+          -0.00048600136157195967
+        ],
+        [
+          0.005290539174613234,
+          0.0005002458882809556,
+          0.9999858798749578
+        ]
+      ]
+    },
+    "ParkingGarage1": {
+      "sequence": "ParkingGarage1",
+      "qualified": true,
+      "source": "outputs/eval_fix/calib_v3_ParkingGarage1.json (m300_from_pose.after_gt_filter.dR)",
+      "source_sha256": "d6e93bd3f44ea19645510d862a69682d27e0725f0efba2b558855fec24527430",
+      "dR_cal": [
+        [
+          0.9999849694746452,
+          0.001408610099855545,
+          -0.005298739697248341
+        ],
+        [
+          -0.0014122212645151233,
+          0.9999987730852606,
+          -0.000677834104301521
+        ],
+        [
+          0.005297778392180829,
+          0.000685306908974683,
+          0.9999857318474841
+        ]
+      ]
+    }
+  }
+}

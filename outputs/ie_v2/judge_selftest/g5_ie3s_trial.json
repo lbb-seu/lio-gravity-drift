@@ -1,0 +1,597 @@
+{
+  "host": "9950x",
+  "target": {
+    "group_dir": "/project/outputs/ie3s/IE3S_PG",
+    "seq": "ParkingGarage1",
+    "n": 3,
+    "has_revisit": true,
+    "split_thickness_median_mean_m": 0.454,
+    "split_thickness_mean_mean_m": 0.4498,
+    "split_thickness_p90_mean_m": 0.4926,
+    "revisit_rpe_100m_mean_m": 0.1303,
+    "revisit_rpe_100m_rlg_mean_m": 0.124,
+    "n_overlap_voxels_mean": 1650.0,
+    "per_run": {
+      "rep1": {
+        "run_dir": "/project/outputs/ie3s/IE3S_PG/rep1",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.363,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.0738,
+          "min_eta_smooth": 0.0806,
+          "frac_eta_raw_lt_0.15": 0.0917,
+          "frac_eta_smooth_lt_0.15": 0.0917,
+          "intervals_smooth_s": [],
+          "intervals_raw_s": [],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.454,
+        "split_thickness_mean_m": 0.4498,
+        "split_thickness_p90_m": 0.4926,
+        "split_in_eta_zone": {
+          "n_voxels": 829,
+          "median_m": 0.454,
+          "mean_m": 0.4498,
+          "p90_m": 0.4926,
+          "p95_m": 0.5,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4538,
+          "frac_gt_0.10m": 0.9903
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1650,
+          "median_m": 0.4214,
+          "mean_m": 0.3761,
+          "p90_m": 0.4854,
+          "p95_m": 0.4944,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4204,
+          "frac_gt_0.10m": 0.9327
+        },
+        "combined_normal_p95_p05_median_m": 0.4753,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.1303,
+          "n_segs": 1,
+          "segs_m": [
+            0.1303
+          ],
+          "rpe_100m_rlg_m": 0.124
+        }
+      },
+      "rep2": {
+        "run_dir": "/project/outputs/ie3s/IE3S_PG/rep2",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.363,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.0738,
+          "min_eta_smooth": 0.0806,
+          "frac_eta_raw_lt_0.15": 0.0917,
+          "frac_eta_smooth_lt_0.15": 0.0917,
+          "intervals_smooth_s": [],
+          "intervals_raw_s": [],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.454,
+        "split_thickness_mean_m": 0.4498,
+        "split_thickness_p90_m": 0.4926,
+        "split_in_eta_zone": {
+          "n_voxels": 829,
+          "median_m": 0.454,
+          "mean_m": 0.4498,
+          "p90_m": 0.4926,
+          "p95_m": 0.5,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4538,
+          "frac_gt_0.10m": 0.9903
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1650,
+          "median_m": 0.4214,
+          "mean_m": 0.3761,
+          "p90_m": 0.4854,
+          "p95_m": 0.4944,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4204,
+          "frac_gt_0.10m": 0.9327
+        },
+        "combined_normal_p95_p05_median_m": 0.4753,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.1303,
+          "n_segs": 1,
+          "segs_m": [
+            0.1303
+          ],
+          "rpe_100m_rlg_m": 0.124
+        }
+      },
+      "rep3": {
+        "run_dir": "/project/outputs/ie3s/IE3S_PG/rep3",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.363,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.0738,
+          "min_eta_smooth": 0.0806,
+          "frac_eta_raw_lt_0.15": 0.0917,
+          "frac_eta_smooth_lt_0.15": 0.0917,
+          "intervals_smooth_s": [],
+          "intervals_raw_s": [],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.454,
+        "split_thickness_mean_m": 0.4498,
+        "split_thickness_p90_m": 0.4926,
+        "split_in_eta_zone": {
+          "n_voxels": 829,
+          "median_m": 0.454,
+          "mean_m": 0.4498,
+          "p90_m": 0.4926,
+          "p95_m": 0.5,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4538,
+          "frac_gt_0.10m": 0.9903
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1650,
+          "median_m": 0.4214,
+          "mean_m": 0.3761,
+          "p90_m": 0.4854,
+          "p95_m": 0.4944,
+          "max_m": 2.7188,
+          "signed_median_m": -0.4204,
+          "frac_gt_0.10m": 0.9327
+        },
+        "combined_normal_p95_p05_median_m": 0.4753,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.1303,
+          "n_segs": 1,
+          "segs_m": [
+            0.1303
+          ],
+          "rpe_100m_rlg_m": 0.124
+        }
+      }
+    }
+  },
+  "c0": {
+    "group_dir": "/project/outputs/ie3s/C0_ie_PG",
+    "seq": "ParkingGarage1",
+    "n": 3,
+    "has_revisit": true,
+    "split_thickness_median_mean_m": 0.0035,
+    "split_thickness_mean_mean_m": 0.0173,
+    "split_thickness_p90_mean_m": 0.0079,
+    "revisit_rpe_100m_mean_m": 0.0769,
+    "revisit_rpe_100m_rlg_mean_m": 0.0625,
+    "n_overlap_voxels_mean": 1708.0,
+    "per_run": {
+      "rep1": {
+        "run_dir": "/project/outputs/ie3s/C0_ie_PG/rep1",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.0994,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.023,
+          "min_eta_smooth": 0.0241,
+          "frac_eta_raw_lt_0.15": 0.264,
+          "frac_eta_smooth_lt_0.15": 0.264,
+          "intervals_smooth_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.0035,
+        "split_thickness_mean_m": 0.0173,
+        "split_thickness_p90_m": 0.0079,
+        "split_in_eta_zone": {
+          "n_voxels": 835,
+          "median_m": 0.0035,
+          "mean_m": 0.0173,
+          "p90_m": 0.0079,
+          "p95_m": 0.011,
+          "max_m": 2.789,
+          "signed_median_m": -0.0013,
+          "frac_gt_0.10m": 0.0263
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1708,
+          "median_m": 0.0045,
+          "mean_m": 0.027,
+          "p90_m": 0.0217,
+          "p95_m": 0.0408,
+          "max_m": 2.789,
+          "signed_median_m": 0.0012,
+          "frac_gt_0.10m": 0.0375
+        },
+        "combined_normal_p95_p05_median_m": 0.0419,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.0758,
+          "n_segs": 1,
+          "segs_m": [
+            0.0758
+          ],
+          "rpe_100m_rlg_m": 0.0617
+        }
+      },
+      "rep2": {
+        "run_dir": "/project/outputs/ie3s/C0_ie_PG/rep2",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.0994,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.023,
+          "min_eta_smooth": 0.0243,
+          "frac_eta_raw_lt_0.15": 0.264,
+          "frac_eta_smooth_lt_0.15": 0.264,
+          "intervals_smooth_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.0035,
+        "split_thickness_mean_m": 0.0173,
+        "split_thickness_p90_m": 0.008,
+        "split_in_eta_zone": {
+          "n_voxels": 835,
+          "median_m": 0.0035,
+          "mean_m": 0.0173,
+          "p90_m": 0.008,
+          "p95_m": 0.0111,
+          "max_m": 2.789,
+          "signed_median_m": -0.0012,
+          "frac_gt_0.10m": 0.0263
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1708,
+          "median_m": 0.0045,
+          "mean_m": 0.027,
+          "p90_m": 0.0217,
+          "p95_m": 0.0408,
+          "max_m": 2.789,
+          "signed_median_m": 0.0013,
+          "frac_gt_0.10m": 0.0375
+        },
+        "combined_normal_p95_p05_median_m": 0.0419,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.0768,
+          "n_segs": 1,
+          "segs_m": [
+            0.0768
+          ],
+          "rpe_100m_rlg_m": 0.0622
+        }
+      },
+      "rep3": {
+        "run_dir": "/project/outputs/ie3s/C0_ie_PG/rep3",
+        "seq": "ParkingGarage1",
+        "params": {
+          "v_map_m": 0.5,
+          "v_xy_ground_m": 1.0,
+          "z_floor_gap_m": 1.5,
+          "min_dt_rev_s": 15.0,
+          "min_ds_rev_m": 30.0,
+          "eta_thresh": 0.15,
+          "eta_min_dur_s": 15.0,
+          "scan_stride": 5,
+          "pt_stride": 2
+        },
+        "yaw4dof_align_yaw_deg": -0.1013,
+        "has_revisit": true,
+        "revisit_source": "gt_canonical_eta_k_lt_0.15_ge_15s",
+        "gt_canonical_eta_k": {
+          "has_gt_eta_revisit": true,
+          "intervals_smooth_s": [
+            [
+              181.0,
+              216.0
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              181.0,
+              213.5
+            ]
+          ],
+          "min_eta_raw": 0.0531,
+          "min_eta_smooth": 0.0571
+        },
+        "eta_k_summary": {
+          "n_scans_eval": 447,
+          "min_eta_raw": 0.0234,
+          "min_eta_smooth": 0.024,
+          "frac_eta_raw_lt_0.15": 0.264,
+          "frac_eta_smooth_lt_0.15": 0.264,
+          "intervals_smooth_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "intervals_raw_s": [
+            [
+              159.05,
+              217.55
+            ]
+          ],
+          "primary_window_rel_s": [
+            181.0,
+            216.0
+          ]
+        },
+        "primary_split_scope": "canonical_eta_k_revisit_zone",
+        "split_thickness_m": 0.0035,
+        "split_thickness_mean_m": 0.0173,
+        "split_thickness_p90_m": 0.0079,
+        "split_in_eta_zone": {
+          "n_voxels": 835,
+          "median_m": 0.0035,
+          "mean_m": 0.0173,
+          "p90_m": 0.0079,
+          "p95_m": 0.0109,
+          "max_m": 2.789,
+          "signed_median_m": -0.0013,
+          "frac_gt_0.10m": 0.0263
+        },
+        "split_all_overlap_voxels": {
+          "n_voxels": 1708,
+          "median_m": 0.0045,
+          "mean_m": 0.0268,
+          "p90_m": 0.0212,
+          "p95_m": 0.0396,
+          "max_m": 2.789,
+          "signed_median_m": 0.0013,
+          "frac_gt_0.10m": 0.0375
+        },
+        "combined_normal_p95_p05_median_m": 0.0415,
+        "revisit_rpe": {
+          "window_rel_s": [
+            181.0,
+            216.0
+          ],
+          "n_poses": 351,
+          "dist_m": 118.81,
+          "rpe_100m_m": 0.078,
+          "n_segs": 1,
+          "segs_m": [
+            0.078
+          ],
+          "rpe_100m_rlg_m": 0.0635
+        }
+      }
+    }
+  },
+  "gate": {
+    "applicable": true,
+    "pass": false,
+    "split_m": 0.454,
+    "split_thresh_m": 0.1,
+    "split_exceeded": true,
+    "ie_revisit_rpe_m": 0.1303,
+    "c0_revisit_rpe_m": 0.0769,
+    "rpe_ratio": 1.6944,
+    "rpe_ratio_thresh": 1.15,
+    "rpe_exceeded": true,
+    "both_exceeded": true,
+    "rule": "FAIL only if both split_thickness > 0.10 m AND revisit_rpe_100m > 1.15 x C0"
+  }
+}

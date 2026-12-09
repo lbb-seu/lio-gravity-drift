@@ -1,0 +1,13 @@
+--- /project/configs/e1v2/D1.yaml
++++ /project/outputs/matrix_dryrun/D2/config.yaml
+@@ -34,8 +34,8 @@
+     gyro_comp_alpha: 0.15
+     norm_gate_sigma: 0.6
+     grav_weight_ratio: 0.50
+-    extra_delay_scans: 1
+-    diag_log_file: "/project/outputs/e1-v2/D1/vag_diag.csv"
++    extra_delay_scans: 2
++    diag_log_file: "/project/outputs/matrix_dryrun/D2/vag_diag.csv"
+ 
+ publish:
+     path_en: true

@@ -1,0 +1,112 @@
+=== INTERNAL STATES (mean +- std) ===
+
+--- ParkingGarage1 ---
+C0_base        ba_end=0.0298+/-0.0001  ba_max=0.2232+/-0.0000  g_drift_max=2.548+/-0.002
+C1_vagbin_off  ba_end=0.0297+/-0.0002  ba_max=0.2232+/-0.0000  g_drift_max=2.548+/-0.003
+C2_bacov       ba_end=0.0249+/-0.0000  ba_max=0.2237+/-0.0000  g_drift_max=2.555+/-0.003
+C3_lockg       ba_end=0.0422+/-0.0001  ba_max=0.4211+/-0.0000  g_drift_max=0.000+/-0.000
+C4_baclamp     ba_end=0.0489+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L000           ba_end=0.0491+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L002           ba_end=0.0322+/-0.0006  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L005           ba_end=0.0280+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L015           ba_end=0.0258+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L050           ba_end=0.0280+/-0.0002  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+
+--- Beltway1 ---
+C0_base        ba_end=0.1353+/-0.0019  ba_max=0.2360+/-0.0021  g_drift_max=1.411+/-0.009
+C1_vagbin_off  ba_end=0.1347+/-0.0012  ba_max=0.2357+/-0.0018  g_drift_max=1.411+/-0.009
+C2_bacov       ba_end=0.0417+/-0.0001  ba_max=0.0712+/-0.0005  g_drift_max=1.421+/-0.004
+C3_lockg       ba_end=0.1817+/-0.0002  ba_max=0.1957+/-0.0002  g_drift_max=0.000+/-0.000
+C4_baclamp     ba_end=0.0500+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L000           ba_end=0.0500+/-0.0000  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L002           ba_end=0.0488+/-0.0001  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L005           ba_end=0.0462+/-0.0002  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L015           ba_end=0.0228+/-0.0001  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+L050           ba_end=0.0121+/-0.0011  ba_max=0.0500+/-0.0000  g_drift_max=0.000+/-0.000
+
+=== SEGMENT RPE CORRELATIONS (L050 vs C0_base) ===
+
+[ParkingGarage1 / non_overlapping, n=5] mean_rpe(L050)=0.552 (xy=0.224, z=0.433) vs C0=0.330
+  rpe_target_m    | speed_mean: r=0.111, rho=0.3 ; a_long_rms: r=-0.217, rho=0.0 ; a_dyn_rms: r=-0.063, rho=0.3 ; a_lat_rms: r=0.064, rho=0.3 ; yaw_rate_rms_deg: r=-0.018, rho=0.3
+  rpe_delta_m     | speed_mean: r=0.23, rho=0.9 ; a_long_rms: r=-0.409, rho=-0.8 ; a_dyn_rms: r=0.054, rho=0.9 ; a_lat_rms: r=0.179, rho=0.9 ; yaw_rate_rms_deg: r=0.122, rho=0.9
+  rpe_target_z_m  | speed_mean: r=0.099, rho=-0.1 ; a_long_rms: r=-0.212, rho=0.3 ; a_dyn_rms: r=-0.056, rho=-0.1 ; a_lat_rms: r=0.069, rho=-0.1 ; yaw_rate_rms_deg: r=-0.035, rho=-0.1
+  rpe_target_xy_m | speed_mean: r=-0.129, rho=0.1 ; a_long_rms: r=0.298, rho=0.2 ; a_dyn_rms: r=-0.293, rho=0.1 ; a_lat_rms: r=-0.244, rho=0.1 ; yaw_rate_rms_deg: r=-0.152, rho=0.1
+
+[ParkingGarage1 / sliding_stride20, n=95] mean_rpe(L050)=0.324 (xy=0.224, z=0.196) vs C0=0.315
+  rpe_target_m    | speed_mean: r=-0.12, rho=-0.193 ; a_long_rms: r=0.168, rho=0.241 ; a_dyn_rms: r=-0.231, rho=-0.331 ; a_lat_rms: r=-0.196, rho=-0.23 ; yaw_rate_rms_deg: r=-0.246, rho=-0.263
+  rpe_delta_m     | speed_mean: r=0.422, rho=0.608 ; a_long_rms: r=-0.45, rho=-0.63 ; a_dyn_rms: r=0.408, rho=0.707 ; a_lat_rms: r=0.447, rho=0.684 ; yaw_rate_rms_deg: r=0.442, rho=0.725
+  rpe_target_z_m  | speed_mean: r=0.129, rho=0.178 ; a_long_rms: r=-0.137, rho=-0.176 ; a_dyn_rms: r=0.086, rho=0.182 ; a_lat_rms: r=0.125, rho=0.174 ; yaw_rate_rms_deg: r=0.074, rho=0.151
+  rpe_target_xy_m | speed_mean: r=-0.472, rho=-0.444 ; a_long_rms: r=0.585, rho=0.489 ; a_dyn_rms: r=-0.607, rho=-0.593 ; a_lat_rms: r=-0.614, rho=-0.493 ; yaw_rate_rms_deg: r=-0.638, rho=-0.519
+
+[Beltway1 / non_overlapping, n=17] mean_rpe(L050)=0.589 (xy=0.530, z=0.201) vs C0=0.599
+  rpe_target_m    | speed_mean: r=0.307, rho=0.284 ; a_long_rms: r=-0.134, rho=-0.147 ; a_dyn_rms: r=0.744, rho=0.169 ; a_lat_rms: r=0.22, rho=0.206 ; yaw_rate_rms_deg: r=0.193, rho=0.115
+  rpe_delta_m     | speed_mean: r=-0.282, rho=-0.718 ; a_long_rms: r=0.467, rho=0.694 ; a_dyn_rms: r=0.237, rho=0.537 ; a_lat_rms: r=0.532, rho=0.505 ; yaw_rate_rms_deg: r=0.492, rho=0.571
+  rpe_target_z_m  | speed_mean: r=0.128, rho=-0.216 ; a_long_rms: r=0.096, rho=0.532 ; a_dyn_rms: r=0.897, rho=0.578 ; a_lat_rms: r=0.138, rho=0.179 ; yaw_rate_rms_deg: r=0.075, rho=0.203
+  rpe_target_xy_m | speed_mean: r=0.327, rho=0.284 ; a_long_rms: r=-0.205, rho=-0.184 ; a_dyn_rms: r=0.246, rho=0.064 ; a_lat_rms: r=0.309, rho=0.167 ; yaw_rate_rms_deg: r=0.339, rho=0.113
+
+[Beltway1 / sliding_stride20, n=107] mean_rpe(L050)=0.528 (xy=0.475, z=0.175) vs C0=0.520
+  rpe_target_m    | speed_mean: r=0.49, rho=0.536 ; a_long_rms: r=0.016, rho=0.043 ; a_dyn_rms: r=0.579, rho=-0.012 ; a_lat_rms: r=-0.112, rho=-0.184 ; yaw_rate_rms_deg: r=-0.243, rho=-0.298
+  rpe_delta_m     | speed_mean: r=-0.044, rho=-0.257 ; a_long_rms: r=0.183, rho=0.245 ; a_dyn_rms: r=0.607, rho=0.355 ; a_lat_rms: r=0.303, rho=0.291 ; yaw_rate_rms_deg: r=0.25, rho=0.309
+  rpe_target_z_m  | speed_mean: r=0.305, rho=0.274 ; a_long_rms: r=0.086, rho=0.23 ; a_dyn_rms: r=0.787, rho=0.324 ; a_lat_rms: r=0.077, rho=0.093 ; yaw_rate_rms_deg: r=-0.026, rho=0.002
+  rpe_target_xy_m | speed_mean: r=0.502, rho=0.504 ; a_long_rms: r=-0.002, rho=-0.003 ; a_dyn_rms: r=0.123, rho=-0.124 ; a_lat_rms: r=-0.212, rho=-0.241 ; yaw_rate_rms_deg: r=-0.332, rho=-0.337
+
+=== ALL LAMBDAS SLIDING CORRELATIONS (rpe_delta_m) ===
+  ParkingGarage1 L002  | speed_mean: r=0.21, rho=0.148 ; a_long_rms: r=-0.255, rho=-0.175 ; a_lat_rms: r=0.288, rho=0.153 ; yaw_rate_rms_deg: r=0.318, rho=0.237
+  ParkingGarage1 L005  | speed_mean: r=0.406, rho=0.377 ; a_long_rms: r=-0.477, rho=-0.435 ; a_lat_rms: r=0.468, rho=0.407 ; yaw_rate_rms_deg: r=0.499, rho=0.492
+  ParkingGarage1 L015  | speed_mean: r=0.389, rho=0.476 ; a_long_rms: r=-0.414, rho=-0.523 ; a_lat_rms: r=0.398, rho=0.55 ; yaw_rate_rms_deg: r=0.367, rho=0.574
+  ParkingGarage1 L050  | speed_mean: r=0.422, rho=0.608 ; a_long_rms: r=-0.45, rho=-0.63 ; a_lat_rms: r=0.447, rho=0.684 ; yaw_rate_rms_deg: r=0.442, rho=0.725
+  Beltway1       L002  | speed_mean: r=0.069, rho=0.003 ; a_long_rms: r=0.204, rho=0.39 ; a_lat_rms: r=0.068, rho=0.118 ; yaw_rate_rms_deg: r=0.106, rho=0.186
+  Beltway1       L005  | speed_mean: r=-0.211, rho=-0.369 ; a_long_rms: r=0.194, rho=0.38 ; a_lat_rms: r=0.118, rho=0.309 ; yaw_rate_rms_deg: r=0.221, rho=0.471
+  Beltway1       L015  | speed_mean: r=-0.25, rho=-0.416 ; a_long_rms: r=0.16, rho=0.291 ; a_lat_rms: r=0.265, rho=0.351 ; yaw_rate_rms_deg: r=0.325, rho=0.452
+  Beltway1       L050  | speed_mean: r=-0.044, rho=-0.257 ; a_long_rms: r=0.183, rho=0.245 ; a_lat_rms: r=0.303, rho=0.291 ; yaw_rate_rms_deg: r=0.25, rho=0.309
+
+=== NON-OVERLAPPING SEGMENTS TABLE (L050 vs C0) ===
+
+--- ParkingGarage1 non-overlapping 100m segments ---
+  [   0.0-> 100.1m] C0=0.274 L050=1.512 (d=+1.238, xy=0.239, z=1.493, rot=2.90deg) | v=3.57 a_long=0.28 a_lat=1.32 wz=17.7deg/s
+  [ 100.1-> 200.4m] C0=0.170 L050=0.146 (d=-0.024, xy=0.146, z=0.005, rot=0.60deg) | v=4.96 a_long=0.20 a_lat=2.13 wz=24.6deg/s
+  [ 200.4-> 300.5m] C0=0.636 L050=0.607 (d=-0.029, xy=0.256, z=0.550, rot=0.33deg) | v=2.35 a_long=0.46 a_lat=0.86 wz=13.3deg/s
+  [ 300.5-> 400.6m] C0=0.187 L050=0.139 (d=-0.049, xy=0.138, z=0.011, rot=0.55deg) | v=1.57 a_long=0.46 a_lat=0.43 wz=11.4deg/s
+  [ 400.6-> 500.8m] C0=0.382 L050=0.357 (d=-0.024, xy=0.341, z=0.108, rot=0.93deg) | v=2.89 a_long=0.41 a_lat=0.88 wz=16.7deg/s
+
+--- Beltway1 non-overlapping 100m segments ---
+  [   0.0-> 100.3m] C0=0.551 L050=0.552 (d=+0.001, xy=0.531, z=0.151, rot=0.33deg) | v=4.12 a_long=0.61 a_lat=0.72 wz=7.4deg/s
+  [ 100.3-> 201.4m] C0=0.507 L050=0.474 (d=-0.033, xy=0.451, z=0.147, rot=0.23deg) | v=12.49 a_long=0.47 a_lat=0.23 wz=1.1deg/s
+  [ 201.4-> 302.2m] C0=0.545 L050=0.491 (d=-0.054, xy=0.484, z=0.079, rot=0.24deg) | v=14.60 a_long=0.32 a_lat=0.32 wz=1.3deg/s
+  [ 302.2-> 402.5m] C0=1.146 L050=1.134 (d=-0.013, xy=0.626, z=0.945, rot=0.10deg) | v=14.93 a_long=0.35 a_lat=0.63 wz=2.4deg/s
+  [ 402.5-> 502.6m] C0=0.544 L050=0.595 (d=+0.051, xy=0.577, z=0.146, rot=0.24deg) | v=12.53 a_long=0.76 a_lat=1.71 wz=8.9deg/s
+  [ 502.6-> 603.2m] C0=0.539 L050=0.529 (d=-0.010, xy=0.519, z=0.102, rot=0.33deg) | v=10.81 a_long=0.47 a_lat=2.41 wz=13.8deg/s
+  [ 603.2-> 704.4m] C0=0.864 L050=0.903 (d=+0.039, xy=0.829, z=0.359, rot=0.38deg) | v=10.78 a_long=0.65 a_lat=2.33 wz=14.5deg/s
+  [ 704.4-> 805.9m] C0=0.641 L050=0.604 (d=-0.036, xy=0.601, z=0.062, rot=0.16deg) | v=14.92 a_long=0.35 a_lat=0.25 wz=1.0deg/s
+  [ 805.9-> 907.5m] C0=0.687 L050=0.629 (d=-0.057, xy=0.620, z=0.111, rot=0.07deg) | v=15.62 a_long=0.08 a_lat=0.18 wz=0.7deg/s
+  [ 907.5->1008.1m] C0=0.768 L050=0.718 (d=-0.050, xy=0.708, z=0.121, rot=0.24deg) | v=14.80 a_long=0.28 a_lat=0.39 wz=1.5deg/s
+  [1008.1->1108.5m] C0=0.453 L050=0.414 (d=-0.039, xy=0.382, z=0.160, rot=0.21deg) | v=14.55 a_long=0.93 a_lat=0.39 wz=1.5deg/s
+  [1108.5->1210.1m] C0=0.585 L050=0.498 (d=-0.087, xy=0.497, z=0.038, rot=0.11deg) | v=15.39 a_long=0.37 a_lat=0.54 wz=2.0deg/s
+  [1210.1->1311.1m] C0=0.548 L050=0.473 (d=-0.075, xy=0.461, z=0.109, rot=0.18deg) | v=15.78 a_long=0.20 a_lat=1.37 wz=5.0deg/s
+  [1311.1->1411.6m] C0=0.458 L050=0.619 (d=+0.161, xy=0.475, z=0.396, rot=0.34deg) | v=13.76 a_long=0.52 a_lat=1.84 wz=7.4deg/s
+  [1411.6->1511.7m] C0=0.422 L050=0.450 (d=+0.028, xy=0.367, z=0.261, rot=0.23deg) | v=6.30 a_long=0.77 a_lat=0.22 wz=1.2deg/s
+  [1511.7->1612.2m] C0=0.367 L050=0.357 (d=-0.010, xy=0.355, z=0.036, rot=0.32deg) | v=1.41 a_long=0.35 a_lat=0.66 wz=5.2deg/s
+  [1612.2->1712.8m] C0=0.565 L050=0.567 (d=+0.002, xy=0.530, z=0.201, rot=0.22deg) | v=10.05 a_long=0.48 a_lat=0.89 wz=4.9deg/s
+
+=== DIAGNOSTIC: ParkingGarage1 & Beltway1 t=0 INITIAL TILT & FIRST-10s EVOLUTION ===
+
+--- ParkingGarage1 t=0 tilt analysis ---
+  C0_base    init_g_err=2.68deg | abs_rms=2.60deg drift_rms=0.39deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.02deg t=5s:0.05deg t=10s:0.22deg t=30s:0.19deg t=223s:0.79deg
+  C4_baclamp init_g_err=2.68deg | abs_rms=2.59deg drift_rms=0.41deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.02deg t=5s:0.06deg t=10s:0.22deg t=30s:0.21deg t=223s:0.78deg
+  L002       init_g_err=2.68deg | abs_rms=1.59deg drift_rms=1.29deg | tilt_t0: t=0s:0.00deg t=1s:0.05deg t=2s:0.11deg t=5s:0.22deg t=10s:0.49deg t=30s:1.00deg t=222s:0.96deg
+  L005       init_g_err=2.68deg | abs_rms=0.95deg drift_rms=2.01deg | tilt_t0: t=0s:0.00deg t=1s:0.11deg t=2s:0.24deg t=5s:0.45deg t=10s:0.95deg t=30s:1.82deg t=223s:1.57deg
+  L015       init_g_err=2.68deg | abs_rms=0.48deg drift_rms=2.55deg | tilt_t0: t=0s:0.00deg t=1s:0.24deg t=2s:0.65deg t=5s:1.23deg t=10s:2.33deg t=30s:2.61deg t=223s:2.86deg
+  L050       init_g_err=2.68deg | abs_rms=0.41deg drift_rms=2.68deg | tilt_t0: t=0s:0.00deg t=1s:0.45deg t=2s:1.56deg t=5s:2.68deg t=10s:2.98deg t=30s:2.79deg t=223s:3.33deg
+
+--- Beltway1 t=0 tilt analysis ---
+  C0_base    init_g_err=0.12deg | abs_rms=1.89deg drift_rms=1.98deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.01deg t=5s:0.01deg t=10s:0.02deg t=30s:0.54deg t=230s:2.81deg
+  C4_baclamp init_g_err=0.12deg | abs_rms=1.86deg drift_rms=1.95deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.01deg t=5s:0.01deg t=10s:0.02deg t=30s:0.53deg t=230s:2.75deg
+  L002       init_g_err=0.12deg | abs_rms=0.75deg drift_rms=0.83deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.01deg t=5s:0.01deg t=10s:0.02deg t=30s:0.49deg t=230s:0.93deg
+  L005       init_g_err=0.12deg | abs_rms=0.36deg drift_rms=0.45deg | tilt_t0: t=0s:0.00deg t=1s:0.01deg t=2s:0.01deg t=5s:0.02deg t=10s:0.03deg t=30s:0.43deg t=230s:0.43deg
+  L015       init_g_err=0.12deg | abs_rms=0.19deg drift_rms=0.28deg | tilt_t0: t=0s:0.00deg t=1s:0.03deg t=2s:0.03deg t=5s:0.03deg t=10s:0.07deg t=30s:0.32deg t=230s:0.26deg
+  L050       init_g_err=0.12deg | abs_rms=0.18deg drift_rms=0.25deg | tilt_t0: t=0s:0.00deg t=1s:0.05deg t=2s:0.07deg t=5s:0.06deg t=10s:0.28deg t=30s:0.21deg t=230s:0.31deg
+
+=== CHECK EFF_RATE < 1.50 RUNS ===
+  ANOMALY: ParkingGarage1 L000 rep2 eff= 1.38 cov= 99.8 n_assoc= 2235 z= 0.453 rpe= 0.3746
+  ANOMALY: ParkingGarage1 L000 rep3 eff= 1.39 cov= 99.8 n_assoc= 2235 z= 0.453 rpe= 0.3746
+  ANOMALY: ParkingGarage1 L002 rep1 eff= 1.46 cov= 99.2 n_assoc= 2222 z= 0.264 rpe= 0.4209

@@ -1,0 +1,143 @@
+{
+  "sequence": "Beltway1",
+  "qualified": true,
+  "failed_gates": [],
+  "ref_source": "refsys/imu.txt",
+  "gates": {
+    "min_turn_windows": 100,
+    "max_half_diff_deg": 0.2,
+    "max_static_residual_deg": 0.25,
+    "pass_turn_windows": true,
+    "pass_half_diff": true,
+    "pass_static_residual": true,
+    "static_status": "ok"
+  },
+  "dR_cal": [
+    [
+      0.9999817404465478,
+      0.0029880078912701558,
+      -0.005252673827267422
+    ],
+    [
+      -0.002990630120931065,
+      0.9999954073012622,
+      -0.000491434495203294
+    ],
+    [
+      0.005251181293169293,
+      0.0005071343263923431,
+      0.9999860838580713
+    ]
+  ],
+  "quat_xyzw": [
+    0.000249643352774694,
+    -0.0026259758492512856,
+    -0.0014946663726263748,
+    0.9999954039401733
+  ],
+  "euler_zyx_deg": [
+    0.029057,
+    -0.300872,
+    -0.171353
+  ],
+  "rotvec_deg": [
+    0.028607,
+    -0.300915,
+    -0.171276
+  ],
+  "est_gyro_bias_deg_s": [
+    0.014165,
+    0.071645,
+    0.003037
+  ],
+  "n_turn_windows": 359,
+  "n_total_windows": 1146,
+  "n_excluded_step_windows": 15,
+  "excluded_step_frames": [
+    438
+  ],
+  "residual_vec_deg": {
+    "mean": 0.012232,
+    "median": 0.009757,
+    "rms": 0.014759,
+    "p95": 0.030599,
+    "max": 0.039456
+  },
+  "half_split": {
+    "n_half1": 179,
+    "n_half2": 180,
+    "half1_rpy_deg": [
+      0.032182,
+      -0.3089,
+      -0.237187
+    ],
+    "half2_rpy_deg": [
+      0.024411,
+      -0.293877,
+      -0.134004
+    ],
+    "half1_vs_half2_rotvec_deg": [
+      -0.007228,
+      0.015074,
+      0.103173
+    ],
+    "half_diff_deg": 0.104519
+  },
+  "static_verification": {
+    "has_static_segment": true,
+    "status": "ok",
+    "n_segments": 3,
+    "total_duration_s": 58.6,
+    "static_residual_deg": 0.024482,
+    "uncalibrated_residual_deg": 0.313987,
+    "segments": [
+      {
+        "frame_start": 0,
+        "frame_end": 60,
+        "t_rel_start_s": 0.0,
+        "t_rel_end_s": 6.0,
+        "duration_s": 6.0,
+        "n_imu_samples": 1500,
+        "residual_deg": 0.040653,
+        "uncalibrated_residual_deg": 0.257844,
+        "axis_err_deg_xyz": [
+          0.001474,
+          0.040616,
+          -0.00089
+        ]
+      },
+      {
+        "frame_start": 1380,
+        "frame_end": 1486,
+        "t_rel_start_s": 138.0,
+        "t_rel_end_s": 148.6,
+        "duration_s": 10.6,
+        "n_imu_samples": 2650,
+        "residual_deg": 0.021009,
+        "uncalibrated_residual_deg": 0.317448,
+        "axis_err_deg_xyz": [
+          0.013256,
+          -0.016299,
+          0.000101
+        ]
+      },
+      {
+        "frame_start": 1489,
+        "frame_end": 1909,
+        "t_rel_start_s": 148.9,
+        "t_rel_end_s": 190.9,
+        "duration_s": 42.0,
+        "n_imu_samples": 10500,
+        "residual_deg": 0.023048,
+        "uncalibrated_residual_deg": 0.321133,
+        "axis_err_deg_xyz": [
+          0.010828,
+          -0.020345,
+          0.000197
+        ]
+      }
+    ]
+  },
+  "operator": "scripts/odyssey/calib_gt_extrinsic.py",
+  "operator_sha256": "3d5fea89efdf122373a5849dcdfe8e342b887839c6ad336361f05172511d9dc9"
+}

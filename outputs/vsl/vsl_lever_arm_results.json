@@ -1,0 +1,1020 @@
+{
+  "host": "9950x",
+  "task": "VS-L",
+  "band_fit_hz": [
+    1.0,
+    3.0
+  ],
+  "band_eval_hz": [
+    1.9,
+    2.3
+  ],
+  "lio": {
+    "Beltway1": {
+      "mode": "LIO",
+      "fit_1_3hz": {
+        "r_m": [
+          -0.0608,
+          -0.1038,
+          -0.0893
+        ],
+        "r_norm_m": 0.1498,
+        "r_std_m": [
+          0.0276,
+          0.038,
+          0.042
+        ],
+        "r_ci95_m": [
+          [
+            -0.1192,
+            -0.0106
+          ],
+          [
+            -0.197,
+            -0.0478
+          ],
+          [
+            -0.1811,
+            -0.0167
+          ]
+        ],
+        "r_norm_ci95_m": [
+          0.0894,
+          0.2628
+        ],
+        "n_samples": 2228,
+        "block_len_samples": 100,
+        "n_blocks": 22,
+        "n_boot": 2000,
+        "ev_1_3hz_all": 0.00422,
+        "ev_1_3hz_xy": 0.00417,
+        "ev_1_3hz_xyz": [
+          0.00426,
+          0.00399,
+          0.00456
+        ]
+      },
+      "res_ev_1p9_2p3hz": {
+        "all": 0.00085,
+        "xy": 0.0032,
+        "xyz": [
+          0.00197,
+          0.0057,
+          -0.01713
+        ]
+      },
+      "signal_std_1_3hz": {
+        "fb_m300": [
+          0.1909,
+          0.1839,
+          0.1561
+        ],
+        "y_residual": [
+          0.2546,
+          0.1808,
+          0.116
+        ],
+        "lev_pred": [
+          0.0139,
+          0.009,
+          0.0139
+        ]
+      },
+      "derivative_sensitivity": {
+        "fd5_d2p": {
+          "r_m": [
+            -0.0808,
+            -0.1087,
+            -0.0404
+          ],
+          "r_norm_m": 0.1413,
+          "ev_1_3hz": 0.00329
+        },
+        "fd3_d2p": {
+          "r_m": [
+            -0.1393,
+            -0.1268,
+            0.1063
+          ],
+          "r_norm_m": 0.2163,
+          "ev_1_3hz": 0.01277
+        },
+        "spec_dv_post": {
+          "r_m": [
+            0.015,
+            0.0466,
+            -0.0317
+          ],
+          "r_norm_m": 0.0583,
+          "ev_1_3hz": 0.00187
+        }
+      },
+      "block_len_sensitivity": {
+        "blk_5s": {
+          "r_ci95_m": [
+            [
+              -0.1203,
+              -0.0086
+            ],
+            [
+              -0.1945,
+              -0.0253
+            ],
+            [
+              -0.1749,
+              -0.0082
+            ]
+          ],
+          "r_std_m": [
+            0.0281,
+            0.0439,
+            0.0421
+          ]
+        },
+        "blk_15s": {
+          "r_ci95_m": [
+            [
+              -0.1429,
+              0.0042
+            ],
+            [
+              -0.1924,
+              -0.0433
+            ],
+            [
+              -0.1809,
+              0.0038
+            ]
+          ],
+          "r_std_m": [
+            0.0368,
+            0.0378,
+            0.0459
+          ]
+        }
+      },
+      "open_loop_adyn_1p9_2p3hz": {
+        "W5": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 6.489369,
+            "psd_1p9_2p3_comp": 7.622165,
+            "psd_drop_pct": -17.46,
+            "psd_drop_db": 0.699,
+            "band_var_drop_pct": -16.91
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 5.882722,
+            "psd_1p9_2p3_comp": 6.542495,
+            "psd_drop_pct": -11.22,
+            "psd_drop_db": 0.462,
+            "band_var_drop_pct": -10.84
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -14.49,
+            "psd_drop_db": 0.588
+          }
+        },
+        "W7": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 10.824915,
+            "psd_1p9_2p3_comp": 12.453378,
+            "psd_drop_pct": -15.04,
+            "psd_drop_db": 0.609,
+            "band_var_drop_pct": -14.77
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 10.854304,
+            "psd_1p9_2p3_comp": 11.817946,
+            "psd_drop_pct": -8.88,
+            "psd_drop_db": 0.369,
+            "band_var_drop_pct": -8.85
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -11.96,
+            "psd_drop_db": 0.49
+          }
+        },
+        "W9": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 12.665997,
+            "psd_1p9_2p3_comp": 14.421416,
+            "psd_drop_pct": -13.86,
+            "psd_drop_db": 0.564,
+            "band_var_drop_pct": -13.67
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 12.731774,
+            "psd_1p9_2p3_comp": 13.775542,
+            "psd_drop_pct": -8.2,
+            "psd_drop_db": 0.342,
+            "band_var_drop_pct": -8.2
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -11.02,
+            "psd_drop_db": 0.454
+          }
+        }
+      },
+      "source_states": "outputs/step1/C0_base/Beltway1/rep1/states.csv",
+      "source_imu": "/mnt/sata/datasets/odyssey/Beltway1/m300/imu.txt"
+    },
+    "ParkingGarage1": {
+      "mode": "LIO",
+      "fit_1_3hz": {
+        "r_m": [
+          -0.0624,
+          0.056,
+          -0.1154
+        ],
+        "r_norm_m": 0.1426,
+        "r_std_m": [
+          0.0443,
+          0.0367,
+          0.0428
+        ],
+        "r_ci95_m": [
+          [
+            -0.1484,
+            0.0252
+          ],
+          [
+            -0.0202,
+            0.1228
+          ],
+          [
+            -0.1943,
+            -0.0242
+          ]
+        ],
+        "r_norm_ci95_m": [
+          0.0861,
+          0.2197
+        ],
+        "n_samples": 2163,
+        "block_len_samples": 100,
+        "n_blocks": 21,
+        "n_boot": 2000,
+        "ev_1_3hz_all": 0.00527,
+        "ev_1_3hz_xy": 0.00582,
+        "ev_1_3hz_xyz": [
+          0.00943,
+          0.00127,
+          0.00314
+        ]
+      },
+      "res_ev_1p9_2p3hz": {
+        "all": -0.00769,
+        "xy": -0.01019,
+        "xyz": [
+          0.00738,
+          -0.03227,
+          0.00055
+        ]
+      },
+      "signal_std_1_3hz": {
+        "fb_m300": [
+          0.1507,
+          0.2125,
+          0.1617
+        ],
+        "y_residual": [
+          0.1775,
+          0.1584,
+          0.1196
+        ],
+        "lev_pred": [
+          0.0119,
+          0.0126,
+          0.0087
+        ]
+      },
+      "derivative_sensitivity": {
+        "fd5_d2p": {
+          "r_m": [
+            -0.0923,
+            0.0494,
+            -0.0676
+          ],
+          "r_norm_m": 0.1246,
+          "ev_1_3hz": 0.00356
+        },
+        "fd3_d2p": {
+          "r_m": [
+            -0.1668,
+            0.0354,
+            0.0906
+          ],
+          "r_norm_m": 0.1931,
+          "ev_1_3hz": 0.01055
+        },
+        "spec_dv_post": {
+          "r_m": [
+            -0.0029,
+            0.0501,
+            0.0119
+          ],
+          "r_norm_m": 0.0516,
+          "ev_1_3hz": 0.00218
+        }
+      },
+      "block_len_sensitivity": {
+        "blk_5s": {
+          "r_ci95_m": [
+            [
+              -0.1393,
+              0.0139
+            ],
+            [
+              -0.0245,
+              0.1388
+            ],
+            [
+              -0.1929,
+              -0.038
+            ]
+          ],
+          "r_std_m": [
+            0.0393,
+            0.0419,
+            0.0395
+          ]
+        },
+        "blk_15s": {
+          "r_ci95_m": [
+            [
+              -0.1431,
+              0.0152
+            ],
+            [
+              -0.0027,
+              0.111
+            ],
+            [
+              -0.1802,
+              -0.0318
+            ]
+          ],
+          "r_std_m": [
+            0.0406,
+            0.029,
+            0.0374
+          ]
+        }
+      },
+      "open_loop_adyn_1p9_2p3hz": {
+        "W5": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 2.875943,
+            "psd_1p9_2p3_comp": 3.445059,
+            "psd_drop_pct": -19.79,
+            "psd_drop_db": 0.784,
+            "band_var_drop_pct": -20.35
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 8.537237,
+            "psd_1p9_2p3_comp": 9.908762,
+            "psd_drop_pct": -16.07,
+            "psd_drop_db": 0.647,
+            "band_var_drop_pct": -16.03
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -17.0,
+            "psd_drop_db": 0.682
+          }
+        },
+        "W7": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 4.856886,
+            "psd_1p9_2p3_comp": 5.6706,
+            "psd_drop_pct": -16.75,
+            "psd_drop_db": 0.673,
+            "band_var_drop_pct": -16.85
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 15.644122,
+            "psd_1p9_2p3_comp": 17.568585,
+            "psd_drop_pct": -12.3,
+            "psd_drop_db": 0.504,
+            "band_var_drop_pct": -12.26
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -13.36,
+            "psd_drop_db": 0.544
+          }
+        },
+        "W9": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 5.587585,
+            "psd_1p9_2p3_comp": 6.456867,
+            "psd_drop_pct": -15.56,
+            "psd_drop_db": 0.628,
+            "band_var_drop_pct": -15.61
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 18.408143,
+            "psd_1p9_2p3_comp": 20.498673,
+            "psd_drop_pct": -11.36,
+            "psd_drop_db": 0.467,
+            "band_var_drop_pct": -11.37
+          },
+          "horiz_xy": {
+            "psd_drop_pct": -12.33,
+            "psd_drop_db": 0.505
+          }
+        }
+      },
+      "source_states": "outputs/step1/C0_base/ParkingGarage1/rep1/states.csv",
+      "source_imu": "/mnt/sata/datasets/odyssey/ParkingGarage1/m300/imu.txt"
+    }
+  },
+  "gt_diagnostic_only": {
+    "Beltway1": {
+      "mode": "GT_DIAGNOSTIC_ONLY",
+      "fit_1_3hz": {
+        "r_m": [
+          -0.528,
+          0.2762,
+          0.1816
+        ],
+        "r_norm_m": 0.623,
+        "r_std_m": [
+          0.427,
+          0.1948,
+          0.1083
+        ],
+        "r_ci95_m": [
+          [
+            -1.6147,
+            0.033
+          ],
+          [
+            0.036,
+            0.7959
+          ],
+          [
+            0.0353,
+            0.4445
+          ]
+        ],
+        "r_norm_ci95_m": [
+          0.1234,
+          1.8078
+        ],
+        "n_samples": 2228,
+        "block_len_samples": 100,
+        "n_blocks": 22,
+        "n_boot": 2000,
+        "ev_1_3hz_all": 0.00187,
+        "ev_1_3hz_xy": 0.00153,
+        "ev_1_3hz_xyz": [
+          0.00253,
+          -0.00218,
+          0.00193
+        ]
+      },
+      "res_ev_1p9_2p3hz": {
+        "all": -0.00988,
+        "xy": -0.00939,
+        "xyz": [
+          -0.009,
+          -0.0109,
+          -0.00998
+        ]
+      },
+      "signal_std_1_3hz": {
+        "fb_m300": [
+          0.1909,
+          0.1839,
+          0.1561
+        ],
+        "y_residual": [
+          0.7624,
+          0.3957,
+          1.9915
+        ],
+        "lev_pred": [
+          0.0288,
+          0.027,
+          0.085
+        ]
+      },
+      "derivative_sensitivity": {
+        "fd5_d2p": {
+          "r_m": [
+            -0.5168,
+            0.2581,
+            0.2165
+          ],
+          "r_norm_m": 0.6169,
+          "ev_1_3hz": 0.00209
+        },
+        "fd3_d2p": {
+          "r_m": [
+            -0.5112,
+            0.1975,
+            0.3311
+          ],
+          "r_norm_m": 0.6403,
+          "ev_1_3hz": 0.00326
+        }
+      },
+      "block_len_sensitivity": {
+        "blk_5s": {
+          "r_ci95_m": [
+            [
+              -1.6203,
+              0.0634
+            ],
+            [
+              0.0315,
+              0.7667
+            ],
+            [
+              -0.0052,
+              0.4611
+            ]
+          ],
+          "r_std_m": [
+            0.4494,
+            0.186,
+            0.1178
+          ]
+        },
+        "blk_15s": {
+          "r_ci95_m": [
+            [
+              -2.0387,
+              0.0867
+            ],
+            [
+              0.0125,
+              0.8141
+            ],
+            [
+              -0.0214,
+              0.525
+            ]
+          ],
+          "r_std_m": [
+            0.6031,
+            0.2186,
+            0.1438
+          ]
+        }
+      },
+      "open_loop_adyn_1p9_2p3hz": {
+        "W5": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 14.35709,
+            "psd_1p9_2p3_comp": 12.544092,
+            "psd_drop_pct": 12.63,
+            "psd_drop_db": -0.586,
+            "band_var_drop_pct": 12.29
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 7.966533,
+            "psd_1p9_2p3_comp": 6.608382,
+            "psd_drop_pct": 17.05,
+            "psd_drop_db": -0.812,
+            "band_var_drop_pct": 16.0
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 14.21,
+            "psd_drop_db": -0.665
+          }
+        },
+        "W7": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 11.146465,
+            "psd_1p9_2p3_comp": 8.168329,
+            "psd_drop_pct": 26.72,
+            "psd_drop_db": -1.35,
+            "band_var_drop_pct": 26.08
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 10.796557,
+            "psd_1p9_2p3_comp": 8.697685,
+            "psd_drop_pct": 19.44,
+            "psd_drop_db": -0.939,
+            "band_var_drop_pct": 19.14
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 23.14,
+            "psd_drop_db": -1.143
+          }
+        },
+        "W9": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 14.039307,
+            "psd_1p9_2p3_comp": 10.771306,
+            "psd_drop_pct": 23.28,
+            "psd_drop_db": -1.151,
+            "band_var_drop_pct": 22.97
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 12.894197,
+            "psd_1p9_2p3_comp": 10.57661,
+            "psd_drop_pct": 17.97,
+            "psd_drop_db": -0.86,
+            "band_var_drop_pct": 17.71
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 20.74,
+            "psd_drop_db": -1.009
+          }
+        }
+      },
+      "source_gt": "/mnt/sata/datasets/odyssey/Beltway1/refsys/lidar_poses_ref.txt",
+      "source_imu": "/mnt/sata/datasets/odyssey/Beltway1/m300/imu.txt"
+    },
+    "ParkingGarage1": {
+      "mode": "GT_DIAGNOSTIC_ONLY",
+      "fit_1_3hz": {
+        "r_m": [
+          -0.2507,
+          0.0185,
+          0.1815
+        ],
+        "r_norm_m": 0.3101,
+        "r_std_m": [
+          0.1922,
+          0.1402,
+          0.0466
+        ],
+        "r_ci95_m": [
+          [
+            -0.6643,
+            0.023
+          ],
+          [
+            -0.2174,
+            0.3289
+          ],
+          [
+            0.0962,
+            0.2803
+          ]
+        ],
+        "r_norm_ci95_m": [
+          0.1172,
+          0.7672
+        ],
+        "n_samples": 2163,
+        "block_len_samples": 100,
+        "n_blocks": 21,
+        "n_boot": 2000,
+        "ev_1_3hz_all": 0.00288,
+        "ev_1_3hz_xy": 0.00242,
+        "ev_1_3hz_xyz": [
+          0.00324,
+          0.00185,
+          0.00347
+        ]
+      },
+      "res_ev_1p9_2p3hz": {
+        "all": -0.0068,
+        "xy": -0.00315,
+        "xyz": [
+          -0.00518,
+          -0.00169,
+          -0.01105
+        ]
+      },
+      "signal_std_1_3hz": {
+        "fb_m300": [
+          0.1507,
+          0.2125,
+          0.1617
+        ],
+        "y_residual": [
+          0.3477,
+          0.4185,
+          0.4803
+        ],
+        "lev_pred": [
+          0.0188,
+          0.0222,
+          0.0259
+        ]
+      },
+      "derivative_sensitivity": {
+        "fd5_d2p": {
+          "r_m": [
+            -0.2654,
+            0.0173,
+            0.222
+          ],
+          "r_norm_m": 0.3465,
+          "ev_1_3hz": 0.00415
+        },
+        "fd3_d2p": {
+          "r_m": [
+            -0.3099,
+            0.009,
+            0.3533
+          ],
+          "r_norm_m": 0.47,
+          "ev_1_3hz": 0.01084
+        }
+      },
+      "block_len_sensitivity": {
+        "blk_5s": {
+          "r_ci95_m": [
+            [
+              -0.6517,
+              0.0004
+            ],
+            [
+              -0.2199,
+              0.3041
+            ],
+            [
+              0.0742,
+              0.3135
+            ]
+          ],
+          "r_std_m": [
+            0.1802,
+            0.1309,
+            0.0616
+          ]
+        },
+        "blk_15s": {
+          "r_ci95_m": [
+            [
+              -0.6003,
+              0.001
+            ],
+            [
+              -0.1999,
+              0.3329
+            ],
+            [
+              0.0927,
+              0.3131
+            ]
+          ],
+          "r_std_m": [
+            0.1641,
+            0.1329,
+            0.0575
+          ]
+        }
+      },
+      "open_loop_adyn_1p9_2p3hz": {
+        "W5": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 4.365354,
+            "psd_1p9_2p3_comp": 3.610203,
+            "psd_drop_pct": 17.3,
+            "psd_drop_db": -0.825,
+            "band_var_drop_pct": 16.85
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 12.094241,
+            "psd_1p9_2p3_comp": 10.328469,
+            "psd_drop_pct": 14.6,
+            "psd_drop_db": -0.685,
+            "band_var_drop_pct": 14.56
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 15.32,
+            "psd_drop_db": -0.722
+          }
+        },
+        "W7": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 4.86714,
+            "psd_1p9_2p3_comp": 3.74713,
+            "psd_drop_pct": 23.01,
+            "psd_drop_db": -1.136,
+            "band_var_drop_pct": 23.11
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 15.897766,
+            "psd_1p9_2p3_comp": 13.368711,
+            "psd_drop_pct": 15.91,
+            "psd_drop_db": -0.752,
+            "band_var_drop_pct": 15.49
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 17.57,
+            "psd_drop_db": -0.839
+          }
+        },
+        "W9": {
+          "pitch_x": {
+            "psd_1p9_2p3_orig": 5.657842,
+            "psd_1p9_2p3_comp": 4.459167,
+            "psd_drop_pct": 21.19,
+            "psd_drop_db": -1.034,
+            "band_var_drop_pct": 21.33
+          },
+          "roll_y": {
+            "psd_1p9_2p3_orig": 18.521089,
+            "psd_1p9_2p3_comp": 15.776553,
+            "psd_drop_pct": 14.82,
+            "psd_drop_db": -0.697,
+            "band_var_drop_pct": 14.51
+          },
+          "horiz_xy": {
+            "psd_drop_pct": 16.31,
+            "psd_drop_db": -0.773
+          }
+        }
+      },
+      "source_gt": "/mnt/sata/datasets/odyssey/ParkingGarage1/refsys/lidar_poses_ref.txt",
+      "source_imu": "/mnt/sata/datasets/odyssey/ParkingGarage1/m300/imu.txt"
+    }
+  },
+  "rep_crosscheck": {
+    "Beltway1": {
+      "rep2": {
+        "source_states": "outputs/step1/C0_base/Beltway1/rep2/states.csv",
+        "r_m": [
+          -0.0577,
+          -0.0995,
+          -0.076
+        ],
+        "r_norm_m": 0.1379,
+        "ev_1_3hz_all": 0.00338
+      },
+      "rep3": {
+        "source_states": "outputs/step1/C0_base/Beltway1/rep3/states.csv",
+        "r_m": [
+          -0.0523,
+          -0.0851,
+          -0.0684
+        ],
+        "r_norm_m": 0.1211,
+        "ev_1_3hz_all": 0.00285
+      }
+    },
+    "ParkingGarage1": {
+      "rep2": {
+        "source_states": "outputs/step1/C0_base/ParkingGarage1/rep2/states.csv",
+        "r_m": [
+          -0.0628,
+          0.0574,
+          -0.1168
+        ],
+        "r_norm_m": 0.1445,
+        "ev_1_3hz_all": 0.0054
+      },
+      "rep3": {
+        "source_states": "outputs/step1/C0_base/ParkingGarage1/rep3/states.csv",
+        "r_m": [
+          -0.0836,
+          0.038,
+          -0.0946
+        ],
+        "r_norm_m": 0.1318,
+        "ev_1_3hz_all": 0.00428
+      }
+    }
+  },
+  "lio_consistency_bw_minus_pg": {
+    "diff_m": [
+      0.0016,
+      -0.1598,
+      0.0261
+    ],
+    "diff_ci95_m": [
+      [
+        -0.1012,
+        0.0952
+      ],
+      [
+        -0.2714,
+        -0.0644
+      ],
+      [
+        -0.1024,
+        0.1275
+      ]
+    ],
+    "zero_in_ci95": [
+      true,
+      false,
+      true
+    ]
+  },
+  "gt_diagnostic_only_consistency_bw_minus_pg": {
+    "diff_m": [
+      -0.2773,
+      0.2577,
+      0.0001
+    ],
+    "diff_ci95_m": [
+      [
+        -1.3804,
+        0.4679
+      ],
+      [
+        -0.133,
+        0.8167
+      ],
+      [
+        -0.1766,
+        0.2815
+      ]
+    ],
+    "zero_in_ci95": [
+      true,
+      true,
+      true
+    ]
+  },
+  "e1v2_open_loop_crosscheck": {
+    "Beltway1/O_W5_a": {
+      "source": "outputs/e1-v2/O_W5_a/vag_diag.csv",
+      "mid_lag_scans": 4,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 6.189027,
+        "psd_1p9_2p3_comp": 6.487506,
+        "psd_drop_pct": -4.82
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 5.206116,
+        "psd_1p9_2p3_comp": 5.450678,
+        "psd_drop_pct": -4.7
+      },
+      "horiz_xy_drop_pct": -4.77
+    },
+    "Beltway1/O_W7": {
+      "source": "outputs/e1-v2/O_W7/vag_diag.csv",
+      "mid_lag_scans": 5,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 10.285978,
+        "psd_1p9_2p3_comp": 10.756413,
+        "psd_drop_pct": -4.57
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 9.967082,
+        "psd_1p9_2p3_comp": 10.354819,
+        "psd_drop_pct": -3.89
+      },
+      "horiz_xy_drop_pct": -4.24
+    },
+    "Beltway1/O_W9": {
+      "source": "outputs/e1-v2/O_W9/vag_diag.csv",
+      "mid_lag_scans": 6,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 12.056821,
+        "psd_1p9_2p3_comp": 12.573264,
+        "psd_drop_pct": -4.28
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 11.746382,
+        "psd_1p9_2p3_comp": 12.174713,
+        "psd_drop_pct": -3.65
+      },
+      "horiz_xy_drop_pct": -3.97
+    },
+    "ParkingGarage1/PG_O_W5": {
+      "source": "outputs/e1-v2/PG_O_W5/vag_diag.csv",
+      "mid_lag_scans": 4,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 2.750511,
+        "psd_1p9_2p3_comp": 2.983548,
+        "psd_drop_pct": -8.47
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 8.024859,
+        "psd_1p9_2p3_comp": 8.464437,
+        "psd_drop_pct": -5.48
+      },
+      "horiz_xy_drop_pct": -6.24
+    },
+    "ParkingGarage1/PG_O_W7": {
+      "source": "outputs/e1-v2/PG_O_W7/vag_diag.csv",
+      "mid_lag_scans": 5,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 4.707031,
+        "psd_1p9_2p3_comp": 5.01295,
+        "psd_drop_pct": -6.5
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 14.910859,
+        "psd_1p9_2p3_comp": 15.528232,
+        "psd_drop_pct": -4.14
+      },
+      "horiz_xy_drop_pct": -4.71
+    },
+    "ParkingGarage1/PG_O_W9": {
+      "source": "outputs/e1-v2/PG_O_W9/vag_diag.csv",
+      "mid_lag_scans": 6,
+      "pitch_x": {
+        "psd_1p9_2p3_orig": 5.458836,
+        "psd_1p9_2p3_comp": 5.785375,
+        "psd_drop_pct": -5.98
+      },
+      "roll_y": {
+        "psd_1p9_2p3_orig": 17.562533,
+        "psd_1p9_2p3_comp": 18.231772,
+        "psd_drop_pct": -3.81
+      },
+      "horiz_xy_drop_pct": -4.33
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "D_theta_0p1x": {
+    "verdict": "FAIL",
+    "roll": {
+      "rms_err_deg_mean": 0.28152594822418586,
+      "rms_true_deg_mean": 2.925953039711052,
+      "rms_ratio_to_true": 0.09621683752381327,
+      "end_err_deg_mean": 0.024145679403734483,
+      "nees_mean": 0.9679438646696253,
+      "demean10s_rms_err_deg_mean": 0.2841801616618826,
+      "demean10s_end_err_deg_mean": 0.006319207253685697,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": true
+    },
+    "pitch": {
+      "rms_err_deg_mean": 0.31369466885944913,
+      "rms_true_deg_mean": 1.4960743336471776,
+      "rms_ratio_to_true": 0.2096785312095518,
+      "end_err_deg_mean": 0.16478616676142607,
+      "nees_mean": 1.1020364188187197,
+      "demean10s_rms_err_deg_mean": 0.3203220859027513,
+      "demean10s_end_err_deg_mean": 0.1738965358679753,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    }
+  },
+  "D_theta_10x": {
+    "verdict": "FAIL",
+    "roll": {
+      "rms_err_deg_mean": 0.5069929640647036,
+      "rms_true_deg_mean": 2.925953039711052,
+      "rms_ratio_to_true": 0.1732744706370171,
+      "end_err_deg_mean": 0.0620480733795814,
+      "nees_mean": 0.20950544437277394,
+      "demean10s_rms_err_deg_mean": 0.5025534567910611,
+      "demean10s_end_err_deg_mean": 0.04829432690911311,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": false,
+      "ok_support": false,
+      "ok_partial": false
+    },
+    "pitch": {
+      "rms_err_deg_mean": 0.6339642321502675,
+      "rms_true_deg_mean": 1.4960743336471776,
+      "rms_ratio_to_true": 0.4237518269595398,
+      "end_err_deg_mean": 0.1260712689685153,
+      "nees_mean": 1.2518043632716678,
+      "demean10s_rms_err_deg_mean": 0.6328446371174962,
+      "demean10s_end_err_deg_mean": 0.12808593307747443,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    }
+  },
+  "Tw_2p5s": {
+    "verdict": "FAIL",
+    "roll": {
+      "rms_err_deg_mean": 0.36815885257802394,
+      "rms_true_deg_mean": 2.9290409882466073,
+      "rms_ratio_to_true": 0.1256926256939861,
+      "end_err_deg_mean": 0.06969400747302774,
+      "nees_mean": 0.5158481464193813,
+      "demean10s_rms_err_deg_mean": 0.35997597811407306,
+      "demean10s_end_err_deg_mean": 0.036868820991306145,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    },
+    "pitch": {
+      "rms_err_deg_mean": 0.5296063241258392,
+      "rms_true_deg_mean": 1.4961838470162891,
+      "rms_ratio_to_true": 0.3539714221497495,
+      "end_err_deg_mean": 0.040339601845192634,
+      "nees_mean": 1.3884774790922687,
+      "demean10s_rms_err_deg_mean": 0.5265849381330644,
+      "demean10s_end_err_deg_mean": 0.03874352226957031,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    }
+  },
+  "Tw_3p5s": {
+    "verdict": "FAIL",
+    "roll": {
+      "rms_err_deg_mean": 0.44672755849092655,
+      "rms_true_deg_mean": 2.9326092160319877,
+      "rms_ratio_to_true": 0.15233109002343592,
+      "end_err_deg_mean": 0.035442933635091226,
+      "nees_mean": 0.7786118707742888,
+      "demean10s_rms_err_deg_mean": 0.4483197479333609,
+      "demean10s_end_err_deg_mean": 0.040143410220413095,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    },
+    "pitch": {
+      "rms_err_deg_mean": 0.5878802671382107,
+      "rms_true_deg_mean": 1.49836057848818,
+      "rms_ratio_to_true": 0.3923489950138516,
+      "end_err_deg_mean": 0.02752384309444322,
+      "nees_mean": 1.8489661350466358,
+      "demean10s_rms_err_deg_mean": 0.5830398919664052,
+      "demean10s_end_err_deg_mean": 0.02814672626263923,
+      "ok_rms": false,
+      "ok_end": true,
+      "ok_nees": true,
+      "ok_support": false,
+      "ok_partial": false
+    }
+  }
+}

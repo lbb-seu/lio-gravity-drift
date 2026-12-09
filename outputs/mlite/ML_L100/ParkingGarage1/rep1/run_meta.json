@@ -1,0 +1,96 @@
+{
+  "host": "9950x",
+  "timestamp_utc": "2026-12-06T00:47:27Z",
+  "cfg": "ML_L100",
+  "seq": "ParkingGarage1",
+  "rep": 1,
+  "algo": "fastlio2",
+  "imu": "m300",
+  "gauge_mode": "observer_mlite",
+  "gauge_topic": "/gauge/tilt_err",
+  "rate": 1.5,
+  "max_scans": 0,
+  "port": 12221,
+  "ws_path": "/project/ws_mlite",
+  "fastlio_pkg_path": "/project/ws_mlite/src/FAST_LIO",
+  "fastlio_bin_path": "/project/ws_mlite/devel/lib/fast_lio/fastlio_mapping",
+  "fastlio_bin_sha256": "b93e7feae582b202cdddafb07d8a8e279f2e35b1a9393bee749bea7374529428",
+  "code_git_hash": "42b36d5759ef073cfc1db1ae0e11aaf3c339fe0d",
+  "config_params": {
+    "common": {
+      "lid_topic": "/ouster/points",
+      "imu_topic": "/imu/data",
+      "time_sync_en": false,
+      "time_offset_lidar_to_imu": 0.0
+    },
+    "preprocess": {
+      "lidar_type": 3,
+      "scan_line": 128,
+      "timestamp_unit": 3,
+      "scan_rate": 10,
+      "blind": 2.0
+    },
+    "mapping": {
+      "acc_cov": 0.1,
+      "gyr_cov": 0.1,
+      "b_acc_cov": 0.0001,
+      "b_gyr_cov": 0.0001,
+      "fov_degree": 360,
+      "det_range": 150.0,
+      "extrinsic_est_en": false,
+      "extrinsic_T": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "extrinsic_R": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "map_stats_file": "/project/outputs/mlite/ML_L100/ParkingGarage1/rep1/map_stats.csv"
+    },
+    "publish": {
+      "path_en": true,
+      "scan_publish_en": false,
+      "dense_publish_en": false,
+      "scan_bodyframe_pub_en": false
+    },
+    "pcd_save": {
+      "pcd_save_en": false,
+      "interval": -1
+    },
+    "filter_size_surf": 0.5,
+    "filter_size_map": 0.5,
+    "cube_side_length": 1000,
+    "gauge": {
+      "enable": true,
+      "startup_level": true,
+      "k_mode": "lite",
+      "lite_L0": 100.0,
+      "trust_region": false,
+      "topic": "/gauge/tilt_err",
+      "init_pitch_offset_deg": 0.0,
+      "insert_log": "/project/outputs/mlite/ML_L100/ParkingGarage1/rep1/insert_log.csv"
+    }
+  },
+  "observer_params": {
+    "window_s": 3.0,
+    "d_theta": 0.01,
+    "q_b": 1e-08
+  },
+  "wall_s": 155.67,
+  "odom_poses_raw": 2236,
+  "odom_poses_dedup": 2236,
+  "all_finite": true,
+  "states_csv_exists": true,
+  "trajectory_exists": true,
+  "insert_log_exists": true,
+  "obs_log_exists": true
+}

@@ -1,0 +1,66 @@
+{
+  "seq": "HighwayTunnel2",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/final/HT2/C0/rep3",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 8718,
+  "n_gt": 8722,
+  "coverage_pct": 100.0,
+  "dist_3d_m": 19448.7,
+  "gt_z_span_m": 235.63,
+  "se3_ate_rmse_m": 114.602,
+  "se3_z_rmse_m": 101.89,
+  "yaw4dof_xy_rmse_m": 126.655,
+  "yaw4dof_z_rmse_m": 934.329,
+  "yaw4dof_z_max_m": 2073.174,
+  "yaw4dof_z_end_err_m": -2842.488,
+  "t0_z_rmse_m": 1214.141,
+  "t0_z_end_err_m": -2844.108,
+  "tilt_abs_rms_deg": 13.046,
+  "tilt_abs_end_deg": 23.042,
+  "tilt_drift_rms_deg": 13.058,
+  "tilt_drift_max_deg": 23.499,
+  "tilt_drift_end_deg": 23.063,
+  "roll_drift_end_deg": 3.944,
+  "pitch_drift_end_deg": -22.952,
+  "yaw_drift_end_deg": 7.281,
+  "reint_m300_3s_z_rmse_m": 14.651,
+  "reint_m300_3s_z_end_err_m": 12.495,
+  "reint_vcomp_1s_z_rmse_m": 2.824,
+  "reint_vcomp_1s_z_end_err_m": 8.189,
+  "gt_cal": "odyssey",
+  "gt_cal_sha256": "4abe8f87593a67a6d0e3d03316bc95d725c0c673b2a209b6a3dea31639d86c93",
+  "state_info": {
+    "n_states": 8718,
+    "g_col": 51,
+    "g_init": [
+      0.0517,
+      -0.2252,
+      -9.8063
+    ],
+    "g_end": [
+      -0.0196,
+      -1.1596,
+      -9.7402
+    ],
+    "g_tilt_drift_end_deg": 5.489,
+    "g_tilt_drift_max_deg": 5.489,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      0.0
+    ],
+    "ba_end": [
+      0.9069,
+      -0.7143,
+      0.4133
+    ],
+    "ba_max_norm": 3.818,
+    "ba_end_norm": 1.2262,
+    "bg_end_deg_s": [
+      0.0191,
+      0.0428,
+      0.0282
+    ]
+  }
+}

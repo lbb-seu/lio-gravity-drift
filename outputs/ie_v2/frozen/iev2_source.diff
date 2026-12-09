@@ -1,0 +1,2070 @@
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp b/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp
+index f368ebe..a7465b4 100755
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/IKFoM_toolkit/esekfom/esekfom.hpp
+@@ -38,6 +38,8 @@
+ 
+ #include <vector>
+ #include <cstdlib>
++#include <cstdio>
++#include <string>
+ 
+ #include <boost/bind.hpp>
+ #include <Eigen/Core>
+@@ -2037,19 +2039,59 @@ public:
+ 		}
+ 	}
+ 
+-	// Full-DOF (n columns) iterated error state EKF update for IE-IESKF (PRELOCK_IE.md / Carbon #3).
++	// IE-v2 (FINAL3.1 §2.1 / PRELOCK_IEV2.md) 25-DOF subspace-decoupled iterated point-to-plane update:
++	//   P_tilde = Pi_tilt P^- Pi_tilt + Pi_nav P^- Pi_nav
++	//   S_tilde_L = P_tilde * (I + M_L * P_tilde)^{-1} = (I + P_tilde * M_L)^{-1} * P_tilde
++	//   IEKF step: delta_x^{(j+1)} = S_tilde_{L,j} * (sigma_p^{-2} H_j^T r_j + M_{L,j} * delta_x^{(j)})
++	//              applied incrementally as dx_ = delta_x^{(j+1)} - delta_x^{(j)} = K_h + (K_x - I) * dx_new
++	//   Covariance: 25x25 Joseph update on full P^-:
++	//              P_L^+ = (I - S_tilde * M_L) P^- (I - S_tilde * M_L)^T + S_tilde * M_L * S_tilde^T
++	static bool ie_trace_enabled() {
++		static const bool en = (std::getenv("IEV2_TRACE") != nullptr) && (std::string(std::getenv("IEV2_TRACE")) == "1");
++		return en;
++	}
++
+ 	void update_iterated_dyn_share_ie(double R, double &solve_time) {
++		static_assert(n == 25, "update_iterated_dyn_share_ie requires 25-DOF IE-v2 state");
+ 		dyn_share_datastruct<scalar_type> dyn_share;
+ 		dyn_share.valid = true;
+ 		dyn_share.converge = true;
+ 		int t = 0;
+ 		state x_propagated = x_;
+ 		cov P_propagated = P_;
+-		int dof_Measurement;
+ 
+ 		Matrix<scalar_type, n, 1> K_h;
+ 		Matrix<scalar_type, n, n> K_x;
+ 
++		// Addendum C (draft): Theta-gauge chart Jacobian.
++		//   World-frame left Jacobian J_l(alpha) of alpha = [Theta_x, Theta_y, 0]; its first two columns span the
++		//   rot part of the common-mode basis B_W(Theta) = [J_l(alpha) E_xy ; I_2]. The gauge transport
++		//   T(Theta_a -> Theta_b): delta_phi_W += (J_l(alpha_b) - J_l(alpha_a)) E_xy * delta_Theta maps B_W(Theta_a)
++		//   exactly onto B_W(Theta_b) and leaves Pi_0 (b_g, w_E) untouched.
++		auto J_l_xy = [](scalar_type tx, scalar_type ty) {
++			const scalar_type v2 = tx * tx + ty * ty;
++			scalar_type c1, c2;
++			if (v2 < scalar_type(1e-8)) {
++				c1 = scalar_type(0.5) - v2 / scalar_type(24.0);
++				c2 = scalar_type(1.0 / 6.0) - v2 / scalar_type(120.0);
++			} else {
++				const scalar_type vn = std::sqrt(v2);
++				const scalar_type s_half = std::sin(scalar_type(0.5) * vn);
++				c1 = (scalar_type(2.0) * s_half * s_half) / v2;
++				c2 = (scalar_type(1.0) - std::sin(vn) / vn) / v2;
++			}
++			Matrix<scalar_type, 3, 3> K;
++			K << scalar_type(0), scalar_type(0), ty,
++			     scalar_type(0), scalar_type(0), -tx,
++			     -ty, tx, scalar_type(0);
++			Matrix<scalar_type, 3, 3> J = Matrix<scalar_type, 3, 3>::Identity() + c1 * K + c2 * (K * K);
++			return Matrix<scalar_type, 3, 2>(J.template leftCols<2>());
++		};
++		// Projector frozen at the frame prior Theta^- (Addendum C): G(Theta^-) is built once and kept for all inner iterations.
++		const scalar_type th0_x = x_propagated.theta[0];
++		const scalar_type th0_y = x_propagated.theta[1];
++		const Matrix<scalar_type, 3, 2> JE_prior = J_l_xy(th0_x, th0_y);
++
+ 		vectorized_state dx_new = vectorized_state::Zero();
+ 		for(int i=-1; i<maximum_iter; i++)
+ 		{
+@@ -2063,7 +2105,6 @@ public:
+ 
+ 			Eigen::Matrix<scalar_type, Eigen::Dynamic, n> h_x_ = dyn_share.h_x;
+ 			double solve_start = omp_get_wtime();
+-			dof_Measurement = h_x_.rows();
+ 			vectorized_state dx;
+ 			x_.boxminus(dx, x_propagated);
+ 			dx_new = dx;
+@@ -2075,61 +2116,202 @@ public:
+ 			for (typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
+ 				int idx = (*it).first;
+ 				for(int j = 0; j < 3; j++){
+-					seg_SO3(j) = dx(idx+j);
++					seg_SO3(j) = -dx(idx+j);
+ 				}
+-				res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
++				MTK::SO3<scalar_type> dR_inv;
++				dR_inv.w() = MTK::exp<scalar_type, 3>(dR_inv.vec(), seg_SO3, scalar_type(0.5));
++				res_temp_SO3 = dR_inv.toRotationMatrix();
+ 				dx_new.template block<3, 1>(idx, 0) = res_temp_SO3 * dx_new.template block<3, 1>(idx, 0);
+-				for(int j = 0; j < n; j++){
+-					P_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
+-				}
+-				for(int j = 0; j < n; j++){
+-					P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
+-				}
+-			}
+-
+-			Matrix<scalar_type, 2, 2> res_temp_S2;
+-			MTK::vect<2, scalar_type> seg_S2;
+-			for (typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
+-				int idx = (*it).first;
+-				for(int j = 0; j < 2; j++){
+-					seg_S2(j) = dx(idx + j);
+-				}
+-				Eigen::Matrix<scalar_type, 2, 3> Nx;
+-				Eigen::Matrix<scalar_type, 3, 2> Mx;
+-				x_.S2_Nx_yy(Nx, idx);
+-				x_propagated.S2_Mx(Mx, seg_S2, idx);
+-				res_temp_S2 = Nx * Mx;
+-				dx_new.template block<2, 1>(idx, 0) = res_temp_S2 * dx_new.template block<2, 1>(idx, 0);
+-				for(int j = 0; j < n; j++){
+-					P_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
+-				}
+-				for(int j = 0; j < n; j++){
+-					P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+-				}
+-			}
+-
+-			if(n > dof_Measurement)
++				P_.template block<3, n>(idx, 0) = res_temp_SO3 * P_.template block<3, n>(idx, 0);
++				P_.template block<n, 3>(0, idx) = P_.template block<n, 3>(0, idx) * res_temp_SO3.transpose();
++			}
++
++			// Subspace-decoupled gain S_tilde = P_tilde * (I + M_L * P_tilde)^{-1} with the Theta-dependent
++			// projector (PRELOCK_IEV2.md Addendum B / CARBON_K2_THETA_PROJECTOR.md §2), frozen at Theta^- (Addendum C):
++			//   Q_W = block_diag(I_3, R_W, I_19), then orthogonal G(Theta^-) on {5 (rot_z), 21 (Theta_x), 22 (Theta_y)}
++			//   maps n_psi(Theta^-) = gamma^{-1} [0, 0, 1, -c^T]^T onto index 5 (Pi_nav), leaving:
++			//     tilt(4): {3, 4, 21, 22};  nav(16): {0..2, 5, 6..14, 18..20};  Pi_0(5): {15..17, 23..24}
++			//   The relinearized information M_{L,j} is pulled back to the Theta^- gauge chart by T_j, the gain is solved
++			//   there with the unchanged 4x4+16x16 LDLT + 20x20 LLT solver, and pushed forward by T_j:
++			//     S_tilde_j = T_j * Ptilde^-(I + T_j^T M_j T_j Ptilde^-)^{-1} * T_j^T = (T_j Ptilde^- T_j^T)(I + M_j T_j Ptilde^- T_j^T)^{-1}.
++			const Matrix<scalar_type, 3, 3> R_W_cur = x_.rot.toRotationMatrix();
++			const Matrix<scalar_type, 3, 2> D_w = J_l_xy(x_.theta[0], x_.theta[1]) - JE_prior;  // T_j - I (world)
++			const Matrix<scalar_type, 3, 2> D_b = R_W_cur.transpose() * D_w;                      // T_j - I (body at x_j)
++			cov P_pre = scalar_type(0.5) * (P_ + P_.transpose());   // prior at x_j via exp(-dphi) (world-invariant)
++			// Full prior carried to x_j by T_j (used by Joseph) and the accumulated increment dx_new = T_j * dx.
++			cov P_sym = P_pre;
++			P_sym.template block<3, n>(3, 0) += D_b * P_pre.template block<2, n>(21, 0);
+ 			{
+-				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> S =
+-					h_x_ * P_ * h_x_.transpose() / R +
+-					Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement);
+-				Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic> K_ =
+-					P_ * h_x_.transpose() * S.ldlt().solve(Matrix<scalar_type, Eigen::Dynamic, Eigen::Dynamic>::Identity(dof_Measurement, dof_Measurement)) / R;
+-				K_h = K_ * dyn_share.h;
+-				K_x = K_ * h_x_;
++				Matrix<scalar_type, n, 2> cols_th = P_sym.template block<n, 2>(0, 21);
++				P_sym.template block<n, 3>(0, 3) += cols_th * D_b.transpose();
++			}
++			P_sym = scalar_type(0.5) * (P_sym + P_sym.transpose());
++			dx_new.template block<3, 1>(3, 0) += D_b * dx_new.template block<2, 1>(21, 0);
++
++			const scalar_type inv_R = scalar_type(1.0) / static_cast<scalar_type>(R);
++			cov M_L = inv_R * (h_x_.transpose() * h_x_);
++			M_L = scalar_type(0.5) * (M_L + M_L.transpose());
++			Matrix<scalar_type, n, 1> HTr = inv_R * (h_x_.transpose() * dyn_share.h);
++
++			// Build c(Theta^-) = (1 - cos(th))/th^2 * [-th_y, th_x]^T (Taylor 1/2 - th^2/24 for small angle)
++			// and orthogonal matrix G(Theta^-) acting on {5, 21, 22} with row 0 = gamma^{-1} [1, -c^T].
++			const scalar_type th_x = th0_x;
++			const scalar_type th_y = th0_y;
++			const scalar_type th2 = th_x * th_x + th_y * th_y;
++			scalar_type c_coeff;
++			if (th2 < scalar_type(1e-8)) {
++				c_coeff = scalar_type(0.5) - th2 / scalar_type(24.0);
++			} else {
++				const scalar_type th = std::sqrt(th2);
++				const scalar_type s_half = std::sin(scalar_type(0.5) * th);
++				c_coeff = (scalar_type(2.0) * s_half * s_half) / th2;
++			}
++			const scalar_type cx = -c_coeff * th_y;
++			const scalar_type cy =  c_coeff * th_x;
++			const scalar_type c2 = cx * cx + cy * cy;
++			const scalar_type gamma = std::sqrt(scalar_type(1.0) + c2);
++			const scalar_type inv_gamma = scalar_type(1.0) / gamma;
++			const scalar_type k_cc = scalar_type(1.0) / (gamma * (scalar_type(1.0) + gamma));
++			Matrix<scalar_type, 3, 3> G_th;
++			G_th(0, 0) = inv_gamma;
++			G_th(0, 1) = -inv_gamma * cx;
++			G_th(0, 2) = -inv_gamma * cy;
++			G_th(1, 0) = inv_gamma * cx;
++			G_th(1, 1) = scalar_type(1.0) - k_cc * cx * cx;
++			G_th(1, 2) = -k_cc * cx * cy;
++			G_th(2, 0) = inv_gamma * cy;
++			G_th(2, 1) = -k_cc * cx * cy;
++			G_th(2, 2) = scalar_type(1.0) - k_cc * cy * cy;
++
++			static const int kG[3] = {5, 21, 22};
++			auto apply_G_sim = [&](cov &A, const Matrix<scalar_type, 3, 3> &G_op) {
++				Matrix<scalar_type, 3, n> rows_g;
++				for (int a = 0; a < 3; ++a) rows_g.row(a) = A.row(kG[a]);
++				rows_g = G_op * rows_g;
++				for (int a = 0; a < 3; ++a) A.row(kG[a]) = rows_g.row(a);
++				Matrix<scalar_type, n, 3> cols_g;
++				for (int a = 0; a < 3; ++a) cols_g.col(a) = A.col(kG[a]);
++				cols_g = cols_g * G_op.transpose();
++				for (int a = 0; a < 3; ++a) A.col(kG[a]) = cols_g.col(a);
++			};
++
++			cov P_w = P_pre;
++			P_w.template block<3, n>(3, 0) = R_W_cur * P_w.template block<3, n>(3, 0);
++			P_w.template block<n, 3>(0, 3) = P_w.template block<n, 3>(0, 3) * R_W_cur.transpose();
++			apply_G_sim(P_w, G_th);
++			P_w = scalar_type(0.5) * (P_w + P_w.transpose());
++
++			cov M_w = M_L;
++			M_w.template block<3, n>(3, 0) = R_W_cur * M_w.template block<3, n>(3, 0);
++			M_w.template block<n, 3>(0, 3) = M_w.template block<n, 3>(0, 3) * R_W_cur.transpose();
++			// Pull back to the Theta^- gauge chart: M_w <- T_j^T M_w T_j
++			M_w.template block<n, 2>(0, 21) += M_w.template block<n, 3>(0, 3) * D_w;
++			{
++				Matrix<scalar_type, 3, n> rows_rot = M_w.template block<3, n>(3, 0);
++				M_w.template block<2, n>(21, 0) += D_w.transpose() * rows_rot;
++			}
++			apply_G_sim(M_w, G_th);
++			M_w = scalar_type(0.5) * (M_w + M_w.transpose());
++
++			static const int kAct[20] = {
++				3, 4, 21, 22,
++				0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 20
++			};
++			Matrix<scalar_type, 4, 4> P_t;
++			for (int r = 0; r < 4; ++r)
++				for (int c = 0; c < 4; ++c)
++					P_t(r, c) = P_w(kAct[r], kAct[c]);
++
++			Matrix<scalar_type, 16, 16> P_n;
++			for (int r = 0; r < 16; ++r)
++				for (int c = 0; c < 16; ++c)
++					P_n(r, c) = P_w(kAct[4 + r], kAct[4 + c]);
++
++			Matrix<scalar_type, 20, 20> C_act = Matrix<scalar_type, 20, 20>::Zero();
++			{
++				Eigen::LDLT<Matrix<scalar_type, 4, 4>> ldlt_t(P_t);
++				Matrix<scalar_type, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++				Matrix<scalar_type, 4, 4> L_t = ldlt_t.matrixL();
++				C_act.template block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
+ 			}
+-			else
+ 			{
+-				cov P_sym = 0.5 * (P_ + P_.transpose());
+-				cov P_temp = (P_sym / R).ldlt().solve(cov::Identity());
+-				cov HTH = h_x_.transpose() * h_x_;
+-				P_temp += HTH;
+-				cov P_inv = P_temp.ldlt().solve(cov::Identity());
+-				K_h = P_inv * (h_x_.transpose() * dyn_share.h);
+-				K_x = P_inv * HTH;
++				Eigen::LDLT<Matrix<scalar_type, 16, 16>> ldlt_n(P_n);
++				Matrix<scalar_type, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(scalar_type(0.0)).cwiseSqrt();
++				Matrix<scalar_type, 16, 16> L_n = ldlt_n.matrixL();
++				C_act.template block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
++			}
++
++			Matrix<scalar_type, 20, 20> M_20;
++			for (int r = 0; r < 20; ++r)
++				for (int c = 0; c < 20; ++c)
++					M_20(r, c) = M_w(kAct[r], kAct[c]);
++
++			Matrix<scalar_type, 20, 20> W_20 = Matrix<scalar_type, 20, 20>::Identity() + C_act.transpose() * M_20 * C_act;
++			W_20 = scalar_type(0.5) * (W_20 + W_20.transpose());
++			Matrix<scalar_type, 20, 20> S_20 = C_act * W_20.llt().solve(C_act.transpose());
++			S_20 = scalar_type(0.5) * (S_20 + S_20.transpose());
++
++			cov S_tilde = cov::Zero();
++			for (int r = 0; r < 20; ++r)
++				for (int c = 0; c < 20; ++c)
++					S_tilde(kAct[r], kAct[c]) = S_20(r, c);
++			apply_G_sim(S_tilde, G_th.transpose());
++			// Push forward to x_j: S_tilde <- T_j S_tilde T_j^T (world)
++			S_tilde.template block<3, n>(3, 0) += D_w * S_tilde.template block<2, n>(21, 0);
++			{
++				Matrix<scalar_type, n, 2> cols_th = S_tilde.template block<n, 2>(0, 21);
++				S_tilde.template block<n, 3>(0, 3) += cols_th * D_w.transpose();
+ 			}
++			S_tilde.template block<3, n>(3, 0) = R_W_cur.transpose() * S_tilde.template block<3, n>(3, 0);
++			S_tilde.template block<n, 3>(0, 3) = S_tilde.template block<n, 3>(0, 3) * R_W_cur;
++			S_tilde = scalar_type(0.5) * (S_tilde + S_tilde.transpose());
++
++			K_h = S_tilde * HTr;
++			K_x = S_tilde * M_L;
+ 
+ 			Matrix<scalar_type, n, 1> dx_ = K_h + (K_x - Matrix<scalar_type, n, n>::Identity()) * dx_new;
++			if (ie_trace_enabled()) {
++				// Optional diagnostics (default OFF; enable with env IEV2_TRACE=1). No effect on the estimate.
++				const Matrix<scalar_type, 3, 2> JEc = J_l_xy(x_.theta[0], x_.theta[1]);
++				Matrix<scalar_type, n, 2> Bj = Matrix<scalar_type, n, 2>::Zero();
++				Bj.template block<3, 2>(3, 0) = R_W_cur.transpose() * JEc;
++				Bj.template block<2, 2>(21, 0).setIdentity();
++				const scalar_type hB = (h_x_ * Bj).norm() / (h_x_.norm() * Bj.norm());
++				// Prior common-mode alignment: fraction of P_sym energy along B_j not explained by B_j
++				Matrix<scalar_type, n, 2> PB = P_sym * Bj;
++				Matrix<scalar_type, 2, 2> BtPB = Bj.transpose() * PB;
++				Matrix<scalar_type, n, 2> PB_perp = PB - Bj * (Bj.transpose() * Bj).inverse() * BtPB;
++				const scalar_type pmis = PB_perp.norm() / PB.norm();
++				const scalar_type r2d = scalar_type(180.0 / M_PI);
++				const Matrix<scalar_type, 3, 1> dw = R_W_cur * dx_.template block<3, 1>(3, 0);
++				fprintf(stderr, "[IEV2_TRACE] it=%d th=(%.5f,%.5f) dth=(%.5f,%.5f) kh_th=(%.5f,%.5f) dw=(%.5f,%.5f,%.5f) dpos=%.4f hB=%.2e Pmis=%.2e Pcc=%.3e npts=%d\n",
++					i, x_.theta[0] * r2d, x_.theta[1] * r2d, dx_(21) * r2d, dx_(22) * r2d, K_h(21) * r2d, K_h(22) * r2d,
++					dw(0) * r2d, dw(1) * r2d, dw(2) * r2d, dx_.template block<3, 1>(0, 0).norm(), hB, pmis,
++					BtPB.trace() / Bj.template block<2, 2>(21, 0).trace(), (int)h_x_.rows());
++				if (i == -1) {
++					// Common/differential split of the world tilt block of P^- (c = (phi_xy + Theta)/sqrt2, d = (phi_xy - Theta)/sqrt2)
++					Matrix<scalar_type, 4, 4> Pt4;
++					const int id4[4] = {3, 4, 21, 22};
++					cov Pw_tr = P_pre;
++					Pw_tr.template block<3, n>(3, 0) = R_W_cur * Pw_tr.template block<3, n>(3, 0);
++					Pw_tr.template block<n, 3>(0, 3) = Pw_tr.template block<n, 3>(0, 3) * R_W_cur.transpose();
++					for (int a = 0; a < 4; ++a) for (int b2 = 0; b2 < 4; ++b2) Pt4(a, b2) = Pw_tr(id4[a], id4[b2]);
++					Matrix<scalar_type, 4, 4> Tcd;
++					const scalar_type s2 = std::sqrt(scalar_type(0.5));
++					Tcd << s2, 0, s2, 0,   0, s2, 0, s2,   s2, 0, -s2, 0,   0, s2, 0, -s2;
++					Matrix<scalar_type, 4, 4> Pcd4 = Tcd * Pt4 * Tcd.transpose();
++					Matrix<scalar_type, 2, 2> Pcc = Pcd4.template block<2, 2>(0, 0), Pdd = Pcd4.template block<2, 2>(2, 2), Pcdm = Pcd4.template block<2, 2>(0, 2);
++					Matrix<scalar_type, 2, 2> reg = Pcdm * Pdd.inverse();
++					// correlation of common tilt with velocity / yaw (full prior, before projection)
++					Matrix<scalar_type, 2, 3> Pcv;
++					for (int a = 0; a < 2; ++a) for (int b2 = 0; b2 < 3; ++b2) Pcv(a, b2) = s2 * (Pw_tr(3 + a, 12 + b2) + Pw_tr(21 + a, 12 + b2));
++					fprintf(stderr, "[IEV2_TRACE_CD] Pcc=(%.3e,%.3e) Pdd=(%.3e,%.3e) Pcd=[%.3e,%.3e;%.3e,%.3e] reg=[%.2e,%.2e;%.2e,%.2e] Pcv_norm=%.3e Pvv=%.3e Pcz=(%.3e,%.3e)\n",
++						Pcc(0, 0), Pcc(1, 1), Pdd(0, 0), Pdd(1, 1), Pcdm(0, 0), Pcdm(0, 1), Pcdm(1, 0), Pcdm(1, 1),
++						reg(0, 0), reg(0, 1), reg(1, 0), reg(1, 1), Pcv.norm(), Pw_tr(12, 12),
++						s2 * (Pw_tr(3, 5) + Pw_tr(21, 5)), s2 * (Pw_tr(4, 5) + Pw_tr(22, 5)));
++				}
++			}
++			const Matrix<scalar_type, 3, 2> JE_iter = J_l_xy(x_.theta[0], x_.theta[1]);
+ 			x_.boxplus(dx_);
+ 			dyn_share.converge = true;
+ 			for(int j = 0; j < n; j++)
+@@ -2149,53 +2331,34 @@ public:
+ 
+ 			if(t > 1 || i == maximum_iter - 1)
+ 			{
+-				L_ = P_;
++				cov I_minus_SM = cov::Identity() - K_x;
++				cov P_joseph = I_minus_SM * P_sym * I_minus_SM.transpose() + S_tilde * M_L * S_tilde.transpose();
++				P_joseph = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
++
+ 				Matrix<scalar_type, 3, 3> res_temp_SO3;
+ 				MTK::vect<3, scalar_type> seg_SO3;
+ 				for(typename std::vector<std::pair<int, int> >::iterator it = x_.SO3_state.begin(); it != x_.SO3_state.end(); it++) {
+ 					int idx = (*it).first;
+ 					for(int j = 0; j < 3; j++){
+-						seg_SO3(j) = dx_(j + idx);
+-					}
+-					res_temp_SO3 = MTK::A_matrix(seg_SO3).transpose();
+-					for(int j = 0; j < n; j++){
+-						L_.template block<3, 1>(idx, j) = res_temp_SO3 * (P_.template block<3, 1>(idx, j));
+-					}
+-					for(int j = 0; j < n; j++){
+-						K_x.template block<3, 1>(idx, j) = res_temp_SO3 * (K_x.template block<3, 1>(idx, j));
+-					}
+-					for(int j = 0; j < n; j++){
+-						L_.template block<1, 3>(j, idx) = (L_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
+-						P_.template block<1, 3>(j, idx) = (P_.template block<1, 3>(j, idx)) * res_temp_SO3.transpose();
++						seg_SO3(j) = -dx_(j + idx);
+ 					}
++					MTK::SO3<scalar_type> dR_inv;
++					dR_inv.w() = MTK::exp<scalar_type, 3>(dR_inv.vec(), seg_SO3, scalar_type(0.5));
++					res_temp_SO3 = dR_inv.toRotationMatrix();
++					P_joseph.template block<3, n>(idx, 0) = res_temp_SO3 * P_joseph.template block<3, n>(idx, 0);
++					P_joseph.template block<n, 3>(0, idx) = P_joseph.template block<n, 3>(0, idx) * res_temp_SO3.transpose();
+ 				}
+-
+-				Matrix<scalar_type, 2, 2> res_temp_S2;
+-				MTK::vect<2, scalar_type> seg_S2;
+-				for(typename std::vector<std::pair<int, int> >::iterator it = x_.S2_state.begin(); it != x_.S2_state.end(); it++) {
+-					int idx = (*it).first;
+-					for(int j = 0; j < 2; j++){
+-						seg_S2(j) = dx_(j + idx);
+-					}
+-					Eigen::Matrix<scalar_type, 2, 3> Nx;
+-					Eigen::Matrix<scalar_type, 3, 2> Mx;
+-					x_.S2_Nx_yy(Nx, idx);
+-					x_propagated.S2_Mx(Mx, seg_S2, idx);
+-					res_temp_S2 = Nx * Mx;
+-					for(int j = 0; j < n; j++){
+-						L_.template block<2, 1>(idx, j) = res_temp_S2 * (P_.template block<2, 1>(idx, j));
+-					}
+-					for(int j = 0; j < n; j++){
+-						K_x.template block<2, 1>(idx, j) = res_temp_S2 * (K_x.template block<2, 1>(idx, j));
+-					}
+-					for(int j = 0; j < n; j++){
+-						L_.template block<1, 2>(j, idx) = (L_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+-						P_.template block<1, 2>(j, idx) = (P_.template block<1, 2>(j, idx)) * res_temp_S2.transpose();
+-					}
++				// Carry the posterior to x^+ along the last Theta step with the same gauge transport (Addendum C).
++				{
++					const Matrix<scalar_type, 3, 2> D_f = x_.rot.toRotationMatrix().transpose() *
++						(J_l_xy(x_.theta[0], x_.theta[1]) - JE_iter);
++					cov P_tmp = P_joseph;
++					P_joseph.template block<3, n>(3, 0) += D_f * P_tmp.template block<2, n>(21, 0);
++					Matrix<scalar_type, n, 2> cols_th = P_joseph.template block<n, 2>(0, 21);
++					P_joseph.template block<n, 3>(0, 3) += cols_th * D_f.transpose();
+ 				}
+ 
+-				P_ = L_ - K_x * P_;
+-				P_ = 0.5 * (P_ + P_.transpose());
++				P_ = scalar_type(0.5) * (P_joseph + P_joseph.transpose());
+ 				solve_time += omp_get_wtime() - solve_start;
+ 				return;
+ 			}
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp
+index 28408f7..3624cb0 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_gravity_obs.hpp
+@@ -6,6 +6,7 @@
+ #include <deque>
+ #include <fstream>
+ #include <iomanip>
++#include <limits>
+ #include <string>
+ #include <vector>
+ #include <Eigen/Core>
+@@ -17,8 +18,11 @@
+ struct IeConfig {
+   bool enable = false;
+   bool no_theta = false;
+-  bool map_level = false;
+-  double map_level_L0 = 50.0;
++  double latitude_deg = std::numeric_limits<double>::quiet_NaN();  // REQUIRED when enable=true
++  bool has_warm_bg = false;
++  Eigen::Vector3d warm_bg_rad_s = Eigen::Vector3d::Zero();
++  double warm_sigma_dph = 15.0;       // total warm-start bg std (deg/h), kappa=0
++  bool cold_start = false;            // stress-test option: 300 dph prior, static detector off
+   int vel_window = 7;
+   double norm_gate_sigma = 0.6;
+   double sigma_vsm_deg = 0.3182;      // Beltway1 W=7 matched 1-axis RMS = 0.45005 / sqrt(2)
+@@ -32,7 +36,6 @@ struct IeConfig {
+   double b_acc_cov = 3.208e-9;        // continuous PSD (m^2/s^5)
+   double init_sigma_common_deg = 3.0; // common-mode tilt prior sigma_c (deg)
+   double init_sigma_rot_xy_deg = 0.1; // independent horizontal rot prior (deg)
+-  double init_sigma_bg_dph = 300.0;   // initial bg prior (deg/h), unified static/dynamic
+   double init_sigma_ba_mg = 0.51;     // initial ba prior (mg): 0.51 (M), 5.196 (E)
+   double g_mag = 9.81;
+   std::string diag_log_file = "";
+@@ -108,8 +111,11 @@ public:
+   const Eigen::Vector3d &lastADyn() const { return last_a_dyn_; }
+   double elapsedAt(double t_end) const { return (t0_ > 0.0) ? (t_end - t0_) : 0.0; }
+ 
++  // IE-v2 (T3): B2 window rotation integration subtracts R_W^T * omega_E,W
+   void prepareScan(const std::deque<sensor_msgs::Imu::ConstPtr> &imus,
+                    const Eigen::Vector3d &bg,
++                   const Eigen::Matrix3d &R_W_start,
++                   const Eigen::Vector3d &omega_E_W,
+                    double t_beg,
+                    double t_end) {
+     ready_ = false;
+@@ -125,9 +131,10 @@ public:
+     double dt_int = 0.0;
+     Eigen::Matrix3d dR_head = Eigen::Matrix3d::Identity();
+     Eigen::Matrix3d dR_tail = Eigen::Matrix3d::Identity();
++    Eigen::Matrix3d R_scan_cur = R_W_start;
+ 
+-    auto integrate_trap = [&](double t_a, const Eigen::Vector3d &f_a, const Eigen::Vector3d &w_a,
+-                              double t_b, const Eigen::Vector3d &f_b_v, const Eigen::Vector3d &w_b) {
++    auto integrate_trap = [&](double t_a, const Eigen::Vector3d &f_a, const Eigen::Vector3d &w_a_raw,
++                              double t_b, const Eigen::Vector3d &f_b_v, const Eigen::Vector3d &w_b_raw) {
+       if (t_b <= t_a) return;
+       const double s0 = std::max(t_a, t_start);
+       const double s1 = std::min(t_b, t_end);
+@@ -137,52 +144,63 @@ public:
+       const double u1 = (s1 - t_a) * inv_span;
+       const Eigen::Vector3d f0 = f_a + u0 * (f_b_v - f_a);
+       const Eigen::Vector3d f1 = f_a + u1 * (f_b_v - f_a);
+-      const Eigen::Vector3d w0 = w_a + u0 * (w_b - w_a);
+-      const Eigen::Vector3d w1 = w_a + u1 * (w_b - w_a);
++      const Eigen::Vector3d w0_raw = w_a_raw + u0 * (w_b_raw - w_a_raw);
++      const Eigen::Vector3d w1_raw = w_a_raw + u1 * (w_b_raw - w_a_raw);
++
++      const Eigen::Vector3d wE_b = R_scan_cur.transpose() * omega_E_W;
++      const Eigen::Vector3d w0 = w0_raw - bg - wE_b;
++      const Eigen::Vector3d w1 = w1_raw - bg - wE_b;
+ 
+       const double ds = s1 - s0;
+       f_int += 0.5 * (f0 + f1) * ds;
+       w_int += 0.5 * (w0 + w1) * ds;
+       dt_int += ds;
+ 
++      Eigen::Matrix3d dR_step;
+       if (s1 <= t_mid) {
+-        dR_head = dR_head * VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
++        dR_step = VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
++        dR_head = dR_head * dR_step;
+       } else if (s0 >= t_mid) {
+-        dR_tail = dR_tail * VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
++        dR_step = VagGravityAnchor::expSO3(0.5 * (w0 + w1) * ds);
++        dR_tail = dR_tail * dR_step;
+       } else {
+         const double frac = (t_mid - s0) / ds;
+         const Eigen::Vector3d wm = w0 + frac * (w1 - w0);
+-        dR_head = dR_head * VagGravityAnchor::expSO3(0.5 * (w0 + wm) * (t_mid - s0));
+-        dR_tail = dR_tail * VagGravityAnchor::expSO3(0.5 * (wm + w1) * (s1 - t_mid));
++        const Eigen::Matrix3d dR_h = VagGravityAnchor::expSO3(0.5 * (w0 + wm) * (t_mid - s0));
++        const Eigen::Matrix3d dR_t = VagGravityAnchor::expSO3(0.5 * (wm + w1) * (s1 - t_mid));
++        dR_head = dR_head * dR_h;
++        dR_tail = dR_tail * dR_t;
++        dR_step = dR_h * dR_t;
+       }
++      R_scan_cur = R_scan_cur * dR_step;
+     };
+ 
+     const size_t n_imu = imus.size();
+     Eigen::Vector3d f_sum = Eigen::Vector3d::Zero();
+-    Eigen::Vector3d w_sum = Eigen::Vector3d::Zero();
++    Eigen::Vector3d w_raw_sum = Eigen::Vector3d::Zero();
+ 
+     const double t_first = imus.front()->header.stamp.toSec();
+     const Eigen::Vector3d f_first(imus.front()->linear_acceleration.x,
+                                   imus.front()->linear_acceleration.y,
+                                   imus.front()->linear_acceleration.z);
+-    const Eigen::Vector3d w_first(imus.front()->angular_velocity.x - bg(0),
+-                                  imus.front()->angular_velocity.y - bg(1),
+-                                  imus.front()->angular_velocity.z - bg(2));
++    const Eigen::Vector3d w_first_raw(imus.front()->angular_velocity.x,
++                                      imus.front()->angular_velocity.y,
++                                      imus.front()->angular_velocity.z);
+     if (has_last_imu_ && last_imu_t_ < t_first && (t_first - last_imu_t_) < 0.05) {
+-      integrate_trap(last_imu_t_, last_imu_acc_, last_imu_gyr_ - bg, t_first, f_first, w_first);
++      integrate_trap(last_imu_t_, last_imu_acc_, last_imu_gyr_, t_first, f_first, w_first_raw);
+     } else if (t_start < t_first) {
+-      integrate_trap(t_start, f_first, w_first, t_first, f_first, w_first);
++      integrate_trap(t_start, f_first, w_first_raw, t_first, f_first, w_first_raw);
+     }
+ 
+     for (size_t i = 0; i < n_imu; ++i) {
+       const Eigen::Vector3d acc_i(imus[i]->linear_acceleration.x,
+                                   imus[i]->linear_acceleration.y,
+                                   imus[i]->linear_acceleration.z);
+-      const Eigen::Vector3d gyr_i(imus[i]->angular_velocity.x - bg(0),
+-                                  imus[i]->angular_velocity.y - bg(1),
+-                                  imus[i]->angular_velocity.z - bg(2));
++      const Eigen::Vector3d gyr_i_raw(imus[i]->angular_velocity.x,
++                                      imus[i]->angular_velocity.y,
++                                      imus[i]->angular_velocity.z);
+       f_sum += acc_i;
+-      w_sum += gyr_i;
++      w_raw_sum += gyr_i_raw;
+       if (i + 1 < n_imu) {
+         const double ti = imus[i]->header.stamp.toSec();
+         const double tn = imus[i + 1]->header.stamp.toSec();
+@@ -190,10 +208,10 @@ public:
+           const Eigen::Vector3d acc_next(imus[i + 1]->linear_acceleration.x,
+                                          imus[i + 1]->linear_acceleration.y,
+                                          imus[i + 1]->linear_acceleration.z);
+-          const Eigen::Vector3d gyr_next(imus[i + 1]->angular_velocity.x - bg(0),
+-                                         imus[i + 1]->angular_velocity.y - bg(1),
+-                                         imus[i + 1]->angular_velocity.z - bg(2));
+-          integrate_trap(ti, acc_i, gyr_i, tn, acc_next, gyr_next);
++          const Eigen::Vector3d gyr_next_raw(imus[i + 1]->angular_velocity.x,
++                                             imus[i + 1]->angular_velocity.y,
++                                             imus[i + 1]->angular_velocity.z);
++          integrate_trap(ti, acc_i, gyr_i_raw, tn, acc_next, gyr_next_raw);
+         }
+       }
+     }
+@@ -206,7 +224,7 @@ public:
+                                        imus.back()->angular_velocity.y,
+                                        imus.back()->angular_velocity.z);
+     if (t_end > t_last) {
+-      integrate_trap(t_last, raw_acc_last, raw_gyr_last - bg, t_end, raw_acc_last, raw_gyr_last - bg);
++      integrate_trap(t_last, raw_acc_last, raw_gyr_last, t_end, raw_acc_last, raw_gyr_last);
+     }
+     has_last_imu_ = true;
+     last_imu_t_ = t_last;
+@@ -222,7 +240,7 @@ public:
+       pending_.omega_b = w_int / dt_int;
+     } else {
+       pending_.f_b = f_sum / static_cast<double>(n_imu);
+-      pending_.omega_b = w_sum / static_cast<double>(n_imu);
++      pending_.omega_b = (w_raw_sum / static_cast<double>(n_imu)) - bg - R_W_start.transpose() * omega_E_W;
+     }
+     pending_.dR_head_half = dR_head;
+     pending_.dR_tail_half = dR_tail;
+@@ -376,7 +394,8 @@ public:
+               << "omega_x,omega_y,omega_z,"
+               << "innov_pre_x,innov_pre_y,innov_pre_z,"
+               << "innov_post_x,innov_post_y,innov_post_z,"
+-              << "z_gx,z_gy,z_gz,ds,P_min_eig\n";
++              << "z_gx,z_gy,z_gz,ds,P_min_eig,"
++              << "P_23,P_24,w_E_x,w_E_y,sigma_w_E_x,sigma_w_E_y\n";
+     diag_log_ << std::setprecision(17);
+     diag_log_.flush();
+     return true;
+@@ -399,7 +418,8 @@ public:
+                     const Eigen::Vector3d &vel,
+                     const Eigen::Vector3d &bg,
+                     const Eigen::Vector3d &ba,
+-                    const Eigen::Matrix<double, 23, 23> &P,
++                    const Eigen::Vector2d &w_E,
++                    const Eigen::Matrix<double, 25, 25> &P,
+                     const Eigen::Vector3d &innov_pre,
+                     const Eigen::Vector3d &innov_post,
+                     double ds) {
+@@ -407,9 +427,11 @@ public:
+     if (!diag_log_.is_open()) {
+       if (diag_open_failed_ || !openDiagLog()) return;
+     }
+-    const Eigen::Matrix<double, 23, 23> P_sym = 0.5 * (P + P.transpose());
+-    Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 23, 23>> es(P_sym, Eigen::EigenvaluesOnly);
++    const Eigen::Matrix<double, 25, 25> P_sym = 0.5 * (P + P.transpose());
++    Eigen::SelfAdjointEigenSolver<Eigen::Matrix<double, 25, 25>> es(P_sym, Eigen::EigenvaluesOnly);
+     const double p_min_eig = (es.info() == Eigen::Success) ? es.eigenvalues().minCoeff() : -1.0;
++    const double sigma_wE_x = std::sqrt(std::max(0.0, P(23, 23)));
++    const double sigma_wE_y = std::sqrt(std::max(0.0, P(24, 24)));
+ 
+     diag_log_ << t_end << "," << elapsed_s << "," << (ready_ ? 1 : 0) << ",0,"
+               << cur_gate_ << "," << effct_feat_num << ","
+@@ -425,7 +447,10 @@ public:
+               << last_omega_b_(0) << "," << last_omega_b_(1) << "," << last_omega_b_(2) << ","
+               << innov_pre(0) << "," << innov_pre(1) << "," << innov_pre(2) << ","
+               << innov_post(0) << "," << innov_post(1) << "," << innov_post(2) << ","
+-              << z_k_(0) << "," << z_k_(1) << "," << z_k_(2) << "," << ds << "," << p_min_eig << "\n";
++              << z_k_(0) << "," << z_k_(1) << "," << z_k_(2) << "," << ds << "," << p_min_eig << ","
++              << P(23, 23) << "," << P(24, 24) << ","
++              << w_E(0) << "," << w_E(1) << ","
++              << sigma_wE_x << "," << sigma_wE_y << "\n";
+     diag_log_.flush();
+   }
+ 
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_ikfom.hpp b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_ikfom.hpp
+index febcafd..28c1b51 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_ikfom.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_ikfom.hpp
+@@ -1,18 +1,31 @@
+ #ifndef IE_IKFOM_H
+ #define IE_IKFOM_H
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <Eigen/Core>
++#include <Eigen/Dense>
+ #include <Eigen/Geometry>
+ #include <IKFoM_toolkit/esekfom/esekfom.hpp>
+ 
+-// IE-IESKF state manifold (PRELOCK_IE.md + CARBON_REVIEW.md):
++// IE-v2 (FINAL3.1 / PRELOCK_IEV2.md) 25-DOF state manifold:
+ //   - Remove S2 grav; gravity is constant g_w = (0, 0, -g) in gravity-aligned world frame W
+ //   - Add vect2 theta (map-to-gravity horizontal tilt [theta_x, theta_y])
+-//   - pos stores map-frame position t_M; rot, vel live in gravity frame W; t_M_dot = R(theta)^T * vel
+-//   - state_ie::DIM = 23, state_ie::DOF = 23, process_noise_ie::DOF = 14
++//   - Add vect2 w_E (world-frame horizontal Earth rotation [w_E_x, w_E_y], Q_wE = 0)
++//   - Tangent layout (DOF = 25):
++//       0..2:   pos (p_W)
++//       3..5:   rot (R_W)
++//       6..8:   offset_R_L_I (R_LI)
++//       9..11:  offset_T_L_I (t_LI)
++//       12..14: vel (v_W)
++//       15..17: bg  (b_g)
++//       18..20: ba  (b_a)
++//       21..22: theta (Theta)
++//       23..24: w_E (w_E,xy)
++//   - state_ie::DIM = 25, state_ie::DOF = 25, process_noise_ie::DOF = 14
+ 
+ constexpr double IE_G_MAG = 9.81;
++constexpr double IE_OMEGA_E = 7.2921159e-5;  // rad/s (15.041 deg/h)
+ 
+ MTK_BUILD_MANIFOLD(state_ie,
+ ((vect3, pos))
+@@ -23,6 +36,7 @@ MTK_BUILD_MANIFOLD(state_ie,
+ ((vect3, bg))
+ ((vect3, ba))
+ ((vect2, theta))
++((vect2, w_E))
+ );
+ 
+ MTK_BUILD_MANIFOLD(process_noise_ie,
+@@ -33,10 +47,37 @@ MTK_BUILD_MANIFOLD(process_noise_ie,
+ ((vect2, ntheta))
+ );
+ 
+-static_assert(state_ie::DIM == 23, "state_ie::DIM must be 23");
+-static_assert(state_ie::DOF == 23, "state_ie::DOF must be 23");
++static_assert(state_ie::DIM == 25, "state_ie::DIM must be 25");
++static_assert(state_ie::DOF == 25, "state_ie::DOF must be 25");
+ static_assert(process_noise_ie::DOF == 14, "process_noise_ie::DOF must be 14");
+ 
++// Latitude-derived vertical Earth rotation omega_{E,z} = Omega_E * sin(phi)
++inline double &ie_earth_rot_z_storage()
++{
++    static double omega_e_z = 0.0;
++    return omega_e_z;
++}
++
++inline void ie_set_latitude_deg(double lat_deg)
++{
++    ie_earth_rot_z_storage() = IE_OMEGA_E * std::sin(lat_deg * (M_PI / 180.0));
++}
++
++inline double ie_get_omega_e_z()
++{
++    return ie_earth_rot_z_storage();
++}
++
++inline double ie_sigma_w_e(double lat_deg)
++{
++    return IE_OMEGA_E * std::cos(lat_deg * (M_PI / 180.0)) / std::sqrt(2.0);
++}
++
++inline Eigen::Vector3d ie_omega_e_w(const state_ie &s)
++{
++    return Eigen::Vector3d(s.w_E[0], s.w_E[1], ie_get_omega_e_z());
++}
++
+ inline Eigen::Matrix3d ie_hat(const Eigen::Vector3d &v)
+ {
+     Eigen::Matrix3d K;
+@@ -70,18 +111,31 @@ inline Eigen::Matrix3d ie_R_theta(const vect2 &th)
+     return ie_exp_so3(Eigen::Vector3d(th[0], th[1], 0.0));
+ }
+ 
++// Cancellation-free SO(3) left Jacobian J_l(v) = I + c1 [v]_x + c2 [v]_x^2
++inline Eigen::Matrix3d ie_J_l_so3(const Eigen::Vector3d &v)
++{
++    const double v2 = v.squaredNorm();
++    const Eigen::Matrix3d K = ie_hat(v);
++    double c1, c2;
++    if (v2 < 1e-8) {
++        c1 = 0.5 - v2 / 24.0;
++        c2 = (1.0 / 6.0) - v2 / 120.0;
++    } else {
++        const double vn = std::sqrt(v2);
++        const double s_half = std::sin(0.5 * vn);
++        c1 = (2.0 * s_half * s_half) / v2;
++        c2 = (1.0 - std::sin(vn) / vn) / v2;
++    }
++    return Eigen::Matrix3d::Identity() + c1 * K + c2 * (K * K);
++}
++
+ // Right Jacobian wrt 2D horizontal tilt theta:
+ //   R(theta + dtheta) = R(theta) * exp([J_theta * dtheta]_x)
+ //   R(theta + dtheta)^T * u = R(theta)^T * u + [R(theta)^T * u]_x * J_theta * dtheta
+-// where J_theta = A(-[theta_x, theta_y, 0]^T) * E_xy  (Carbon #4).
++// where J_theta = J_l(-[theta_x, theta_y, 0]^T) * E_xy.
+ inline Eigen::Matrix<double, 3, 2> ie_J_theta(const Eigen::Vector2d &th)
+ {
+-    MTK::vect<3, double> neg_phi;
+-    neg_phi[0] = -th(0);
+-    neg_phi[1] = -th(1);
+-    neg_phi[2] = 0.0;
+-    Eigen::Matrix3d A_neg = MTK::A_matrix(neg_phi);
+-    return A_neg.leftCols<2>();
++    return ie_J_l_so3(Eigen::Vector3d(-th(0), -th(1), 0.0)).leftCols<2>();
+ }
+ 
+ inline Eigen::Matrix<double, 3, 2> ie_J_theta(const vect2 &th)
+@@ -89,14 +143,19 @@ inline Eigen::Matrix<double, 3, 2> ie_J_theta(const vect2 &th)
+     return ie_J_theta(Eigen::Vector2d(th[0], th[1]));
+ }
+ 
+-inline Eigen::Matrix<double, 23, 1> get_f_ie(state_ie &s, const input_ikfom &in)
++inline Eigen::Matrix<double, 25, 1> get_f_ie(state_ie &s, const input_ikfom &in)
+ {
+-    Eigen::Matrix<double, 23, 1> res = Eigen::Matrix<double, 23, 1>::Zero();
+-    Eigen::Vector3d omega(in.gyro[0] - s.bg[0], in.gyro[1] - s.bg[1], in.gyro[2] - s.bg[2]);
+-    Eigen::Vector3d acc_unbiased(in.acc[0] - s.ba[0], in.acc[1] - s.ba[1], in.acc[2] - s.ba[2]);
+-    Eigen::Matrix3d R_th = ie_R_theta(s.theta);
+-    Eigen::Vector3d v_map = R_th.transpose() * Eigen::Vector3d(s.vel[0], s.vel[1], s.vel[2]);
+-    Eigen::Vector3d a_inertial = s.rot.toRotationMatrix() * acc_unbiased + Eigen::Vector3d(0.0, 0.0, -IE_G_MAG);
++    Eigen::Matrix<double, 25, 1> res = Eigen::Matrix<double, 25, 1>::Zero();
++    const Eigen::Matrix3d R_rot = s.rot.toRotationMatrix();
++    const Eigen::Vector3d omega_e_b = R_rot.transpose() * ie_omega_e_w(s);
++    const Eigen::Vector3d omega(
++        in.gyro[0] - s.bg[0] - omega_e_b(0),
++        in.gyro[1] - s.bg[1] - omega_e_b(1),
++        in.gyro[2] - s.bg[2] - omega_e_b(2));
++    const Eigen::Vector3d acc_unbiased(in.acc[0] - s.ba[0], in.acc[1] - s.ba[1], in.acc[2] - s.ba[2]);
++    const Eigen::Matrix3d R_th = ie_R_theta(s.theta);
++    const Eigen::Vector3d v_map = R_th.transpose() * Eigen::Vector3d(s.vel[0], s.vel[1], s.vel[2]);
++    const Eigen::Vector3d a_inertial = R_rot * acc_unbiased + Eigen::Vector3d(0.0, 0.0, -IE_G_MAG);
+ 
+     res.segment<3>(0) = v_map;
+     res.segment<3>(3) = omega;
+@@ -104,28 +163,38 @@ inline Eigen::Matrix<double, 23, 1> get_f_ie(state_ie &s, const input_ikfom &in)
+     return res;
+ }
+ 
+-inline Eigen::Matrix<double, 23, 23> df_dx_ie(state_ie &s, const input_ikfom &in)
++inline Eigen::Matrix<double, 25, 25> df_dx_ie(state_ie &s, const input_ikfom &in)
+ {
+-    Eigen::Matrix<double, 23, 23> cov = Eigen::Matrix<double, 23, 23>::Zero();
+-    Eigen::Matrix3d R_th = ie_R_theta(s.theta);
+-    Eigen::Matrix<double, 3, 2> J_th = ie_J_theta(s.theta);
+-    Eigen::Vector3d vel_vec(s.vel[0], s.vel[1], s.vel[2]);
+-    Eigen::Vector3d v_map = R_th.transpose() * vel_vec;
++    Eigen::Matrix<double, 25, 25> cov = Eigen::Matrix<double, 25, 25>::Zero();
++    const Eigen::Matrix3d R_th = ie_R_theta(s.theta);
++    const Eigen::Matrix<double, 3, 2> J_th = ie_J_theta(s.theta);
++    const Eigen::Vector3d vel_vec(s.vel[0], s.vel[1], s.vel[2]);
++    const Eigen::Vector3d v_map = R_th.transpose() * vel_vec;
++    const Eigen::Matrix3d R_rot = s.rot.toRotationMatrix();
++    const Eigen::Vector3d omega_e_b = R_rot.transpose() * ie_omega_e_w(s);
+ 
+     cov.block<3, 3>(0, 12) = R_th.transpose();
+     cov.block<3, 2>(0, 21) = ie_hat(v_map) * J_th;
++    // IEV2-A5 (Addendum C item 7): the rot-rot block d(-R_W^T * omega_E,W)/d(delta_phi_B) = -[R_W^T * omega_E,W]_x,
++    // i.e. -[omega_E,W]_x * delta_phi_W in world coordinates, is intentionally OMITTED from the error-state F
++    // (and hence from the discrete transport F_x1 used for P and Q propagation). It is O(Omega_E * |delta_phi|)
++    // (~0.8 deg/h at 3 deg), second order like the other dropped terms, and it precessed only the R_W half of
++    // the tilt common mode about the vertical while Theta stayed fixed (antisymmetric P_cd source).
++    // Nominal kinematics (get_f_ie) still subtract R_W^T * omega_E,W; the w_E Jacobian below is kept.
++    (void)omega_e_b;
+     cov.block<3, 3>(3, 15) = -Eigen::Matrix3d::Identity();
++    // d(omega_m - bg - R_W^T * omega_E,W) / d(w_E,xy) = -R_W^T * E_xy
++    cov.block<3, 2>(3, 23) = -R_rot.transpose().leftCols<2>();
+ 
+-    Eigen::Vector3d acc_(in.acc[0] - s.ba[0], in.acc[1] - s.ba[1], in.acc[2] - s.ba[2]);
+-    Eigen::Matrix3d R_rot = s.rot.toRotationMatrix();
++    const Eigen::Vector3d acc_(in.acc[0] - s.ba[0], in.acc[1] - s.ba[1], in.acc[2] - s.ba[2]);
+     cov.block<3, 3>(12, 3) = -R_rot * ie_hat(acc_);
+     cov.block<3, 3>(12, 18) = -R_rot;
+     return cov;
+ }
+ 
+-inline Eigen::Matrix<double, 23, 14> df_dw_ie(state_ie &s, const input_ikfom & /*in*/)
++inline Eigen::Matrix<double, 25, 14> df_dw_ie(state_ie &s, const input_ikfom & /*in*/)
+ {
+-    Eigen::Matrix<double, 23, 14> cov = Eigen::Matrix<double, 23, 14>::Zero();
++    Eigen::Matrix<double, 25, 14> cov = Eigen::Matrix<double, 25, 14>::Zero();
+     cov.block<3, 3>(3, 0) = -Eigen::Matrix3d::Identity();
+     cov.block<3, 3>(12, 3) = -s.rot.toRotationMatrix();
+     cov.block<3, 3>(15, 6) = Eigen::Matrix3d::Identity();
+@@ -139,7 +208,7 @@ inline Eigen::Matrix<double, 14, 14> process_noise_cov_ie()
+     return Eigen::Matrix<double, 14, 14>::Zero();
+ }
+ 
+-// Map-frame point transformation: p_m = t_M + R(theta)^T * R * (R_LI * p_L + t_LI)
++// Map-frame point matching transformation: p_m = p_W + R(theta)^T * R_W * (R_LI * p_L + t_LI)
+ inline Eigen::Vector3d ie_point_to_map(const state_ie &s, const Eigen::Vector3d &p_L)
+ {
+     Eigen::Vector3d p_I = s.offset_R_L_I.toRotationMatrix() * p_L +
+@@ -148,15 +217,24 @@ inline Eigen::Vector3d ie_point_to_map(const state_ie &s, const Eigen::Vector3d
+     return Eigen::Vector3d(s.pos[0], s.pos[1], s.pos[2]) + R_th.transpose() * (s.rot.toRotationMatrix() * p_I);
+ }
+ 
+-// Point-to-plane Jacobian row (1 x 23) of h_i(x) = n_M^T * p_m(x) + d
+-inline Eigen::Matrix<double, 1, 23> ie_point_plane_jac(
++// Direct gravity-frame map insertion transformation (FINAL3.1):
++//   p_{w,ins} = p_W + R_W * (R_LI * p_L + t_LI)
++inline Eigen::Vector3d ie_point_to_world(const state_ie &s, const Eigen::Vector3d &p_L)
++{
++    Eigen::Vector3d p_I = s.offset_R_L_I.toRotationMatrix() * p_L +
++                          Eigen::Vector3d(s.offset_T_L_I[0], s.offset_T_L_I[1], s.offset_T_L_I[2]);
++    return Eigen::Vector3d(s.pos[0], s.pos[1], s.pos[2]) + s.rot.toRotationMatrix() * p_I;
++}
++
++// Point-to-plane Jacobian row (1 x 25) of h_i(x) = n_M^T * p_m(x) + d
++inline Eigen::Matrix<double, 1, 25> ie_point_plane_jac(
+     const state_ie &s,
+     const Eigen::Vector3d &p_L,
+     const Eigen::Vector3d &n_M,
+     bool extrinsic_est_en,
+     bool no_theta)
+ {
+-    Eigen::Matrix<double, 1, 23> row = Eigen::Matrix<double, 1, 23>::Zero();
++    Eigen::Matrix<double, 1, 25> row = Eigen::Matrix<double, 1, 25>::Zero();
+     Eigen::Matrix3d R_LI = s.offset_R_L_I.toRotationMatrix();
+     Eigen::Vector3d t_LI(s.offset_T_L_I[0], s.offset_T_L_I[1], s.offset_T_L_I[2]);
+     Eigen::Vector3d p_I = R_LI * p_L + t_LI;
+@@ -212,51 +290,368 @@ inline void ie_grav_obs_jac(
+     H_ba_out = H_ba_k;
+ }
+ 
+-// Correlated initial covariance common-mode basis B (23 x 2) at Theta = 0, v = 0 (PRELOCK_IE3S.md):
+-//   B_rot = R0^T * E_xy, B_theta = I_2 (when !no_theta), zero elsewhere.
+-// Satisfies h_x * B = 0 identically for arbitrary map point-to-plane Jacobians at Theta = 0.
+-inline Eigen::Matrix<double, 23, 2> ie_common_mode_B(
++// Effective yaw coupling vector c(Theta) = (J_l(alpha) E_xy)^T e_z = (1-cos(th))/th^2 * [-th_y, th_x]^T
++// (PRELOCK_IEV2.md Addendum B / CARBON_K2_THETA_PROJECTOR.md §2).
++inline Eigen::Vector2d ie_theta_c(const Eigen::Vector2d &th)
++{
++    const double th2 = th.squaredNorm();
++    double coeff;
++    if (th2 < 1e-8) {
++        coeff = 0.5 - th2 / 24.0;
++    } else {
++        const double th_n = std::sqrt(th2);
++        const double s_half = std::sin(0.5 * th_n);
++        coeff = (2.0 * s_half * s_half) / th2;
++    }
++    return Eigen::Vector2d(-coeff * th(1), coeff * th(0));
++}
++
++// Orthogonal matrix G(Theta) on {5 (rot_z), 21 (Theta_x), 22 (Theta_y)} with row 0 = gamma^{-1}[1, -c^T].
++inline Eigen::Matrix3d ie_theta_G(const Eigen::Vector2d &th)
++{
++    const Eigen::Vector2d c = ie_theta_c(th);
++    const double gamma = std::sqrt(1.0 + c.squaredNorm());
++    const double inv_gamma = 1.0 / gamma;
++    const double k_cc = 1.0 / (gamma * (1.0 + gamma));
++    Eigen::Matrix3d G;
++    G(0, 0) = inv_gamma;
++    G(0, 1) = -inv_gamma * c(0);
++    G(0, 2) = -inv_gamma * c(1);
++    G(1, 0) = inv_gamma * c(0);
++    G(1, 1) = 1.0 - k_cc * c(0) * c(0);
++    G(1, 2) = -k_cc * c(0) * c(1);
++    G(2, 0) = inv_gamma * c(1);
++    G(2, 1) = -k_cc * c(0) * c(1);
++    G(2, 2) = 1.0 - k_cc * c(1) * c(1);
++    return G;
++}
++
++inline void ie_apply_G_sim(Eigen::Matrix<double, 25, 25> &A, const Eigen::Matrix3d &G_op)
++{
++    static constexpr int kG[3] = {5, 21, 22};
++    Eigen::Matrix<double, 3, 25> rows_g;
++    for (int a = 0; a < 3; ++a) rows_g.row(a) = A.row(kG[a]);
++    rows_g = G_op * rows_g;
++    for (int a = 0; a < 3; ++a) A.row(kG[a]) = rows_g.row(a);
++    Eigen::Matrix<double, 25, 3> cols_g;
++    for (int a = 0; a < 3; ++a) cols_g.col(a) = A.col(kG[a]);
++    cols_g = cols_g * G_op.transpose();
++    for (int a = 0; a < 3; ++a) A.col(kG[a]) = cols_g.col(a);
++}
++
++// Orthogonal symmetric projectors (FINAL3.1 §2.1 + Addendum B): Pi_tilt(Theta) + Pi_nav(Theta) + Pi_0 = I_25
++inline void ie_build_subspace_projectors(
++    const Eigen::Matrix3d &R_W,
++    Eigen::Matrix<double, 25, 25> &Pi_tilt,
++    Eigen::Matrix<double, 25, 25> &Pi_nav,
++    Eigen::Matrix<double, 25, 25> &Pi_0,
++    const Eigen::Vector2d &theta = Eigen::Vector2d::Zero())
++{
++    const Eigen::Vector2d c = ie_theta_c(theta);
++    const double gamma = std::sqrt(1.0 + c.squaredNorm());
++    Eigen::Vector3d n3(1.0 / gamma, -c(0) / gamma, -c(1) / gamma);
++    const Eigen::Matrix3d P_n3 = n3 * n3.transpose();
++    const Eigen::Matrix3d P_t3 = Eigen::Matrix3d::Identity() - P_n3;
++    static constexpr int kG[3] = {5, 21, 22};
++
++    Pi_tilt.setZero();
++    Pi_tilt(3, 3) = 1.0;
++    Pi_tilt(4, 4) = 1.0;
++    for (int r = 0; r < 3; ++r)
++        for (int s = 0; s < 3; ++s)
++            Pi_tilt(kG[r], kG[s]) = P_t3(r, s);
++    Pi_tilt.block<3, 25>(3, 0) = R_W.transpose() * Pi_tilt.block<3, 25>(3, 0);
++    Pi_tilt.block<25, 3>(0, 3) = Pi_tilt.block<25, 3>(0, 3) * R_W;
++    Pi_tilt = 0.5 * (Pi_tilt + Pi_tilt.transpose());
++
++    Pi_nav.setZero();
++    Pi_nav.block<3, 3>(0, 0) = Eigen::Matrix3d::Identity();
++    Pi_nav.block<3, 3>(6, 6) = Eigen::Matrix3d::Identity();
++    Pi_nav.block<3, 3>(9, 9) = Eigen::Matrix3d::Identity();
++    Pi_nav.block<3, 3>(12, 12) = Eigen::Matrix3d::Identity();
++    Pi_nav.block<3, 3>(18, 18) = Eigen::Matrix3d::Identity();
++    for (int r = 0; r < 3; ++r)
++        for (int s = 0; s < 3; ++s)
++            Pi_nav(kG[r], kG[s]) = P_n3(r, s);
++    Pi_nav.block<3, 25>(3, 0) = R_W.transpose() * Pi_nav.block<3, 25>(3, 0);
++    Pi_nav.block<25, 3>(0, 3) = Pi_nav.block<25, 3>(0, 3) * R_W;
++    Pi_nav = 0.5 * (Pi_nav + Pi_nav.transpose());
++
++    Pi_0.setZero();
++    Pi_0.block<3, 3>(15, 15) = Eigen::Matrix3d::Identity();
++    Pi_0.block<2, 2>(23, 23) = Eigen::Matrix2d::Identity();
++}
++
++// Decoupled prior: P_tilde = Pi_tilt(Theta) P^- Pi_tilt(Theta) + Pi_nav(Theta) P^- Pi_nav(Theta)
++inline Eigen::Matrix<double, 25, 25> ie_subspace_decoupled_P(
++    const Eigen::Matrix<double, 25, 25> &P,
++    const Eigen::Matrix3d &R_W,
++    const Eigen::Vector2d &theta = Eigen::Vector2d::Zero())
++{
++    Eigen::Matrix<double, 25, 25> Pi_tilt, Pi_nav, Pi_0;
++    ie_build_subspace_projectors(R_W, Pi_tilt, Pi_nav, Pi_0, theta);
++    Eigen::Matrix<double, 25, 25> P_sym = 0.5 * (P + P.transpose());
++    Eigen::Matrix<double, 25, 25> P_tilde = Pi_tilt * P_sym * Pi_tilt + Pi_nav * P_sym * Pi_nav;
++    return 0.5 * (P_tilde + P_tilde.transpose());
++}
++
++// World-aligned decoupled gain matrix with Theta-dependent G(Theta):
++//   S_tilde_L^W = Q_W * S_tilde_L * Q_W^T,  where Q_W = block_diag(I_3, R_W, I_19)
++//   M_L_w = Q_W * M_L * Q_W^T (already in world-aligned rot coordinates).
++inline Eigen::Matrix<double, 25, 25> ie_subspace_decoupled_S_L_world(
++    const Eigen::Matrix<double, 25, 25> &P,
++    const Eigen::Matrix3d &R_W,
++    const Eigen::Matrix<double, 25, 25> &M_w_in,
++    const Eigen::Vector2d &theta = Eigen::Vector2d::Zero())
++{
++    const Eigen::Matrix3d G_th = ie_theta_G(theta);
++
++    Eigen::Matrix<double, 25, 25> P_w = 0.5 * (P + P.transpose());
++    P_w.block<3, 25>(3, 0) = R_W * P_w.block<3, 25>(3, 0);
++    P_w.block<25, 3>(0, 3) = P_w.block<25, 3>(0, 3) * R_W.transpose();
++    ie_apply_G_sim(P_w, G_th);
++    P_w = 0.5 * (P_w + P_w.transpose());
++
++    Eigen::Matrix<double, 25, 25> M_w = 0.5 * (M_w_in + M_w_in.transpose());
++    ie_apply_G_sim(M_w, G_th);
++    M_w = 0.5 * (M_w + M_w.transpose());
++
++    // Active 20 indices ordered as: [tilt(4): 3,4,21,22] + [nav(16): 0,1,2,5,6,7,8,9,10,11,12,13,14,18,19,20]
++    static constexpr int kAct[20] = {
++        3, 4, 21, 22,
++        0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18, 19, 20
++    };
++
++    Eigen::Matrix<double, 4, 4> P_t;
++    for (int r = 0; r < 4; ++r)
++        for (int c = 0; c < 4; ++c)
++            P_t(r, c) = P_w(kAct[r], kAct[c]);
++
++    Eigen::Matrix<double, 16, 16> P_n;
++    for (int r = 0; r < 16; ++r)
++        for (int c = 0; c < 16; ++c)
++            P_n(r, c) = P_w(kAct[4 + r], kAct[4 + c]);
++
++    Eigen::Matrix<double, 20, 20> C = Eigen::Matrix<double, 20, 20>::Zero();
++    {
++        Eigen::LDLT<Eigen::Matrix<double, 4, 4>> ldlt_t(P_t);
++        Eigen::Matrix<double, 4, 1> d_t = ldlt_t.vectorD().cwiseMax(0.0).cwiseSqrt();
++        Eigen::Matrix<double, 4, 4> L_t = ldlt_t.matrixL();
++        C.block<4, 4>(0, 0) = ldlt_t.transpositionsP().transpose() * (L_t * d_t.asDiagonal());
++    }
++    {
++        Eigen::LDLT<Eigen::Matrix<double, 16, 16>> ldlt_n(P_n);
++        Eigen::Matrix<double, 16, 1> d_n = ldlt_n.vectorD().cwiseMax(0.0).cwiseSqrt();
++        Eigen::Matrix<double, 16, 16> L_n = ldlt_n.matrixL();
++        C.block<16, 16>(4, 4) = ldlt_n.transpositionsP().transpose() * (L_n * d_n.asDiagonal());
++    }
++
++    Eigen::Matrix<double, 20, 20> M_20;
++    for (int r = 0; r < 20; ++r)
++        for (int c = 0; c < 20; ++c)
++            M_20(r, c) = M_w(kAct[r], kAct[c]);
++
++    Eigen::Matrix<double, 20, 20> W_20 = Eigen::Matrix<double, 20, 20>::Identity() + C.transpose() * M_20 * C;
++    W_20 = 0.5 * (W_20 + W_20.transpose());
++    Eigen::Matrix<double, 20, 20> Z_20 = W_20.llt().solve(C.transpose());
++    Eigen::Matrix<double, 20, 20> S_20 = C * Z_20;
++    S_20 = 0.5 * (S_20 + S_20.transpose());
++
++    Eigen::Matrix<double, 25, 25> S_w = Eigen::Matrix<double, 25, 25>::Zero();
++    for (int r = 0; r < 20; ++r)
++        for (int c = 0; c < 20; ++c)
++            S_w(kAct[r], kAct[c]) = S_20(r, c);
++    ie_apply_G_sim(S_w, G_th.transpose());
++    return 0.5 * (S_w + S_w.transpose());
++}
++
++// Body-frame decoupled gain matrix: S_tilde_L = Q_W^T * S_tilde_L^W * Q_W
++inline Eigen::Matrix<double, 25, 25> ie_subspace_decoupled_S_L(
++    const Eigen::Matrix<double, 25, 25> &P,
++    const Eigen::Matrix3d &R_W,
++    const Eigen::Matrix<double, 25, 25> &M_L,
++    const Eigen::Vector2d &theta = Eigen::Vector2d::Zero())
++{
++    Eigen::Matrix<double, 25, 25> M_w = 0.5 * (M_L + M_L.transpose());
++    M_w.block<3, 25>(3, 0) = R_W * M_w.block<3, 25>(3, 0);
++    M_w.block<25, 3>(0, 3) = M_w.block<25, 3>(0, 3) * R_W.transpose();
++    M_w = 0.5 * (M_w + M_w.transpose());
++
++    Eigen::Matrix<double, 25, 25> S_w = ie_subspace_decoupled_S_L_world(P, R_W, M_w, theta);
++    S_w.block<3, 25>(3, 0) = R_W.transpose() * S_w.block<3, 25>(3, 0);
++    S_w.block<25, 3>(0, 3) = S_w.block<25, 3>(0, 3) * R_W;
++    return 0.5 * (S_w + S_w.transpose());
++}
++
++// Overload accepting pre-projected P_tilde directly (uses symmetric LDLT push-through)
++inline Eigen::Matrix<double, 25, 25> ie_subspace_decoupled_S_L(
++    const Eigen::Matrix<double, 25, 25> &P_tilde,
++    const Eigen::Matrix<double, 25, 25> &M_L)
++{
++    Eigen::LDLT<Eigen::Matrix<double, 25, 25>> ldlt(0.5 * (P_tilde + P_tilde.transpose()));
++    Eigen::Matrix<double, 25, 1> d = ldlt.vectorD().cwiseMax(0.0).cwiseSqrt();
++    Eigen::Matrix<double, 25, 25> L = ldlt.matrixL();
++    Eigen::Matrix<double, 25, 25> C = ldlt.transpositionsP().transpose() * (L * d.asDiagonal());
++    Eigen::Matrix<double, 25, 25> W = Eigen::Matrix<double, 25, 25>::Identity() + C.transpose() * M_L * C;
++    W = 0.5 * (W + W.transpose());
++    Eigen::Matrix<double, 25, 25> S_tilde = C * W.llt().solve(C.transpose());
++    return 0.5 * (S_tilde + S_tilde.transpose());
++}
++
++// Full 25x25 Joseph covariance update:
++//   P_L^+ = (I - S_tilde * M_L) * P^- * (I - S_tilde * M_L)^T + S_tilde * M_L * S_tilde^T
++inline Eigen::Matrix<double, 25, 25> ie_joseph_cov_update(
++    const Eigen::Matrix<double, 25, 25> &P,
++    const Eigen::Matrix<double, 25, 25> &S_tilde,
++    const Eigen::Matrix<double, 25, 25> &M_L)
++{
++    Eigen::Matrix<double, 25, 25> P_sym = 0.5 * (P + P.transpose());
++    Eigen::Matrix<double, 25, 25> I_SM = Eigen::Matrix<double, 25, 25>::Identity() - S_tilde * M_L;
++    Eigen::Matrix<double, 25, 25> P_post = I_SM * P_sym * I_SM.transpose() + S_tilde * M_L * S_tilde.transpose();
++    return 0.5 * (P_post + P_post.transpose());
++}
++
++// Sequential full-state B2 gravity update (unprojected, Joseph form) executed after LiDAR update
++inline void ie_apply_b2_update(
++    esekfom::esekf<state_ie, 14, input_ikfom> &kf_ie,
++    const Eigen::Vector3d &z_k,
++    const Eigen::Matrix3d &H_ba_k,
++    const Eigen::Matrix3d &R_g,
++    double g_mag = IE_G_MAG)
++{
++    state_ie x = kf_ie.get_x();
++    Eigen::Matrix<double, 25, 25> P = 0.5 * (kf_ie.get_P() + kf_ie.get_P().transpose());
++
++    const Eigen::Vector3d h_g = ie_grav_obs_model(x, H_ba_k, g_mag);
++    const Eigen::Vector3d r_g = z_k - h_g;
++
++    Eigen::Matrix3d H_rot, H_ba;
++    ie_grav_obs_jac(x, H_ba_k, H_rot, H_ba, g_mag);
++
++    Eigen::Matrix<double, 3, 25> H_g = Eigen::Matrix<double, 3, 25>::Zero();
++    H_g.block<3, 3>(0, 3) = H_rot;
++    H_g.block<3, 3>(0, 18) = H_ba;
++
++    Eigen::Matrix3d S_g = H_g * P * H_g.transpose() + R_g;
++    S_g = 0.5 * (S_g + S_g.transpose());
++    Eigen::Matrix<double, 25, 3> K_g = P * H_g.transpose() * S_g.ldlt().solve(Eigen::Matrix3d::Identity());
++
++    Eigen::Matrix<double, 25, 1> dx_g = K_g * r_g;
++    x.boxplus(dx_g);
++
++    Eigen::Matrix<double, 25, 25> I_KH = Eigen::Matrix<double, 25, 25>::Identity() - K_g * H_g;
++    Eigen::Matrix<double, 25, 25> P_post = I_KH * P * I_KH.transpose() + K_g * R_g * K_g.transpose();
++    P_post = 0.5 * (P_post + P_post.transpose());
++
++    // Transport P_post across dx_g on SO(3) blocks (rot at 3, offset_R_L_I at 6)
++    for (int idx : {3, 6}) {
++        MTK::vect<3, double> seg_SO3;
++        seg_SO3(0) = dx_g(idx);
++        seg_SO3(1) = dx_g(idx + 1);
++        seg_SO3(2) = dx_g(idx + 2);
++        const Eigen::Matrix3d J_inv = MTK::A_matrix(seg_SO3).transpose();
++        P_post.block<3, 25>(idx, 0) = J_inv * P_post.block<3, 25>(idx, 0);
++        P_post.block<25, 3>(0, idx) = P_post.block<25, 3>(0, idx) * J_inv.transpose();
++    }
++    P_post = 0.5 * (P_post + P_post.transpose());
++
++    kf_ie.change_x(x);
++    kf_ie.change_P(P_post);
++}
++
++// 1D CARE steady-state gyro bias variance P_{22,inf} (FINAL3.1 §2.2)
++inline double ie_care_p22_inf(double gyr_cov, double b_gyr_cov_xy, double R_g_c = 2.159e-5)
++{
++    const double rgc = std::max(1e-12, R_g_c);
++    const double q_bg = std::max(1e-20, b_gyr_cov_xy);
++    const double q_g = std::max(1e-20, gyr_cov);
++    const double omega0 = std::pow(q_bg / rgc, 0.25);
++    const double K_phi = std::sqrt(q_g / rgc + 2.0 * omega0 * omega0);
++    return K_phi * omega0 * omega0 * rgc;
++}
++
++// Common-mode basis B(Theta) (25 x 2) satisfying H_L(Theta) * B(Theta) = 0:
++//   B_rot = R_W^T * J_l(E_xy * Theta) * E_xy, B_theta = I_2 (when !no_theta), zero elsewhere.
++//   At Theta = 0, reduces to B_rot = R_W^T * E_xy.
++inline Eigen::Matrix<double, 25, 2> ie_common_mode_B(
+     const Eigen::Matrix3d &R0,
+-    bool no_theta = false)
++    bool no_theta = false,
++    const Eigen::Vector2d &theta = Eigen::Vector2d::Zero())
+ {
+-    Eigen::Matrix<double, 23, 2> B = Eigen::Matrix<double, 23, 2>::Zero();
+-    B.block<3, 2>(3, 0) = R0.transpose().leftCols<2>();
++    Eigen::Matrix<double, 25, 2> B = Eigen::Matrix<double, 25, 2>::Zero();
++    const Eigen::Matrix<double, 3, 2> J_l_xy = ie_J_l_so3(Eigen::Vector3d(theta(0), theta(1), 0.0)).leftCols<2>();
++    B.block<3, 2>(3, 0) = R0.transpose() * J_l_xy;
+     if (!no_theta) {
+         B.block<2, 2>(21, 0) = Eigen::Matrix2d::Identity();
+     }
+     return B;
+ }
+ 
+-// Correlated initial covariance P0 = P_indep + B * (sigma_c^2 * I_2) * B^T (PRELOCK_IE3S.md).
+-inline Eigen::Matrix<double, 23, 23> ie_build_init_P(
++// Apply unified (b_g, w_E) prior block to P (FINAL3.1 §2.2, PRELOCK_IEV2.md):
++//   P_{bg,xy}    = (var_sens_xy + sigma_w^2) * I_2
++//   P_{bg,z}     = var_sens_z
++//   P_{wE}       = sigma_w^2 * I_2
++//   P_{bg,xy,wE} = -kappa * sigma_w^2 * R_{W,22}^T
++// Cross-covariances of (bg, w_E) with all other states are zeroed.
++inline void ie_apply_unified_bg_wE_block(
++    Eigen::Matrix<double, 25, 25> &P,
++    const Eigen::Matrix3d &R_W,
++    double var_sens_xy,
++    double var_sens_z,
++    double sigma_w,
++    double kappa)
++{
++    const int bw_idx[5] = {15, 16, 17, 23, 24};
++    for (int a = 0; a < 5; ++a) {
++        const int ia = bw_idx[a];
++        P.row(ia).setZero();
++        P.col(ia).setZero();
++    }
++    const double sw2 = sigma_w * sigma_w;
++    P(15, 15) = var_sens_xy + sw2;
++    P(16, 16) = var_sens_xy + sw2;
++    P(17, 17) = var_sens_z;
++    P(23, 23) = sw2;
++    P(24, 24) = sw2;
++
++    const Eigen::Matrix2d R22 = R_W.topLeftCorner<2, 2>();
++    const Eigen::Matrix2d cross = (-kappa * sw2) * R22.transpose();
++    P.block<2, 2>(15, 23) = cross;
++    P.block<2, 2>(23, 15) = cross.transpose();
++    P = 0.5 * (P + P.transpose());
++}
++
++// Build 25x25 initial covariance P0 with correlated tilt common-mode B and unified (b_g, w_E) prior.
++inline Eigen::Matrix<double, 25, 25> ie_build_init_P(
+     const Eigen::Matrix3d &R0,
+-    bool no_theta = false,
+-    double sigma_c_deg = 3.0,
+-    double sigma_rot_indep_deg = 0.1,
+-    double sigma_bg_dph = 300.0,
+-    double sigma_ba_mg = 0.51)
++    bool no_theta,
++    double sigma_c_deg,
++    double sigma_rot_indep_deg,
++    double var_sens_xy,
++    double var_sens_z,
++    double sigma_w,
++    double kappa,
++    double sigma_ba_mg)
+ {
+     const double deg2rad = M_PI / 180.0;
+-    const double dph2rads = deg2rad / 3600.0;
+     const double s_c = sigma_c_deg * deg2rad;
+     const double s_rot = sigma_rot_indep_deg * deg2rad;
+-    const double s_bg = sigma_bg_dph * dph2rads;
+     const double s_ba = sigma_ba_mg * 9.81e-3;
+ 
+-    Eigen::Matrix<double, 23, 23> P = Eigen::Matrix<double, 23, 23>::Zero();
++    Eigen::Matrix<double, 25, 25> P = Eigen::Matrix<double, 25, 25>::Zero();
+     P.block<3, 3>(0, 0) = 1e-4 * Eigen::Matrix3d::Identity();
+     Eigen::Matrix3d P_rot_w = Eigen::Vector3d(s_rot * s_rot, s_rot * s_rot, 1e-4).asDiagonal();
+     P.block<3, 3>(3, 3) = R0.transpose() * P_rot_w * R0;
+     P.block<3, 3>(6, 6) = 1e-5 * Eigen::Matrix3d::Identity();
+     P.block<3, 3>(9, 9) = 1e-5 * Eigen::Matrix3d::Identity();
+     P.block<3, 3>(12, 12) = 4.0 * Eigen::Matrix3d::Identity();
+-    P.block<3, 3>(15, 15) = (s_bg * s_bg) * Eigen::Matrix3d::Identity();
+     P.block<3, 3>(18, 18) = (s_ba * s_ba) * Eigen::Matrix3d::Identity();
+     P(21, 21) = P(22, 22) = 1e-10;
+ 
+-    const Eigen::Matrix<double, 23, 2> B = ie_common_mode_B(R0, no_theta);
++    const Eigen::Matrix<double, 25, 2> B = ie_common_mode_B(R0, no_theta);
+     P += (s_c * s_c) * (B * B.transpose());
+-    P = 0.5 * (P + P.transpose());
++
++    ie_apply_unified_bg_wE_block(P, R0, var_sens_xy, var_sens_z, sigma_w, kappa);
+     return P;
+ }
+ 
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_imu_processing.hpp b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_imu_processing.hpp
+index 154daaa..d6c30b7 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/include/ie_imu_processing.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/include/ie_imu_processing.hpp
+@@ -1,8 +1,10 @@
+ #ifndef IE_IMU_PROCESSING_HPP
+ #define IE_IMU_PROCESSING_HPP
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <deque>
++#include <utility>
+ #include <vector>
+ #include <ros/ros.h>
+ #include <Eigen/Core>
+@@ -21,7 +23,11 @@ class ImuProcessIE
+   ImuProcessIE()
+       : b_first_frame_(true), imu_need_init_(true),
+         start_timestamp_(-1.0), last_lidar_end_time_(0.0), first_lidar_time(0.0),
+-        lidar_type(0), init_iter_num_(1)
++        lidar_type(0), init_iter_num_(1),
++        static_possible_(true), static_locked_off_(false), static_confirmed_(false),
++        static_gyr_sum_(Zero3d), static_gyr_count_(0),
++        static_t0_(-1.0), static_t_end_last_(-1.0), static_T_dur_(0.0),
++        init_sigma_common_used_deg_(3.0)
+   {
+     Q_.setZero();
+     mean_acc_ = V3D(0.0, 0.0, G_m_s2);
+@@ -32,16 +38,43 @@ class ImuProcessIE
+     last_imu_.reset(new sensor_msgs::Imu());
+   }
+ 
+-  void set_config(const IeConfig &cfg) { cfg_ = cfg; }
+-  void set_extrinsic(const V3D &transl, const M3D &rot) {
++  void set_config(const IeConfig &cfg)
++  {
++    cfg_ = cfg;
++    if (std::isfinite(cfg_.latitude_deg)) {
++      ie_set_latitude_deg(cfg_.latitude_deg);
++    }
++    resetStaticDetector();
++  }
++
++  void set_extrinsic(const V3D &transl, const M3D &rot)
++  {
+     Lidar_T_wrt_IMU_ = transl;
+     Lidar_R_wrt_IMU_ = rot;
+   }
++
+   bool is_imu_inited() const { return !imu_need_init_; }
++  bool is_static_confirmed() const { return static_confirmed_; }
++  bool is_static_locked_off() const { return static_locked_off_; }
++  double static_duration_s() const { return static_T_dur_; }
++  double init_sigma_common_used_deg() const { return init_sigma_common_used_deg_; }
+ 
+   double first_lidar_time;
+   int lidar_type;
+ 
++  void resetStaticDetector()
++  {
++    static_possible_ = !cfg_.cold_start;
++    static_locked_off_ = cfg_.cold_start;
++    static_confirmed_ = false;
++    static_gyr_sum_.setZero();
++    static_gyr_count_ = 0;
++    static_t0_ = -1.0;
++    static_t_end_last_ = -1.0;
++    static_T_dur_ = 0.0;
++    init_sigma_common_used_deg_ = cfg_.init_sigma_common_deg;
++  }
++
+   void Reset()
+   {
+     mean_acc_ = V3D(0.0, 0.0, G_m_s2);
+@@ -51,6 +84,162 @@ class ImuProcessIE
+     init_iter_num_ = 1;
+     IMUpose_.clear();
+     last_imu_.reset(new sensor_msgs::Imu());
++    resetStaticDetector();
++  }
++
++  struct PureImuStaticCheck {
++    bool ok = false;
++    bool gyr_std_ok = false;
++    bool gyr_norm_ok = false;
++    bool acc_norm_ok = false;
++    double max_gyr_std = 0.0;
++    double gyr_std_thr = 0.0;
++    double gyr_norm = 0.0;
++    double gyr_norm_thr = 0.0;
++    double acc_norm_err = 0.0;
++    double acc_norm_thr = 0.0;
++  };
++
++  double computeRgc() const
++  {
++    const double sig_vsm_rad = cfg_.sigma_vsm_deg * (M_PI / 180.0);
++    int w_eff = cfg_.vel_window;
++    if (w_eff < 3) w_eff = 3;
++    if (w_eff > 9) w_eff = 9;
++    if (w_eff % 2 == 0) w_eff += 1;
++    return sig_vsm_rad * sig_vsm_rad * static_cast<double>(w_eff) * 0.1;
++  }
++
++  // Pure-IMU static check (PRELOCK_IEV2.md Addendum A):
++  //   1) max_axis std(omega) <= 3 * sqrt(Q_gyr * f_s)
++  //   2) ||mean(omega)||     <= 3 * sigma_{bg,cold} + Omega_E
++  //   3) | ||mean(f)|| - g | <= 3 * sqrt(sigma_{ba,0}^2 + g^2 * R_{g,c} / dt)
++  // Uses locked config values; never uses inflated acc_cov=0.25.
++  PureImuStaticCheck checkImuStaticDetail(const std::deque<sensor_msgs::Imu::ConstPtr> &imus) const
++  {
++    PureImuStaticCheck res;
++    const size_t n = imus.size();
++    if (n == 0) return res;
++
++    double fs = 250.0;
++    if (n >= 2) {
++      const double span = imus.back()->header.stamp.toSec() - imus.front()->header.stamp.toSec();
++      if (span > 1e-4) {
++        fs = std::max(50.0, std::min(1000.0, static_cast<double>(n - 1) / span));
++      }
++    }
++    const double dt_win = std::max(1e-3, static_cast<double>(n) / fs);
++
++    V3D w_mean = Zero3d;
++    V3D f_mean = Zero3d;
++    for (const auto &m : imus) {
++      w_mean += V3D(m->angular_velocity.x, m->angular_velocity.y, m->angular_velocity.z);
++      f_mean += V3D(m->linear_acceleration.x, m->linear_acceleration.y, m->linear_acceleration.z);
++    }
++    w_mean /= static_cast<double>(n);
++    f_mean /= static_cast<double>(n);
++
++    V3D w_var = Zero3d;
++    for (const auto &m : imus) {
++      const V3D dw(m->angular_velocity.x - w_mean(0),
++                   m->angular_velocity.y - w_mean(1),
++                   m->angular_velocity.z - w_mean(2));
++      w_var(0) += dw(0) * dw(0);
++      w_var(1) += dw(1) * dw(1);
++      w_var(2) += dw(2) * dw(2);
++    }
++    w_var /= static_cast<double>(n);
++
++    const double dph2rads = (M_PI / 180.0) / 3600.0;
++    const double s_cold = 300.0 * dph2rads;
++    const double s_ba0 = cfg_.init_sigma_ba_mg * 9.81e-3;
++    const double R_g_c = computeRgc();
++
++    res.max_gyr_std = std::sqrt(std::max({w_var(0), w_var(1), w_var(2)}));
++    res.gyr_std_thr = 3.0 * std::sqrt(std::max(1e-18, cfg_.gyr_cov) * fs);
++    res.gyr_std_ok = (n < 2) ? true : (res.max_gyr_std <= res.gyr_std_thr);
++
++    res.gyr_norm = w_mean.norm();
++    res.gyr_norm_thr = 3.0 * s_cold + IE_OMEGA_E;
++    res.gyr_norm_ok = (res.gyr_norm <= res.gyr_norm_thr);
++
++    res.acc_norm_err = std::fabs(f_mean.norm() - cfg_.g_mag);
++    res.acc_norm_thr = 3.0 * std::sqrt(s_ba0 * s_ba0 + cfg_.g_mag * cfg_.g_mag * R_g_c / dt_win);
++    res.acc_norm_ok = (res.acc_norm_err <= res.acc_norm_thr);
++
++    res.ok = (res.gyr_std_ok && res.gyr_norm_ok && res.acc_norm_ok);
++    return res;
++  }
++
++  bool checkImuStatic(const std::deque<sensor_msgs::Imu::ConstPtr> &imus) const
++  {
++    return checkImuStaticDetail(imus).ok;
++  }
++
++  // Online static startup detector & unified kappa=1 prior anchor (PRELOCK_IEV2.md Addendum A):
++  //   Pure-IMU 3-gate check continuous from t=0 for >= 1.0 s -> kappa=1.
++  //   Locks off permanently on first violation (replaces LIO displacement velocity gate).
++  void updateStaticStartup(const std::deque<sensor_msgs::Imu::ConstPtr> &imus,
++                           esekfom::esekf<state_ie, 14, input_ikfom> &kf_state,
++                           double /*t_end*/)
++  {
++    if (!static_possible_ || static_locked_off_) return;
++
++    const PureImuStaticCheck chk = checkImuStaticDetail(imus);
++
++    if (chk.ok) {
++      if (!imus.empty()) {
++        if (static_t0_ < 0.0) {
++          static_t0_ = imus.front()->header.stamp.toSec();
++        }
++        for (const auto &m : imus) {
++          static_gyr_sum_ += V3D(m->angular_velocity.x,
++                                 m->angular_velocity.y,
++                                 m->angular_velocity.z);
++          ++static_gyr_count_;
++        }
++        static_t_end_last_ = imus.back()->header.stamp.toSec();
++        const double t_dur = static_t_end_last_ - static_t0_;
++        if (t_dur >= 1.0 && static_gyr_count_ > 0) {
++          const bool newly_confirmed = !static_confirmed_;
++          static_confirmed_ = true;
++          static_T_dur_ = t_dur;
++
++          state_ie x = kf_state.get_x();
++          Eigen::Matrix<double, 25, 25> P = kf_state.get_P();
++          const M3D R_W = x.rot.toRotationMatrix();
++          const V3D w_mean = static_gyr_sum_ / static_cast<double>(static_gyr_count_);
++          const V3D b_cal = w_mean - R_W.transpose() * V3D(0.0, 0.0, ie_get_omega_e_z());
++          x.bg = vect3(b_cal);
++          x.w_E = vect2(Eigen::Vector2d::Zero());
++
++          const double R_g_c = computeRgc();
++          const double p22_inf = ie_care_p22_inf(cfg_.gyr_cov, cfg_.b_gyr_cov_xy, R_g_c);
++          const double var_sens = p22_inf + cfg_.gyr_cov / std::max(1.0, static_T_dur_);
++          const double sigma_w = ie_sigma_w_e(cfg_.latitude_deg);
++
++          ie_apply_unified_bg_wE_block(P, R_W, var_sens, var_sens, sigma_w, 1.0);
++          kf_state.change_x(x);
++          kf_state.change_P(P);
++
++          if (newly_confirmed) {
++            const double rads2dph = (180.0 / M_PI) * 3600.0;
++            ROS_INFO("[IE-v2] Online static startup confirmed (kappa=1, T_stat=%.2fs, N=%zu): bg=[%.2f, %.2f, %.2f] dph, sigma_sens=%.2f dph",
++                     static_T_dur_, static_gyr_count_,
++                     b_cal(0) * rads2dph, b_cal(1) * rads2dph, b_cal(2) * rads2dph,
++                     std::sqrt(var_sens) * rads2dph);
++          }
++        }
++      }
++    } else {
++      static_possible_ = false;
++      static_locked_off_ = true;
++      ROS_INFO("[IE-v2] Static startup locked off (confirmed=%d, T_stat=%.2fs, gyr_std_ok=%d[%.2e/%.2e], gyr_norm_ok=%d[%.2e/%.2e], acc_norm_ok=%d[%.3f/%.3f])",
++               static_confirmed_ ? 1 : 0, static_T_dur_,
++               chk.gyr_std_ok ? 1 : 0, chk.max_gyr_std, chk.gyr_std_thr,
++               chk.gyr_norm_ok ? 1 : 0, chk.gyr_norm, chk.gyr_norm_thr,
++               chk.acc_norm_ok ? 1 : 0, chk.acc_norm_err, chk.acc_norm_thr);
++    }
+   }
+ 
+   void Process(const MeasureGroup &meas,
+@@ -67,10 +256,14 @@ class ImuProcessIE
+         imu_need_init_ = false;
+         const auto s = kf_state.get_x();
+         const auto euler_deg = SO3ToEuler(s.rot);
+-        ROS_INFO("[IE3S] IMU Initial Done: rot_rpy=[%.3f, %.3f, %.3f] deg, mean_acc_norm=%.4f (correlated P0, sigma_c=%.2fdeg, sigma_rot=%.2fdeg, sigma_bg=%.1fdph, sigma_ba=%.3fmg)",
++        const double rads2dph = (180.0 / M_PI) * 3600.0;
++        ROS_INFO("[IE-v2] IMU Init Done: rot_rpy=[%.3f, %.3f, %.3f] deg, mean_acc=%.4f, lat=%.3f deg, mode=%s, sigma_c=%.3f deg, bg0=[%.2f, %.2f, %.2f] dph, sigma_w=%.2f dph",
+                  euler_deg[0], euler_deg[1], euler_deg[2], mean_acc_.norm(),
+-                 cfg_.init_sigma_common_deg, cfg_.init_sigma_rot_xy_deg,
+-                 cfg_.init_sigma_bg_dph, cfg_.init_sigma_ba_mg);
++                 cfg_.latitude_deg,
++                 cfg_.cold_start ? "cold(300dph)" : (cfg_.has_warm_bg ? "warm(kappa=0)" : "static_wait"),
++                 init_sigma_common_used_deg_,
++                 s.bg[0] * rads2dph, s.bg[1] * rads2dph, s.bg[2] * rads2dph,
++                 ie_sigma_w_e(cfg_.latitude_deg) * rads2dph);
+       }
+       return;
+     }
+@@ -118,24 +311,85 @@ class ImuProcessIE
+       N++;
+     }
+ 
++    // Track continuous static IMU samples starting from t=0 (unless cold_start)
++    if (static_possible_ && !static_locked_off_) {
++      if (checkImuStatic(meas.imu)) {
++        if (static_t0_ < 0.0) {
++          static_t0_ = meas.imu.front()->header.stamp.toSec();
++        }
++        for (const auto &imu : meas.imu) {
++          static_gyr_sum_ += V3D(imu->angular_velocity.x,
++                                 imu->angular_velocity.y,
++                                 imu->angular_velocity.z);
++          ++static_gyr_count_;
++        }
++        static_t_end_last_ = meas.imu.back()->header.stamp.toSec();
++      } else {
++        static_possible_ = false;
++        static_locked_off_ = true;
++      }
++    }
++
+     state_ie init_state = kf_state.get_x();
+-    // Align -mean_acc with g_w = (0, 0, -g), equivalently align mean_acc with (0, 0, +1)
+     V3D u_acc = (mean_acc_.norm() > 1e-3) ? V3D(mean_acc_.normalized()) : V3D(0.0, 0.0, 1.0);
+     Eigen::Quaterniond q_init = Eigen::Quaterniond::FromTwoVectors(u_acc, V3D(0.0, 0.0, 1.0));
+     q_init.normalize();
++    const M3D R0 = q_init.toRotationMatrix();
++
+     init_state.pos = vect3(Zero3d);
+     init_state.rot = SO3(q_init);
+     init_state.vel = vect3(Zero3d);
+-    init_state.bg = vect3(Zero3d);
+     init_state.ba = vect3(Zero3d);
+     init_state.theta = vect2(Eigen::Vector2d::Zero());
++    init_state.w_E = vect2(Eigen::Vector2d::Zero());
+     init_state.offset_T_L_I = Lidar_T_wrt_IMU_;
+     init_state.offset_R_L_I = Lidar_R_wrt_IMU_;
++
++    const double dph2rads = (M_PI / 180.0) / 3600.0;
++    const double sigma_w = ie_sigma_w_e(cfg_.latitude_deg);
++    double var_sens_xy = 0.0;
++    double var_sens_z = 0.0;
++
++    if (cfg_.cold_start) {
++      init_state.bg = vect3(Zero3d);
++      const double s_cold = 300.0 * dph2rads;
++      var_sens_xy = std::max(1e-18, s_cold * s_cold - sigma_w * sigma_w);
++      var_sens_z = s_cold * s_cold;
++    } else if (cfg_.has_warm_bg) {
++      // Horizontal calibration: b_cal = bar{omega}_cal - e_z * Omega_E * sin(phi)
++      const V3D b_cal = cfg_.warm_bg_rad_s - V3D(0.0, 0.0, ie_get_omega_e_z());
++      init_state.bg = vect3(b_cal);
++      const double s_warm = cfg_.warm_sigma_dph * dph2rads;
++      var_sens_xy = std::max(1e-18, s_warm * s_warm - sigma_w * sigma_w);
++      var_sens_z = s_warm * s_warm;
++    } else if (static_possible_ && !static_locked_off_ && static_gyr_count_ > 0) {
++      // Preliminary static gyro mean during t < 1.0 s (kappa stays 0 until continuous static >= 1.0 s confirms kappa=1)
++      const V3D w_mean = static_gyr_sum_ / static_cast<double>(static_gyr_count_);
++      const V3D b_prelim = w_mean - R0.transpose() * V3D(0.0, 0.0, ie_get_omega_e_z());
++      init_state.bg = vect3(b_prelim);
++      const double s_warm = cfg_.warm_sigma_dph * dph2rads;
++      var_sens_xy = std::max(1e-18, s_warm * s_warm - sigma_w * sigma_w);
++      var_sens_z = s_warm * s_warm;
++    } else {
++      // Uncalibrated dynamic start fallback (not cold_start, not warm_bg, gyro not static)
++      init_state.bg = vect3(Zero3d);
++      const double s_cold = 300.0 * dph2rads;
++      var_sens_xy = std::max(1e-18, s_cold * s_cold - sigma_w * sigma_w);
++      var_sens_z = s_cold * s_cold;
++    }
++
+     kf_state.change_x(init_state);
+ 
+-    auto init_P = ie_build_init_P(q_init.toRotationMatrix(), cfg_.no_theta,
+-                                  cfg_.init_sigma_common_deg, cfg_.init_sigma_rot_xy_deg,
+-                                  cfg_.init_sigma_bg_dph, cfg_.init_sigma_ba_mg);
++    // PRELOCK_IEV2.md Addendum B: revert Addendum A item 1; sigma_c is always 3 deg (cfg_.init_sigma_common_deg).
++    const double sigma_c_deg = cfg_.init_sigma_common_deg;
++    init_sigma_common_used_deg_ = sigma_c_deg;
++
++    auto init_P = ie_build_init_P(
++        R0, cfg_.no_theta,
++        sigma_c_deg, cfg_.init_sigma_rot_xy_deg,
++        var_sens_xy, var_sens_z, sigma_w,
++        0.0,  // kappa = 0 at t=0; upgraded to kappa = 1 once static >= 1.0 s
++        cfg_.init_sigma_ba_mg);
+     kf_state.change_P(init_P);
+   }
+ 
+@@ -188,15 +442,17 @@ class ImuProcessIE
+       kf_state.predict_ie(dt, Q_, in);
+ 
+       imu_state = kf_state.get_x();
+-      angvel_last_ = angvel_avr - V3D(imu_state.bg[0], imu_state.bg[1], imu_state.bg[2]);
+-      acc_s_last_ = imu_state.rot.toRotationMatrix() *
++      const M3D R_cur = imu_state.rot.toRotationMatrix();
++      angvel_last_ = angvel_avr - V3D(imu_state.bg[0], imu_state.bg[1], imu_state.bg[2])
++                     - R_cur.transpose() * ie_omega_e_w(imu_state);
++      acc_s_last_ = R_cur *
+                         (acc_avr - V3D(imu_state.ba[0], imu_state.ba[1], imu_state.ba[2])) +
+                     V3D(0.0, 0.0, -cfg_.g_mag);
+ 
+       double offs_t = tail->header.stamp.toSec() - pcl_beg_time;
+       IMUpose_.push_back(set_pose6d(offs_t, acc_s_last_, angvel_last_,
+                                     imu_state.vel, imu_state.pos,
+-                                    imu_state.rot.toRotationMatrix()));
++                                    R_cur));
+     }
+ 
+     double note = pcl_end_time > imu_end_time ? 1.0 : -1.0;
+@@ -257,6 +513,17 @@ class ImuProcessIE
+   int init_iter_num_;
+   bool b_first_frame_;
+   bool imu_need_init_;
++
++  // Online static startup detector state
++  bool static_possible_;
++  bool static_locked_off_;
++  bool static_confirmed_;
++  V3D static_gyr_sum_;
++  size_t static_gyr_count_;
++  double static_t0_;
++  double static_t_end_last_;
++  double static_T_dur_;
++  double init_sigma_common_used_deg_;
+ };
+ 
+ #endif  // IE_IMU_PROCESSING_HPP
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp b/algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp
+index 322d6b2..80b248b 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp
+@@ -49,6 +49,7 @@ class ImuProcess
+   void set_acc_cov(const V3D &scaler);
+   void set_gyr_bias_cov(const V3D &b_g);
+   void set_acc_bias_cov(const V3D &b_a);
++  void set_warm_bg(const V3D &bg) { warm_bg_ = bg; has_warm_bg_ = true; }
+   Eigen::Matrix<double, 12, 12> Q;
+   void Process(const MeasureGroup &meas,  esekfom::esekf<state_ikfom, 12, input_ikfom> &kf_state, PointCloudXYZI::Ptr pcl_un_);
+   double get_acc_scale() const { return (mean_acc.norm() > 1e-3) ? (G_m_s2 / mean_acc.norm()) : 1.0; }
+@@ -84,6 +85,8 @@ class ImuProcess
+   int    init_iter_num = 1;
+   bool   b_first_frame_ = true;
+   bool   imu_need_init_ = true;
++  bool   has_warm_bg_ = false;
++  V3D    warm_bg_ = Zero3d;
+ };
+ 
+ ImuProcess::ImuProcess()
+@@ -198,7 +201,7 @@ void ImuProcess::IMU_init(const MeasureGroup &meas, esekfom::esekf<state_ikfom,
+   init_state.grav = S2(- mean_acc / mean_acc.norm() * G_m_s2);
+   
+   //state_inout.rot = Eye3d; // Exp(mean_acc.cross(V3D(0, 0, -1 / scale_gravity)));
+-  init_state.bg  = mean_gyr;
++  init_state.bg  = has_warm_bg_ ? warm_bg_ : mean_gyr;
+   init_state.offset_T_L_I = Lidar_T_wrt_IMU;
+   init_state.offset_R_L_I = Lidar_R_wrt_IMU;
+   kf_state.change_x(init_state);
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp b/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
+index 0cb8b41..028eec7 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
+@@ -56,11 +56,9 @@ IeGravityObs ie_grav_obs;
+ esekfom::esekf<state_ie, 14, input_ikfom> kf_ie;
+ state_ie state_ie_point;
+ shared_ptr<ImuProcessIE> p_imu_ie(new ImuProcessIE());
+-bool ie_has_prev_tM = false;
+-V3D ie_t_M_prev(Zero3d);
+-V3D ie_p_W(Zero3d);
++bool ie_has_prev_pW = false;
++V3D ie_p_W_prev(Zero3d);
+ double ie_last_ds = 0.0;
+-Eigen::Vector2d ie_theta_ins(0.0, 0.0);
+ #include <nav_msgs/Odometry.h>
+ #include <nav_msgs/Path.h>
+ #include <visualization_msgs/Marker.h>
+@@ -199,21 +197,20 @@ void pointBodyToWorld_ikfom(PointType const * const pi, PointType * const po, st
+ }
+ 
+ 
+-inline void pointBodyToMap_ie_with_theta(PointType const * const pi, PointType * const po, const state_ie &s, const Eigen::Vector2d &th)
++inline void pointBodyToWorld_ie(PointType const * const pi, PointType * const po, const state_ie &s)
+ {
+     V3D p_body(pi->x, pi->y, pi->z);
+-    V3D p_I = s.offset_R_L_I * p_body + s.offset_T_L_I;
+-    V3D p_m = V3D(s.pos[0], s.pos[1], s.pos[2]) + ie_R_theta(th).transpose() * (s.rot.toRotationMatrix() * p_I);
+-    po->x = p_m(0);
+-    po->y = p_m(1);
+-    po->z = p_m(2);
++    V3D p_w = ie_point_to_world(s, p_body);
++    po->x = p_w(0);
++    po->y = p_w(1);
++    po->z = p_w(2);
+     po->intensity = pi->intensity;
+ }
+ 
+ void pointBodyToWorld(PointType const * const pi, PointType * const po)
+ {
+     if (ie_grav_obs.cfg.enable) {
+-        pointBodyToMap_ie_with_theta(pi, po, state_ie_point, ie_theta_ins);
++        pointBodyToWorld_ie(pi, po, state_ie_point);
+         return;
+     }
+     V3D p_body(pi->x, pi->y, pi->z);
+@@ -230,10 +227,10 @@ void pointBodyToWorld(const Matrix<T, 3, 1> &pi, Matrix<T, 3, 1> &po)
+ {
+     if (ie_grav_obs.cfg.enable) {
+         V3D p_body(pi[0], pi[1], pi[2]);
+-        V3D p_m = ie_point_to_map(state_ie_point, p_body);
+-        po[0] = p_m(0);
+-        po[1] = p_m(1);
+-        po[2] = p_m(2);
++        V3D p_w = ie_point_to_world(state_ie_point, p_body);
++        po[0] = p_w(0);
++        po[1] = p_w(1);
++        po[2] = p_w(2);
+         return;
+     }
+     V3D p_body(pi[0], pi[1], pi[2]);
+@@ -247,7 +244,7 @@ void pointBodyToWorld(const Matrix<T, 3, 1> &pi, Matrix<T, 3, 1> &po)
+ void RGBpointBodyToWorld(PointType const * const pi, PointType * const po)
+ {
+     if (ie_grav_obs.cfg.enable) {
+-        pointBodyToMap_ie_with_theta(pi, po, state_ie_point, Eigen::Vector2d(state_ie_point.theta[0], state_ie_point.theta[1]));
++        pointBodyToWorld_ie(pi, po, state_ie_point);
+         return;
+     }
+     V3D p_body(pi->x, pi->y, pi->z);
+@@ -629,9 +626,9 @@ template<typename T>
+ void set_posestamp(T & out)
+ {
+     if (ie_grav_obs.cfg.enable) {
+-        out.pose.position.x = ie_p_W(0);
+-        out.pose.position.y = ie_p_W(1);
+-        out.pose.position.z = ie_p_W(2);
++        out.pose.position.x = state_ie_point.pos[0];
++        out.pose.position.y = state_ie_point.pos[1];
++        out.pose.position.z = state_ie_point.pos[2];
+     } else {
+         out.pose.position.x = state_point.pos(0);
+         out.pose.position.y = state_point.pos(1);
+@@ -651,7 +648,9 @@ void publish_odometry(const ros::Publisher & pubOdomAftMapped)
+     odomAftMapped.header.stamp = ros::Time().fromSec(lidar_end_time);// ros::Time().fromSec(lidar_end_time);
+     set_posestamp(odomAftMapped.pose);
+     pubOdomAftMapped.publish(odomAftMapped);
+-    auto P = ie_grav_obs.cfg.enable ? kf_ie.get_P() : kf.get_P();
++    Eigen::Matrix<double, 6, 6> P = ie_grav_obs.cfg.enable
++        ? Eigen::Matrix<double, 6, 6>(kf_ie.get_P().template block<6, 6>(0, 0))
++        : Eigen::Matrix<double, 6, 6>(kf.get_P().template block<6, 6>(0, 0));
+     for (int i = 0; i < 6; i ++)
+     {
+         int k = i < 3 ? i + 3 : i - 3;
+@@ -945,9 +944,9 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
+     match_time += omp_get_wtime() - match_start;
+     double solve_start_ = omp_get_wtime();
+ 
+-    const int grav_rows = ie_grav_obs.isReady() ? 3 : 0;
+-    ekfom_data.h_x = MatrixXd::Zero(effct_feat_num + grav_rows, 23);
+-    ekfom_data.h.resize(effct_feat_num + grav_rows);
++    // IE-v2 (FINAL3.1 §2.1): Point-to-plane ONLY in IESKF; B2 gravity runs sequentially after convergence.
++    ekfom_data.h_x = MatrixXd::Zero(effct_feat_num, 25);
++    ekfom_data.h.resize(effct_feat_num);
+ 
+     for (int i = 0; i < effct_feat_num; i++)
+     {
+@@ -959,29 +958,6 @@ void h_share_model_ie(state_ie &s, esekfom::dyn_share_datastruct<double> &ekfom_
+         ekfom_data.h(i) = -norm_p.intensity;
+     }
+ 
+-    if (grav_rows == 3)
+-    {
+-        const double gate = ie_grav_obs.currentGate();
+-        const double g_mag = ie_grav_obs.cfg.g_mag;
+-        const double sigma_vsm_rad = ie_grav_obs.cfg.sigma_vsm_deg * (M_PI / 180.0);
+-        const double W_eff = static_cast<double>(ie_grav_obs.effectiveVelWindow());
+-        const double R_g_xy = (g_mag * g_mag * sigma_vsm_rad * sigma_vsm_rad * W_eff) / gate;
+-        const double R_g_z  = (ie_grav_obs.cfg.sigma_gz * ie_grav_obs.cfg.sigma_gz) / gate;
+-        const double w_xy = std::sqrt(LASER_POINT_COV / R_g_xy);
+-        const double w_z  = std::sqrt(LASER_POINT_COV / R_g_z);
+-        Eigen::DiagonalMatrix<double, 3> W_g(w_xy, w_xy, w_z);
+-
+-        const M3D &H_ba_k = ie_grav_obs.HBaK();
+-        const V3D h_g = ie_grav_obs_model(s, H_ba_k, g_mag);
+-        const V3D innov_g = ie_grav_obs.zK() - h_g;
+-
+-        M3D H_rot, H_ba;
+-        ie_grav_obs_jac(s, H_ba_k, H_rot, H_ba, g_mag);
+-        ekfom_data.h_x.block<3, 3>(effct_feat_num, 3) = W_g * H_rot;
+-        ekfom_data.h_x.block<3, 3>(effct_feat_num, 18) = W_g * H_ba;
+-        ekfom_data.h.segment<3>(effct_feat_num) = W_g * innov_g;
+-    }
+-
+     solve_time += omp_get_wtime() - solve_start_;
+ }
+ 
+@@ -1105,17 +1081,54 @@ int main(int argc, char** argv)
+             "ie/init_sigma_theta_deg",
+             "ie/init_sigma_bg_static_dph",
+             "ie/init_sigma_bg_dynamic_dph",
++            "ie/init_sigma_bg_dph",
++            "ie/map_level",
++            "ie/map_level_L0",
++            "ie/gamma_k",
++            "ie/gamma_c",
++            "ie/gamma_tau",
++            "ie/init_gate_bg_dph",
++            "ie/init_gate_phi_deg",
++            "ie/init_sigma_bg_gate_dph",
++            "ie/init_sigma_phi_gate_deg",
++            "ie/theta_freeze",
++            "ie/q_theta_floor",
+         };
+         for (const char *pname : kRemovedIeParams) {
+             if (nh.hasParam(pname)) {
+-                ROS_FATAL("[IE3S] Removed parameter '%s' is set; aborting.", pname);
++                ROS_FATAL("[IE-v2] Removed parameter '%s' is set; aborting.", pname);
++                return 1;
++            }
++        }
++        if (!nh.hasParam("ie/latitude_deg") ||
++            !nh.getParam("ie/latitude_deg", ie_grav_obs.cfg.latitude_deg) ||
++            !std::isfinite(ie_grav_obs.cfg.latitude_deg) ||
++            std::fabs(ie_grav_obs.cfg.latitude_deg) > 90.0) {
++            ROS_FATAL("[IE-v2] Required parameter 'ie/latitude_deg' is missing or invalid; aborting.");
++            return 1;
++        }
++        ie_set_latitude_deg(ie_grav_obs.cfg.latitude_deg);
++
++        if (nh.hasParam("ie/warm_bg_rad_s")) {
++            std::vector<double> wbg;
++            if (!nh.getParam("ie/warm_bg_rad_s", wbg)) {
++                ROS_FATAL("[IE-v2] Invalid parameter 'ie/warm_bg_rad_s'; aborting.");
+                 return 1;
+             }
++            if (!wbg.empty()) {
++                if (wbg.size() != 3 ||
++                    !std::isfinite(wbg[0]) || !std::isfinite(wbg[1]) || !std::isfinite(wbg[2])) {
++                    ROS_FATAL("[IE-v2] Parameter 'ie/warm_bg_rad_s' must have 3 finite elements; aborting.");
++                    return 1;
++                }
++                ie_grav_obs.cfg.has_warm_bg = true;
++                ie_grav_obs.cfg.warm_bg_rad_s = Eigen::Vector3d(wbg[0], wbg[1], wbg[2]);
++            }
+         }
++        nh.param<double>("ie/warm_sigma_dph", ie_grav_obs.cfg.warm_sigma_dph, 15.0);
++        nh.param<bool>("ie/cold_start", ie_grav_obs.cfg.cold_start, false);
+     }
+     nh.param<bool>("ie/no_theta", ie_grav_obs.cfg.no_theta, false);
+-    nh.param<bool>("ie/map_level", ie_grav_obs.cfg.map_level, false);
+-    nh.param<double>("ie/map_level_L0", ie_grav_obs.cfg.map_level_L0, 50.0);
+     nh.param<int>("ie/vel_window", ie_grav_obs.cfg.vel_window, 7);
+     nh.param<double>("ie/norm_gate_sigma", ie_grav_obs.cfg.norm_gate_sigma, 0.6);
+     nh.param<double>("ie/sigma_vsm_deg", ie_grav_obs.cfg.sigma_vsm_deg, 0.3182);
+@@ -1129,24 +1142,25 @@ int main(int argc, char** argv)
+     nh.param<double>("ie/b_acc_cov", ie_grav_obs.cfg.b_acc_cov, 3.208e-9);
+     nh.param<double>("ie/init_sigma_common_deg", ie_grav_obs.cfg.init_sigma_common_deg, 3.0);
+     nh.param<double>("ie/init_sigma_rot_xy_deg", ie_grav_obs.cfg.init_sigma_rot_xy_deg, 0.1);
+-    nh.param<double>("ie/init_sigma_bg_dph", ie_grav_obs.cfg.init_sigma_bg_dph, 300.0);
+     nh.param<double>("ie/init_sigma_ba_mg", ie_grav_obs.cfg.init_sigma_ba_mg, 0.51);
+     nh.param<std::string>("ie/diag_log_file", ie_grav_obs.cfg.diag_log_file, "");
+     ie_grav_obs.reset();
+     if (ie_grav_obs.cfg.enable) {
+         if (!ie_grav_obs.cfg.diag_log_file.empty() && !ie_grav_obs.openDiagLog()) {
+-            ROS_WARN("[IE3S] Failed to open ie/diag_log_file='%s'", ie_grav_obs.cfg.diag_log_file.c_str());
++            ROS_WARN("[IE-v2] Failed to open ie/diag_log_file='%s'", ie_grav_obs.cfg.diag_log_file.c_str());
+         }
+-        ROS_INFO("[IE3S] Enabled: no_theta=%d map_level=%d(L0=%.1f) W=%d sigma_vsm=%.4fdeg q_th=%.4e deg2/m gyr=%.3e acc=%.3e bg_xy=%.3e bg_z=%.3e ba=%.3e sc=%.2fdeg srot=%.2fdeg sbg=%.1fdph sba=%.3fmg",
++        ROS_INFO("[IE-v2] Enabled: lat=%.3fdeg no_theta=%d cold=%d warm=%d(sig=%.1fdph) W=%d sigma_vsm=%.4fdeg q_th=%.4e deg2/m gyr=%.3e acc=%.3e bg_xy=%.3e bg_z=%.3e ba=%.3e sc=%.2fdeg srot=%.2fdeg sba=%.3fmg",
++                 ie_grav_obs.cfg.latitude_deg,
+                  ie_grav_obs.cfg.no_theta ? 1 : 0,
+-                 ie_grav_obs.cfg.map_level ? 1 : 0, ie_grav_obs.cfg.map_level_L0,
++                 ie_grav_obs.cfg.cold_start ? 1 : 0,
++                 ie_grav_obs.cfg.has_warm_bg ? 1 : 0, ie_grav_obs.cfg.warm_sigma_dph,
+                  ie_grav_obs.effectiveVelWindow(), ie_grav_obs.cfg.sigma_vsm_deg,
+                  ie_grav_obs.cfg.q_theta_deg2_per_m,
+                  ie_grav_obs.cfg.gyr_cov, ie_grav_obs.cfg.acc_cov,
+                  ie_grav_obs.cfg.b_gyr_cov_xy, ie_grav_obs.cfg.b_gyr_cov_z,
+                  ie_grav_obs.cfg.b_acc_cov,
+                  ie_grav_obs.cfg.init_sigma_common_deg, ie_grav_obs.cfg.init_sigma_rot_xy_deg,
+-                 ie_grav_obs.cfg.init_sigma_bg_dph, ie_grav_obs.cfg.init_sigma_ba_mg);
++                 ie_grav_obs.cfg.init_sigma_ba_mg);
+     }
+     nh.param<bool>("pcd_save/pcd_save_en", pcd_save_en, false);
+     nh.param<int>("pcd_save/interval", pcd_save_interval, -1);
+@@ -1197,6 +1211,23 @@ int main(int argc, char** argv)
+     p_imu->set_gyr_bias_cov(V3D(b_gyr_cov, b_gyr_cov, b_gyr_cov));
+     p_imu->set_acc_bias_cov(V3D(b_acc_cov, b_acc_cov, b_acc_cov));
+     p_imu->lidar_type = lidar_type;
++    if (!ie_grav_obs.cfg.enable && nh.hasParam("imu/warm_bg")) {
++        std::vector<double> imu_warm_bg;
++        if (!nh.getParam("imu/warm_bg", imu_warm_bg)) {
++            ROS_FATAL("[FAST_LIO] Invalid parameter 'imu/warm_bg'; aborting.");
++            return 1;
++        }
++        if (!imu_warm_bg.empty()) {
++            if (imu_warm_bg.size() != 3 ||
++                !std::isfinite(imu_warm_bg[0]) || !std::isfinite(imu_warm_bg[1]) || !std::isfinite(imu_warm_bg[2])) {
++                ROS_FATAL("[FAST_LIO] Parameter 'imu/warm_bg' must have 3 finite elements; aborting.");
++                return 1;
++            }
++            p_imu->set_warm_bg(V3D(imu_warm_bg[0], imu_warm_bg[1], imu_warm_bg[2]));
++            ROS_INFO("[FAST_LIO] Warm-start gyro bias enabled (imu/warm_bg): [%.6e, %.6e, %.6e] rad/s",
++                     imu_warm_bg[0], imu_warm_bg[1], imu_warm_bg[2]);
++        }
++    }
+     double epsi[23] = {0.001};
+     fill(epsi, epsi+23, 0.001);
+     kf.init_dyn_share(get_f, df_dx, df_dw, h_share_model, NUM_MAX_ITERATIONS, epsi);
+@@ -1204,7 +1235,9 @@ int main(int argc, char** argv)
+         p_imu_ie->set_config(ie_grav_obs.cfg);
+         p_imu_ie->set_extrinsic(Lidar_T_wrt_IMU, Lidar_R_wrt_IMU);
+         p_imu_ie->lidar_type = lidar_type;
+-        kf_ie.init_dyn_share(get_f_ie, df_dx_ie, df_dw_ie, h_share_model_ie, NUM_MAX_ITERATIONS, epsi);
++        double epsi_ie[25] = {0.001};
++        fill(epsi_ie, epsi_ie+25, 0.001);
++        kf_ie.init_dyn_share(get_f_ie, df_dx_ie, df_dw_ie, h_share_model_ie, NUM_MAX_ITERATIONS, epsi_ie);
+     }
+ 
+     /*** debug record ***/
+@@ -1275,11 +1308,12 @@ int main(int argc, char** argv)
+             svd_time   = 0;
+             t0 = omp_get_wtime();
+ 
++            M3D ie_R_W_start = M3D::Identity();
+             if (ie_grav_obs.cfg.enable) {
++                ie_R_W_start = kf_ie.get_x().rot.toRotationMatrix();
+                 p_imu_ie->Process(Measures, kf_ie, feats_undistort);
+                 state_ie_point = kf_ie.get_x();
+-                ie_theta_ins = Eigen::Vector2d(state_ie_point.theta[0], state_ie_point.theta[1]);
+-                pos_lid = state_ie_point.pos + ie_R_theta(state_ie_point.theta).transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I);
++                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
+             } else {
+                 p_imu->Process(Measures, kf, feats_undistort);
+                 state_point = kf.get_x();
+@@ -1359,8 +1393,10 @@ int main(int argc, char** argv)
+             double t_update_start = omp_get_wtime();
+             double solve_H_time = 0;
+             if (ie_grav_obs.cfg.enable) {
+-                V3D bg_cur(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]);
+-                ie_grav_obs.prepareScan(Measures.imu, bg_cur, Measures.lidar_beg_time, Measures.lidar_end_time);
++                const V3D bg_cur(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]);
++                const V3D omega_e_w = ie_omega_e_w(state_ie_point);
++                ie_grav_obs.prepareScan(Measures.imu, bg_cur, ie_R_W_start, omega_e_w,
++                                        Measures.lidar_beg_time, Measures.lidar_end_time);
+ 
+                 const auto ie_pre = kf_ie.get_x();
+                 const auto ie_Ppre = kf_ie.get_P();
+@@ -1368,49 +1404,55 @@ int main(int argc, char** argv)
+                     ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(ie_pre, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
+                     : V3D(V3D::Zero());
+                 covariance_callbacks = 0;
++
++                // Step 1: Subspace-decoupled point-to-plane IESKF update (25x25 Joseph)
+                 kf_ie.update_iterated_dyn_share_ie(LASER_POINT_COV, solve_H_time);
+ 
++                // Step 2: Sequential full-state B2 gravity update (unprojected, 25x25 Joseph)
++                if (ie_grav_obs.isReady()) {
++                    const double gate = ie_grav_obs.currentGate();
++                    const double g_mag = ie_grav_obs.cfg.g_mag;
++                    const double sigma_vsm_rad = ie_grav_obs.cfg.sigma_vsm_deg * (M_PI / 180.0);
++                    const double W_eff = static_cast<double>(ie_grav_obs.effectiveVelWindow());
++                    const double R_g_xy = (g_mag * g_mag * sigma_vsm_rad * sigma_vsm_rad * W_eff) / gate;
++                    const double R_g_z  = (ie_grav_obs.cfg.sigma_gz * ie_grav_obs.cfg.sigma_gz) / gate;
++                    Eigen::Matrix3d R_g = Eigen::Vector3d(R_g_xy, R_g_xy, R_g_z).asDiagonal();
++                    ie_apply_b2_update(kf_ie, ie_grav_obs.zK(), ie_grav_obs.HBaK(), R_g, g_mag);
++                }
++
+                 if (ie_grav_obs.cfg.no_theta) {
+                     auto x_post = kf_ie.get_x();
+                     auto P_post = kf_ie.get_P();
+                     x_post.theta = vect2(Eigen::Vector2d::Zero());
+-                    P_post.block<2, 23>(21, 0).setZero();
+-                    P_post.block<23, 2>(0, 21).setZero();
++                    P_post.block<2, 25>(21, 0).setZero();
++                    P_post.block<25, 2>(0, 21).setZero();
+                     P_post(21, 21) = P_post(22, 22) = 1e-10;
+                     kf_ie.change_x(x_post);
+                     kf_ie.change_P(P_post);
+                 }
+ 
++                // Step 3: Online static startup detection & unified kappa=1 prior anchor
++                p_imu_ie->updateStaticStartup(Measures.imu, kf_ie, Measures.lidar_end_time);
++
+                 state_ie_point = kf_ie.get_x();
+                 const auto P_final = kf_ie.get_P();
+                 const Eigen::Vector2d th_post(state_ie_point.theta[0], state_ie_point.theta[1]);
+-                const V3D t_M_cur(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]);
++                const Eigen::Vector2d wE_post(state_ie_point.w_E[0], state_ie_point.w_E[1]);
++                const V3D p_W_cur(state_ie_point.pos[0], state_ie_point.pos[1], state_ie_point.pos[2]);
+                 const M3D R_th_post = ie_R_theta(th_post);
+                 const M3D R_post = state_ie_point.rot.toRotationMatrix();
+ 
+-                // Incremental gravity-frame position integration (PRELOCK_IE §2 & Carbon #1)
+-                if (!ie_has_prev_tM) {
+-                    ie_p_W = t_M_cur;
+-                    ie_t_M_prev = t_M_cur;
++                if (!ie_has_prev_pW) {
++                    ie_p_W_prev = p_W_cur;
+                     ie_last_ds = 0.0;
+-                    ie_has_prev_tM = true;
+-                } else {
+-                    const V3D dt_M = t_M_cur - ie_t_M_prev;
+-                    ie_last_ds = dt_M.norm();
+-                    ie_p_W += R_th_post * dt_M;
+-                    ie_t_M_prev = t_M_cur;
+-                }
+-
+-                // Map insertion tilt angle: standard IE keeps th_post; IE_level blends ds/L0 toward 0
+-                if (ie_grav_obs.cfg.map_level && !ie_grav_obs.cfg.no_theta && ie_grav_obs.cfg.map_level_L0 > 1e-3) {
+-                    const double frac = std::min(1.0, ie_last_ds / ie_grav_obs.cfg.map_level_L0);
+-                    ie_theta_ins = (1.0 - frac) * th_post;
++                    ie_has_prev_pW = true;
+                 } else {
+-                    ie_theta_ins = th_post;
++                    ie_last_ds = (p_W_cur - ie_p_W_prev).norm();
++                    ie_p_W_prev = p_W_cur;
+                 }
+ 
+-                // Push gauge-invariant map pose (R(theta)^T * R, t_M) to gravity velocity buffer (Carbon #1)
+-                ie_grav_obs.pushPosterior(R_th_post.transpose() * R_post, t_M_cur, Measures.lidar_end_time);
++                // Push gauge-invariant map pose (R(theta)^T * R_W, p_W) to B2 gravity velocity buffer
++                ie_grav_obs.pushPosterior(R_th_post.transpose() * R_post, p_W_cur, Measures.lidar_end_time);
+ 
+                 const V3D innov_post = ie_grav_obs.isReady()
+                     ? V3D(ie_grav_obs.zK() - ie_grav_obs_model(state_ie_point, ie_grav_obs.HBaK(), ie_grav_obs.cfg.g_mag))
+@@ -1424,12 +1466,13 @@ int main(int argc, char** argv)
+                     Measures.lidar_end_time - first_lidar_time,
+                     effct_feat_num,
+                     th_post,
+-                    ie_p_W,
+-                    t_M_cur,
++                    p_W_cur,
++                    p_W_cur,
+                     q_post,
+                     V3D(state_ie_point.vel[0], state_ie_point.vel[1], state_ie_point.vel[2]),
+                     V3D(state_ie_point.bg[0], state_ie_point.bg[1], state_ie_point.bg[2]),
+                     V3D(state_ie_point.ba[0], state_ie_point.ba[1], state_ie_point.ba[2]),
++                    wE_post,
+                     P_final,
+                     innov_pre,
+                     innov_post,
+@@ -1443,8 +1486,8 @@ int main(int argc, char** argv)
+                         << "," << (Measures.imu.empty()?0:Measures.imu.back()->header.stamp.toSec())
+                         << "," << last_timestamp_imu << "," << covariance_callbacks << "," << effct_feat_num
+                         << "," << (effct_feat_num>0?res_mean_last:std::numeric_limits<double>::quiet_NaN());
+-                    covariance_state_ie(ie_pre, ie_p_W);
+-                    covariance_state_ie(state_ie_point, ie_p_W);
++                    covariance_state_ie(ie_pre, V3D(ie_pre.pos[0], ie_pre.pos[1], ie_pre.pos[2]));
++                    covariance_state_ie(state_ie_point, p_W_cur);
+                     for(int j=0;j<23;j++) covariance_log << "," << ie_Ppre(j,j);
+                     for(int j=0;j<23;j++) covariance_log << "," << P_final(j,j);
+                     for(int j=0;j<3;j++) covariance_log << "," << cov_delta[j];
+@@ -1452,7 +1495,7 @@ int main(int argc, char** argv)
+                 }
+ 
+                 euler_cur = SO3ToEuler(state_ie_point.rot);
+-                pos_lid = state_ie_point.pos + R_th_post.transpose() * (state_ie_point.rot * state_ie_point.offset_T_L_I);
++                pos_lid = state_ie_point.pos + state_ie_point.rot * state_ie_point.offset_T_L_I;
+                 geoQuat.x = state_ie_point.rot.coeffs()[0];
+                 geoQuat.y = state_ie_point.rot.coeffs()[1];
+                 geoQuat.z = state_ie_point.rot.coeffs()[2];

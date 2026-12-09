@@ -1,0 +1,402 @@
+diff --git a/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp b/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
+index 4962e23..5a49d82 100644
+--- a/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
++++ b/algorithms/vag-fast-lio2/FAST_LIO/src/laserMapping.cpp
+@@ -61,7 +61,9 @@ double vag_last_w_pitch = 0.0;
+ #include <sensor_msgs/PointCloud2.h>
+ #include <tf/transform_datatypes.h>
+ #include <tf/transform_broadcaster.h>
++#include <algorithm>
+ #include <geometry_msgs/Vector3.h>
++#include <std_msgs/Float64MultiArray.h>
+ #include <livox_ros_driver/CustomMsg.h>
+ #include "preprocess.h"
+ #include <ikd-Tree/ikd_Tree.h>
+@@ -83,6 +85,87 @@ std::ofstream map_stats_log;
+ int map_scan_idx = 0;
+ int last_added_ds = 0;
+ int last_added_nods = 0;
++
++/*** E5 Gauge Insertion Hook (INTERFACE_E4E5.md) ***/
++// /gauge/tilt_err uses std_msgs/Float64MultiArray with fixed field order (len >= 8):
++//   data[0]: stamp      (causal lidar_end_time, s)
++//   data[1]: theta_x    (rad, map frame)
++//   data[2]: theta_y    (rad, map frame)
++//   data[3]: P_xx       (rad^2)
++//   data[4]: P_xy       (rad^2)
++//   data[5]: P_yy       (rad^2)
++//   data[6]: valid      (0.0 or 1.0)
++//   data[7]: source_id  (0=zero, 1=oracle_gt, 2=observer_e4)
++struct GaugeTiltMsg {
++    double stamp;
++    double theta_x;
++    double theta_y;
++    double P_xx;
++    double P_xy;
++    double P_yy;
++    double valid;
++    int source_id;
++};
++bool gauge_enable = false;
++string gauge_k_mode = "map";
++bool gauge_trust_region = true;
++string gauge_topic = "/gauge/tilt_err";
++double gauge_init_pitch_offset_deg = 0.0;
++string gauge_insert_log_path = "";
++std::ofstream gauge_insert_log_ofs;
++std::mutex mtx_gauge;
++std::deque<GaugeTiltMsg> gauge_msg_buf;
++bool gauge_has_prev_frame = false;
++V3D gauge_prev_pos_lid = V3D::Zero();
++int gauge_prev_feats_down_size = 0;
++bool gauge_init_pitch_applied = false;
++
++inline const char* gaugeSourceName(int source_id)
++{
++    switch (source_id) {
++        case 0: return "zero";
++        case 1: return "oracle_gt";
++        case 2: return "observer_e4";
++        default: return "unknown";
++    }
++}
++
++inline M3D gaugeExpSO3(const V3D &w)
++{
++    const double theta = w.norm();
++    M3D K;
++    K << 0.0, -w(2), w(1),
++         w(2), 0.0, -w(0),
++        -w(1), w(0), 0.0;
++    if (theta < 1e-8) {
++        return M3D::Identity() + K + 0.5 * K * K;
++    }
++    return M3D::Identity()
++         + (std::sin(theta) / theta) * K
++         + ((1.0 - std::cos(theta)) / (theta * theta)) * (K * K);
++}
++
++void gauge_tilt_cbk(const std_msgs::Float64MultiArray::ConstPtr &msg)
++{
++    if (!msg || msg->data.size() < 8) return;
++    for (int i = 0; i < 8; i++) {
++        if (!std::isfinite(msg->data[i])) return;
++    }
++    GaugeTiltMsg gm;
++    gm.stamp     = msg->data[0];
++    gm.theta_x   = msg->data[1];
++    gm.theta_y   = msg->data[2];
++    gm.P_xx      = msg->data[3];
++    gm.P_xy      = msg->data[4];
++    gm.P_yy      = msg->data[5];
++    gm.valid     = msg->data[6];
++    gm.source_id = static_cast<int>(std::lround(msg->data[7]));
++    std::lock_guard<std::mutex> lock(mtx_gauge);
++    gauge_msg_buf.push_back(gm);
++    if (gauge_msg_buf.size() > 5000) {
++        gauge_msg_buf.pop_front();
++    }
++}
+ bool   runtime_pos_log = false, pcd_save_en = false, time_sync_en = false, extrinsic_est_en = true, path_en = true;
+ /**************************/
+ 
+@@ -443,24 +526,179 @@ void map_incremental()
+     PointVector PointNoNeedDownsample;
+     PointToAdd.reserve(feats_down_size);
+     PointNoNeedDownsample.reserve(feats_down_size);
++
++    if (!gauge_enable)
++    {
++        for (int i = 0; i < feats_down_size; i++)
++        {
++            /* transform to world frame */
++            pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
++            feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
++            /* decide if need add to map */
++            if (!Nearest_Points[i].empty() && flg_EKF_inited)
++            {
++                const PointVector &points_near = Nearest_Points[i];
++                bool need_add = true;
++                BoxPointType Box_of_Point;
++                PointType downsample_result, mid_point; 
++                mid_point.x = floor(feats_down_world->points[i].x/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++                mid_point.y = floor(feats_down_world->points[i].y/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++                mid_point.z = floor(feats_down_world->points[i].z/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++                float dist  = calc_dist(feats_down_world->points[i],mid_point);
++                if (fabs(points_near[0].x - mid_point.x) > 0.5 * filter_size_map_min && fabs(points_near[0].y - mid_point.y) > 0.5 * filter_size_map_min && fabs(points_near[0].z - mid_point.z) > 0.5 * filter_size_map_min){
++                    PointNoNeedDownsample.push_back(feats_down_world->points[i]);
++                    continue;
++                }
++                for (int readd_i = 0; readd_i < NUM_MATCH_POINTS; readd_i ++)
++                {
++                    if (points_near.size() < NUM_MATCH_POINTS) break;
++                    if (calc_dist(points_near[readd_i], mid_point) < dist)
++                    {
++                        need_add = false;
++                        break;
++                    }
++                }
++                if (need_add) PointToAdd.push_back(feats_down_world->points[i]);
++            }
++            else
++            {
++                PointToAdd.push_back(feats_down_world->points[i]);
++            }
++        }
++
++        double st_time = omp_get_wtime();
++        last_added_ds = ikdtree.Add_Points(PointToAdd, true);
++        last_added_nods = ikdtree.Add_Points(PointNoNeedDownsample, false);
++        add_point_size = last_added_ds + last_added_nods;
++        kdtree_incremental_time = omp_get_wtime() - st_time;
++        return;
++    }
++
++    // --- Gauge insertion hook enabled (INTERFACE_E4E5.md Section 1 & 2) ---
++    const V3D p_ML = state_point.pos + state_point.rot * state_point.offset_T_L_I;
++    const M3D R_ML = state_point.rot.toRotationMatrix() * state_point.offset_R_L_I.toRotationMatrix();
++
++    double eta = 1.0;
++    double ds = 0.0;
++    if (gauge_has_prev_frame) {
++        eta = (gauge_prev_feats_down_size > 0)
++            ? static_cast<double>(last_added_ds + last_added_nods) / static_cast<double>(gauge_prev_feats_down_size)
++            : 0.0;
++        ds = (p_ML - gauge_prev_pos_lid).norm();
++    }
++    gauge_prev_pos_lid = p_ML;
++    gauge_has_prev_frame = true;
++
++    double R_eff = 2.0;
++    if (feats_down_size > 0) {
++        std::vector<double> rh(feats_down_size);
++        for (int i = 0; i < feats_down_size; i++) {
++            const PointType &p = feats_down_body->points[i];
++            rh[i] = std::hypot(static_cast<double>(p.x), static_cast<double>(p.y));
++        }
++        const size_t mid = rh.size() / 2;
++        std::nth_element(rh.begin(), rh.begin() + mid, rh.end());
++        double med = rh[mid];
++        if (rh.size() % 2 == 0) {
++            const double lo = *std::max_element(rh.begin(), rh.begin() + mid);
++            med = 0.5 * (lo + med);
++        }
++        R_eff = std::max(med, 2.0);
++    }
++
++    bool has_msg = false;
++    GaugeTiltMsg best_msg{};
++    {
++        std::lock_guard<std::mutex> lock(mtx_gauge);
++        for (const auto &gm : gauge_msg_buf) {
++            if (gm.stamp <= lidar_end_time + 1e-6) {
++                if (!has_msg || gm.stamp >= best_msg.stamp) {
++                    best_msg = gm;
++                    has_msg = true;
++                }
++            }
++        }
++    }
++
++    const double msg_stamp = has_msg ? best_msg.stamp : -1.0;
++    const double lag = has_msg ? (lidar_end_time - best_msg.stamp) : -1.0;
++    const int msg_valid = (has_msg && best_msg.valid >= 0.5) ? 1 : 0;
++    const char *source_str = has_msg ? gaugeSourceName(best_msg.source_id) : "none";
++    const double theta_x = has_msg ? best_msg.theta_x : 0.0;
++    const double theta_y = has_msg ? best_msg.theta_y : 0.0;
++    const double P_xx = has_msg ? best_msg.P_xx : 0.0;
++    const double P_xy = has_msg ? best_msg.P_xy : 0.0;
++    const double P_yy = has_msg ? best_msg.P_yy : 0.0;
++
++    const double sigma_lidar = std::sqrt(LASER_POINT_COV);
++    const double sigma_geo = eta * (ds / R_eff) * (sigma_lidar / R_eff) * (sigma_lidar / R_eff);
++
++    double K_xx = 0.0, K_xy = 0.0, K_yy = 0.0;
++    double delta_x = 0.0, delta_y = 0.0;
++    int tr_clipped = 0;
++
++    if (msg_valid == 1 && ds > 0.0) {
++        if (gauge_k_mode == "full") {
++            K_xx = 1.0;
++            K_xy = 0.0;
++            K_yy = 1.0;
++            delta_x = theta_x;
++            delta_y = theta_y;
++        } else {
++            const double m00 = P_xx + sigma_geo;
++            const double m01 = P_xy;
++            const double m11 = P_yy + sigma_geo;
++            const double det = m00 * m11 - m01 * m01;
++            if (sigma_geo > 0.0 && det > 1e-30) {
++                K_xx = sigma_geo * m11 / det;
++                K_xy = -sigma_geo * m01 / det;
++                K_yy = sigma_geo * m00 / det;
++                delta_x = K_xx * theta_x + K_xy * theta_y;
++                delta_y = K_xy * theta_x + K_yy * theta_y;
++            }
++        }
++        const double delta_norm = std::hypot(delta_x, delta_y);
++        const double kappa_max = 8.0 * sigma_lidar / (R_eff * R_eff);
++        const double delta_max = kappa_max * ds;
++        if (gauge_trust_region && delta_norm > delta_max && delta_norm > 0.0) {
++            const double scale = delta_max / delta_norm;
++            delta_x *= scale;
++            delta_y *= scale;
++            tr_clipped = 1;
++        }
++    }
++
++    const bool apply_delta = (delta_x != 0.0 || delta_y != 0.0);
++    const M3D R_delta_ML = apply_delta ? (gaugeExpSO3(V3D(delta_x, delta_y, 0.0)) * R_ML) : R_ML;
++
+     for (int i = 0; i < feats_down_size; i++)
+     {
+-        /* transform to world frame */
+-        pointBodyToWorld(&(feats_down_body->points[i]), &(feats_down_world->points[i]));
+-        feats_down_world->points[i].normal_x = static_cast<float>(map_scan_idx);
+-        /* decide if need add to map */
++        /* transform to world frame for map insertion only (feats_down_world untouched) */
++        PointType pt_ins;
++        if (apply_delta) {
++            const PointType &pi = feats_down_body->points[i];
++            const V3D p_L(pi.x, pi.y, pi.z);
++            const V3D p_M = p_ML + R_delta_ML * p_L;
++            pt_ins = pi;
++            pt_ins.x = p_M(0);
++            pt_ins.y = p_M(1);
++            pt_ins.z = p_M(2);
++        } else {
++            pointBodyToWorld(&(feats_down_body->points[i]), &pt_ins);
++        }
++        pt_ins.normal_x = static_cast<float>(map_scan_idx);
++        /* decide if need add to map based on corrected position */
+         if (!Nearest_Points[i].empty() && flg_EKF_inited)
+         {
+             const PointVector &points_near = Nearest_Points[i];
+             bool need_add = true;
+-            BoxPointType Box_of_Point;
+-            PointType downsample_result, mid_point; 
+-            mid_point.x = floor(feats_down_world->points[i].x/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
+-            mid_point.y = floor(feats_down_world->points[i].y/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
+-            mid_point.z = floor(feats_down_world->points[i].z/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
+-            float dist  = calc_dist(feats_down_world->points[i],mid_point);
++            PointType mid_point;
++            mid_point.x = floor(pt_ins.x/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++            mid_point.y = floor(pt_ins.y/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++            mid_point.z = floor(pt_ins.z/filter_size_map_min)*filter_size_map_min + 0.5 * filter_size_map_min;
++            float dist  = calc_dist(pt_ins, mid_point);
+             if (fabs(points_near[0].x - mid_point.x) > 0.5 * filter_size_map_min && fabs(points_near[0].y - mid_point.y) > 0.5 * filter_size_map_min && fabs(points_near[0].z - mid_point.z) > 0.5 * filter_size_map_min){
+-                PointNoNeedDownsample.push_back(feats_down_world->points[i]);
++                PointNoNeedDownsample.push_back(pt_ins);
+                 continue;
+             }
+             for (int readd_i = 0; readd_i < NUM_MATCH_POINTS; readd_i ++)
+@@ -472,11 +710,11 @@ void map_incremental()
+                     break;
+                 }
+             }
+-            if (need_add) PointToAdd.push_back(feats_down_world->points[i]);
++            if (need_add) PointToAdd.push_back(pt_ins);
+         }
+         else
+         {
+-            PointToAdd.push_back(feats_down_world->points[i]);
++            PointToAdd.push_back(pt_ins);
+         }
+     }
+ 
+@@ -485,6 +723,20 @@ void map_incremental()
+     last_added_nods = ikdtree.Add_Points(PointNoNeedDownsample, false);
+     add_point_size = last_added_ds + last_added_nods;
+     kdtree_incremental_time = omp_get_wtime() - st_time;
++    gauge_prev_feats_down_size = feats_down_size;
++
++    if (gauge_insert_log_ofs.is_open()) {
++        gauge_insert_log_ofs << std::fixed << std::setprecision(6)
++                             << lidar_end_time << ',' << msg_stamp << ',' << lag << ','
++                             << msg_valid << ',' << source_str << ','
++                             << std::defaultfloat << std::setprecision(10)
++                             << theta_x << ',' << theta_y << ','
++                             << delta_x << ',' << delta_y << ','
++                             << K_xx << ',' << K_xy << ',' << K_yy << ','
++                             << eta << ',' << ds << ',' << R_eff << ','
++                             << tr_clipped << '\n';
++        gauge_insert_log_ofs.flush();
++    }
+ }
+ 
+ PointCloudXYZI::Ptr pcl_wait_pub(new PointCloudXYZI(500000, 1));
+@@ -837,6 +1089,16 @@ int main(int argc, char** argv)
+     nh.param<double>("preprocess/cone_delta_deg", p_pre->cone_delta_deg, 0.0);
+     nh.param<double>("mapping/grav_proc_noise", grav_proc_noise, 0.0);
+     nh.param<string>("mapping/map_stats_file", map_stats_file, "");
++    nh.param<bool>("gauge/enable", gauge_enable, false);
++    nh.param<string>("gauge/k_mode", gauge_k_mode, "map");
++    if (gauge_k_mode != "map" && gauge_k_mode != "full") {
++        ROS_WARN("[GAUGE] Invalid gauge/k_mode='%s', falling back to map", gauge_k_mode.c_str());
++        gauge_k_mode = "map";
++    }
++    nh.param<bool>("gauge/trust_region", gauge_trust_region, true);
++    nh.param<string>("gauge/topic", gauge_topic, "/gauge/tilt_err");
++    nh.param<double>("gauge/init_pitch_offset_deg", gauge_init_pitch_offset_deg, 0.0);
++    nh.param<string>("gauge/insert_log", gauge_insert_log_path, "");
+     nh.param<int>("preprocess/lidar_type", lidar_type, AVIA);
+     nh.param<int>("preprocess/scan_line", p_pre->N_SCANS, 16);
+     nh.param<int>("preprocess/timestamp_unit", p_pre->time_unit, US);
+@@ -928,6 +1190,19 @@ int main(int argc, char** argv)
+             ROS_WARN("[F3] Failed to open map_stats_file: %s", map_stats_file.c_str());
+         }
+     }
++    ROS_INFO("[GAUGE_PARAMS] enable=%d k_mode=%s trust_region=%d topic=%s init_pitch_offset_deg=%.4f insert_log=%s",
++             gauge_enable ? 1 : 0, gauge_k_mode.c_str(), gauge_trust_region ? 1 : 0,
++             gauge_topic.c_str(), gauge_init_pitch_offset_deg,
++             gauge_insert_log_path.empty() ? "<off>" : gauge_insert_log_path.c_str());
++    if (gauge_enable && !gauge_insert_log_path.empty()) {
++        gauge_insert_log_ofs.open(gauge_insert_log_path);
++        if (gauge_insert_log_ofs.is_open()) {
++            gauge_insert_log_ofs << "lidar_end_time,msg_stamp,lag,valid,source,theta_x,theta_y,delta_x,delta_y,K_xx,K_xy,K_yy,eta,ds,R_eff,tr_clipped\n";
++            gauge_insert_log_ofs.flush();
++        } else {
++            ROS_WARN("[GAUGE] Failed to open gauge/insert_log: %s", gauge_insert_log_path.c_str());
++        }
++    }
+     
+     path.header.stamp    = ros::Time::now();
+     path.header.frame_id ="camera_init";
+@@ -986,6 +1261,10 @@ int main(int argc, char** argv)
+         nh.subscribe(lid_topic, 200000, livox_pcl_cbk) : \
+         nh.subscribe(lid_topic, 200000, standard_pcl_cbk);
+     ros::Subscriber sub_imu = nh.subscribe(imu_topic, 200000, imu_cbk);
++    ros::Subscriber sub_gauge;
++    if (gauge_enable) {
++        sub_gauge = nh.subscribe(gauge_topic, 2000, gauge_tilt_cbk);
++    }
+     ros::Publisher pubLaserCloudFull = nh.advertise<sensor_msgs::PointCloud2>
+             ("/cloud_registered", 100000);
+     ros::Publisher pubLaserCloudFull_body = nh.advertise<sensor_msgs::PointCloud2>
+@@ -1026,6 +1305,17 @@ int main(int argc, char** argv)
+             t0 = omp_get_wtime();
+ 
+             p_imu->Process(Measures, kf, feats_undistort);
++            if (!gauge_init_pitch_applied && p_imu->is_imu_inited()) {
++                gauge_init_pitch_applied = true;
++                if (std::abs(gauge_init_pitch_offset_deg) > 0.0) {
++                    state_ikfom x0 = kf.get_x();
++                    const double pitch_rad = gauge_init_pitch_offset_deg * M_PI / 180.0;
++                    const M3D R_pitch = gaugeExpSO3(V3D(0.0, pitch_rad, 0.0));
++                    x0.rot = SO3(R_pitch * x0.rot.toRotationMatrix());
++                    kf.change_x(x0);
++                    ROS_INFO("[GAUGE] Applied init_pitch_offset_deg=%.4f to R_0 (state.grav untouched)", gauge_init_pitch_offset_deg);
++                }
++            }
+             state_point = kf.get_x();
+             pos_lid = state_point.pos + state_point.rot * state_point.offset_T_L_I;
+ 
+@@ -1334,6 +1624,7 @@ int main(int argc, char** argv)
+     fout_pre.close();
+     vag_anchor.closeDiagLog();
+     if (map_stats_log.is_open()) map_stats_log.close();
++    if (gauge_insert_log_ofs.is_open()) gauge_insert_log_ofs.close();
+ 
+     if (runtime_pos_log)
+     {

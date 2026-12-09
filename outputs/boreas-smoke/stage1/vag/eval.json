@@ -1,0 +1,64 @@
+{
+  "seq": "boreas-2024-12-04-14-28",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/boreas-smoke/stage1/vag",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 297,
+  "n_gt": 2742,
+  "coverage_pct": 10.8,
+  "dist_3d_m": 132.0,
+  "gt_z_span_m": 0.45,
+  "se3_ate_rmse_m": 0.024,
+  "se3_z_rmse_m": 0.014,
+  "yaw4dof_xy_rmse_m": 0.02,
+  "yaw4dof_z_rmse_m": 0.143,
+  "yaw4dof_z_max_m": 0.522,
+  "yaw4dof_z_end_err_m": 0.474,
+  "t0_z_rmse_m": 0.052,
+  "t0_z_end_err_m": -0.15,
+  "tilt_abs_rms_deg": 0.716,
+  "tilt_abs_end_deg": 0.714,
+  "tilt_drift_rms_deg": 0.179,
+  "tilt_drift_max_deg": 0.502,
+  "tilt_drift_end_deg": 0.372,
+  "roll_drift_end_deg": -0.288,
+  "pitch_drift_end_deg": -0.234,
+  "yaw_drift_end_deg": 0.112,
+  "reint_m300_3s_z_rmse_m": 1.381,
+  "reint_m300_3s_z_end_err_m": 5.707,
+  "reint_vcomp_1s_z_rmse_m": 0.294,
+  "reint_vcomp_1s_z_end_err_m": 3.0,
+  "state_info": {
+    "n_states": 294,
+    "g_col": 51,
+    "g_init": [
+      0.1078,
+      -0.092,
+      -9.808
+    ],
+    "g_end": [
+      0.1078,
+      -0.092,
+      -9.808
+    ],
+    "g_tilt_drift_end_deg": 0.0,
+    "g_tilt_drift_max_deg": 0.0,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0052,
+      -0.0065,
+      -0.0064
+    ],
+    "ba_max_norm": 0.05,
+    "ba_end_norm": 0.0105,
+    "bg_end_deg_s": [
+      0.0,
+      -0.0113,
+      -0.0023
+    ]
+  }
+}

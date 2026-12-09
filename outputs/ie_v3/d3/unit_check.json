@@ -1,0 +1,57 @@
+{
+  "all_pass": false,
+  "cases": {
+    "theta0_iso": {
+      "hB_err": 3.835015702249782e-17,
+      "GB_row0_err": 0.0,
+      "C2_K_rotxy_norm": 1.3399139101828885e-18,
+      "C2_dx_rotxy_norm": 0.0,
+      "C2_Pi0_Pdiff_rel": 1.1310183139930075e-16,
+      "C2_P_min_eig": 6.395498138945687e-08,
+      "F2_K_eq_PiBperp_Kkalman": 5.890398184143009e-09,
+      "F2_BT_dx_err": 0.0,
+      "F2_UB_Pdiff_rel": 1.2017069586175704e-16,
+      "F2_Pi0_bg_Pdiff_rel": 0.0,
+      "F2_P_min_eig": 6.395498022627956e-08
+    },
+    "theta0_aniso1e3": {
+      "hB_err": 4.576846208077941e-17,
+      "GB_row0_err": 0.0,
+      "C2_K_rotxy_norm": 1.1109208107890117e-18,
+      "C2_dx_rotxy_norm": 0.0,
+      "C2_Pi0_Pdiff_rel": 7.041526643377142e-17,
+      "C2_P_min_eig": 8.892778515169231e-08,
+      "F2_K_eq_PiBperp_Kkalman": 0.0008155779613081621,
+      "F2_BT_dx_err": 2.42434975903054e-19,
+      "F2_UB_Pdiff_rel": 3.410739467885803e-17,
+      "F2_Pi0_bg_Pdiff_rel": 0.0,
+      "F2_P_min_eig": 8.840634874750502e-08
+    },
+    "theta_large_aniso1e3": {
+      "hB_err": 1.181065048550633e-16,
+      "GB_row0_err": 0.0,
+      "C2_K_rotxy_norm": 2.1515957390784934e-18,
+      "C2_dx_rotxy_norm": 0.0,
+      "C2_Pi0_Pdiff_rel": 5.214359603384648e-17,
+      "C2_P_min_eig": 5.379854980517582e-08,
+      "F2_K_eq_PiBperp_Kkalman": 0.0011112131980970201,
+      "F2_BT_dx_err": 3.760375044755104e-19,
+      "F2_UB_Pdiff_rel": 4.236667177750027e-17,
+      "F2_Pi0_bg_Pdiff_rel": 0.0,
+      "F2_P_min_eig": 5.39296324036737e-08
+    },
+    "theta_large_aniso1e-3": {
+      "hB_err": 6.29023276277135e-17,
+      "GB_row0_err": 0.0,
+      "C2_K_rotxy_norm": 1.957695267696545e-18,
+      "C2_dx_rotxy_norm": 0.0,
+      "C2_Pi0_Pdiff_rel": 2.253391766876911e-16,
+      "C2_P_min_eig": 6.4616767788493e-08,
+      "F2_K_eq_PiBperp_Kkalman": 0.00040791858083864113,
+      "F2_BT_dx_err": 6.981475499277311e-20,
+      "F2_UB_Pdiff_rel": 2.8248543395925834e-16,
+      "F2_Pi0_bg_Pdiff_rel": 0.0,
+      "F2_P_min_eig": 6.467613240668675e-08
+    }
+  }
+}

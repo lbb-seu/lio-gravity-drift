@@ -1,0 +1,962 @@
+{
+  "matrix": "configs/e3/matrix_e3.json",
+  "max_parallel": 4,
+  "slot_max": 4,
+  "rate": 1.5,
+  "batch_wall_s": 1556.5,
+  "machine_load1_peak": 11.18,
+  "machine_mem_avail_min_mib": 22987.7,
+  "post_residual_procs": [],
+  "results": [
+    {
+      "cfg": "C0",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/C0/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483483.041681114]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.481,
+        "n_match_mean": 6181.3,
+        "age_summary": {
+          "total": 14204551,
+          "mean": 76.49,
+          "median": 19,
+          "p90": 279,
+          "max": 1011
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 140.0,
+        "cpu_pct_mean": 129.3,
+        "rss_mib_peak": 821.9,
+        "rss_mib_mean": 636.2,
+        "load1_peak": 4.85
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C0",
+      "seq": "Beltway1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e3/C0/Beltway1/rep2",
+      "rc": 0,
+      "wall_s": 201.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483513.087754759]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/Beltway1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/Beltway1/rep2/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.407,
+        "n_match_mean": 6192.8,
+        "age_summary": {
+          "total": 14231089,
+          "mean": 76.89,
+          "median": 19,
+          "p90": 280,
+          "max": 1014
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 145.0,
+        "cpu_pct_mean": 132.4,
+        "rss_mib_peak": 823.4,
+        "rss_mib_mean": 635.6,
+        "load1_peak": 4.85
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C0",
+      "seq": "Beltway1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e3/C0/Beltway1/rep3",
+      "rc": 0,
+      "wall_s": 186.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483498.066877743]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/Beltway1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/Beltway1/rep3/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.477,
+        "n_match_mean": 6181.9,
+        "age_summary": {
+          "total": 14205946,
+          "mean": 76.49,
+          "median": 19,
+          "p90": 279,
+          "max": 1011
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 145.0,
+        "cpu_pct_mean": 133.9,
+        "rss_mib_peak": 793.6,
+        "rss_mib_mean": 649.9,
+        "load1_peak": 4.85
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C0",
+      "seq": "ParkingGarage1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/C0/ParkingGarage1/rep1",
+      "rc": 0,
+      "wall_s": 212.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483528.008076853]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/ParkingGarage1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/ParkingGarage1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.827,
+        "n_match_mean": 2896.7,
+        "age_summary": {
+          "total": 6476996,
+          "mean": 315.0,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 87.5,
+        "cpu_pct_mean": 77.2,
+        "rss_mib_peak": 389.1,
+        "rss_mib_mean": 343.5,
+        "load1_peak": 5.42
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C0",
+      "seq": "ParkingGarage1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e3/C0/ParkingGarage1/rep2",
+      "rc": 0,
+      "wall_s": 167.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483655.780371429]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/ParkingGarage1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/ParkingGarage1/rep2/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.827,
+        "n_match_mean": 2896.7,
+        "age_summary": {
+          "total": 6476996,
+          "mean": 315.0,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 83.0,
+        "cpu_pct_mean": 73.6,
+        "rss_mib_peak": 388.3,
+        "rss_mib_mean": 350.7,
+        "load1_peak": 7.95
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C0",
+      "seq": "ParkingGarage1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e3/C0/ParkingGarage1/rep3",
+      "rc": 0,
+      "wall_s": 196.8,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483700.774670600]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C0/ParkingGarage1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C0/ParkingGarage1/rep3/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.827,
+        "n_match_mean": 2896.7,
+        "age_summary": {
+          "total": 6476996,
+          "mean": 315.0,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 85.7,
+        "cpu_pct_mean": 76.0,
+        "rss_mib_peak": 352.6,
+        "rss_mib_mean": 319.4,
+        "load1_peak": 9.51
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "MR25",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/MR25/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 355.2,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483869.670782887]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=25.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/MR25/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "25.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/MR25/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 15.256,
+        "n_match_mean": 3085.5,
+        "age_summary": {
+          "total": 7090552,
+          "mean": 43.8,
+          "median": 10,
+          "p90": 120,
+          "max": 677
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 75.7,
+        "cpu_pct_mean": 67.6,
+        "rss_mib_peak": 511.5,
+        "rss_mib_mean": 424.8,
+        "load1_peak": 9.59
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "MR25",
+      "seq": "Beltway1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e3/MR25/Beltway1/rep2",
+      "rc": 0,
+      "wall_s": 691.0,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484216.100394378]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=25.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/MR25/Beltway1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "25.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/MR25/Beltway1/rep2/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 15.273,
+        "n_match_mean": 3090.2,
+        "age_summary": {
+          "total": 7101303,
+          "mean": 44.4,
+          "median": 10,
+          "p90": 125,
+          "max": 674
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 74.6,
+        "cpu_pct_mean": 66.2,
+        "rss_mib_peak": 520.3,
+        "rss_mib_mean": 433.5,
+        "load1_peak": 9.62
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "MR25",
+      "seq": "Beltway1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e3/MR25/Beltway1/rep3",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483824.643613503]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=25.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/MR25/Beltway1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "25.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/MR25/Beltway1/rep3/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 15.271,
+        "n_match_mean": 3077.6,
+        "age_summary": {
+          "total": 7072336,
+          "mean": 43.31,
+          "median": 10,
+          "p90": 116,
+          "max": 685
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 76.7,
+        "cpu_pct_mean": 68.5,
+        "rss_mib_peak": 510.5,
+        "rss_mib_mean": 423.5,
+        "load1_peak": 9.51
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "MR40",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/MR40/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 1043.5,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484741.284219996]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=40.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/MR40/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "40.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/MR40/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 21.459,
+        "n_match_mean": 4210.9,
+        "age_summary": {
+          "total": 9676614,
+          "mean": 46.15,
+          "median": 13,
+          "p90": 127,
+          "max": 720
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 104.0,
+        "cpu_pct_mean": 91.4,
+        "rss_mib_peak": 665.6,
+        "rss_mib_mean": 506.7,
+        "load1_peak": 11.18
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "MR70",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/MR70/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796483997.834950707]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=70.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/MR70/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "70.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/MR70/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 33.953,
+        "n_match_mean": 5850.7,
+        "age_summary": {
+          "total": 13444910,
+          "mean": 70.59,
+          "median": 17,
+          "p90": 261,
+          "max": 879
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 137.0,
+        "cpu_pct_mean": 127.3,
+        "rss_mib_peak": 789.6,
+        "rss_mib_mean": 591.4,
+        "load1_peak": 10.11
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "QG_1e-7",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/QG_1e-7/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484042.841515161]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=1.000e-07 map_stats_file=/project/outputs/e3/QG_1e-7/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "1.000e-07",
+        "map_stats_file": "/project/outputs/e3/QG_1e-7/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.502,
+        "n_match_mean": 6179.5,
+        "age_summary": {
+          "total": 14200507,
+          "mean": 76.65,
+          "median": 19,
+          "p90": 280,
+          "max": 1018
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 146.0,
+        "cpu_pct_mean": 137.1,
+        "rss_mib_peak": 766.0,
+        "rss_mib_mean": 616.7,
+        "load1_peak": 10.11
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "QG_1e-6",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/QG_1e-6/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484170.977634296]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=1.000e-06 map_stats_file=/project/outputs/e3/QG_1e-6/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "1.000e-06",
+        "map_stats_file": "/project/outputs/e3/QG_1e-6/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.43,
+        "n_match_mean": 6182.7,
+        "age_summary": {
+          "total": 14207829,
+          "mean": 76.96,
+          "median": 19,
+          "p90": 282,
+          "max": 1008
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 143.0,
+        "cpu_pct_mean": 134.1,
+        "rss_mib_peak": 801.4,
+        "rss_mib_mean": 628.8,
+        "load1_peak": 9.62
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "QG_1e-5",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/QG_1e-5/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 822.1,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484866.345450712]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=1.000e-05 map_stats_file=/project/outputs/e3/QG_1e-5/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "1.000e-05",
+        "map_stats_file": "/project/outputs/e3/QG_1e-5/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.444,
+        "n_match_mean": 6188.6,
+        "age_summary": {
+          "total": 14221314,
+          "mean": 76.48,
+          "median": 19,
+          "p90": 279,
+          "max": 1014
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 145.0,
+        "cpu_pct_mean": 135.1,
+        "rss_mib_peak": 807.6,
+        "rss_mib_mean": 635.8,
+        "load1_peak": 11.18
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "C3_lockg",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/C3_lockg/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484344.322599310]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/C3_lockg/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/C3_lockg/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.534,
+        "n_match_mean": 6171.2,
+        "age_summary": {
+          "total": 14181335,
+          "mean": 76.02,
+          "median": 19,
+          "p90": 277,
+          "max": 1021
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 144.0,
+        "cpu_pct_mean": 136.6,
+        "rss_mib_peak": 832.4,
+        "rss_mib_mean": 623.5,
+        "load1_peak": 10.16
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "CONE_p015",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/CONE_p015/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484389.200038857]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.1500 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/CONE_p015/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.1500",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/CONE_p015/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.446,
+        "n_match_mean": 6159.3,
+        "age_summary": {
+          "total": 14154156,
+          "mean": 76.4,
+          "median": 19,
+          "p90": 278,
+          "max": 1013
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 142.0,
+        "cpu_pct_mean": 133.5,
+        "rss_mib_peak": 875.3,
+        "rss_mib_mean": 653.6,
+        "load1_peak": 10.22
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "CONE_p015",
+      "seq": "ParkingGarage1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/CONE_p015/ParkingGarage1/rep1",
+      "rc": 0,
+      "wall_s": 167.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484517.555219417]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.1500 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/CONE_p015/ParkingGarage1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.1500",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/CONE_p015/ParkingGarage1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.967,
+        "n_match_mean": 2916.2,
+        "age_summary": {
+          "total": 6520712,
+          "mean": 321.42,
+          "median": 65,
+          "p90": 1190,
+          "max": 2000
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 85.4,
+        "cpu_pct_mean": 75.7,
+        "rss_mib_peak": 363.9,
+        "rss_mib_mean": 342.1,
+        "load1_peak": 10.22
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "CONE_m015",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/CONE_m015/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 171.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484562.521470573]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=-0.1500 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/CONE_m015/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "-0.1500",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/CONE_m015/Beltway1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.279,
+        "n_match_mean": 6174.3,
+        "age_summary": {
+          "total": 14188521,
+          "mean": 76.05,
+          "median": 19,
+          "p90": 278,
+          "max": 1015
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 143.0,
+        "cpu_pct_mean": 134.6,
+        "rss_mib_peak": 822.0,
+        "rss_mib_mean": 626.4,
+        "load1_peak": 9.82
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "CONE_m015",
+      "seq": "ParkingGarage1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e3/CONE_m015/ParkingGarage1/rep1",
+      "rc": 0,
+      "wall_s": 176.7,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796484696.260295320]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=-0.1500 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e3/CONE_m015/ParkingGarage1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "-0.1500",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e3/CONE_m015/ParkingGarage1/rep1/map_stats.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.709,
+        "n_match_mean": 2846.7,
+        "age_summary": {
+          "total": 6365272,
+          "mean": 309.46,
+          "median": 63,
+          "p90": 1170,
+          "max": 2000
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 84.1,
+        "cpu_pct_mean": 75.1,
+        "rss_mib_peak": 383.5,
+        "rss_mib_mean": 343.5,
+        "load1_peak": 10.17
+      },
+      "leftover": []
+    }
+  ]
+}

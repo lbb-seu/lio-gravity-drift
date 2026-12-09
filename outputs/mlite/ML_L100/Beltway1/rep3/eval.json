@@ -1,0 +1,66 @@
+{
+  "seq": "Beltway1",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/mlite/ML_L100/Beltway1/rep3",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2297,
+  "n_gt": 2301,
+  "coverage_pct": 99.8,
+  "dist_3d_m": 1763.8,
+  "gt_z_span_m": 14.73,
+  "se3_ate_rmse_m": 1.129,
+  "se3_z_rmse_m": 0.874,
+  "yaw4dof_xy_rmse_m": 0.693,
+  "yaw4dof_z_rmse_m": 5.471,
+  "yaw4dof_z_max_m": 8.879,
+  "yaw4dof_z_end_err_m": -16.712,
+  "t0_z_rmse_m": 9.666,
+  "t0_z_end_err_m": -16.75,
+  "tilt_abs_rms_deg": 1.16,
+  "tilt_abs_end_deg": 1.538,
+  "tilt_drift_rms_deg": 1.163,
+  "tilt_drift_max_deg": 1.533,
+  "tilt_drift_end_deg": 1.523,
+  "roll_drift_end_deg": 0.656,
+  "pitch_drift_end_deg": 1.386,
+  "yaw_drift_end_deg": 0.634,
+  "reint_m300_3s_z_rmse_m": 4.661,
+  "reint_m300_3s_z_end_err_m": 2.497,
+  "reint_vcomp_1s_z_rmse_m": 0.351,
+  "reint_vcomp_1s_z_end_err_m": 0.837,
+  "gt_cal": "odyssey",
+  "gt_cal_sha256": "d9a59d4992c76b003a15b828d61d5f7058cd89c401294e635b83ceb60e2e6dee",
+  "state_info": {
+    "n_states": 2298,
+    "g_col": 51,
+    "g_init": [
+      0.0,
+      0.0,
+      -9.809
+    ],
+    "g_end": [
+      0.0662,
+      -0.1276,
+      -9.8079
+    ],
+    "g_tilt_drift_end_deg": 0.84,
+    "g_tilt_drift_max_deg": 0.84,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0774,
+      0.0364,
+      0.0051
+    ],
+    "ba_max_norm": 0.1435,
+    "ba_end_norm": 0.0856,
+    "bg_end_deg_s": [
+      0.0186,
+      0.0642,
+      0.0024
+    ]
+  }
+}

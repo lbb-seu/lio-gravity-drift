@@ -1,0 +1,396 @@
+{
+  "host": "9950x",
+  "checks": {
+    "pg1_no_nan": true,
+    "pg1_p_spd": true,
+    "pg1_t5_tilt_ok": true,
+    "bw1_no_nan": true,
+    "bw1_p_spd": true,
+    "bw1_bg_10s_converged": true,
+    "removed_param_rejected": true
+  },
+  "all_pass": true,
+  "pg1_60s": {
+    "files": {
+      "trajectory.tum": {
+        "finite": true,
+        "rows": 597,
+        "msg": "ok"
+      },
+      "states.csv": {
+        "finite": true,
+        "rows": 596,
+        "msg": "ok"
+      },
+      "ie_diag.csv": {
+        "finite": true,
+        "rows": 597,
+        "msg": "ok"
+      }
+    },
+    "all_finite": true,
+    "n_diag_rows": 597,
+    "p_min_eig_all": 3.2912684321351116e-11,
+    "p_spd_all": true,
+    "tilt_t5_mean_deg": 0.2368,
+    "tilt_t5_p90_deg": 0.4638,
+    "tilt_t5_max_deg": 0.5395,
+    "snapshots": {
+      "t=1s": {
+        "elapsed_s": 0.993,
+        "ready": 0,
+        "tilt_err_gt_deg": 1.7826,
+        "theta_deg": [
+          -1.0785,
+          1.3149
+        ],
+        "theta_norm_deg": 1.7006,
+        "bg_dph": [
+          12.76,
+          208.19,
+          67.56
+        ],
+        "ba_mg": [
+          -0.003,
+          0.001,
+          -0.0
+        ],
+        "P_min_eig": 3.2535652481273063e-10
+      },
+      "t=2s": {
+        "elapsed_s": 1.994,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0988,
+        "theta_deg": [
+          0.0707,
+          2.6039
+        ],
+        "theta_norm_deg": 2.6049,
+        "bg_dph": [
+          32.88,
+          191.93,
+          76.49
+        ],
+        "ba_mg": [
+          0.0,
+          0.003,
+          -0.0
+        ],
+        "P_min_eig": 4.234132383371812e-10
+      },
+      "t=5s": {
+        "elapsed_s": 4.994,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0562,
+        "theta_deg": [
+          -0.0014,
+          2.6101
+        ],
+        "theta_norm_deg": 2.6101,
+        "bg_dph": [
+          41.88,
+          178.64,
+          72.78
+        ],
+        "ba_mg": [
+          -0.005,
+          0.007,
+          -0.001
+        ],
+        "P_min_eig": 3.745327373350714e-10
+      },
+      "t=10s": {
+        "elapsed_s": 9.997,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.2441,
+        "theta_deg": [
+          0.161,
+          2.3524
+        ],
+        "theta_norm_deg": 2.3579,
+        "bg_dph": [
+          -3.1,
+          335.94,
+          41.49
+        ],
+        "ba_mg": [
+          -0.035,
+          0.063,
+          -0.009
+        ],
+        "P_min_eig": 1.9663224020425198e-10
+      },
+      "t=20s": {
+        "elapsed_s": 19.996,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.217,
+        "theta_deg": [
+          0.0706,
+          2.5145
+        ],
+        "theta_norm_deg": 2.5155,
+        "bg_dph": [
+          159.16,
+          141.15,
+          1.33
+        ],
+        "ba_mg": [
+          0.303,
+          -0.063,
+          -0.023
+        ],
+        "P_min_eig": 9.797389629765694e-11
+      },
+      "t=30s": {
+        "elapsed_s": 29.997,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0962,
+        "theta_deg": [
+          0.078,
+          2.6604
+        ],
+        "theta_norm_deg": 2.6615,
+        "bg_dph": [
+          73.49,
+          -24.62,
+          -13.7
+        ],
+        "ba_mg": [
+          0.05,
+          -0.543,
+          -0.019
+        ],
+        "P_min_eig": 6.510761379905931e-11
+      },
+      "t=55s": {
+        "elapsed_s": 54.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0789,
+        "theta_deg": [
+          0.1681,
+          2.6045
+        ],
+        "theta_norm_deg": 2.6099,
+        "bg_dph": [
+          212.0,
+          -23.06,
+          -33.63
+        ],
+        "ba_mg": [
+          0.904,
+          -0.706,
+          -0.004
+        ],
+        "P_min_eig": 3.5780886498482734e-11
+      }
+    }
+  },
+  "bw1_60s": {
+    "files": {
+      "trajectory.tum": {
+        "finite": true,
+        "rows": 597,
+        "msg": "ok"
+      },
+      "states.csv": {
+        "finite": true,
+        "rows": 596,
+        "msg": "ok"
+      },
+      "ie_diag.csv": {
+        "finite": true,
+        "rows": 597,
+        "msg": "ok"
+      }
+    },
+    "all_finite": true,
+    "n_diag_rows": 597,
+    "p_min_eig_all": 3.282423881103955e-11,
+    "p_spd_all": true,
+    "tilt_t5_mean_deg": 0.0512,
+    "tilt_t5_p90_deg": 0.0741,
+    "tilt_t5_max_deg": 0.1328,
+    "snapshots": {
+      "t=1s": {
+        "elapsed_s": 0.988,
+        "ready": 0,
+        "tilt_err_gt_deg": 1.3982,
+        "theta_deg": [
+          0.8192,
+          -1.0673
+        ],
+        "theta_norm_deg": 1.3454,
+        "bg_dph": [
+          128.6,
+          305.66,
+          -14.02
+        ],
+        "ba_mg": [
+          -0.001,
+          -0.001,
+          -0.0
+        ],
+        "P_min_eig": 1.4446147378861275e-10
+      },
+      "t=2s": {
+        "elapsed_s": 1.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.113,
+        "theta_deg": [
+          -0.0459,
+          -0.062
+        ],
+        "theta_norm_deg": 0.0771,
+        "bg_dph": [
+          61.49,
+          278.89,
+          1.98
+        ],
+        "ba_mg": [
+          -0.002,
+          -0.001,
+          0.0
+        ],
+        "P_min_eig": 1.4442273126463502e-10
+      },
+      "t=5s": {
+        "elapsed_s": 4.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0571,
+        "theta_deg": [
+          -0.0321,
+          -0.0052
+        ],
+        "theta_norm_deg": 0.0325,
+        "bg_dph": [
+          59.14,
+          261.49,
+          8.16
+        ],
+        "ba_mg": [
+          -0.005,
+          -0.001,
+          0.0
+        ],
+        "P_min_eig": 1.410891652220551e-10
+      },
+      "t=10s": {
+        "elapsed_s": 9.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0385,
+        "theta_deg": [
+          -0.0345,
+          -0.0211
+        ],
+        "theta_norm_deg": 0.0404,
+        "bg_dph": [
+          49.31,
+          252.77,
+          13.57
+        ],
+        "ba_mg": [
+          -0.005,
+          -0.001,
+          -0.0
+        ],
+        "P_min_eig": 1.6107534908441512e-10
+      },
+      "t=20s": {
+        "elapsed_s": 19.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0025,
+        "theta_deg": [
+          0.0528,
+          -0.0954
+        ],
+        "theta_norm_deg": 0.1091,
+        "bg_dph": [
+          48.88,
+          252.48,
+          3.13
+        ],
+        "ba_mg": [
+          0.027,
+          -0.002,
+          0.001
+        ],
+        "P_min_eig": 9.731505611665416e-11
+      },
+      "t=30s": {
+        "elapsed_s": 29.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0587,
+        "theta_deg": [
+          0.2788,
+          -0.2182
+        ],
+        "theta_norm_deg": 0.3541,
+        "bg_dph": [
+          44.75,
+          254.61,
+          -2.57
+        ],
+        "ba_mg": [
+          0.032,
+          0.042,
+          -0.0
+        ],
+        "P_min_eig": 6.490109918463838e-11
+      },
+      "t=55s": {
+        "elapsed_s": 54.988,
+        "ready": 1,
+        "tilt_err_gt_deg": 0.0401,
+        "theta_deg": [
+          1.1423,
+          -0.4623
+        ],
+        "theta_norm_deg": 1.2323,
+        "bg_dph": [
+          35.76,
+          255.2,
+          1.82
+        ],
+        "ba_mg": [
+          -0.068,
+          0.056,
+          0.001
+        ],
+        "P_min_eig": 3.568441861015449e-11
+      }
+    },
+    "bg_static_ref_dph": [
+      48.04,
+      245.51,
+      13.93
+    ],
+    "bg_10s_err_vs_static_dph": [
+      1.27,
+      7.26,
+      0.36
+    ],
+    "bg_10s_diff_vs_55s_dph": [
+      13.55,
+      2.43,
+      11.75
+    ],
+    "bg_static_ref_window_s": [
+      0.0,
+      2.0
+    ]
+  },
+  "removed_param_check": {
+    "launch_rc": 0,
+    "rejected": true,
+    "log_tail": [
+      "started core service [/rosout]",
+      "\u001b[1mprocess[laserMapping-2]: started with pid [133818]\u001b[0m",
+      "[laserMapping-2] killing on exit",
+      "[rosout-1] killing on exit",
+      "[master] killing on exit",
+      "shutting down processing monitor...",
+      "... shutting down processing monitor complete",
+      "\u001b[1mdone\u001b[0m"
+    ]
+  }
+}

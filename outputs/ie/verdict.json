@@ -1,0 +1,1550 @@
+{
+  "host": "9950x",
+  "prelock_spec": "experiments/ieskf-redesign/prelock/PRELOCK_IE.md",
+  "prelock_sha256": "a62f4b2b3cfa7dcaf4cccd714407703d420772d4476b39bc2aa7d2c03641e12b",
+  "prelock_match": true,
+  "binary_sha256": "071f2509f518cd952b8e5ffe30a305c27b2f4d77dacc6b5b9dbfa511992e8687  /project/ws_ie/devel/lib/fast_lio/fastlio_mapping",
+  "gt_cal": "odyssey",
+  "overall_verdict": "FAIL",
+  "conclusion": "IE 原型不成立",
+  "failed_gates": [
+    "P0_C0_M_XY",
+    "P0_VF_M_XY",
+    "G2_NEES",
+    "G4_RPE"
+  ],
+  "gates": [
+    {
+      "id": "P0_unit",
+      "group": "P0",
+      "desc": "离线单测（雅可比差分 < 1e-6 + 关闭路径逐位一致）",
+      "measured": "max_jac=1.05e-09, bit_id=True",
+      "threshold": "< 1e-6 & bit_id=True",
+      "pass": true,
+      "source": "outputs/ie/unit_test_results.json"
+    },
+    {
+      "id": "P0_C0_M_Z",
+      "group": "P0",
+      "desc": "C0_M vs main(VS-4) C0 Z",
+      "measured": "7.3887 vs 7.3203 (0.93%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/C0_M/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_C0_M_XY",
+      "group": "P0",
+      "desc": "C0_M vs main(VS-4) C0 XY",
+      "measured": "0.6773 vs 0.6567 (3.15%)",
+      "threshold": "<= 3.00%",
+      "pass": false,
+      "source": "outputs/ie/C0_M/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_VF_M_Z",
+      "group": "P0",
+      "desc": "VF_M vs main(VS-4) V7 Z",
+      "measured": "0.9757 vs 0.9730 (0.27%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/VF_M/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_VF_M_XY",
+      "group": "P0",
+      "desc": "VF_M vs main(VS-4) V7 XY",
+      "measured": "0.6903 vs 0.6550 (5.39%)",
+      "threshold": "<= 3.00%",
+      "pass": false,
+      "source": "outputs/ie/VF_M/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_C0_PG_Z",
+      "group": "P0",
+      "desc": "C0_PG vs main(VS-4) C0_PG Z",
+      "measured": "0.4537 vs 0.4533 (0.07%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/C0_PG/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_C0_PG_XY",
+      "group": "P0",
+      "desc": "C0_PG vs main(VS-4) C0_PG XY",
+      "measured": "0.2050 vs 0.2050 (0.00%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/C0_PG/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_VF_PG_Z",
+      "group": "P0",
+      "desc": "VF_PG vs main(VS-4) V7_PG Z",
+      "measured": "0.4480 vs 0.4480 (0.00%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/VF_PG/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "P0_VF_PG_XY",
+      "group": "P0",
+      "desc": "VF_PG vs main(VS-4) V7_PG XY",
+      "measured": "0.2060 vs 0.2060 (0.00%)",
+      "threshold": "<= 3.00%",
+      "pass": true,
+      "source": "outputs/ie/VF_PG/, outputs/vs4/verdict.json"
+    },
+    {
+      "id": "G1_Z",
+      "group": "G1",
+      "desc": "Beltway1-M IE Z <= 1.30 m",
+      "measured": "0.5573 m",
+      "threshold": "<= 1.3000 m",
+      "pass": true,
+      "source": "outputs/ie/IE_M/"
+    },
+    {
+      "id": "G1_tilt",
+      "group": "G1",
+      "desc": "Beltway1-M IE tilt_drift_max <= 1.0 deg",
+      "measured": "0.2340 deg",
+      "threshold": "<= 1.0000 deg",
+      "pass": true,
+      "source": "outputs/ie/IE_M/"
+    },
+    {
+      "id": "G1_RPE",
+      "group": "G1",
+      "desc": "Beltway1-M IE RPE <= 1.05 x C0",
+      "measured": "0.3358 m (0.8950x)",
+      "threshold": "<= 0.3940 m (1.05x)",
+      "pass": true,
+      "source": "outputs/ie/{IE_M,C0_M}/"
+    },
+    {
+      "id": "G1_XY",
+      "group": "G1",
+      "desc": "Beltway1-M IE XY <= 1.10 x C0",
+      "measured": "0.6683 m (0.9867x)",
+      "threshold": "<= 0.7451 m (1.10x)",
+      "pass": true,
+      "source": "outputs/ie/{IE_M,C0_M}/"
+    },
+    {
+      "id": "G1_NEES",
+      "group": "G1",
+      "desc": "Beltway1-M IE NEES median in [0.5, 2.0]",
+      "measured": "med=0.7299 (mean=1.2199)",
+      "threshold": "[0.5, 2.0]",
+      "pass": true,
+      "source": "outputs/ie/IE_M/*/ie_diag.csv"
+    },
+    {
+      "id": "G2_P90",
+      "group": "G2",
+      "desc": "Beltway1-E IE moving tilt P90 mean <= 0.6 deg",
+      "measured": "0.2227 deg",
+      "threshold": "<= 0.6000 deg",
+      "pass": true,
+      "source": "outputs/ie/IE_E/"
+    },
+    {
+      "id": "G2_Z",
+      "group": "G2",
+      "desc": "Beltway1-E IE Z mean <= 1.5 m",
+      "measured": "0.7074 m",
+      "threshold": "<= 1.5000 m",
+      "pass": true,
+      "source": "outputs/ie/IE_E/"
+    },
+    {
+      "id": "G2_NEES",
+      "group": "G2",
+      "desc": "Beltway1-E IE NEES median in [0.5, 2.0]",
+      "measured": "med=2.0102 (mean=2.0158)",
+      "threshold": "[0.5, 2.0]",
+      "pass": false,
+      "source": "outputs/ie/IE_E/*/ie_diag.csv"
+    },
+    {
+      "id": "G4_drot",
+      "group": "G4",
+      "desc": "PG1-M IE max||drot||(t>=10s) <= 1.0 deg",
+      "measured": "0.0276 deg",
+      "threshold": "<= 1.0000 deg",
+      "pass": true,
+      "source": "outputs/ie/IE_PG/"
+    },
+    {
+      "id": "G4_Z",
+      "group": "G4",
+      "desc": "PG1-M IE Z <= 1.05 x C0_PG",
+      "measured": "0.4277 m (0.9427x)",
+      "threshold": "<= 0.4764 m (1.05x)",
+      "pass": true,
+      "source": "outputs/ie/{IE_PG,C0_PG}/"
+    },
+    {
+      "id": "G4_RPE",
+      "group": "G4",
+      "desc": "PG1-M IE RPE <= 1.15 x C0_PG",
+      "measured": "1.0058 m (3.2733x)",
+      "threshold": "<= 0.3534 m (1.15x)",
+      "pass": false,
+      "source": "outputs/ie/{IE_PG,C0_PG}/"
+    }
+  ],
+  "g3_report": {
+    "M_IE_vs_VF": {
+      "Z_m": [
+        0.55733,
+        0.97567
+      ],
+      "tilt_drift_max_deg": [
+        0.234,
+        0.364
+      ],
+      "moving_tilt_p90_deg": [
+        0.15673,
+        0.21493
+      ]
+    },
+    "M_IE_vs_IE_noTheta": {
+      "Z_m": [
+        0.55733,
+        7.204
+      ],
+      "tilt_drift_max_deg": [
+        0.234,
+        2.67867
+      ],
+      "moving_tilt_p90_deg": [
+        0.15673,
+        2.52533
+      ]
+    },
+    "E_IE_vs_VF": {
+      "Z_m": [
+        0.7074,
+        3.3402
+      ],
+      "moving_tilt_p90_deg": [
+        0.22268,
+        0.60962
+      ],
+      "ie_strictly_better_both": true
+    },
+    "E_IE_vs_IE_noTheta": {
+      "Z_m": [
+        0.7074,
+        6.3006
+      ],
+      "moving_tilt_p90_deg": [
+        0.22268,
+        2.43178
+      ],
+      "ie_strictly_better_both": true
+    }
+  },
+  "summary": {
+    "C0_M": {
+      "n": 3,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 7.38867,
+      "yaw4dof_xy_rmse_m": 0.67733,
+      "rpe_100m_m": 0.37523,
+      "tilt_drift_max_deg_mean": 2.71567,
+      "tilt_drift_max_deg_max": 2.718,
+      "tilt_abs_rms_deg_mean": 1.91033,
+      "moving_tilt_p90_deg": 2.57947,
+      "post60_tilt_max_deg": 2.70443,
+      "drot_max_after_10s_deg_max": 0.07829,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "VF_M": {
+      "n": 3,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 0.97567,
+      "yaw4dof_xy_rmse_m": 0.69033,
+      "rpe_100m_m": 0.3772,
+      "tilt_drift_max_deg_mean": 0.364,
+      "tilt_drift_max_deg_max": 0.364,
+      "tilt_abs_rms_deg_mean": 0.12133,
+      "moving_tilt_p90_deg": 0.21493,
+      "post60_tilt_max_deg": 0.37693,
+      "drot_max_after_10s_deg_max": 0.05884,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "IE_M": {
+      "n": 3,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 0.55733,
+      "yaw4dof_xy_rmse_m": 0.66833,
+      "rpe_100m_m": 0.33583,
+      "tilt_drift_max_deg_mean": 0.234,
+      "tilt_drift_max_deg_max": 0.234,
+      "tilt_abs_rms_deg_mean": 0.09067,
+      "moving_tilt_p90_deg": 0.15673,
+      "post60_tilt_max_deg": 0.19523,
+      "drot_max_after_10s_deg_max": 0.01268,
+      "nees_median_mean": 0.72987,
+      "nees_mean_mean": 1.2199
+    },
+    "IE_noTheta_M": {
+      "n": 3,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 7.204,
+      "yaw4dof_xy_rmse_m": 0.62067,
+      "rpe_100m_m": 0.3729,
+      "tilt_drift_max_deg_mean": 2.67867,
+      "tilt_drift_max_deg_max": 2.692,
+      "tilt_abs_rms_deg_mean": 1.835,
+      "moving_tilt_p90_deg": 2.52533,
+      "post60_tilt_max_deg": 2.6684,
+      "drot_max_after_10s_deg_max": 0.03617,
+      "nees_median_mean": 427.4183,
+      "nees_mean_mean": 634.70663
+    },
+    "IE_level_M": {
+      "n": 1,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 0.571,
+      "yaw4dof_xy_rmse_m": 0.62,
+      "rpe_100m_m": 0.3336,
+      "tilt_drift_max_deg_mean": 0.235,
+      "tilt_drift_max_deg_max": 0.235,
+      "tilt_abs_rms_deg_mean": 0.103,
+      "moving_tilt_p90_deg": 0.1659,
+      "post60_tilt_max_deg": 0.2045,
+      "drot_max_after_10s_deg_max": 0.01298,
+      "nees_median_mean": 1.1216,
+      "nees_mean_mean": 1.5309
+    },
+    "C0_PG": {
+      "n": 3,
+      "seq": "ParkingGarage1",
+      "yaw4dof_z_rmse_m": 0.45367,
+      "yaw4dof_xy_rmse_m": 0.205,
+      "rpe_100m_m": 0.30727,
+      "tilt_drift_max_deg_mean": 1.17333,
+      "tilt_drift_max_deg_max": 1.174,
+      "tilt_abs_rms_deg_mean": 2.60967,
+      "moving_tilt_p90_deg": 2.86357,
+      "post60_tilt_max_deg": 2.98883,
+      "drot_max_after_10s_deg_max": 0.09877,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "VF_PG": {
+      "n": 3,
+      "seq": "ParkingGarage1",
+      "yaw4dof_z_rmse_m": 0.448,
+      "yaw4dof_xy_rmse_m": 0.206,
+      "rpe_100m_m": 0.2971,
+      "tilt_drift_max_deg_mean": 0.89267,
+      "tilt_drift_max_deg_max": 0.895,
+      "tilt_abs_rms_deg_mean": 2.669,
+      "moving_tilt_p90_deg": 2.97297,
+      "post60_tilt_max_deg": 3.18077,
+      "drot_max_after_10s_deg_max": 0.09499,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "IE_PG": {
+      "n": 3,
+      "seq": "ParkingGarage1",
+      "yaw4dof_z_rmse_m": 0.42767,
+      "yaw4dof_xy_rmse_m": 0.084,
+      "rpe_100m_m": 1.0058,
+      "tilt_drift_max_deg_mean": 3.819,
+      "tilt_drift_max_deg_max": 3.825,
+      "tilt_abs_rms_deg_mean": 0.59167,
+      "moving_tilt_p90_deg": 0.97607,
+      "post60_tilt_max_deg": 1.18517,
+      "drot_max_after_10s_deg_max": 0.02762,
+      "nees_median_mean": 10.1169,
+      "nees_mean_mean": 30.99883
+    },
+    "C0_E": {
+      "n": 5,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 6.582,
+      "yaw4dof_xy_rmse_m": 0.6766,
+      "rpe_100m_m": 0.3722,
+      "tilt_drift_max_deg_mean": 2.735,
+      "tilt_drift_max_deg_max": 2.762,
+      "tilt_abs_rms_deg_mean": 1.8598,
+      "moving_tilt_p90_deg": 2.48752,
+      "post60_tilt_max_deg": 2.5978,
+      "drot_max_after_10s_deg_max": 0.08111,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "VF_E": {
+      "n": 5,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 3.3402,
+      "yaw4dof_xy_rmse_m": 0.6928,
+      "rpe_100m_m": 0.44462,
+      "tilt_drift_max_deg_mean": 1.1422,
+      "tilt_drift_max_deg_max": 1.526,
+      "tilt_abs_rms_deg_mean": 0.4962,
+      "moving_tilt_p90_deg": 0.60962,
+      "post60_tilt_max_deg": 0.69506,
+      "drot_max_after_10s_deg_max": 0.07763,
+      "nees_median_mean": null,
+      "nees_mean_mean": null
+    },
+    "IE_E": {
+      "n": 5,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 0.7074,
+      "yaw4dof_xy_rmse_m": 0.637,
+      "rpe_100m_m": 0.33514,
+      "tilt_drift_max_deg_mean": 0.5906,
+      "tilt_drift_max_deg_max": 0.754,
+      "tilt_abs_rms_deg_mean": 0.2048,
+      "moving_tilt_p90_deg": 0.22268,
+      "post60_tilt_max_deg": 0.2338,
+      "drot_max_after_10s_deg_max": 0.02233,
+      "nees_median_mean": 2.01018,
+      "nees_mean_mean": 2.01584
+    },
+    "IE_noTheta_E": {
+      "n": 5,
+      "seq": "Beltway1",
+      "yaw4dof_z_rmse_m": 6.3006,
+      "yaw4dof_xy_rmse_m": 0.6158,
+      "rpe_100m_m": 0.37016,
+      "tilt_drift_max_deg_mean": 2.6926,
+      "tilt_drift_max_deg_max": 2.712,
+      "tilt_abs_rms_deg_mean": 1.7974,
+      "moving_tilt_p90_deg": 2.43178,
+      "post60_tilt_max_deg": 2.55806,
+      "drot_max_after_10s_deg_max": 0.04931,
+      "nees_median_mean": 457.40576,
+      "nees_mean_mean": 615.40138
+    }
+  },
+  "runs": {
+    "C0_M": [
+      {
+        "group": "C0_M",
+        "tag": "rep1",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_M/rep1",
+        "yaw4dof_z_rmse_m": 7.4,
+        "yaw4dof_xy_rmse_m": 0.699,
+        "tilt_drift_max_deg": 2.712,
+        "tilt_abs_rms_deg": 1.903,
+        "rpe_100m_m": 0.376,
+        "drot_max_after_10s_deg": 0.072021,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5686,
+        "post60_tilt_max_deg": 2.7017,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_M",
+        "tag": "rep2",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_M/rep2",
+        "yaw4dof_z_rmse_m": 7.36,
+        "yaw4dof_xy_rmse_m": 0.661,
+        "tilt_drift_max_deg": 2.718,
+        "tilt_abs_rms_deg": 1.916,
+        "rpe_100m_m": 0.3738,
+        "drot_max_after_10s_deg": 0.078293,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5945,
+        "post60_tilt_max_deg": 2.7071,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_M",
+        "tag": "rep3",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_M/rep3",
+        "yaw4dof_z_rmse_m": 7.406,
+        "yaw4dof_xy_rmse_m": 0.672,
+        "tilt_drift_max_deg": 2.717,
+        "tilt_abs_rms_deg": 1.912,
+        "rpe_100m_m": 0.3759,
+        "drot_max_after_10s_deg": 0.070908,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5753,
+        "post60_tilt_max_deg": 2.7045,
+        "n_moving_samples": 1601
+      }
+    ],
+    "VF_M": [
+      {
+        "group": "VF_M",
+        "tag": "rep1",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_M/rep1",
+        "yaw4dof_z_rmse_m": 0.973,
+        "yaw4dof_xy_rmse_m": 0.688,
+        "tilt_drift_max_deg": 0.364,
+        "tilt_abs_rms_deg": 0.121,
+        "rpe_100m_m": 0.3765,
+        "drot_max_after_10s_deg": 0.047377,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.2135,
+        "post60_tilt_max_deg": 0.3771,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_M",
+        "tag": "rep2",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_M/rep2",
+        "yaw4dof_z_rmse_m": 0.976,
+        "yaw4dof_xy_rmse_m": 0.684,
+        "tilt_drift_max_deg": 0.364,
+        "tilt_abs_rms_deg": 0.121,
+        "rpe_100m_m": 0.3769,
+        "drot_max_after_10s_deg": 0.058839,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.2148,
+        "post60_tilt_max_deg": 0.3767,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_M",
+        "tag": "rep3",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_M/rep3",
+        "yaw4dof_z_rmse_m": 0.978,
+        "yaw4dof_xy_rmse_m": 0.699,
+        "tilt_drift_max_deg": 0.364,
+        "tilt_abs_rms_deg": 0.122,
+        "rpe_100m_m": 0.3782,
+        "drot_max_after_10s_deg": 0.049338,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.2165,
+        "post60_tilt_max_deg": 0.377,
+        "n_moving_samples": 1601
+      }
+    ],
+    "IE_M": [
+      {
+        "group": "IE_M",
+        "tag": "rep1",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_M/rep1",
+        "yaw4dof_z_rmse_m": 0.56,
+        "yaw4dof_xy_rmse_m": 0.67,
+        "tilt_drift_max_deg": 0.234,
+        "tilt_abs_rms_deg": 0.09,
+        "rpe_100m_m": 0.337,
+        "drot_max_after_10s_deg": 0.012681,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1564,
+        "post60_tilt_max_deg": 0.1951,
+        "n_moving_samples": 1601,
+        "nees_median": 0.7161,
+        "nees_mean": 1.2101,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.2194,
+          1.3789
+        ],
+        "final_ba_mg": [
+          -0.351,
+          0.201,
+          -0.043
+        ],
+        "final_dbg_dph": [
+          -2.64,
+          15.29,
+          5.41
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0328,
+          0.0326
+        ]
+      },
+      {
+        "group": "IE_M",
+        "tag": "rep2",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_M/rep2",
+        "yaw4dof_z_rmse_m": 0.554,
+        "yaw4dof_xy_rmse_m": 0.672,
+        "tilt_drift_max_deg": 0.234,
+        "tilt_abs_rms_deg": 0.095,
+        "rpe_100m_m": 0.3346,
+        "drot_max_after_10s_deg": 0.012681,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1579,
+        "post60_tilt_max_deg": 0.1935,
+        "n_moving_samples": 1601,
+        "nees_median": 0.8745,
+        "nees_mean": 1.3201,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.15,
+          1.3556
+        ],
+        "final_ba_mg": [
+          -0.315,
+          0.182,
+          -0.044
+        ],
+        "final_dbg_dph": [
+          -1.74,
+          14.51,
+          5.19
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0328,
+          0.0327
+        ]
+      },
+      {
+        "group": "IE_M",
+        "tag": "rep3",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_M/rep3",
+        "yaw4dof_z_rmse_m": 0.558,
+        "yaw4dof_xy_rmse_m": 0.663,
+        "tilt_drift_max_deg": 0.234,
+        "tilt_abs_rms_deg": 0.087,
+        "rpe_100m_m": 0.3359,
+        "drot_max_after_10s_deg": 0.012681,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1559,
+        "post60_tilt_max_deg": 0.1971,
+        "n_moving_samples": 1601,
+        "nees_median": 0.599,
+        "nees_mean": 1.1295,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.2229,
+          1.3981
+        ],
+        "final_ba_mg": [
+          -0.36,
+          0.191,
+          -0.044
+        ],
+        "final_dbg_dph": [
+          -3.74,
+          15.36,
+          5.59
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0334,
+          0.0332
+        ]
+      }
+    ],
+    "IE_noTheta_M": [
+      {
+        "group": "IE_noTheta_M",
+        "tag": "rep1",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_M/rep1",
+        "yaw4dof_z_rmse_m": 7.203,
+        "yaw4dof_xy_rmse_m": 0.634,
+        "tilt_drift_max_deg": 2.692,
+        "tilt_abs_rms_deg": 1.837,
+        "rpe_100m_m": 0.3742,
+        "drot_max_after_10s_deg": 0.036166,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5318,
+        "post60_tilt_max_deg": 2.6828,
+        "n_moving_samples": 1601,
+        "nees_median": 420.3467,
+        "nees_mean": 635.5154,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          12.627,
+          3.557,
+          0.249
+        ],
+        "final_dbg_dph": [
+          7.23,
+          -24.14,
+          8.09
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.001,
+          0.0011
+        ]
+      },
+      {
+        "group": "IE_noTheta_M",
+        "tag": "rep2",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_M/rep2",
+        "yaw4dof_z_rmse_m": 7.204,
+        "yaw4dof_xy_rmse_m": 0.614,
+        "tilt_drift_max_deg": 2.67,
+        "tilt_abs_rms_deg": 1.834,
+        "rpe_100m_m": 0.3722,
+        "drot_max_after_10s_deg": 0.036121,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5222,
+        "post60_tilt_max_deg": 2.6601,
+        "n_moving_samples": 1601,
+        "nees_median": 430.9541,
+        "nees_mean": 634.2972,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          12.649,
+          3.388,
+          0.249
+        ],
+        "final_dbg_dph": [
+          7.19,
+          -23.23,
+          8.31
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.001,
+          0.0011
+        ]
+      },
+      {
+        "group": "IE_noTheta_M",
+        "tag": "rep3",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_M/rep3",
+        "yaw4dof_z_rmse_m": 7.205,
+        "yaw4dof_xy_rmse_m": 0.614,
+        "tilt_drift_max_deg": 2.674,
+        "tilt_abs_rms_deg": 1.834,
+        "rpe_100m_m": 0.3723,
+        "drot_max_after_10s_deg": 0.036121,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.522,
+        "post60_tilt_max_deg": 2.6623,
+        "n_moving_samples": 1601,
+        "nees_median": 430.9541,
+        "nees_mean": 634.3073,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          12.652,
+          3.387,
+          0.249
+        ],
+        "final_dbg_dph": [
+          7.11,
+          -23.6,
+          8.34
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.001,
+          0.0011
+        ]
+      }
+    ],
+    "IE_level_M": [
+      {
+        "group": "IE_level_M",
+        "tag": "rep1",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_level_M/rep1",
+        "yaw4dof_z_rmse_m": 0.571,
+        "yaw4dof_xy_rmse_m": 0.62,
+        "tilt_drift_max_deg": 0.235,
+        "tilt_abs_rms_deg": 0.103,
+        "rpe_100m_m": 0.3336,
+        "drot_max_after_10s_deg": 0.012982,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1659,
+        "post60_tilt_max_deg": 0.2045,
+        "n_moving_samples": 1601,
+        "nees_median": 1.1216,
+        "nees_mean": 1.5309,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.5181,
+          0.6916
+        ],
+        "final_ba_mg": [
+          -0.32,
+          0.219,
+          -0.04
+        ],
+        "final_dbg_dph": [
+          -1.79,
+          14.39,
+          6.2
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0328,
+          0.0327
+        ]
+      }
+    ],
+    "C0_PG": [
+      {
+        "group": "C0_PG",
+        "tag": "rep1",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/C0_PG/rep1",
+        "yaw4dof_z_rmse_m": 0.454,
+        "yaw4dof_xy_rmse_m": 0.205,
+        "tilt_drift_max_deg": 1.173,
+        "tilt_abs_rms_deg": 2.611,
+        "rpe_100m_m": 0.3071,
+        "drot_max_after_10s_deg": 0.082581,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.8647,
+        "post60_tilt_max_deg": 2.9883,
+        "n_moving_samples": 1892
+      },
+      {
+        "group": "C0_PG",
+        "tag": "rep2",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/C0_PG/rep2",
+        "yaw4dof_z_rmse_m": 0.453,
+        "yaw4dof_xy_rmse_m": 0.205,
+        "tilt_drift_max_deg": 1.174,
+        "tilt_abs_rms_deg": 2.607,
+        "rpe_100m_m": 0.3076,
+        "drot_max_after_10s_deg": 0.098769,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.8613,
+        "post60_tilt_max_deg": 2.9899,
+        "n_moving_samples": 1892
+      },
+      {
+        "group": "C0_PG",
+        "tag": "rep3",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/C0_PG/rep3",
+        "yaw4dof_z_rmse_m": 0.454,
+        "yaw4dof_xy_rmse_m": 0.205,
+        "tilt_drift_max_deg": 1.173,
+        "tilt_abs_rms_deg": 2.611,
+        "rpe_100m_m": 0.3071,
+        "drot_max_after_10s_deg": 0.082581,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.8647,
+        "post60_tilt_max_deg": 2.9883,
+        "n_moving_samples": 1892
+      }
+    ],
+    "VF_PG": [
+      {
+        "group": "VF_PG",
+        "tag": "rep1",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/VF_PG/rep1",
+        "yaw4dof_z_rmse_m": 0.448,
+        "yaw4dof_xy_rmse_m": 0.206,
+        "tilt_drift_max_deg": 0.888,
+        "tilt_abs_rms_deg": 2.669,
+        "rpe_100m_m": 0.2973,
+        "drot_max_after_10s_deg": 0.081601,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.9729,
+        "post60_tilt_max_deg": 3.1807,
+        "n_moving_samples": 1892
+      },
+      {
+        "group": "VF_PG",
+        "tag": "rep2",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/VF_PG/rep2",
+        "yaw4dof_z_rmse_m": 0.448,
+        "yaw4dof_xy_rmse_m": 0.206,
+        "tilt_drift_max_deg": 0.895,
+        "tilt_abs_rms_deg": 2.669,
+        "rpe_100m_m": 0.297,
+        "drot_max_after_10s_deg": 0.09499,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.973,
+        "post60_tilt_max_deg": 3.1808,
+        "n_moving_samples": 1892
+      },
+      {
+        "group": "VF_PG",
+        "tag": "rep3",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/VF_PG/rep3",
+        "yaw4dof_z_rmse_m": 0.448,
+        "yaw4dof_xy_rmse_m": 0.206,
+        "tilt_drift_max_deg": 0.895,
+        "tilt_abs_rms_deg": 2.669,
+        "rpe_100m_m": 0.297,
+        "drot_max_after_10s_deg": 0.09499,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.973,
+        "post60_tilt_max_deg": 3.1808,
+        "n_moving_samples": 1892
+      }
+    ],
+    "IE_PG": [
+      {
+        "group": "IE_PG",
+        "tag": "rep1",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/IE_PG/rep1",
+        "yaw4dof_z_rmse_m": 0.434,
+        "yaw4dof_xy_rmse_m": 0.084,
+        "tilt_drift_max_deg": 3.816,
+        "tilt_abs_rms_deg": 0.596,
+        "rpe_100m_m": 1.0102,
+        "drot_max_after_10s_deg": 0.027619,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.9886,
+        "post60_tilt_max_deg": 1.2041,
+        "n_moving_samples": 1892,
+        "nees_median": 10.0607,
+        "nees_mean": 31.3687,
+        "nees_n": 1692,
+        "final_theta_deg": [
+          -0.281,
+          2.7478
+        ],
+        "final_ba_mg": [
+          -3.505,
+          0.347,
+          -0.027
+        ],
+        "final_dbg_dph": [
+          -142.12,
+          782.0,
+          270.69
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0309,
+          0.0309
+        ]
+      },
+      {
+        "group": "IE_PG",
+        "tag": "rep2",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/IE_PG/rep2",
+        "yaw4dof_z_rmse_m": 0.434,
+        "yaw4dof_xy_rmse_m": 0.084,
+        "tilt_drift_max_deg": 3.816,
+        "tilt_abs_rms_deg": 0.596,
+        "rpe_100m_m": 1.0102,
+        "drot_max_after_10s_deg": 0.027619,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.9886,
+        "post60_tilt_max_deg": 1.2041,
+        "n_moving_samples": 1892,
+        "nees_median": 10.0607,
+        "nees_mean": 31.3687,
+        "nees_n": 1692,
+        "final_theta_deg": [
+          -0.281,
+          2.7478
+        ],
+        "final_ba_mg": [
+          -3.505,
+          0.347,
+          -0.027
+        ],
+        "final_dbg_dph": [
+          -142.12,
+          782.0,
+          270.69
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0309,
+          0.0309
+        ]
+      },
+      {
+        "group": "IE_PG",
+        "tag": "rep3",
+        "seq": "ParkingGarage1",
+        "out_dir": "/project/outputs/ie/IE_PG/rep3",
+        "yaw4dof_z_rmse_m": 0.415,
+        "yaw4dof_xy_rmse_m": 0.084,
+        "tilt_drift_max_deg": 3.825,
+        "tilt_abs_rms_deg": 0.583,
+        "rpe_100m_m": 0.997,
+        "drot_max_after_10s_deg": 0.027064,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.951,
+        "post60_tilt_max_deg": 1.1473,
+        "n_moving_samples": 1892,
+        "nees_median": 10.2293,
+        "nees_mean": 30.2591,
+        "nees_n": 1692,
+        "final_theta_deg": [
+          -0.2892,
+          2.7562
+        ],
+        "final_ba_mg": [
+          -3.539,
+          0.323,
+          -0.025
+        ],
+        "final_dbg_dph": [
+          -143.58,
+          781.16,
+          270.63
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.031,
+          0.0309
+        ]
+      }
+    ],
+    "C0_E": [
+      {
+        "group": "C0_E",
+        "tag": "seed_11",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_E/seed_11",
+        "yaw4dof_z_rmse_m": 7.624,
+        "yaw4dof_xy_rmse_m": 0.664,
+        "tilt_drift_max_deg": 2.762,
+        "tilt_abs_rms_deg": 1.817,
+        "rpe_100m_m": 0.3746,
+        "drot_max_after_10s_deg": 0.076201,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.5057,
+        "post60_tilt_max_deg": 2.6891,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_E",
+        "tag": "seed_22",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_E/seed_22",
+        "yaw4dof_z_rmse_m": 5.457,
+        "yaw4dof_xy_rmse_m": 0.688,
+        "tilt_drift_max_deg": 2.73,
+        "tilt_abs_rms_deg": 1.845,
+        "rpe_100m_m": 0.3709,
+        "drot_max_after_10s_deg": 0.066358,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.4207,
+        "post60_tilt_max_deg": 2.4943,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_E",
+        "tag": "seed_33",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_E/seed_33",
+        "yaw4dof_z_rmse_m": 4.874,
+        "yaw4dof_xy_rmse_m": 0.692,
+        "tilt_drift_max_deg": 2.706,
+        "tilt_abs_rms_deg": 1.675,
+        "rpe_100m_m": 0.3744,
+        "drot_max_after_10s_deg": 0.081112,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.2206,
+        "post60_tilt_max_deg": 2.2985,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_E",
+        "tag": "seed_44",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_E/seed_44",
+        "yaw4dof_z_rmse_m": 7.299,
+        "yaw4dof_xy_rmse_m": 0.651,
+        "tilt_drift_max_deg": 2.723,
+        "tilt_abs_rms_deg": 1.801,
+        "rpe_100m_m": 0.3662,
+        "drot_max_after_10s_deg": 0.072011,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.4743,
+        "post60_tilt_max_deg": 2.619,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "C0_E",
+        "tag": "seed_55",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/C0_E/seed_55",
+        "yaw4dof_z_rmse_m": 7.656,
+        "yaw4dof_xy_rmse_m": 0.688,
+        "tilt_drift_max_deg": 2.754,
+        "tilt_abs_rms_deg": 2.161,
+        "rpe_100m_m": 0.3749,
+        "drot_max_after_10s_deg": 0.077686,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.8163,
+        "post60_tilt_max_deg": 2.8881,
+        "n_moving_samples": 1601
+      }
+    ],
+    "VF_E": [
+      {
+        "group": "VF_E",
+        "tag": "seed_11",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_E/seed_11",
+        "yaw4dof_z_rmse_m": 1.889,
+        "yaw4dof_xy_rmse_m": 0.718,
+        "tilt_drift_max_deg": 1.526,
+        "tilt_abs_rms_deg": 0.604,
+        "rpe_100m_m": 0.3598,
+        "drot_max_after_10s_deg": 0.073088,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.7253,
+        "post60_tilt_max_deg": 0.818,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_E",
+        "tag": "seed_22",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_E/seed_22",
+        "yaw4dof_z_rmse_m": 3.622,
+        "yaw4dof_xy_rmse_m": 0.682,
+        "tilt_drift_max_deg": 0.949,
+        "tilt_abs_rms_deg": 0.401,
+        "rpe_100m_m": 0.4868,
+        "drot_max_after_10s_deg": 0.073461,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.5426,
+        "post60_tilt_max_deg": 0.6483,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_E",
+        "tag": "seed_33",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_E/seed_33",
+        "yaw4dof_z_rmse_m": 4.892,
+        "yaw4dof_xy_rmse_m": 0.635,
+        "tilt_drift_max_deg": 1.151,
+        "tilt_abs_rms_deg": 0.556,
+        "rpe_100m_m": 0.5124,
+        "drot_max_after_10s_deg": 0.077634,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.6715,
+        "post60_tilt_max_deg": 0.7413,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_E",
+        "tag": "seed_44",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_E/seed_44",
+        "yaw4dof_z_rmse_m": 2.328,
+        "yaw4dof_xy_rmse_m": 0.752,
+        "tilt_drift_max_deg": 0.977,
+        "tilt_abs_rms_deg": 0.396,
+        "rpe_100m_m": 0.3432,
+        "drot_max_after_10s_deg": 0.058447,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.465,
+        "post60_tilt_max_deg": 0.5171,
+        "n_moving_samples": 1601
+      },
+      {
+        "group": "VF_E",
+        "tag": "seed_55",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/VF_E/seed_55",
+        "yaw4dof_z_rmse_m": 3.97,
+        "yaw4dof_xy_rmse_m": 0.677,
+        "tilt_drift_max_deg": 1.108,
+        "tilt_abs_rms_deg": 0.524,
+        "rpe_100m_m": 0.5209,
+        "drot_max_after_10s_deg": 0.070703,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.6437,
+        "post60_tilt_max_deg": 0.7506,
+        "n_moving_samples": 1601
+      }
+    ],
+    "IE_E": [
+      {
+        "group": "IE_E",
+        "tag": "seed_11",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_E/seed_11",
+        "yaw4dof_z_rmse_m": 0.966,
+        "yaw4dof_xy_rmse_m": 0.582,
+        "tilt_drift_max_deg": 0.754,
+        "tilt_abs_rms_deg": 0.281,
+        "rpe_100m_m": 0.3362,
+        "drot_max_after_10s_deg": 0.022327,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.2855,
+        "post60_tilt_max_deg": 0.2995,
+        "n_moving_samples": 1601,
+        "nees_median": 3.2423,
+        "nees_mean": 3.3808,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          1.7318,
+          1.7535
+        ],
+        "final_ba_mg": [
+          6.57,
+          8.315,
+          -0.098
+        ],
+        "final_dbg_dph": [
+          17.52,
+          20.44,
+          59.09
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0468,
+          0.0467
+        ]
+      },
+      {
+        "group": "IE_E",
+        "tag": "seed_22",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_E/seed_22",
+        "yaw4dof_z_rmse_m": 0.356,
+        "yaw4dof_xy_rmse_m": 0.62,
+        "tilt_drift_max_deg": 0.51,
+        "tilt_abs_rms_deg": 0.147,
+        "rpe_100m_m": 0.3368,
+        "drot_max_after_10s_deg": 0.019764,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1592,
+        "post60_tilt_max_deg": 0.1663,
+        "n_moving_samples": 1601,
+        "nees_median": 0.6399,
+        "nees_mean": 0.7775,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.1046,
+          0.9862
+        ],
+        "final_ba_mg": [
+          -3.345,
+          4.323,
+          -0.093
+        ],
+        "final_dbg_dph": [
+          1.05,
+          -22.0,
+          -6.15
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0469,
+          0.0468
+        ]
+      },
+      {
+        "group": "IE_E",
+        "tag": "seed_33",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_E/seed_33",
+        "yaw4dof_z_rmse_m": 0.452,
+        "yaw4dof_xy_rmse_m": 0.667,
+        "tilt_drift_max_deg": 0.631,
+        "tilt_abs_rms_deg": 0.172,
+        "rpe_100m_m": 0.3312,
+        "drot_max_after_10s_deg": 0.021543,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.1712,
+        "post60_tilt_max_deg": 0.186,
+        "n_moving_samples": 1601,
+        "nees_median": 0.8952,
+        "nees_mean": 1.0371,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.0082,
+          0.9586
+        ],
+        "final_ba_mg": [
+          -6.189,
+          4.686,
+          -0.088
+        ],
+        "final_dbg_dph": [
+          -19.71,
+          59.73,
+          -33.38
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0471,
+          0.047
+        ]
+      },
+      {
+        "group": "IE_E",
+        "tag": "seed_44",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_E/seed_44",
+        "yaw4dof_z_rmse_m": 0.836,
+        "yaw4dof_xy_rmse_m": 0.62,
+        "tilt_drift_max_deg": 0.53,
+        "tilt_abs_rms_deg": 0.215,
+        "rpe_100m_m": 0.3333,
+        "drot_max_after_10s_deg": 0.019772,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.2505,
+        "post60_tilt_max_deg": 0.2805,
+        "n_moving_samples": 1601,
+        "nees_median": 3.1231,
+        "nees_mean": 2.7963,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          1.8805,
+          1.5327
+        ],
+        "final_ba_mg": [
+          7.696,
+          4.043,
+          -0.074
+        ],
+        "final_dbg_dph": [
+          11.24,
+          41.62,
+          57.02
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0469,
+          0.0468
+        ]
+      },
+      {
+        "group": "IE_E",
+        "tag": "seed_55",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_E/seed_55",
+        "yaw4dof_z_rmse_m": 0.927,
+        "yaw4dof_xy_rmse_m": 0.696,
+        "tilt_drift_max_deg": 0.528,
+        "tilt_abs_rms_deg": 0.209,
+        "rpe_100m_m": 0.3382,
+        "drot_max_after_10s_deg": 0.019497,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 0.247,
+        "post60_tilt_max_deg": 0.2367,
+        "n_moving_samples": 1601,
+        "nees_median": 2.1504,
+        "nees_mean": 2.0875,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          2.5897,
+          0.9928
+        ],
+        "final_ba_mg": [
+          -4.609,
+          -3.7,
+          -0.077
+        ],
+        "final_dbg_dph": [
+          -13.26,
+          46.39,
+          -10.05
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.047,
+          0.0468
+        ]
+      }
+    ],
+    "IE_noTheta_E": [
+      {
+        "group": "IE_noTheta_E",
+        "tag": "seed_11",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_E/seed_11",
+        "yaw4dof_z_rmse_m": 7.283,
+        "yaw4dof_xy_rmse_m": 0.563,
+        "tilt_drift_max_deg": 2.692,
+        "tilt_abs_rms_deg": 1.764,
+        "rpe_100m_m": 0.371,
+        "drot_max_after_10s_deg": 0.049314,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.4472,
+        "post60_tilt_max_deg": 2.6356,
+        "n_moving_samples": 1601,
+        "nees_median": 405.736,
+        "nees_mean": 561.4603,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          33.32,
+          3.158,
+          0.896
+        ],
+        "final_dbg_dph": [
+          24.62,
+          -25.94,
+          60.07
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0013,
+          0.0013
+        ]
+      },
+      {
+        "group": "IE_noTheta_E",
+        "tag": "seed_22",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_E/seed_22",
+        "yaw4dof_z_rmse_m": 5.151,
+        "yaw4dof_xy_rmse_m": 0.64,
+        "tilt_drift_max_deg": 2.644,
+        "tilt_abs_rms_deg": 1.74,
+        "rpe_100m_m": 0.3678,
+        "drot_max_after_10s_deg": 0.043462,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.3168,
+        "post60_tilt_max_deg": 2.3973,
+        "n_moving_samples": 1601,
+        "nees_median": 448.136,
+        "nees_mean": 583.715,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          18.214,
+          -10.669,
+          0.819
+        ],
+        "final_dbg_dph": [
+          11.04,
+          -68.56,
+          -4.42
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0012,
+          0.0013
+        ]
+      },
+      {
+        "group": "IE_noTheta_E",
+        "tag": "seed_33",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_E/seed_33",
+        "yaw4dof_z_rmse_m": 4.665,
+        "yaw4dof_xy_rmse_m": 0.632,
+        "tilt_drift_max_deg": 2.712,
+        "tilt_abs_rms_deg": 1.612,
+        "rpe_100m_m": 0.3687,
+        "drot_max_after_10s_deg": 0.044642,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.1836,
+        "post60_tilt_max_deg": 2.2949,
+        "n_moving_samples": 1601,
+        "nees_median": 367.2795,
+        "nees_mean": 493.641,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          14.703,
+          -8.233,
+          0.74
+        ],
+        "final_dbg_dph": [
+          -13.7,
+          13.66,
+          -32.54
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0012,
+          0.0013
+        ]
+      },
+      {
+        "group": "IE_noTheta_E",
+        "tag": "seed_44",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_E/seed_44",
+        "yaw4dof_z_rmse_m": 7.122,
+        "yaw4dof_xy_rmse_m": 0.573,
+        "tilt_drift_max_deg": 2.71,
+        "tilt_abs_rms_deg": 1.761,
+        "rpe_100m_m": 0.3733,
+        "drot_max_after_10s_deg": 0.043541,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.4521,
+        "post60_tilt_max_deg": 2.6273,
+        "n_moving_samples": 1601,
+        "nees_median": 402.0476,
+        "nees_mean": 571.0105,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          33.47,
+          -3.988,
+          0.905
+        ],
+        "final_dbg_dph": [
+          19.42,
+          -4.2,
+          58.53
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0012,
+          0.0013
+        ]
+      },
+      {
+        "group": "IE_noTheta_E",
+        "tag": "seed_55",
+        "seq": "Beltway1",
+        "out_dir": "/project/outputs/ie/IE_noTheta_E/seed_55",
+        "yaw4dof_z_rmse_m": 7.282,
+        "yaw4dof_xy_rmse_m": 0.671,
+        "tilt_drift_max_deg": 2.705,
+        "tilt_abs_rms_deg": 2.11,
+        "rpe_100m_m": 0.37,
+        "drot_max_after_10s_deg": 0.046562,
+        "coverage_pct": 99.8,
+        "moving_tilt_p90_deg": 2.7592,
+        "post60_tilt_max_deg": 2.8352,
+        "n_moving_samples": 1601,
+        "nees_median": 663.8297,
+        "nees_mean": 867.1801,
+        "nees_n": 1402,
+        "final_theta_deg": [
+          0.0,
+          0.0
+        ],
+        "final_ba_mg": [
+          20.497,
+          -21.831,
+          1.151
+        ],
+        "final_dbg_dph": [
+          -7.01,
+          1.07,
+          -8.63
+        ],
+        "final_sigma_rot_xy_deg": [
+          0.0012,
+          0.0013
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,665 @@
+{
+  "version": "v3_lidar_icp",
+  "host": "9950x",
+  "sequence": "Beltway1",
+  "qualified": false,
+  "failed_gates": [
+    "half_diff_deg=0.2793 > 0.2",
+    "bootstrap_yaw_std_deg=0.1036 > 0.1"
+  ],
+  "primary_frame_pair": "Ouster<-pose",
+  "motion_deskew": "2ms piecewise m300 gyro rotation + linear GT velocity rotated by m300<-pose to frame start (t_rel=0)",
+  "kabsch_note": "Centered Kabsch separates rigid extrinsic Ouster<-pose from per-window cone-distortion pitch drift bias; uncentered Kabsch also reported for reference.",
+  "gates": {
+    "min_turn_windows": 100,
+    "max_half_diff_deg": 0.2,
+    "max_bootstrap_yaw_std_deg": 0.1,
+    "max_static_residual_deg": 0.25,
+    "pass_turn_windows": true,
+    "pass_half_diff": false,
+    "pass_bootstrap_yaw_std": false,
+    "pass_static_residual": true,
+    "static_status": "ok"
+  },
+  "dR_cal": [
+    [
+      0.9999738239968984,
+      -0.004632601670029629,
+      -0.005557906331157089
+    ],
+    [
+      0.004624748854239136,
+      0.9999882905675489,
+      -0.0014249301126850744
+    ],
+    [
+      0.00556444238484785,
+      0.0013991888927728235,
+      0.9999835394902196
+    ]
+  ],
+  "quat_xyzw": [
+    0.000706034547645132,
+    -0.002780606068398569,
+    0.0023143533530856947,
+    0.9999932067337594
+  ],
+  "euler_zyx_deg": [
+    0.080169,
+    -0.318821,
+    0.264984
+  ],
+  "rotvec_deg": [
+    0.080906,
+    -0.318635,
+    0.265206
+  ],
+  "n_total_windows": 1146,
+  "n_excluded_step_windows": 15,
+  "excluded_step_frames": [
+    438
+  ],
+  "n_turn_windows_candidate": 359,
+  "gt_quality_filter": {
+    "max_ref_gyro_vs_pose_deg": 0.1,
+    "n_rejected_gt_quality": 0,
+    "n_passed_gt_quality": 359
+  },
+  "icp_summary": {
+    "thresholds": {
+      "voxel_size_m": 0.4,
+      "min_fitness": 0.3,
+      "min_hessian_eig": 50.0,
+      "min_rot_hessian_eig": 5000.0,
+      "cauchy_scale_m": 0.05,
+      "min_normal_cos": 0.9
+    },
+    "n_candidate_pairs": 359,
+    "n_valid_before_gt_filter": 254,
+    "n_valid_after_gt_filter": 254,
+    "n_rejected_degenerate_total": 105,
+    "n_rejected_not_converged": 31,
+    "n_rejected_low_fitness": 19,
+    "n_rejected_low_hessian_eig": 55,
+    "n_rejected_low_rot_hessian_eig": 0,
+    "fitness_median": 0.5355,
+    "rms_m_median": 0.0254,
+    "h_min_eig_median": 84.64,
+    "h_rot_min_eig_median": 58207.4
+  },
+  "ouster_from_pose": {
+    "before_gt_filter": {
+      "n_windows": 254,
+      "kabsch_mode": "centered",
+      "dR": [
+        [
+          0.9999738239968984,
+          -0.004632601670029629,
+          -0.005557906331157089
+        ],
+        [
+          0.004624748854239136,
+          0.9999882905675489,
+          -0.0014249301126850744
+        ],
+        [
+          0.00556444238484785,
+          0.0013991888927728235,
+          0.9999835394902196
+        ]
+      ],
+      "quat_xyzw": [
+        0.000706034547645132,
+        -0.002780606068398569,
+        0.0023143533530856947,
+        0.9999932067337594
+      ],
+      "euler_zyx_deg": [
+        0.080169,
+        -0.318821,
+        0.264984
+      ],
+      "rotvec_deg": [
+        0.080906,
+        -0.318635,
+        0.265206
+      ],
+      "est_bias_deg_s": [
+        -0.004528,
+        0.068409,
+        0.007285
+      ],
+      "bootstrap": {
+        "n_resamples": 200,
+        "seed": 20261206,
+        "rpy_mean_deg": [
+          0.079193,
+          -0.319045,
+          0.259848
+        ],
+        "rpy_std_deg": [
+          0.00804,
+          0.005038,
+          0.103587
+        ]
+      },
+      "half_split": {
+        "n_half1": 127,
+        "n_half2": 127,
+        "half1_rpy_deg": [
+          0.104068,
+          -0.315908,
+          0.318527
+        ],
+        "half2_rpy_deg": [
+          0.064063,
+          -0.321289,
+          0.042391
+        ],
+        "half1_vs_half2_rotvec_deg": [
+          -0.04154,
+          -0.005786,
+          -0.276123
+        ],
+        "half_diff_deg": 0.27929
+      },
+      "residual_vec_deg": {
+        "mean": 0.038912,
+        "median": 0.037617,
+        "rms": 0.043054,
+        "p95": 0.070895,
+        "per_axis_mean": [
+          0.0,
+          -0.0,
+          -0.0
+        ],
+        "per_axis_std": [
+          0.014913,
+          0.027175,
+          0.029879
+        ]
+      }
+    },
+    "after_gt_filter": {
+      "n_windows": 254,
+      "kabsch_mode": "centered",
+      "dR": [
+        [
+          0.9999738239968984,
+          -0.004632601670029629,
+          -0.005557906331157089
+        ],
+        [
+          0.004624748854239136,
+          0.9999882905675489,
+          -0.0014249301126850744
+        ],
+        [
+          0.00556444238484785,
+          0.0013991888927728235,
+          0.9999835394902196
+        ]
+      ],
+      "quat_xyzw": [
+        0.000706034547645132,
+        -0.002780606068398569,
+        0.0023143533530856947,
+        0.9999932067337594
+      ],
+      "euler_zyx_deg": [
+        0.080169,
+        -0.318821,
+        0.264984
+      ],
+      "rotvec_deg": [
+        0.080906,
+        -0.318635,
+        0.265206
+      ],
+      "est_bias_deg_s": [
+        -0.004528,
+        0.068409,
+        0.007285
+      ],
+      "bootstrap": {
+        "n_resamples": 200,
+        "seed": 20261206,
+        "rpy_mean_deg": [
+          0.079193,
+          -0.319045,
+          0.259848
+        ],
+        "rpy_std_deg": [
+          0.00804,
+          0.005038,
+          0.103587
+        ]
+      },
+      "half_split": {
+        "n_half1": 127,
+        "n_half2": 127,
+        "half1_rpy_deg": [
+          0.104068,
+          -0.315908,
+          0.318527
+        ],
+        "half2_rpy_deg": [
+          0.064063,
+          -0.321289,
+          0.042391
+        ],
+        "half1_vs_half2_rotvec_deg": [
+          -0.04154,
+          -0.005786,
+          -0.276123
+        ],
+        "half_diff_deg": 0.27929
+      },
+      "residual_vec_deg": {
+        "mean": 0.038912,
+        "median": 0.037617,
+        "rms": 0.043054,
+        "p95": 0.070895,
+        "per_axis_mean": [
+          0.0,
+          -0.0,
+          -0.0
+        ],
+        "per_axis_std": [
+          0.014913,
+          0.027175,
+          0.029879
+        ]
+      }
+    },
+    "after_gt_filter_uncentered_ref": {
+      "n_windows": 254,
+      "kabsch_mode": "uncentered",
+      "dR": [
+        [
+          0.9999059739069955,
+          -0.012667690674740606,
+          -0.005250995912400573
+        ],
+        [
+          0.012656699000139882,
+          0.9999176507901236,
+          -0.00212122813014649
+        ],
+        [
+          0.005277434558839007,
+          0.0020545684046386938,
+          0.9999839635879908
+        ]
+      ],
+      "quat_xyzw": [
+        0.0010439742431075608,
+        -0.002632170926136456,
+        0.006331249696377828,
+        0.9999759482463954
+      ],
+      "euler_zyx_deg": [
+        0.11772,
+        -0.302376,
+        0.725205
+      ],
+      "rotvec_deg": [
+        0.119632,
+        -0.301627,
+        0.725514
+      ],
+      "est_bias_deg_s": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "bootstrap": {
+        "n_resamples": 200,
+        "seed": 20261206,
+        "rpy_mean_deg": [
+          0.118768,
+          -0.303104,
+          0.709721
+        ],
+        "rpy_std_deg": [
+          0.019742,
+          0.007344,
+          0.211691
+        ]
+      },
+      "half_split": {
+        "n_half1": 127,
+        "n_half2": 127,
+        "half1_rpy_deg": [
+          0.179155,
+          -0.306983,
+          0.459983
+        ],
+        "half2_rpy_deg": [
+          0.022206,
+          -0.310146,
+          0.779442
+        ],
+        "half1_vs_half2_rotvec_deg": [
+          -0.155227,
+          -0.002602,
+          0.319459
+        ],
+        "half_diff_deg": 0.355185
+      },
+      "residual_vec_deg": {
+        "mean": 0.076037,
+        "median": 0.078331,
+        "rms": 0.080477,
+        "p95": 0.115531,
+        "per_axis_mean": [
+          -0.006489,
+          0.066338,
+          0.00752
+        ],
+        "per_axis_std": [
+          0.016289,
+          0.028601,
+          0.029895
+        ]
+      }
+    }
+  },
+  "m300_from_pose": {
+    "before_gt_filter": {
+      "n_windows": 359,
+      "kabsch_mode": "centered",
+      "dR": [
+        [
+          0.9999823777521121,
+          0.002690786474156409,
+          -0.0052918667201102025
+        ],
+        [
+          -0.002693395714483182,
+          0.9999962547040872,
+          -0.00048600136157195967
+        ],
+        [
+          0.005290539174613234,
+          0.0005002458882809556,
+          0.9999858798749578
+        ]
+      ],
+      "quat_xyzw": [
+        0.0002465629062085003,
+        -0.002645613209537573,
+        -0.001346051518201957,
+        0.9999955640315557
+      ],
+      "euler_zyx_deg": [
+        0.028662,
+        -0.303127,
+        -0.154323
+      ],
+      "rotvec_deg": [
+        0.028254,
+        -0.303165,
+        -0.154246
+      ],
+      "est_bias_deg_s": [
+        0.012953,
+        0.072316,
+        0.006253
+      ],
+      "bootstrap": {
+        "n_resamples": 200,
+        "seed": 20261206,
+        "rpy_mean_deg": [
+          0.028582,
+          -0.303148,
+          -0.154709
+        ],
+        "rpy_std_deg": [
+          0.001356,
+          0.001778,
+          0.020758
+        ]
+      },
+      "half_split": {
+        "n_half1": 179,
+        "n_half2": 180,
+        "half1_rpy_deg": [
+          0.031827,
+          -0.3116,
+          -0.200022
+        ],
+        "half2_rpy_deg": [
+          0.026932,
+          -0.294482,
+          -0.135344
+        ],
+        "half1_vs_half2_rotvec_deg": [
+          -0.004553,
+          0.017151,
+          0.064668
+        ],
+        "half_diff_deg": 0.067059
+      },
+      "residual_vec_deg": {
+        "mean": 0.00891,
+        "median": 0.007426,
+        "rms": 0.010598,
+        "p95": 0.021139,
+        "per_axis_mean": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "per_axis_std": [
+          0.005127,
+          0.00403,
+          0.008355
+        ]
+      }
+    },
+    "after_gt_filter": {
+      "n_windows": 359,
+      "kabsch_mode": "centered",
+      "dR": [
+        [
+          0.9999823777521121,
+          0.002690786474156409,
+          -0.0052918667201102025
+        ],
+        [
+          -0.002693395714483182,
+          0.9999962547040872,
+          -0.00048600136157195967
+        ],
+        [
+          0.005290539174613234,
+          0.0005002458882809556,
+          0.9999858798749578
+        ]
+      ],
+      "quat_xyzw": [
+        0.0002465629062085003,
+        -0.002645613209537573,
+        -0.001346051518201957,
+        0.9999955640315557
+      ],
+      "euler_zyx_deg": [
+        0.028662,
+        -0.303127,
+        -0.154323
+      ],
+      "rotvec_deg": [
+        0.028254,
+        -0.303165,
+        -0.154246
+      ],
+      "est_bias_deg_s": [
+        0.012953,
+        0.072316,
+        0.006253
+      ],
+      "bootstrap": {
+        "n_resamples": 200,
+        "seed": 20261206,
+        "rpy_mean_deg": [
+          0.028582,
+          -0.303148,
+          -0.154709
+        ],
+        "rpy_std_deg": [
+          0.001356,
+          0.001778,
+          0.020758
+        ]
+      },
+      "half_split": {
+        "n_half1": 179,
+        "n_half2": 180,
+        "half1_rpy_deg": [
+          0.031827,
+          -0.3116,
+          -0.200022
+        ],
+        "half2_rpy_deg": [
+          0.026932,
+          -0.294482,
+          -0.135344
+        ],
+        "half1_vs_half2_rotvec_deg": [
+          -0.004553,
+          0.017151,
+          0.064668
+        ],
+        "half_diff_deg": 0.067059
+      },
+      "residual_vec_deg": {
+        "mean": 0.00891,
+        "median": 0.007426,
+        "rms": 0.010598,
+        "p95": 0.021139,
+        "per_axis_mean": [
+          -0.0,
+          -0.0,
+          0.0
+        ],
+        "per_axis_std": [
+          0.005127,
+          0.00403,
+          0.008355
+        ]
+      }
+    }
+  },
+  "ouster_from_m300": {
+    "dR": [
+      [
+        0.9999731485679239,
+        -0.007323208381669702,
+        -0.0002697446033188061
+      ],
+      [
+        0.0073229628625841574,
+        0.9999727815547217,
+        -0.0009002025468220891
+      ],
+      [
+        0.0002763296321259493,
+        0.0008982030453817502,
+        0.9999995584365142
+      ]
+    ],
+    "quat_xyzw": [
+      0.0004496044616347739,
+      -0.00013651948909861487,
+      0.0036615677608152655,
+      0.9999931860466801
+    ],
+    "euler_zyx_deg": [
+      0.051463,
+      -0.015833,
+      0.419579
+    ],
+    "rotvec_deg": [
+      0.051521,
+      -0.015644,
+      0.419586
+    ]
+  },
+  "vs_v1_lio_beltway1": {
+    "v1_source": "configs/eval/odyssey_gt_cal_v1_beltway1_lio.json",
+    "v1_rpy_deg": [
+      0.1115,
+      -0.3072,
+      0.4851
+    ],
+    "rpy_diff_v3_minus_v1_deg": [
+      -0.031331,
+      -0.011621,
+      -0.220116
+    ],
+    "rel_rotvec_deg": [
+      -0.032531,
+      -0.011961,
+      -0.220124
+    ],
+    "rel_angle_deg": 0.222836
+  },
+  "static_verification_m300": {
+    "has_static_segment": true,
+    "status": "ok",
+    "n_segments": 3,
+    "total_duration_s": 58.6,
+    "static_residual_deg": 0.023142,
+    "uncalibrated_residual_deg": 0.313987,
+    "segments": [
+      {
+        "frame_start": 0,
+        "frame_end": 60,
+        "t_rel_start_s": 0.0,
+        "t_rel_end_s": 6.0,
+        "duration_s": 6.0,
+        "n_imu_samples": 1500,
+        "residual_deg": 0.043292,
+        "uncalibrated_residual_deg": 0.257844,
+        "axis_err_deg_xyz": [
+          0.001624,
+          0.043251,
+          -0.000947
+        ]
+      },
+      {
+        "frame_start": 1380,
+        "frame_end": 1486,
+        "t_rel_start_s": 138.0,
+        "t_rel_end_s": 148.6,
+        "duration_s": 10.6,
+        "n_imu_samples": 2650,
+        "residual_deg": 0.019542,
+        "uncalibrated_residual_deg": 0.317448,
+        "axis_err_deg_xyz": [
+          0.013871,
+          -0.013766,
+          5.2e-05
+        ]
+      },
+      {
+        "frame_start": 1489,
+        "frame_end": 1909,
+        "t_rel_start_s": 148.9,
+        "t_rel_end_s": 190.9,
+        "duration_s": 42.0,
+        "n_imu_samples": 10500,
+        "residual_deg": 0.021172,
+        "uncalibrated_residual_deg": 0.321133,
+        "axis_err_deg_xyz": [
+          0.011444,
+          -0.017812,
+          0.000148
+        ]
+      }
+    ]
+  },
+  "operator": "scripts/odyssey/calib_gt_extrinsic.py",
+  "operator_sha256": "564fa0bb426a177311b50eeb2e23b5130855f158ad3d6cefb3a78d4e4abba947"
+}

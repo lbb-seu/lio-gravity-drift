@@ -1,0 +1,1139 @@
+{
+  "host": "9950x",
+  "repo": "/home/lbb/container_home/lio-gravity-drift",
+  "datasets_root": "/mnt/sata/datasets",
+  "policy": "read-only; zero GT trajectory reads; IMU-only static detection with first-30s GNSS/DMI cross-check",
+  "sequences": [
+    {
+      "dataset": "odyssey",
+      "sequence": "Beltway1",
+      "path": "/mnt/sata/datasets/odyssey/Beltway1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 230.29,
+      "scan_count": 2301,
+      "distance_m": 1764.8,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.24,
+      "altitude_m": 241.4,
+      "usage": {
+        "role": "开发集（禁止作盲测）",
+        "outputs_run_meta": [
+          "c0fix",
+          "e1-v2",
+          "e1-window",
+          "e3",
+          "e3_smoke",
+          "e5",
+          "ie",
+          "ie2",
+          "ie3s",
+          "mlite",
+          "offline",
+          "rko",
+          "rko_mech",
+          "sens_extrinsic",
+          "step1",
+          "tr",
+          "vs1",
+          "vs2",
+          "vs2d",
+          "vs2e",
+          "vs3",
+          "vs4",
+          "vsb"
+        ],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG,Auto-VAG,DLIO,VAG-DLIO)",
+          "odyssey-baselines(dlio)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(Beltway1 (m300))",
+          "vag-online(Beltway1 (refsys RLG))"
+        ],
+        "prelock_mentions": [
+          "experiments/e1-v2/prelock/criteria.json",
+          "experiments/e1-v2/prelock/model_checks.py",
+          "experiments/e1-v2/prelock/model_stdout.txt",
+          "experiments/e1-v2/prelock/predictions.json",
+          "experiments/e2-common-mode/prelock/CHANGES_v3.md",
+          "experiments/e2-common-mode/prelock/CHANGES_v4.md",
+          "experiments/e2-common-mode/prelock/CHANGES_v5.md",
+          "experiments/e2-common-mode/prelock/DESIGN.md",
+          "experiments/e2-common-mode/prelock/DESIGN_v1_before_review.md",
+          "experiments/e2-common-mode/prelock/JITTER_DECISION.md",
+          "experiments/e2-common-mode/prelock/carbon_final_review.md",
+          "experiments/e2-common-mode/prelock/carbon_review2.md",
+          "experiments/e2-common-mode/prelock/tribunal_carbon.md",
+          "experiments/e2-common-mode/prelock/tribunal_claude.md",
+          "experiments/e2-common-mode/prelock/tribunal_neon.md",
+          "experiments/e3-drift-law/prelock/ADDENDUM_E3plus.md",
+          "experiments/e3-drift-law/prelock/ADDENDUM_SG.md",
+          "experiments/e3-drift-law/prelock/PREREG_TEST_E3.md",
+          "experiments/e3-drift-law/prelock/SYNTHESIS_E3.md",
+          "experiments/e3-drift-law/prelock/carbon_final_review.md",
+          "experiments/e3-drift-law/prelock/carbon_sg_pr.md",
+          "experiments/e3-drift-law/prelock/tribunal_carbon.md",
+          "experiments/e3-drift-law/prelock/tribunal_claude.md",
+          "experiments/e3-drift-law/prelock/tribunal_neon.md",
+          "experiments/e4-gauge-observer/prelock/PRELOCK_E4.md",
+          "experiments/e5-insertion-hook/prelock/ADDENDUM_E5_0.md",
+          "experiments/e5-insertion-hook/prelock/CAL_APPEND.md",
+          "experiments/e5-insertion-hook/prelock/INTERFACE_E4E5.md",
+          "experiments/e5-insertion-hook/prelock/PRELOCK_E5.md",
+          "experiments/e5-insertion-hook/prelock/carbon_review_e4e5.md",
+          "experiments/ieskf-redesign/prelock/CARBON_REVIEW.md",
+          "experiments/ieskf-redesign/prelock/CARBON_REVIEW_IE2.md",
+          "experiments/ieskf-redesign/prelock/CARBON_REVIEW_IE3.md",
+          "experiments/ieskf-redesign/prelock/CARBON_REVIEW_IE3S.md",
+          "experiments/ieskf-redesign/prelock/IESKF_DESIGN.md",
+          "experiments/ieskf-redesign/prelock/PRELOCK_IE.md",
+          "experiments/ieskf-redesign/prelock/PRELOCK_IE2.md",
+          "experiments/ieskf-redesign/prelock/PRELOCK_IE3.md",
+          "experiments/ieskf-redesign/prelock/PRELOCK_IE3S.md",
+          "experiments/mlite/prelock/PRELOCK_MLITE.md",
+          "experiments/tr-prototype/prelock/PRELOCK_TR.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS2.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS3.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS4.md",
+          "outputs/ie_v2/t0d/PRELOCK.md"
+        ],
+        "config_mentions": [
+          "configs/e1v2/G_W5_DIAGNOSTIC_ONLY_GT.yaml",
+          "configs/e1v2/OA005.yaml",
+          "configs/e1v2/OA035.yaml",
+          "configs/e1v2/OA100.yaml",
+          "configs/e1v2/O_W3.yaml",
+          "configs/e1v2/O_W5_a.yaml",
+          "configs/e1v2/O_W5_b.yaml",
+          "configs/e1v2/O_W7.yaml",
+          "configs/e1v2/O_W9.yaml",
+          "configs/e3/matrix_e3.json",
+          "configs/e3/matrix_e3p_vx.json",
+          "configs/e3/matrix_e5_c0r.json",
+          "configs/eval/odyssey_gt_cal.json",
+          "configs/eval/odyssey_gt_cal_v1_beltway1_lio.json",
+          "configs/eval/odyssey_gt_cal_v2_refimu.json",
+          "configs/eval/odyssey_rig_ouster_m300.json",
+          "configs/matrix_examples/e1v2_example.json"
+        ]
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.1,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000135,
+          0.000182,
+          0.000178
+        ],
+        "initial_static_s": 5.95,
+        "initial_static_from_imu0_s": 6.05,
+        "initial_static_emp3sigma_s": 5.85,
+        "gnss_cross_check": {
+          "lat_deg": 49.24,
+          "lon_deg": 6.9832,
+          "alt_m": 241.4,
+          "gnss_initial_static_v005_s": 6.3,
+          "gnss_speed_0_1s_m_s": 0.001
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8093,
+        "static_segments_ge5s": [
+          {
+            "start_s": 0.0,
+            "end_s": 5.95,
+            "dur_s": 5.95,
+            "max_1s_w_std_rad_s": 0.001486,
+            "mean_f_norm_m_s2": 9.8082
+          },
+          {
+            "start_s": 138.15,
+            "end_s": 191.3,
+            "dur_s": 53.15,
+            "max_1s_w_std_rad_s": 0.001992,
+            "mean_f_norm_m_s2": 9.8097
+          }
+        ],
+        "static_segments_ge5s_emp3sigma_count": 2
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用",
+      "verdict_emp3sigma": "静止起步 ≥ 2 s，可直接用"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "CountryRoad1",
+      "path": "/mnt/sata/datasets/odyssey/CountryRoad1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 691.39,
+      "scan_count": 6912,
+      "distance_m": 8766.7,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2576,
+      "altitude_m": 335.1,
+      "usage": {
+        "role": "历史基线/旧VAG已跑过，VAG-final/IE-v2 未跑过",
+        "outputs_run_meta": [],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(CountryRoad1)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.097,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000141,
+          0.000202,
+          0.000172
+        ],
+        "initial_static_s": 4.3,
+        "initial_static_from_imu0_s": 4.4,
+        "initial_static_emp3sigma_s": 4.05,
+        "gnss_cross_check": {
+          "lat_deg": 49.2576,
+          "lon_deg": 7.1037,
+          "alt_m": 335.1,
+          "gnss_initial_static_v005_s": 4.6,
+          "gnss_speed_0_1s_m_s": 0.001
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.809,
+        "static_segments_ge5s": [
+          {
+            "start_s": 69.55,
+            "end_s": 76.5,
+            "dur_s": 6.95,
+            "max_1s_w_std_rad_s": 0.001954,
+            "mean_f_norm_m_s2": 9.8088
+          }
+        ],
+        "static_segments_ge5s_emp3sigma_count": 1
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用",
+      "verdict_emp3sigma": "静止起步 ≥ 2 s，可直接用"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "ForestRoad1",
+      "path": "/mnt/sata/datasets/odyssey/ForestRoad1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 346.39,
+      "scan_count": 3462,
+      "distance_m": 1622.8,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2821,
+      "altitude_m": 303.9,
+      "usage": {
+        "role": "历史基线/旧VAG已跑过，VAG-final/IE-v2 未跑过",
+        "outputs_run_meta": [],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG,DLIO,VAG-DLIO)",
+          "odyssey-baselines(dlio)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(ForestRoad1)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.097,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.00015,
+          0.000264,
+          0.000193
+        ],
+        "initial_static_s": 2.3,
+        "initial_static_from_imu0_s": 2.4,
+        "initial_static_emp3sigma_s": 2.05,
+        "gnss_cross_check": {
+          "lat_deg": 49.2821,
+          "lon_deg": 7.1472,
+          "alt_m": 303.9,
+          "gnss_initial_static_v005_s": 2.8,
+          "gnss_speed_0_1s_m_s": 0.002
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8091,
+        "static_segments_ge5s": [],
+        "static_segments_ge5s_emp3sigma_count": 0
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用",
+      "verdict_emp3sigma": "静止起步 ≥ 2 s，可直接用"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "Highway1",
+      "path": "/mnt/sata/datasets/odyssey/Highway1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 703.39,
+      "scan_count": 7032,
+      "distance_m": 12050.4,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2187,
+      "altitude_m": 243.9,
+      "usage": {
+        "role": "历史基线/旧VAG已跑过，VAG-final/IE-v2 未跑过",
+        "outputs_run_meta": [],
+        "historical_experiments": [
+          "highway-blind(kiss (ours),FAST-LIO2,VAG,Auto-VAG)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.097,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000147,
+          0.000178,
+          0.000181
+        ],
+        "initial_static_s": 1.6,
+        "initial_static_from_imu0_s": 1.7,
+        "initial_static_emp3sigma_s": 1.5,
+        "gnss_cross_check": {
+          "lat_deg": 49.2187,
+          "lon_deg": 7.0131,
+          "alt_m": 243.9,
+          "gnss_initial_static_v005_s": 1.8,
+          "gnss_speed_0_1s_m_s": 0.0
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8093,
+        "static_segments_ge5s": [
+          {
+            "start_s": 576.55,
+            "end_s": 613.55,
+            "dur_s": 37.0,
+            "max_1s_w_std_rad_s": 0.001979,
+            "mean_f_norm_m_s2": 9.8111
+          }
+        ],
+        "static_segments_ge5s_emp3sigma_count": 2
+      },
+      "verdict": "需温启动（有其他静止段可供预标定）",
+      "verdict_emp3sigma": "需温启动（有其他静止段可供预标定）"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "HighwayTunnel2",
+      "path": "/mnt/sata/datasets/odyssey/HighwayTunnel2",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 872.4,
+      "scan_count": 8722,
+      "distance_m": 19464.9,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（无官方 lidar_poses_ref.txt，已由 refsys RLG+GNSS 重建于 gt_reconstructed）",
+      "latitude_deg": 49.4537,
+      "altitude_m": 266.9,
+      "usage": {
+        "role": "已消耗（VAG-final 冻结测试 + 历史基线）",
+        "outputs_run_meta": [
+          "final"
+        ],
+        "historical_experiments": [
+          "highway-blind(kiss (ours),FAST-LIO2,VAG,Auto-VAG)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md",
+          "experiments/vag-stable/prelock/PREREG_TEST_VAGFINAL.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.098,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000228,
+          0.00035,
+          0.000207
+        ],
+        "initial_static_s": 0.0,
+        "initial_static_from_imu0_s": 0.0,
+        "initial_static_emp3sigma_s": 0.0,
+        "gnss_cross_check": {
+          "lat_deg": 49.4537,
+          "lon_deg": 6.5695,
+          "alt_m": 266.9,
+          "gnss_initial_static_v005_s": 0.0,
+          "gnss_speed_0_1s_m_s": 0.174
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8094,
+        "static_segments_ge5s": [],
+        "static_segments_ge5s_emp3sigma_count": 0
+      },
+      "verdict": "无可用静止段",
+      "verdict_emp3sigma": "无可用静止段"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "InnerCity1",
+      "path": "/mnt/sata/datasets/odyssey/InnerCity1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 295.0,
+      "scan_count": 2948,
+      "distance_m": 1260.7,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2301,
+      "altitude_m": 237.9,
+      "usage": {
+        "role": "历史基线/旧VAG已跑过，VAG-final/IE-v2 未跑过",
+        "outputs_run_meta": [],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG,DLIO,VAG-DLIO)",
+          "odyssey-baselines(dlio)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(InnerCity1)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.096,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000134,
+          0.000178,
+          0.000177
+        ],
+        "initial_static_s": 0.0,
+        "initial_static_from_imu0_s": 0.0,
+        "initial_static_emp3sigma_s": 0.0,
+        "gnss_cross_check": {
+          "lat_deg": 49.2301,
+          "lon_deg": 6.9971,
+          "alt_m": 237.9,
+          "gnss_initial_static_v005_s": 0.0,
+          "gnss_speed_0_1s_m_s": 1.378
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8093,
+        "static_segments_ge5s": [
+          {
+            "start_s": 50.55,
+            "end_s": 57.05,
+            "dur_s": 6.5,
+            "max_1s_w_std_rad_s": 0.002029,
+            "mean_f_norm_m_s2": 9.8082
+          },
+          {
+            "start_s": 137.7,
+            "end_s": 142.8,
+            "dur_s": 5.1,
+            "max_1s_w_std_rad_s": 0.002016,
+            "mean_f_norm_m_s2": 9.8084
+          },
+          {
+            "start_s": 195.45,
+            "end_s": 213.2,
+            "dur_s": 17.75,
+            "max_1s_w_std_rad_s": 0.001995,
+            "mean_f_norm_m_s2": 9.8084
+          },
+          {
+            "start_s": 242.45,
+            "end_s": 256.15,
+            "dur_s": 13.7,
+            "max_1s_w_std_rad_s": 0.002051,
+            "mean_f_norm_m_s2": 9.8081
+          }
+        ],
+        "static_segments_ge5s_emp3sigma_count": 3
+      },
+      "verdict": "需温启动（有其他静止段可供预标定）",
+      "verdict_emp3sigma": "需温启动（有其他静止段可供预标定）"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "ParkingGarage1",
+      "path": "/mnt/sata/datasets/odyssey/ParkingGarage1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 224.09,
+      "scan_count": 2239,
+      "distance_m": 597.8,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2333,
+      "altitude_m": 240.8,
+      "usage": {
+        "role": "开发集（禁止作盲测）",
+        "outputs_run_meta": [
+          "c0fix",
+          "e1-v2",
+          "e3",
+          "e5",
+          "ie",
+          "ie2",
+          "ie3s",
+          "mlite",
+          "offline",
+          "rko",
+          "rko_mech",
+          "sens_extrinsic",
+          "step1",
+          "vs1",
+          "vs2",
+          "vs2e",
+          "vs3",
+          "vs4",
+          "vsb"
+        ],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG,Auto-VAG,DLIO,VAG-DLIO)",
+          "odyssey-baselines(dlio)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(ParkingGarage1)"
+        ],
+        "prelock_mentions": [
+          "experiments/e1-v2/prelock/criteria.json",
+          "experiments/e1-v2/prelock/model_stdout.txt",
+          "experiments/e1-v2/prelock/predictions.json",
+          "experiments/e2-common-mode/prelock/DESIGN.md",
+          "experiments/e2-common-mode/prelock/DESIGN_v1_before_review.md",
+          "experiments/e4-gauge-observer/prelock/PRELOCK_E4.md",
+          "experiments/mlite/prelock/PRELOCK_MLITE.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS.md",
+          "experiments/vag-stable/prelock/PRELOCK_VS2.md"
+        ],
+        "config_mentions": [
+          "configs/e1v2/PG_O_W3.yaml",
+          "configs/e1v2/PG_O_W5.yaml",
+          "configs/e1v2/PG_O_W7.yaml",
+          "configs/e1v2/PG_O_W9.yaml",
+          "configs/e3/matrix_e3.json",
+          "configs/e3/matrix_e5_c0r.json",
+          "configs/eval/odyssey_gt_cal.json",
+          "configs/eval/odyssey_gt_cal_v2_refimu.json",
+          "configs/eval/odyssey_rig_ouster_m300.json",
+          "configs/matrix_examples/e1v2_example.json"
+        ]
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.097,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000141,
+          0.000199,
+          0.000168
+        ],
+        "initial_static_s": 0.0,
+        "initial_static_from_imu0_s": 0.0,
+        "initial_static_emp3sigma_s": 0.0,
+        "gnss_cross_check": {
+          "lat_deg": 49.2333,
+          "lon_deg": 6.9946,
+          "alt_m": 240.8,
+          "gnss_initial_static_v005_s": 0.0,
+          "gnss_speed_0_1s_m_s": 0.278
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8093,
+        "static_segments_ge5s": [
+          {
+            "start_s": 107.35,
+            "end_s": 121.5,
+            "dur_s": 14.15,
+            "max_1s_w_std_rad_s": 0.001958,
+            "mean_f_norm_m_s2": 9.8061
+          }
+        ],
+        "static_segments_ge5s_emp3sigma_count": 1
+      },
+      "verdict": "需温启动（有其他静止段可供预标定）",
+      "verdict_emp3sigma": "需温启动（有其他静止段可供预标定）"
+    },
+    {
+      "dataset": "odyssey",
+      "sequence": "Suburb1",
+      "path": "/mnt/sata/datasets/odyssey/Suburb1",
+      "sensors": {
+        "lidar": "Ouster OS1-128 rev.7 (10 Hz, 128-beam)",
+        "primary_imu": "iMAR iNAT M300-TLE-LN1 (250 Hz, automotive MEMS, m300/imu.txt)",
+        "low_grade_builtin_imu": "无（数据集未包含 Ouster 内置 IMU）",
+        "high_grade_ref_imu": "iMAR iPRENA-M-II (200 Hz, 导航级 RLG, refsys/imu.txt)",
+        "other": "GNSS ETRS89 (200 Hz, refsys/navsatfix.txt)"
+      },
+      "duration_s": 394.3,
+      "scan_count": 3941,
+      "distance_m": 4522.2,
+      "distance_source": "metadata/summary_statistics.txt",
+      "has_6dof_gt": true,
+      "gt_detail": "有（官方 refsys/lidar_poses_ref.txt）",
+      "latitude_deg": 49.2767,
+      "altitude_m": 265.2,
+      "usage": {
+        "role": "历史基线/旧VAG已跑过，VAG-final/IE-v2 未跑过",
+        "outputs_run_meta": [],
+        "historical_experiments": [
+          "highway-blind/official_metrics_ours(kiss (ours),FAST-LIO2,VAG,Auto-VAG,DLIO,VAG-DLIO)",
+          "odyssey-baselines(dlio)",
+          "odyssey-baselines(fastlio2)",
+          "odyssey-baselines(kiss-icp)",
+          "vag-online(Suburb1)"
+        ],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.097,
+        "noise_model": "repo-locked N_g=0.15 deg/sqrt(h) -> sigma=0.000690 rad/s",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000181,
+          0.000378,
+          0.000185
+        ],
+        "initial_static_s": 0.0,
+        "initial_static_from_imu0_s": 0.0,
+        "initial_static_emp3sigma_s": 0.0,
+        "gnss_cross_check": {
+          "lat_deg": 49.2767,
+          "lon_deg": 7.03,
+          "alt_m": 265.2,
+          "gnss_initial_static_v005_s": 0.0,
+          "gnss_speed_0_1s_m_s": 0.098
+        },
+        "thresh_3sigma_rad_s": 0.00207,
+        "g_local_m_s2": 9.8092,
+        "static_segments_ge5s": [],
+        "static_segments_ge5s_emp3sigma_count": 0
+      },
+      "verdict": "无可用静止段",
+      "verdict_emp3sigma": "无可用静止段"
+    },
+    {
+      "dataset": "boreas-rt",
+      "sequence": "boreas-2024-12-04-11-45",
+      "alias": "skyway",
+      "path": "/mnt/sata/datasets/boreas-rt/boreas-2024-12-04-11-45",
+      "download_ok": true,
+      "has_odyssey_view": false,
+      "sensors": {
+        "lidar": "Velodyne Alpha-Prime VLS-128 (~9.65 Hz, 128-beam)",
+        "primary_imu": "Silicon Sensing DMU41 (200 Hz, 工业/战术级 MEMS, imu/dmu_imu_infilled.csv)",
+        "low_grade_builtin_imu": "Aeva Aeries II 内置 IMU (~100 Hz, imu/aeva_imu.csv, 8.6 MB)",
+        "high_grade_ref_imu": "Applanix POS LV (200 Hz, applanix/imu.csv, 禁止作算法输入)",
+        "other": "轮速计 Applanix DMI (200 Hz, applanix/dmi.csv)"
+      },
+      "duration_s": 585.69,
+      "scan_count": 5629,
+      "distance_m": 11067.6,
+      "distance_source": "applanix/dmi.csv 24-bit 脉冲估算 (wheel_radius=0.34 m, 4096 PPR)",
+      "has_6dof_gt": true,
+      "gt_detail": "有（applanix/lidar_poses.csv, Applanix POS LV 后处理）",
+      "latitude_deg": 43.7,
+      "altitude_m": 150.0,
+      "latitude_note": "Toronto/GTA 标称纬度（避免读取 applanix/gps_post_process.csv）",
+      "usage": {
+        "role": "从未跑过 LIO（纯未触碰盲测）",
+        "outputs_run_meta": [],
+        "historical_experiments": [],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_mid_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.078,
+        "noise_model": "empirical quiet-floor diff-MAD/sqrt(2) = 0.001140 rad/s (车机怠速振动主导，远高于手册 ARW 0.02 deg/sqrt(h))",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000856,
+          0.00114,
+          0.000575
+        ],
+        "raw_dmu_gaps_gt_0p2s": 8,
+        "initial_static_s": 9.3,
+        "initial_static_from_imu0_s": 9.35,
+        "dmi_cross_check": {
+          "dmi_estimated_distance_m": 11067.6,
+          "dmi_pulses_per_m": 1917.35,
+          "dmi_initial_static_v005_s": 9.4,
+          "dmi_speed_0_1s_m_s": 0.0
+        },
+        "thresh_3sigma_rad_s": 0.003419,
+        "g_local_m_s2": 9.8046,
+        "static_segments_ge5s": [
+          {
+            "start_s": 0.0,
+            "end_s": 9.3,
+            "dur_s": 9.3,
+            "max_1s_w_std_rad_s": 0.003333,
+            "mean_f_norm_m_s2": 9.7935
+          },
+          {
+            "start_s": 501.9,
+            "end_s": 509.5,
+            "dur_s": 7.6,
+            "max_1s_w_std_rad_s": 0.003091,
+            "mean_f_norm_m_s2": 9.7913
+          },
+          {
+            "start_s": 534.1,
+            "end_s": 547.7,
+            "dur_s": 13.6,
+            "max_1s_w_std_rad_s": 0.002818,
+            "mean_f_norm_m_s2": 9.7915
+          }
+        ]
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用"
+    },
+    {
+      "dataset": "boreas-rt",
+      "sequence": "boreas-2024-12-04-14-28",
+      "alias": "tunnel",
+      "path": "/mnt/sata/datasets/boreas-rt/boreas-2024-12-04-14-28",
+      "download_ok": true,
+      "has_odyssey_view": true,
+      "sensors": {
+        "lidar": "Velodyne Alpha-Prime VLS-128 (~9.65 Hz, 128-beam)",
+        "primary_imu": "Silicon Sensing DMU41 (200 Hz, 工业/战术级 MEMS, imu/dmu_imu_infilled.csv)",
+        "low_grade_builtin_imu": "Aeva Aeries II 内置 IMU (~100 Hz, imu/aeva_imu.csv, 4.4 MB)",
+        "high_grade_ref_imu": "Applanix POS LV (200 Hz, applanix/imu.csv, 禁止作算法输入)",
+        "other": "轮速计 Applanix DMI (200 Hz, applanix/dmi.csv)"
+      },
+      "duration_s": 285.32,
+      "scan_count": 2744,
+      "distance_m": 1980.7,
+      "distance_source": "applanix/dmi.csv 24-bit 脉冲估算 (wheel_radius=0.34 m, 4096 PPR)",
+      "has_6dof_gt": true,
+      "gt_detail": "有（applanix/lidar_poses.csv, Applanix POS LV 后处理）",
+      "latitude_deg": 43.7,
+      "altitude_m": 150.0,
+      "latitude_note": "Toronto/GTA 标称纬度（避免读取 applanix/gps_post_process.csv）",
+      "usage": {
+        "role": "已消耗（boreas-adapter 冒烟 + VAG-final 冻结测试）",
+        "outputs_run_meta": [
+          "boreas-smoke",
+          "final"
+        ],
+        "historical_experiments": [
+          "boreas-adapter(smoke)",
+          "vag-final-test"
+        ],
+        "prelock_mentions": [
+          "experiments/vag-stable/prelock/PREREG_TEST_VAGFINAL.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_mid_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.01,
+        "noise_model": "empirical quiet-floor diff-MAD/sqrt(2) = 0.001046 rad/s (车机怠速振动主导，远高于手册 ARW 0.02 deg/sqrt(h))",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000768,
+          0.001046,
+          0.000706
+        ],
+        "raw_dmu_gaps_gt_0p2s": 4,
+        "initial_static_s": 4.75,
+        "initial_static_from_imu0_s": 4.75,
+        "dmi_cross_check": {
+          "dmi_estimated_distance_m": 1980.7,
+          "dmi_pulses_per_m": 1917.35,
+          "dmi_initial_static_v005_s": 4.6,
+          "dmi_speed_0_1s_m_s": 0.0
+        },
+        "thresh_3sigma_rad_s": 0.003137,
+        "g_local_m_s2": 9.8046,
+        "static_segments_ge5s": [
+          {
+            "start_s": 70.15,
+            "end_s": 75.35,
+            "dur_s": 5.2,
+            "max_1s_w_std_rad_s": 0.003114,
+            "mean_f_norm_m_s2": 9.7901
+          },
+          {
+            "start_s": 141.9,
+            "end_s": 185.05,
+            "dur_s": 43.15,
+            "max_1s_w_std_rad_s": 0.003098,
+            "mean_f_norm_m_s2": 9.7927
+          },
+          {
+            "start_s": 185.4,
+            "end_s": 201.55,
+            "dur_s": 16.15,
+            "max_1s_w_std_rad_s": 0.00309,
+            "mean_f_norm_m_s2": 9.7933
+          },
+          {
+            "start_s": 210.4,
+            "end_s": 244.1,
+            "dur_s": 33.7,
+            "max_1s_w_std_rad_s": 0.003112,
+            "mean_f_norm_m_s2": 9.7926
+          }
+        ]
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用"
+    },
+    {
+      "dataset": "boreas-rt",
+      "sequence": "boreas-2025-07-18-16-24",
+      "alias": "freeway",
+      "path": "/mnt/sata/datasets/boreas-rt/boreas-2025-07-18-16-24",
+      "download_ok": true,
+      "has_odyssey_view": false,
+      "sensors": {
+        "lidar": "Velodyne Alpha-Prime VLS-128 (~9.65 Hz, 128-beam)",
+        "primary_imu": "Silicon Sensing DMU41 (200 Hz, 工业/战术级 MEMS, imu/dmu_imu_infilled.csv)",
+        "low_grade_builtin_imu": "无有效数据（imu/aeva_imu.csv 仅 23 B 表头）",
+        "high_grade_ref_imu": "Applanix POS LV (200 Hz, applanix/imu.csv, 禁止作算法输入)",
+        "other": "轮速计 Applanix DMI (200 Hz, applanix/dmi.csv)"
+      },
+      "duration_s": 3224.36,
+      "scan_count": 31000,
+      "distance_m": 55878.7,
+      "distance_source": "applanix/dmi.csv 24-bit 脉冲估算 (wheel_radius=0.34 m, 4096 PPR)",
+      "has_6dof_gt": true,
+      "gt_detail": "有（applanix/lidar_poses.csv, Applanix POS LV 后处理）",
+      "latitude_deg": 43.7,
+      "altitude_m": 150.0,
+      "latitude_note": "Toronto/GTA 标称纬度（避免读取 applanix/gps_post_process.csv）",
+      "usage": {
+        "role": "从未跑过 LIO（纯未触碰盲测）",
+        "outputs_run_meta": [],
+        "historical_experiments": [],
+        "prelock_mentions": [
+          "experiments/e2-common-mode/prelock/PREREG_TEST.md"
+        ],
+        "config_mentions": []
+      },
+      "static_check": {
+        "t0_reference": "first_lidar_mid_timestamp",
+        "dt_lidar0_minus_imu0_s": 0.045,
+        "noise_model": "empirical quiet-floor diff-MAD/sqrt(2) = 0.001144 rad/s (车机怠速振动主导，远高于手册 ARW 0.02 deg/sqrt(h))",
+        "empirical_quiet_sigma_xyz_rad_s": [
+          0.000643,
+          0.001144,
+          0.00052
+        ],
+        "raw_dmu_gaps_gt_0p2s": 56,
+        "initial_static_s": 12.2,
+        "initial_static_from_imu0_s": 12.25,
+        "dmi_cross_check": {
+          "dmi_estimated_distance_m": 55878.7,
+          "dmi_pulses_per_m": 1917.35,
+          "dmi_initial_static_v005_s": 12.3,
+          "dmi_speed_0_1s_m_s": 0.0
+        },
+        "thresh_3sigma_rad_s": 0.003432,
+        "g_local_m_s2": 9.8046,
+        "static_segments_ge5s": [
+          {
+            "start_s": 0.0,
+            "end_s": 12.2,
+            "dur_s": 12.2,
+            "max_1s_w_std_rad_s": 0.00313,
+            "mean_f_norm_m_s2": 9.7864
+          },
+          {
+            "start_s": 96.25,
+            "end_s": 121.8,
+            "dur_s": 25.55,
+            "max_1s_w_std_rad_s": 0.003013,
+            "mean_f_norm_m_s2": 9.7859
+          },
+          {
+            "start_s": 1720.3,
+            "end_s": 1736.95,
+            "dur_s": 16.65,
+            "max_1s_w_std_rad_s": 0.003195,
+            "mean_f_norm_m_s2": 9.7867
+          },
+          {
+            "start_s": 1787.65,
+            "end_s": 1830.35,
+            "dur_s": 42.7,
+            "max_1s_w_std_rad_s": 0.003067,
+            "mean_f_norm_m_s2": 9.7864
+          },
+          {
+            "start_s": 1830.7,
+            "end_s": 1866.8,
+            "dur_s": 36.1,
+            "max_1s_w_std_rad_s": 0.003229,
+            "mean_f_norm_m_s2": 9.7859
+          },
+          {
+            "start_s": 1940.0,
+            "end_s": 1948.05,
+            "dur_s": 8.05,
+            "max_1s_w_std_rad_s": 0.003302,
+            "mean_f_norm_m_s2": 9.7936
+          },
+          {
+            "start_s": 1948.4,
+            "end_s": 1987.6,
+            "dur_s": 39.2,
+            "max_1s_w_std_rad_s": 0.002965,
+            "mean_f_norm_m_s2": 9.7862
+          },
+          {
+            "start_s": 1987.9,
+            "end_s": 2004.2,
+            "dur_s": 16.3,
+            "max_1s_w_std_rad_s": 0.003222,
+            "mean_f_norm_m_s2": 9.7851
+          },
+          {
+            "start_s": 2066.7,
+            "end_s": 2128.45,
+            "dur_s": 61.75,
+            "max_1s_w_std_rad_s": 0.002827,
+            "mean_f_norm_m_s2": 9.7856
+          },
+          {
+            "start_s": 2235.1,
+            "end_s": 2252.6,
+            "dur_s": 17.5,
+            "max_1s_w_std_rad_s": 0.003019,
+            "mean_f_norm_m_s2": 9.7843
+          },
+          {
+            "start_s": 2425.9,
+            "end_s": 2433.95,
+            "dur_s": 8.05,
+            "max_1s_w_std_rad_s": 0.00343,
+            "mean_f_norm_m_s2": 9.7859
+          },
+          {
+            "start_s": 2567.45,
+            "end_s": 2578.15,
+            "dur_s": 10.7,
+            "max_1s_w_std_rad_s": 0.0034,
+            "mean_f_norm_m_s2": 9.7847
+          },
+          {
+            "start_s": 2578.5,
+            "end_s": 2594.7,
+            "dur_s": 16.2,
+            "max_1s_w_std_rad_s": 0.002915,
+            "mean_f_norm_m_s2": 9.7863
+          },
+          {
+            "start_s": 2747.3,
+            "end_s": 2762.9,
+            "dur_s": 15.6,
+            "max_1s_w_std_rad_s": 0.003286,
+            "mean_f_norm_m_s2": 9.7864
+          },
+          {
+            "start_s": 2763.2,
+            "end_s": 2838.3,
+            "dur_s": 75.1,
+            "max_1s_w_std_rad_s": 0.002624,
+            "mean_f_norm_m_s2": 9.7863
+          },
+          {
+            "start_s": 2838.65,
+            "end_s": 2924.0,
+            "dur_s": 85.35,
+            "max_1s_w_std_rad_s": 0.00277,
+            "mean_f_norm_m_s2": 9.7861
+          },
+          {
+            "start_s": 2924.3,
+            "end_s": 2935.0,
+            "dur_s": 10.7,
+            "max_1s_w_std_rad_s": 0.003357,
+            "mean_f_norm_m_s2": 9.786
+          },
+          {
+            "start_s": 2989.25,
+            "end_s": 3022.75,
+            "dur_s": 33.5,
+            "max_1s_w_std_rad_s": 0.003386,
+            "mean_f_norm_m_s2": 9.786
+          },
+          {
+            "start_s": 3022.25,
+            "end_s": 3029.2,
+            "dur_s": 6.95,
+            "max_1s_w_std_rad_s": 0.003186,
+            "mean_f_norm_m_s2": 9.7905
+          },
+          {
+            "start_s": 3070.3,
+            "end_s": 3091.75,
+            "dur_s": 21.45,
+            "max_1s_w_std_rad_s": 0.003335,
+            "mean_f_norm_m_s2": 9.7867
+          },
+          {
+            "start_s": 3166.45,
+            "end_s": 3188.1,
+            "dur_s": 21.65,
+            "max_1s_w_std_rad_s": 0.003421,
+            "mean_f_norm_m_s2": 9.7869
+          }
+        ]
+      },
+      "verdict": "静止起步 ≥ 2 s，可直接用"
+    }
+  ],
+  "mulran": {
+    "path_checked": "/mnt/sata/datasets/mulran",
+    "downloaded": false,
+    "status": "未下载（仅含 file_player_mulran 播放器代码，无序列数据）",
+    "entries_present": [
+      "file_player_mulran"
+    ]
+  },
+  "newer_college": {
+    "in_sata_datasets": false,
+    "in_nvme": true,
+    "path_found": "/mnt/nvme/newer_college/multi_cam",
+    "status": "在盘上（位于 /mnt/nvme/newer_college/multi_cam/，不在 /mnt/sata/datasets/；共 10 条 2021 Multi-Cam 手持序列，均含 6-DoF GT；无 stairs 序列）",
+    "sensors": "Ouster OS0-128 (10 Hz) + Ouster 内置 ICM-20948 (100 Hz) + Alphasense BMI085 (200 Hz)",
+    "latitude_deg": 51.75,
+    "repo_lio_usage": "未在本仓库跑过 LIO（仅 gate0/newer_college_audit.json 存在空结果记录）",
+    "sequences": [
+      {
+        "sequence": "cloister",
+        "bag_count": 2,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "math-hard",
+        "bag_count": 2,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "math-medium",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "mine-easy",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "mine-hard",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "mine-medium",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "park",
+        "bag_count": 8,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "quad-easy",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "quad-hard",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      },
+      {
+        "sequence": "quad-medium",
+        "bag_count": 1,
+        "has_6dof_gt": true
+      }
+    ]
+  },
+  "boreas_skyway_freeway_confirm": {
+    "skyway": {
+      "sequence": "boreas-2024-12-04-11-45",
+      "downloaded": true,
+      "status": "已下载并校验完成（.download_ok，5650 文件，约 11.1 km，未建 view，从未跑过 LIO）"
+    },
+    "freeway": {
+      "sequence": "boreas-2025-07-18-16-24",
+      "downloaded": true,
+      "status": "已下载并校验完成（.download_ok，31020 文件，约 55.9 km，未建 view，从未跑过 LIO）"
+    }
+  }
+}

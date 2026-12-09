@@ -1,0 +1,6 @@
+- [start] Initialized directories for LIO-SAM baseline on 9950x
+- [gtsam] Built & installed GTSAM 4.0.3 to /project/third_party/install (46s)
+- [build] Patched LIO-SAM for 6-axis/Noetic, compiled ws_liosam, created config and launch
+- [beltway1] Verified Beltway1 (2299/2301 scans, 99.91%, all_finite=True)
+- [runs] Completed Highway1_rep1 (99.97%), Highway1_rep2 (99.97%), InnerCity1 (99.93%), ParkingGarage1 (99.91%) with 0 timeouts/warnings
+- [report] Wrote REPORT.md and verified all metrics & plots

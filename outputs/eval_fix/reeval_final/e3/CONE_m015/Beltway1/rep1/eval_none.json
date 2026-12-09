@@ -1,0 +1,66 @@
+{
+  "seq": "Beltway1",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/e3/CONE_m015/Beltway1/rep1",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2297,
+  "n_gt": 2301,
+  "coverage_pct": 99.8,
+  "dist_3d_m": 1763.8,
+  "gt_z_span_m": 14.73,
+  "se3_ate_rmse_m": 5.44,
+  "se3_z_rmse_m": 5.348,
+  "yaw4dof_xy_rmse_m": 1.242,
+  "yaw4dof_z_rmse_m": 22.57,
+  "yaw4dof_z_max_m": 36.97,
+  "yaw4dof_z_end_err_m": -67.938,
+  "t0_z_rmse_m": 39.844,
+  "t0_z_end_err_m": -70.764,
+  "tilt_abs_rms_deg": 5.841,
+  "tilt_abs_end_deg": 8.25,
+  "tilt_drift_rms_deg": 5.922,
+  "tilt_drift_max_deg": 8.408,
+  "tilt_drift_end_deg": 8.408,
+  "roll_drift_end_deg": 5.652,
+  "pitch_drift_end_deg": 6.247,
+  "yaw_drift_end_deg": 1.123,
+  "reint_m300_3s_z_rmse_m": 4.717,
+  "reint_m300_3s_z_end_err_m": 1.919,
+  "reint_vcomp_1s_z_rmse_m": 0.331,
+  "reint_vcomp_1s_z_end_err_m": 0.253,
+  "gt_cal": "none",
+  "gt_cal_sha256": null,
+  "state_info": {
+    "n_states": 2295,
+    "g_col": 51,
+    "g_init": [
+      0.1415,
+      -0.2229,
+      -9.8054
+    ],
+    "g_end": [
+      0.3105,
+      -0.9491,
+      -9.758
+    ],
+    "g_tilt_drift_end_deg": 4.364,
+    "g_tilt_drift_max_deg": 4.364,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.3908,
+      -0.0295,
+      0.0299
+    ],
+    "ba_max_norm": 0.6688,
+    "ba_end_norm": 0.3931,
+    "bg_end_deg_s": [
+      0.0156,
+      0.0346,
+      0.0032
+    ]
+  }
+}

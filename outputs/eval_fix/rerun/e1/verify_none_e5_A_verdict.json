@@ -1,0 +1,4688 @@
+{
+  "host": "9950x",
+  "protocol": "PRELOCK_E5.md (Stage 2: E5-A oracle_gt diagnostics; E4 FAIL so B_MAP/B_FULL not run)",
+  "c0_baseline": {
+    "Beltway1": {
+      "tilt_drift_end_deg": {
+        "n": 3,
+        "mean": 3.064,
+        "std": 0.00529150262212927,
+        "min": 3.058,
+        "max": 3.068,
+        "values": [
+          3.066,
+          3.068,
+          3.058
+        ]
+      },
+      "tilt_drift_rms_deg": {
+        "n": 3,
+        "mean": 2.19,
+        "std": 0.013000000000000105,
+        "min": 2.182,
+        "max": 2.205,
+        "values": [
+          2.183,
+          2.205,
+          2.182
+        ]
+      },
+      "yaw4dof_z_rmse_m": {
+        "n": 3,
+        "mean": 7.3836666666666675,
+        "std": 0.013576941236277456,
+        "min": 7.368,
+        "max": 7.392,
+        "values": [
+          7.392,
+          7.368,
+          7.391
+        ]
+      },
+      "rpe_100m_m": {
+        "n": 3,
+        "mean": 0.5737,
+        "std": 0.0008717797887081661,
+        "min": 0.5727,
+        "max": 0.5743,
+        "values": [
+          0.5743,
+          0.5727,
+          0.5741
+        ]
+      },
+      "yaw4dof_xy_rmse_m": {
+        "n": 3,
+        "mean": 0.6813333333333332,
+        "std": 0.02540341184434349,
+        "min": 0.652,
+        "max": 0.696,
+        "values": [
+          0.696,
+          0.652,
+          0.696
+        ]
+      },
+      "yaw_drift_end_deg": {
+        "n": 3,
+        "mean": 0.6226666666666666,
+        "std": 0.01703917055884276,
+        "min": 0.603,
+        "max": 0.633,
+        "values": [
+          0.633,
+          0.603,
+          0.632
+        ]
+      }
+    },
+    "ParkingGarage1": {
+      "tilt_drift_end_deg": {
+        "n": 3,
+        "mean": 0.219,
+        "std": 0.0,
+        "min": 0.219,
+        "max": 0.219,
+        "values": [
+          0.219,
+          0.219,
+          0.219
+        ]
+      },
+      "tilt_drift_rms_deg": {
+        "n": 3,
+        "mean": 0.463,
+        "std": 0.0,
+        "min": 0.463,
+        "max": 0.463,
+        "values": [
+          0.463,
+          0.463,
+          0.463
+        ]
+      },
+      "yaw4dof_z_rmse_m": {
+        "n": 3,
+        "mean": 0.454,
+        "std": 0.0,
+        "min": 0.454,
+        "max": 0.454,
+        "values": [
+          0.454,
+          0.454,
+          0.454
+        ]
+      },
+      "rpe_100m_m": {
+        "n": 3,
+        "mean": 0.2831,
+        "std": 0.0,
+        "min": 0.2831,
+        "max": 0.2831,
+        "values": [
+          0.2831,
+          0.2831,
+          0.2831
+        ]
+      },
+      "yaw4dof_xy_rmse_m": {
+        "n": 3,
+        "mean": 0.205,
+        "std": 0.0,
+        "min": 0.205,
+        "max": 0.205,
+        "values": [
+          0.205,
+          0.205,
+          0.205
+        ]
+      },
+      "yaw_drift_end_deg": {
+        "n": 3,
+        "mean": 0.033,
+        "std": 0.0,
+        "min": 0.033,
+        "max": 0.033,
+        "values": [
+          0.033,
+          0.033,
+          0.033
+        ]
+      }
+    }
+  },
+  "c0_spectrum_baseline": {
+    "Beltway1": {
+      "roll_p_low": 0.0011194027345824953,
+      "pitch_p_low": 0.0006498028930969681,
+      "roll_p_high": 0.04094392462482976,
+      "pitch_p_high": 0.028932693040585114
+    },
+    "ParkingGarage1": {
+      "roll_p_low": 0.004672807329700608,
+      "pitch_p_low": 0.0017251932413801666,
+      "roll_p_high": 0.05974937578515153,
+      "pitch_p_high": 0.03308994486103807
+    }
+  },
+  "cone_m015_baseline": {
+    "source": "/project/outputs/e3/CONE_m015/Beltway1/rep1/eval.json",
+    "tilt_drift_end_deg": 8.408,
+    "yaw4dof_z_rmse_m": 22.57
+  },
+  "verdicts": {
+    "E5-1": {
+      "status": "FAIL",
+      "c0_tilt_drift_rms_deg": 2.19,
+      "a_full_tilt_drift_rms_deg": 1.25,
+      "reduction_factor": 1.752,
+      "criterion": "reduction_factor >= 2.0"
+    },
+    "E5-2": {
+      "status": "PARTIAL",
+      "c0_tilt_drift_rms_deg": 2.19,
+      "a_map_tilt_drift_rms_deg": 0.5313,
+      "tilt_reduction_factor": 4.122,
+      "c0_z_4dof_m": 7.3837,
+      "a_map_z_4dof_m": 3.2403,
+      "z_reduction_factor": 2.279,
+      "criterion": ">=5x SUPPORT, >=2x PARTIAL, else FAIL"
+    },
+    "E5-3": {
+      "status": "FAIL",
+      "details": {
+        "A_MAP": {
+          "Beltway1": {
+            "pass": false,
+            "rpe_100m_m": 0.6889,
+            "rpe_thresh": 0.6024,
+            "rpe_ok": false,
+            "xy_4dof_m": 0.6183,
+            "xy_thresh": 0.7575,
+            "xy_ok": true,
+            "yaw_drift_end_deg": 0.5387,
+            "yaw_thresh": 0.6738,
+            "yaw_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "rpe_100m_m": 0.2995,
+            "rpe_thresh": 0.2973,
+            "rpe_ok": false,
+            "xy_4dof_m": 0.209,
+            "xy_thresh": 0.2152,
+            "xy_ok": true,
+            "yaw_drift_end_deg": null,
+            "yaw_thresh": null,
+            "yaw_ok": true
+          }
+        },
+        "A_FULL": {
+          "Beltway1": {
+            "pass": false,
+            "rpe_100m_m": 0.7779,
+            "rpe_thresh": 0.6024,
+            "rpe_ok": false,
+            "xy_4dof_m": 0.614,
+            "xy_thresh": 0.7575,
+            "xy_ok": true,
+            "yaw_drift_end_deg": 0.6017,
+            "yaw_thresh": 0.6738,
+            "yaw_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "rpe_100m_m": 0.4895,
+            "rpe_thresh": 0.2973,
+            "rpe_ok": false,
+            "xy_4dof_m": 0.2957,
+            "xy_thresh": 0.2152,
+            "xy_ok": false,
+            "yaw_drift_end_deg": null,
+            "yaw_thresh": null,
+            "yaw_ok": true
+          }
+        },
+        "A_MAP_STEP": {
+          "Beltway1": {
+            "pass": false,
+            "rpe_100m_m": null,
+            "rpe_thresh": 0.6024,
+            "rpe_ok": false,
+            "xy_4dof_m": null,
+            "xy_thresh": 0.7575,
+            "xy_ok": false,
+            "yaw_drift_end_deg": null,
+            "yaw_thresh": 0.6738,
+            "yaw_ok": false
+          }
+        },
+        "A_MAP_STEP_NOTR": {
+          "Beltway1": {
+            "pass": true,
+            "rpe_100m_m": 0.5907,
+            "rpe_thresh": 0.6024,
+            "rpe_ok": true,
+            "xy_4dof_m": 0.1218,
+            "xy_thresh": 0.7575,
+            "xy_ok": true,
+            "yaw_drift_end_deg": 0.0515,
+            "yaw_thresh": 0.6738,
+            "yaw_ok": true
+          }
+        },
+        "A_MAP_CONE": {
+          "Beltway1": {
+            "pass": false,
+            "rpe_100m_m": 0.5159,
+            "rpe_thresh": 0.6024,
+            "rpe_ok": true,
+            "xy_4dof_m": 0.904,
+            "xy_thresh": 0.7575,
+            "xy_ok": false,
+            "yaw_drift_end_deg": 0.8613,
+            "yaw_thresh": 0.6738,
+            "yaw_ok": false
+          }
+        }
+      }
+    },
+    "E5-4": {
+      "status": "FAIL",
+      "bimodal_algorithm": "1D 2-means (init p25/p75) on signed voxel plane residuals (n>=10); bimodal iff |mu2-mu1| > 3*sigma_lidar (0.09487m) AND min(w1,w2)>=0.15 AND Ashman D > 2.0",
+      "details": {
+        "A_MAP": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13843,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 0.9961,
+            "p95_ok": true,
+            "bimodal_pct": 9.346,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": -1.016,
+            "bimodal_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": true,
+            "p2p_p95_m": 0.13091,
+            "map0_p2p_p95_m": 0.13067,
+            "p95_ratio": 1.0018,
+            "p95_ok": true,
+            "bimodal_pct": 12.708,
+            "map0_bimodal_pct": 13.29,
+            "bimodal_diff_pp": -0.582,
+            "bimodal_ok": true
+          }
+        },
+        "A_FULL": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13943,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 1.0033,
+            "p95_ok": true,
+            "bimodal_pct": 10.477,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": 0.116,
+            "bimodal_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "p2p_p95_m": 0.13091,
+            "map0_p2p_p95_m": 0.13067,
+            "p95_ratio": 1.0018,
+            "p95_ok": true,
+            "bimodal_pct": 25.316,
+            "map0_bimodal_pct": 13.29,
+            "bimodal_diff_pp": 12.027,
+            "bimodal_ok": false
+          }
+        },
+        "A_MAP_STEP": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13791,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 0.9923,
+            "p95_ok": true,
+            "bimodal_pct": 10.753,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": 0.392,
+            "bimodal_ok": true
+          }
+        },
+        "A_MAP_STEP_NOTR": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13854,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 0.9969,
+            "p95_ok": true,
+            "bimodal_pct": 9.692,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": -0.67,
+            "bimodal_ok": true
+          }
+        },
+        "C0_STEP": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13951,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 1.0038,
+            "p95_ok": true,
+            "bimodal_pct": 10.118,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": -0.243,
+            "bimodal_ok": true
+          }
+        },
+        "A_MAP_CONE": {
+          "Beltway1": {
+            "pass": true,
+            "p2p_p95_m": 0.13944,
+            "map0_p2p_p95_m": 0.13898,
+            "p95_ratio": 1.0033,
+            "p95_ok": true,
+            "bimodal_pct": 10.355,
+            "map0_bimodal_pct": 10.362,
+            "bimodal_diff_pp": -0.007,
+            "bimodal_ok": true
+          }
+        }
+      }
+    },
+    "E5-5": {
+      "status": "FAIL",
+      "details": {
+        "A_MAP": {
+          "Beltway1": {
+            "pass": false,
+            "max_dtheta_deg": 0.02385,
+            "max_sum_delta_deg": 0.002287
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "max_dtheta_deg": 0.16884,
+            "max_sum_delta_deg": 0.016008
+          }
+        },
+        "A_FULL": {
+          "Beltway1": {
+            "pass": false,
+            "max_dtheta_deg": 1.53844,
+            "max_sum_delta_deg": 10.151939
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "max_dtheta_deg": 0.12294,
+            "max_sum_delta_deg": 12.756516
+          }
+        },
+        "A_MAP_STEP": {
+          "Beltway1": {
+            "pass": false,
+            "max_dtheta_deg": 0.03107,
+            "max_sum_delta_deg": 0.002233
+          }
+        },
+        "A_MAP_STEP_NOTR": {
+          "Beltway1": {
+            "pass": false,
+            "max_dtheta_deg": 0.03222,
+            "max_sum_delta_deg": 0.031161
+          }
+        },
+        "A_MAP_CONE": {
+          "Beltway1": {
+            "pass": false,
+            "max_dtheta_deg": 0.02625,
+            "max_sum_delta_deg": 0.003894
+          }
+        }
+      }
+    },
+    "E5-6": {
+      "status": "FAIL",
+      "details": {
+        "A_MAP": {
+          "Beltway1": {
+            "pass": true,
+            "roll_low_ratio": 1.2303,
+            "pitch_low_ratio": 1.1062,
+            "roll_high_ratio": 0.785,
+            "pitch_high_ratio": 0.8939,
+            "max_tilt_jump_deg": 0.1022,
+            "low_ok": true,
+            "high_ok": true,
+            "jump_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "roll_low_ratio": 1.4944,
+            "pitch_low_ratio": 1.1894,
+            "roll_high_ratio": 1.0901,
+            "pitch_high_ratio": 1.434,
+            "max_tilt_jump_deg": 0.1339,
+            "low_ok": true,
+            "high_ok": false,
+            "jump_ok": true
+          }
+        },
+        "A_FULL": {
+          "Beltway1": {
+            "pass": true,
+            "roll_low_ratio": 0.9812,
+            "pitch_low_ratio": 0.9283,
+            "roll_high_ratio": 1.0451,
+            "pitch_high_ratio": 1.0615,
+            "max_tilt_jump_deg": 0.3371,
+            "low_ok": true,
+            "high_ok": true,
+            "jump_ok": true
+          },
+          "ParkingGarage1": {
+            "pass": false,
+            "roll_low_ratio": 3.3311,
+            "pitch_low_ratio": 3.3243,
+            "roll_high_ratio": 2.7387,
+            "pitch_high_ratio": 2.8254,
+            "max_tilt_jump_deg": 0.4378,
+            "low_ok": false,
+            "high_ok": false,
+            "jump_ok": true
+          }
+        },
+        "A_MAP_STEP": {
+          "Beltway1": {
+            "pass": true,
+            "roll_low_ratio": 1.1388,
+            "pitch_low_ratio": 1.1368,
+            "roll_high_ratio": 1.0737,
+            "pitch_high_ratio": 0.9186,
+            "max_tilt_jump_deg": 0.1036,
+            "low_ok": true,
+            "high_ok": true,
+            "jump_ok": true
+          }
+        },
+        "A_MAP_STEP_NOTR": {
+          "Beltway1": {
+            "pass": true,
+            "roll_low_ratio": 1.064,
+            "pitch_low_ratio": 1.3377,
+            "roll_high_ratio": 0.9957,
+            "pitch_high_ratio": 1.0228,
+            "max_tilt_jump_deg": 0.1037,
+            "low_ok": true,
+            "high_ok": true,
+            "jump_ok": true
+          }
+        },
+        "A_MAP_CONE": {
+          "Beltway1": {
+            "pass": false,
+            "roll_low_ratio": 1.3204,
+            "pitch_low_ratio": 1.6854,
+            "roll_high_ratio": 1.0548,
+            "pitch_high_ratio": 0.9075,
+            "max_tilt_jump_deg": 0.106,
+            "low_ok": false,
+            "high_ok": true,
+            "jump_ok": true
+          }
+        }
+      }
+    },
+    "E5-7": {
+      "A_MAP_STEP": {
+        "status": "FAIL",
+        "pred_interval_m": [
+          265.0,
+          1500.0
+        ],
+        "n_converged": 0,
+        "s_conv_mean_m": null,
+        "s_conv_reps_m": [
+          null,
+          null,
+          null
+        ],
+        "overshoot_max_pct": 0.0,
+        "theta_end_reps_deg": [
+          1.205,
+          1.191,
+          1.191
+        ]
+      },
+      "A_MAP_STEP_NOTR": {
+        "status": "FAIL",
+        "pred_interval_m": [
+          45.0,
+          350.0
+        ],
+        "n_converged": 3,
+        "s_conv_mean_m": 1628.38,
+        "s_conv_reps_m": [
+          1628.95,
+          1628.09,
+          1628.09
+        ],
+        "overshoot_max_pct": 5.98,
+        "theta_end_reps_deg": [
+          0.131,
+          0.132,
+          0.13
+        ]
+      },
+      "C0_STEP_control": {
+        "n_converged": 0,
+        "theta_init_reps_deg": [
+          1.641,
+          1.641,
+          1.641
+        ],
+        "theta_end_reps_deg": [
+          3.673,
+          3.66,
+          3.681
+        ]
+      }
+    },
+    "E5-8": {
+      "status": "PARTIAL",
+      "cone_m015_tilt_end_deg": 8.408,
+      "a_map_cone_tilt_end_deg": 5.3907,
+      "tilt_reduction_factor": 1.56,
+      "cone_m015_z_4dof_m": 22.57,
+      "a_map_cone_z_4dof_m": 13.7137,
+      "z_reduction_factor": 1.646,
+      "criterion": ">=3x SUPPORT, >=1.5x PARTIAL, else FAIL"
+    }
+  },
+  "runs": {
+    "MAP0": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 3.0863333333333336,
+            "std": 0.020840665376454095,
+            "min": 3.068,
+            "max": 3.109,
+            "values": [
+              3.109,
+              3.082,
+              3.068
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 2.202,
+            "std": 0.006999999999999991,
+            "min": 2.194,
+            "max": 2.207,
+            "values": [
+              2.207,
+              2.194,
+              2.205
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 7.368666666666667,
+            "std": 0.030005555041247304,
+            "min": 7.339,
+            "max": 7.399,
+            "values": [
+              7.399,
+              7.339,
+              7.368
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.5741666666666666,
+            "std": 0.0016165807537309436,
+            "min": 0.5727,
+            "max": 0.5759,
+            "values": [
+              0.5739,
+              0.5759,
+              0.5727
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.6513333333333334,
+            "std": 0.0070237691685684995,
+            "min": 0.644,
+            "max": 0.658,
+            "values": [
+              0.644,
+              0.658,
+              0.652
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.5993333333333333,
+            "std": 0.014843629385474892,
+            "min": 0.583,
+            "max": 0.612,
+            "values": [
+              0.583,
+              0.612,
+              0.603
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13898,
+          "std": 0.00023811761799581526,
+          "min": 0.1388,
+          "max": 0.13925,
+          "values": [
+            0.13889,
+            0.1388,
+            0.13925
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 10.361666666666666,
+          "std": 0.21125655808360838,
+          "min": 10.175,
+          "max": 10.591,
+          "values": [
+            10.319,
+            10.175,
+            10.591
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/MAP0/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 3.109,
+              "tilt_drift_rms_deg": 2.207,
+              "yaw4dof_z_rmse_m": 7.399,
+              "rpe_100m_m": 0.5739,
+              "yaw4dof_xy_rmse_m": 0.644,
+              "yaw_drift_end_deg": 0.583
+            },
+            "e5_4_map": {
+              "n_points": 4396537,
+              "n_voxels": 1654281,
+              "n_revisit_voxels": 44729,
+              "n_revisit_points": 263260,
+              "p2p_p50_m": 0.02823,
+              "p2p_p95_m": 0.13889,
+              "bimodal_tested_voxels": 4487,
+              "bimodal_voxels": 463,
+              "bimodal_pct": 10.319
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.0237,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02158,
+                  "dtheta_norm_span_deg": 0.03222,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01598,
+                  "dtheta_norm_span_deg": 0.01994,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.0237,
+                  "dtheta_norm_span_deg": 0.02626,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0011700573465350333,
+              "roll_p_high": 0.038949186529834194,
+              "pitch_p_low": 0.0006631477025264753,
+              "pitch_p_high": 0.028167624304766006,
+              "yaw_p_low": 0.0007914477687119016,
+              "yaw_p_high": 0.01741472444769313,
+              "max_tilt_jump_deg": 0.1009
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/MAP0/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 3.082,
+              "tilt_drift_rms_deg": 2.194,
+              "yaw4dof_z_rmse_m": 7.339,
+              "rpe_100m_m": 0.5759,
+              "yaw4dof_xy_rmse_m": 0.658,
+              "yaw_drift_end_deg": 0.612
+            },
+            "e5_4_map": {
+              "n_points": 4399373,
+              "n_voxels": 1653915,
+              "n_revisit_voxels": 45125,
+              "n_revisit_points": 264978,
+              "p2p_p50_m": 0.02827,
+              "p2p_p95_m": 0.1388,
+              "bimodal_tested_voxels": 4462,
+              "bimodal_voxels": 454,
+              "bimodal_pct": 10.175
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.0251,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02158,
+                  "dtheta_norm_span_deg": 0.03222,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01339,
+                  "dtheta_norm_span_deg": 0.01847,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.0251,
+                  "dtheta_norm_span_deg": 0.02126,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0008947651011720328,
+              "roll_p_high": 0.036901139265696076,
+              "pitch_p_low": 0.0006685162821599474,
+              "pitch_p_high": 0.02707929431072425,
+              "yaw_p_low": 0.0009204280851603441,
+              "yaw_p_high": 0.017166506416940844,
+              "max_tilt_jump_deg": 0.1006
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/MAP0/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 3.068,
+              "tilt_drift_rms_deg": 2.205,
+              "yaw4dof_z_rmse_m": 7.368,
+              "rpe_100m_m": 0.5727,
+              "yaw4dof_xy_rmse_m": 0.652,
+              "yaw_drift_end_deg": 0.603
+            },
+            "e5_4_map": {
+              "n_points": 4399928,
+              "n_voxels": 1654349,
+              "n_revisit_voxels": 44718,
+              "n_revisit_points": 263413,
+              "p2p_p50_m": 0.02803,
+              "p2p_p95_m": 0.13925,
+              "bimodal_tested_voxels": 4296,
+              "bimodal_voxels": 455,
+              "bimodal_pct": 10.591
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02158,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02158,
+                  "dtheta_norm_span_deg": 0.03222,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01145,
+                  "dtheta_norm_span_deg": 0.0148,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02052,
+                  "dtheta_norm_span_deg": 0.0255,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0011499660429372103,
+              "roll_p_high": 0.044349458205750106,
+              "pitch_p_low": 0.0006407952429334208,
+              "pitch_p_high": 0.025821529088735983,
+              "yaw_p_low": 0.0008717192969546622,
+              "yaw_p_high": 0.013746949449381015,
+              "max_tilt_jump_deg": 0.1023
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          }
+        ]
+      },
+      "ParkingGarage1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 0.21266666666666667,
+            "std": 0.0011547005383792527,
+            "min": 0.212,
+            "max": 0.214,
+            "values": [
+              0.212,
+              0.212,
+              0.214
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 0.463,
+            "std": 0.0,
+            "min": 0.463,
+            "max": 0.463,
+            "values": [
+              0.463,
+              0.463,
+              0.463
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 0.45366666666666666,
+            "std": 0.0005773502691896263,
+            "min": 0.453,
+            "max": 0.454,
+            "values": [
+              0.454,
+              0.454,
+              0.453
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.28313333333333335,
+            "std": 5.773502691895622e-05,
+            "min": 0.2831,
+            "max": 0.2832,
+            "values": [
+              0.2831,
+              0.2831,
+              0.2832
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.205,
+            "std": 0.0,
+            "min": 0.205,
+            "max": 0.205,
+            "values": [
+              0.205,
+              0.205,
+              0.205
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.03666666666666667,
+            "std": 0.00404145188432738,
+            "min": 0.032,
+            "max": 0.039,
+            "values": [
+              0.039,
+              0.039,
+              0.032
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13066999999999998,
+          "std": 0.0001212435565298305,
+          "min": 0.1306,
+          "max": 0.13081,
+          "values": [
+            0.1306,
+            0.1306,
+            0.13081
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 13.289666666666667,
+          "std": 0.11720210464549471,
+          "min": 13.222,
+          "max": 13.425,
+          "values": [
+            13.222,
+            13.222,
+            13.425
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/MAP0/ParkingGarage1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 0.212,
+              "tilt_drift_rms_deg": 0.463,
+              "yaw4dof_z_rmse_m": 0.454,
+              "rpe_100m_m": 0.2831,
+              "yaw4dof_xy_rmse_m": 0.205,
+              "yaw_drift_end_deg": 0.039
+            },
+            "e5_4_map": {
+              "n_points": 909921,
+              "n_voxels": 257668,
+              "n_revisit_voxels": 71172,
+              "n_revisit_points": 397035,
+              "p2p_p50_m": 0.02687,
+              "p2p_p95_m": 0.1306,
+              "bimodal_tested_voxels": 6512,
+              "bimodal_voxels": 861,
+              "bimodal_pct": 13.222
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16516,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16516,
+                  "dtheta_norm_span_deg": 0.15298,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.004672122822169228,
+              "roll_p_high": 0.0596997543310649,
+              "pitch_p_low": 0.0017211527458136124,
+              "pitch_p_high": 0.033085373182444575,
+              "yaw_p_low": 0.01038981087705785,
+              "yaw_p_high": 0.04242692575316326,
+              "max_tilt_jump_deg": 0.1512
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/MAP0/ParkingGarage1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 0.212,
+              "tilt_drift_rms_deg": 0.463,
+              "yaw4dof_z_rmse_m": 0.454,
+              "rpe_100m_m": 0.2831,
+              "yaw4dof_xy_rmse_m": 0.205,
+              "yaw_drift_end_deg": 0.039
+            },
+            "e5_4_map": {
+              "n_points": 909921,
+              "n_voxels": 257668,
+              "n_revisit_voxels": 71172,
+              "n_revisit_points": 397035,
+              "p2p_p50_m": 0.02687,
+              "p2p_p95_m": 0.1306,
+              "bimodal_tested_voxels": 6512,
+              "bimodal_voxels": 861,
+              "bimodal_pct": 13.222
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16516,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16516,
+                  "dtheta_norm_span_deg": 0.15298,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.004672122822169228,
+              "roll_p_high": 0.0596997543310649,
+              "pitch_p_low": 0.0017211527458136124,
+              "pitch_p_high": 0.033085373182444575,
+              "yaw_p_low": 0.01038981087705785,
+              "yaw_p_high": 0.04242692575316326,
+              "max_tilt_jump_deg": 0.1512
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/MAP0/ParkingGarage1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 0.214,
+              "tilt_drift_rms_deg": 0.463,
+              "yaw4dof_z_rmse_m": 0.453,
+              "rpe_100m_m": 0.2832,
+              "yaw4dof_xy_rmse_m": 0.205,
+              "yaw_drift_end_deg": 0.032
+            },
+            "e5_4_map": {
+              "n_points": 910308,
+              "n_voxels": 257658,
+              "n_revisit_voxels": 71236,
+              "n_revisit_points": 396885,
+              "p2p_p50_m": 0.02677,
+              "p2p_p95_m": 0.13081,
+              "bimodal_tested_voxels": 6488,
+              "bimodal_voxels": 871,
+              "bimodal_pct": 13.425
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16197,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16197,
+                  "dtheta_norm_span_deg": 0.15118,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.004534360847838768,
+              "roll_p_high": 0.04830603845324318,
+              "pitch_p_low": 0.001726657271587444,
+              "pitch_p_high": 0.032829026351975904,
+              "yaw_p_low": 0.010398891686891837,
+              "yaw_p_high": 0.044436562157784784,
+              "max_tilt_jump_deg": 0.1455
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          }
+        ]
+      }
+    },
+    "A_MAP": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 0.8503333333333334,
+            "std": 0.012701705922171777,
+            "min": 0.843,
+            "max": 0.865,
+            "values": [
+              0.865,
+              0.843,
+              0.843
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 0.5313333333333333,
+            "std": 0.0109696551146029,
+            "min": 0.525,
+            "max": 0.544,
+            "values": [
+              0.544,
+              0.525,
+              0.525
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 3.2403333333333335,
+            "std": 0.0819837382249268,
+            "min": 3.193,
+            "max": 3.335,
+            "values": [
+              3.335,
+              3.193,
+              3.193
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.6889333333333334,
+            "std": 0.0031754264805429126,
+            "min": 0.6871,
+            "max": 0.6926,
+            "values": [
+              0.6926,
+              0.6871,
+              0.6871
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.6183333333333333,
+            "std": 0.019629909152447292,
+            "min": 0.607,
+            "max": 0.641,
+            "values": [
+              0.641,
+              0.607,
+              0.607
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.5386666666666667,
+            "std": 0.020207259421636918,
+            "min": 0.527,
+            "max": 0.562,
+            "values": [
+              0.562,
+              0.527,
+              0.527
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13843333333333332,
+          "std": 0.0003233161507461933,
+          "min": 0.13806,
+          "max": 0.13862,
+          "values": [
+            0.13806,
+            0.13862,
+            0.13862
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 9.345666666666666,
+          "std": 0.16165807537309484,
+          "min": 9.159,
+          "max": 9.439,
+          "values": [
+            9.159,
+            9.439,
+            9.439
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_MAP/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 0.865,
+              "tilt_drift_rms_deg": 0.544,
+              "yaw4dof_z_rmse_m": 3.335,
+              "rpe_100m_m": 0.6926,
+              "yaw4dof_xy_rmse_m": 0.641,
+              "yaw_drift_end_deg": 0.562
+            },
+            "e5_4_map": {
+              "n_points": 4418300,
+              "n_voxels": 1657469,
+              "n_revisit_voxels": 44932,
+              "n_revisit_points": 267059,
+              "p2p_p50_m": 0.02789,
+              "p2p_p95_m": 0.13806,
+              "bimodal_tested_voxels": 4509,
+              "bimodal_voxels": 413,
+              "bimodal_pct": 9.159
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02385,
+              "max_sum_delta_deg": 0.001869,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02156,
+                  "dtheta_norm_span_deg": 0.03227,
+                  "sum_delta_deg": 0.001567,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01759,
+                  "dtheta_norm_span_deg": 0.01405,
+                  "sum_delta_deg": 0.000954,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02385,
+                  "dtheta_norm_span_deg": 0.02096,
+                  "sum_delta_deg": 0.001869,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0013365656993338435,
+              "roll_p_high": 0.0345968099681782,
+              "pitch_p_low": 0.0007415829529054705,
+              "pitch_p_high": 0.027084888133278313,
+              "yaw_p_low": 0.0009288564705085175,
+              "yaw_p_high": 0.016025766234836793,
+              "max_tilt_jump_deg": 0.1022
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06699,
+                "p50": 0.14531,
+                "p75": 0.20731,
+                "p95": 0.23745,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85769,
+                "p50": 32.10465,
+                "p75": 49.72437,
+                "p95": 51.67337,
+                "max": 51.70914
+              },
+              "ds_m": {
+                "p25": 0.0036,
+                "p50": 0.83208,
+                "p75": 1.41042,
+                "p95": 1.56406,
+                "max": 1.63378
+              },
+              "K_mean_diag": {
+                "p25": 0.00028,
+                "p50": 0.12721,
+                "p75": 0.28349,
+                "p95": 0.46838,
+                "max": 0.66357
+              },
+              "tr_clipped_pct": 80.03,
+              "sum_delta_deg": 33.749,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00042,
+                "p50": 0.00366,
+                "p75": 0.00694,
+                "p95": 0.01011,
+                "max": 0.01302
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.002,
+                "p50": 0.02477,
+                "p75": 0.05366,
+                "p95": 0.08549,
+                "max": 0.16832
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_MAP/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 0.843,
+              "tilt_drift_rms_deg": 0.525,
+              "yaw4dof_z_rmse_m": 3.193,
+              "rpe_100m_m": 0.6871,
+              "yaw4dof_xy_rmse_m": 0.607,
+              "yaw_drift_end_deg": 0.527
+            },
+            "e5_4_map": {
+              "n_points": 4408470,
+              "n_voxels": 1657867,
+              "n_revisit_voxels": 44961,
+              "n_revisit_points": 261951,
+              "p2p_p50_m": 0.02834,
+              "p2p_p95_m": 0.13862,
+              "bimodal_tested_voxels": 4460,
+              "bimodal_voxels": 421,
+              "bimodal_pct": 9.439
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02156,
+              "max_sum_delta_deg": 0.002287,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02156,
+                  "dtheta_norm_span_deg": 0.03227,
+                  "sum_delta_deg": 0.001567,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01388,
+                  "dtheta_norm_span_deg": 0.01302,
+                  "sum_delta_deg": 0.001024,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.01944,
+                  "dtheta_norm_span_deg": 0.02176,
+                  "sum_delta_deg": 0.002287,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0013975504714155767,
+              "roll_p_high": 0.03091283309933284,
+              "pitch_p_low": 0.0007073907560415248,
+              "pitch_p_high": 0.02525091621213408,
+              "yaw_p_low": 0.0011911566970464102,
+              "yaw_p_high": 0.01783036953653277,
+              "max_tilt_jump_deg": 0.1022
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06669,
+                "p50": 0.14531,
+                "p75": 0.20675,
+                "p95": 0.23764,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85769,
+                "p50": 32.10376,
+                "p75": 49.74274,
+                "p95": 51.67319,
+                "max": 51.70934
+              },
+              "ds_m": {
+                "p25": 0.00377,
+                "p50": 0.83081,
+                "p75": 1.41075,
+                "p95": 1.56387,
+                "max": 1.63389
+              },
+              "K_mean_diag": {
+                "p25": 0.00028,
+                "p50": 0.12577,
+                "p75": 0.28407,
+                "p95": 0.46798,
+                "max": 0.66357
+              },
+              "tr_clipped_pct": 80.33,
+              "sum_delta_deg": 33.75,
+              "pt_ins_shift_med_m": {
+                "p25": 0.0004,
+                "p50": 0.00366,
+                "p75": 0.00697,
+                "p95": 0.0101,
+                "max": 0.01302
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00185,
+                "p50": 0.02479,
+                "p75": 0.05342,
+                "p95": 0.08482,
+                "max": 0.16832
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_MAP/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 0.843,
+              "tilt_drift_rms_deg": 0.525,
+              "yaw4dof_z_rmse_m": 3.193,
+              "rpe_100m_m": 0.6871,
+              "yaw4dof_xy_rmse_m": 0.607,
+              "yaw_drift_end_deg": 0.527
+            },
+            "e5_4_map": {
+              "n_points": 4408470,
+              "n_voxels": 1657867,
+              "n_revisit_voxels": 44961,
+              "n_revisit_points": 261951,
+              "p2p_p50_m": 0.02834,
+              "p2p_p95_m": 0.13862,
+              "bimodal_tested_voxels": 4460,
+              "bimodal_voxels": 421,
+              "bimodal_pct": 9.439
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02156,
+              "max_sum_delta_deg": 0.002287,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.02156,
+                  "dtheta_norm_span_deg": 0.03227,
+                  "sum_delta_deg": 0.001567,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01388,
+                  "dtheta_norm_span_deg": 0.01302,
+                  "sum_delta_deg": 0.001024,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.01944,
+                  "dtheta_norm_span_deg": 0.02176,
+                  "sum_delta_deg": 0.002287,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0013975504714175014,
+              "roll_p_high": 0.030912833099373017,
+              "pitch_p_low": 0.0007073907560536281,
+              "pitch_p_high": 0.02525091621212274,
+              "yaw_p_low": 0.001191156697046428,
+              "yaw_p_high": 0.017830369536534066,
+              "max_tilt_jump_deg": 0.1022
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06669,
+                "p50": 0.14531,
+                "p75": 0.20675,
+                "p95": 0.23764,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85769,
+                "p50": 32.10376,
+                "p75": 49.74274,
+                "p95": 51.67319,
+                "max": 51.70934
+              },
+              "ds_m": {
+                "p25": 0.00377,
+                "p50": 0.83081,
+                "p75": 1.41075,
+                "p95": 1.56387,
+                "max": 1.63389
+              },
+              "K_mean_diag": {
+                "p25": 0.00028,
+                "p50": 0.12577,
+                "p75": 0.28407,
+                "p95": 0.46798,
+                "max": 0.66357
+              },
+              "tr_clipped_pct": 80.33,
+              "sum_delta_deg": 33.75,
+              "pt_ins_shift_med_m": {
+                "p25": 0.0004,
+                "p50": 0.00366,
+                "p75": 0.00697,
+                "p95": 0.0101,
+                "max": 0.01302
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00185,
+                "p50": 0.02479,
+                "p75": 0.05342,
+                "p95": 0.08482,
+                "max": 0.16832
+              }
+            }
+          }
+        ]
+      },
+      "ParkingGarage1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 0.19166666666666665,
+            "std": 0.0011547005383792527,
+            "min": 0.191,
+            "max": 0.193,
+            "values": [
+              0.191,
+              0.191,
+              0.193
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 0.584,
+            "std": 0.0,
+            "min": 0.584,
+            "max": 0.584,
+            "values": [
+              0.584,
+              0.584,
+              0.584
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 0.502,
+            "std": 0.0,
+            "min": 0.502,
+            "max": 0.502,
+            "values": [
+              0.502,
+              0.502,
+              0.502
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.2995333333333333,
+            "std": 0.00011547005383791244,
+            "min": 0.2994,
+            "max": 0.2996,
+            "values": [
+              0.2996,
+              0.2996,
+              0.2994
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.209,
+            "std": 0.0,
+            "min": 0.209,
+            "max": 0.209,
+            "values": [
+              0.209,
+              0.209,
+              0.209
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.04066666666666666,
+            "std": 0.0005773502691896263,
+            "min": 0.04,
+            "max": 0.041,
+            "values": [
+              0.041,
+              0.041,
+              0.04
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13090666666666667,
+          "std": 0.00013279056191361853,
+          "min": 0.13083,
+          "max": 0.13106,
+          "values": [
+            0.13083,
+            0.13083,
+            0.13106
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 12.707666666666666,
+          "std": 0.0583123771881527,
+          "min": 12.674,
+          "max": 12.775,
+          "values": [
+            12.674,
+            12.674,
+            12.775
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_MAP/ParkingGarage1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 0.191,
+              "tilt_drift_rms_deg": 0.584,
+              "yaw4dof_z_rmse_m": 0.502,
+              "rpe_100m_m": 0.2996,
+              "yaw4dof_xy_rmse_m": 0.209,
+              "yaw_drift_end_deg": 0.041
+            },
+            "e5_4_map": {
+              "n_points": 913736,
+              "n_voxels": 258257,
+              "n_revisit_voxels": 71668,
+              "n_revisit_points": 401524,
+              "p2p_p50_m": 0.02708,
+              "p2p_p95_m": 0.13083,
+              "bimodal_tested_voxels": 6675,
+              "bimodal_voxels": 846,
+              "bimodal_pct": 12.674
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16884,
+              "max_sum_delta_deg": 0.016008,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16884,
+                  "dtheta_norm_span_deg": 0.1639,
+                  "sum_delta_deg": 0.016008,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.007051268710328962,
+              "roll_p_high": 0.06406455005964878,
+              "pitch_p_low": 0.002053211157199138,
+              "pitch_p_high": 0.04781893335441988,
+              "yaw_p_low": 0.010243044573727208,
+              "yaw_p_high": 0.044680126162145714,
+              "max_tilt_jump_deg": 0.1339
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03224,
+                "p50": 0.05107,
+                "p75": 0.08372,
+                "p95": 0.12701,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.69258,
+                "p50": 15.76038,
+                "p75": 22.74303,
+                "p95": 31.76444,
+                "max": 41.21992
+              },
+              "ds_m": {
+                "p25": 0.17246,
+                "p50": 0.27271,
+                "p75": 0.36857,
+                "p95": 0.50169,
+                "max": 0.5219
+              },
+              "K_mean_diag": {
+                "p25": 0.02305,
+                "p50": 0.07216,
+                "p75": 0.14955,
+                "p95": 0.33321,
+                "max": 0.49111
+              },
+              "tr_clipped_pct": 99.69,
+              "sum_delta_deg": 27.789,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00158,
+                "p50": 0.00247,
+                "p75": 0.00335,
+                "p95": 0.00446,
+                "max": 0.0072
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00865,
+                "p50": 0.0175,
+                "p75": 0.02703,
+                "p95": 0.04116,
+                "max": 0.05895
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_MAP/ParkingGarage1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 0.191,
+              "tilt_drift_rms_deg": 0.584,
+              "yaw4dof_z_rmse_m": 0.502,
+              "rpe_100m_m": 0.2996,
+              "yaw4dof_xy_rmse_m": 0.209,
+              "yaw_drift_end_deg": 0.041
+            },
+            "e5_4_map": {
+              "n_points": 913736,
+              "n_voxels": 258257,
+              "n_revisit_voxels": 71668,
+              "n_revisit_points": 401524,
+              "p2p_p50_m": 0.02708,
+              "p2p_p95_m": 0.13083,
+              "bimodal_tested_voxels": 6675,
+              "bimodal_voxels": 846,
+              "bimodal_pct": 12.674
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16884,
+              "max_sum_delta_deg": 0.016008,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16884,
+                  "dtheta_norm_span_deg": 0.1639,
+                  "sum_delta_deg": 0.016008,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.007051268710328962,
+              "roll_p_high": 0.06406455005964878,
+              "pitch_p_low": 0.002053211157199138,
+              "pitch_p_high": 0.04781893335441988,
+              "yaw_p_low": 0.010243044573727208,
+              "yaw_p_high": 0.044680126162145714,
+              "max_tilt_jump_deg": 0.1339
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03224,
+                "p50": 0.05107,
+                "p75": 0.08372,
+                "p95": 0.12701,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.69258,
+                "p50": 15.76038,
+                "p75": 22.74303,
+                "p95": 31.76444,
+                "max": 41.21992
+              },
+              "ds_m": {
+                "p25": 0.17246,
+                "p50": 0.27271,
+                "p75": 0.36857,
+                "p95": 0.50169,
+                "max": 0.5219
+              },
+              "K_mean_diag": {
+                "p25": 0.02305,
+                "p50": 0.07216,
+                "p75": 0.14955,
+                "p95": 0.33321,
+                "max": 0.49111
+              },
+              "tr_clipped_pct": 99.69,
+              "sum_delta_deg": 27.789,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00158,
+                "p50": 0.00247,
+                "p75": 0.00335,
+                "p95": 0.00446,
+                "max": 0.0072
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00865,
+                "p50": 0.0175,
+                "p75": 0.02703,
+                "p95": 0.04116,
+                "max": 0.05895
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_MAP/ParkingGarage1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 0.193,
+              "tilt_drift_rms_deg": 0.584,
+              "yaw4dof_z_rmse_m": 0.502,
+              "rpe_100m_m": 0.2994,
+              "yaw4dof_xy_rmse_m": 0.209,
+              "yaw_drift_end_deg": 0.04
+            },
+            "e5_4_map": {
+              "n_points": 913829,
+              "n_voxels": 258258,
+              "n_revisit_voxels": 71690,
+              "n_revisit_points": 401664,
+              "p2p_p50_m": 0.02711,
+              "p2p_p95_m": 0.13106,
+              "bimodal_tested_voxels": 6677,
+              "bimodal_voxels": 853,
+              "bimodal_pct": 12.775
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.16884,
+              "max_sum_delta_deg": 0.016008,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.16884,
+                  "dtheta_norm_span_deg": 0.1639,
+                  "sum_delta_deg": 0.016008,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.006846870852384961,
+              "roll_p_high": 0.06726161927463553,
+              "pitch_p_low": 0.002049297979408793,
+              "pitch_p_high": 0.04671888247351595,
+              "yaw_p_low": 0.010304709116150206,
+              "yaw_p_high": 0.0443585873543538,
+              "max_tilt_jump_deg": 0.1339
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03231,
+                "p50": 0.05097,
+                "p75": 0.08372,
+                "p95": 0.12701,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.69258,
+                "p50": 15.76052,
+                "p75": 22.74568,
+                "p95": 31.78974,
+                "max": 41.21992
+              },
+              "ds_m": {
+                "p25": 0.17261,
+                "p50": 0.27255,
+                "p75": 0.36844,
+                "p95": 0.50169,
+                "max": 0.5219
+              },
+              "K_mean_diag": {
+                "p25": 0.02308,
+                "p50": 0.07201,
+                "p75": 0.1492,
+                "p95": 0.33321,
+                "max": 0.49111
+              },
+              "tr_clipped_pct": 99.69,
+              "sum_delta_deg": 27.788,
+              "pt_ins_shift_med_m": {
+                "p25": 0.0016,
+                "p50": 0.00245,
+                "p75": 0.00335,
+                "p95": 0.00449,
+                "max": 0.0072
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00865,
+                "p50": 0.01748,
+                "p75": 0.02702,
+                "p95": 0.04116,
+                "max": 0.05895
+              }
+            }
+          }
+        ]
+      }
+    },
+    "A_FULL": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 1.3743333333333334,
+            "std": 0.0005773502691895622,
+            "min": 1.374,
+            "max": 1.375,
+            "values": [
+              1.375,
+              1.374,
+              1.374
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 1.25,
+            "std": 0.0,
+            "min": 1.25,
+            "max": 1.25,
+            "values": [
+              1.25,
+              1.25,
+              1.25
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 9.342,
+            "std": 0.0,
+            "min": 9.342,
+            "max": 9.342,
+            "values": [
+              9.342,
+              9.342,
+              9.342
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.7778666666666667,
+            "std": 0.00011547005383791244,
+            "min": 0.7778,
+            "max": 0.778,
+            "values": [
+              0.778,
+              0.7778,
+              0.7778
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.614,
+            "std": 0.0,
+            "min": 0.614,
+            "max": 0.614,
+            "values": [
+              0.614,
+              0.614,
+              0.614
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.6016666666666666,
+            "std": 0.0005773502691896263,
+            "min": 0.601,
+            "max": 0.602,
+            "values": [
+              0.601,
+              0.602,
+              0.602
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13943333333333333,
+          "std": 1.1547005383804064e-05,
+          "min": 0.13942,
+          "max": 0.13944,
+          "values": [
+            0.13942,
+            0.13944,
+            0.13944
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 10.477333333333334,
+          "std": 0.004041451884327192,
+          "min": 10.475,
+          "max": 10.482,
+          "values": [
+            10.482,
+            10.475,
+            10.475
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_FULL/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 1.375,
+              "tilt_drift_rms_deg": 1.25,
+              "yaw4dof_z_rmse_m": 9.342,
+              "rpe_100m_m": 0.778,
+              "yaw4dof_xy_rmse_m": 0.614,
+              "yaw_drift_end_deg": 0.601
+            },
+            "e5_4_map": {
+              "n_points": 4444433,
+              "n_voxels": 1668530,
+              "n_revisit_voxels": 45696,
+              "n_revisit_points": 268385,
+              "p2p_p50_m": 0.02939,
+              "p2p_p95_m": 0.13942,
+              "bimodal_tested_voxels": 4608,
+              "bimodal_voxels": 483,
+              "bimodal_pct": 10.482
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 1.53844,
+              "max_sum_delta_deg": 10.151939,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 1.53844,
+                  "dtheta_norm_span_deg": 1.46777,
+                  "sum_delta_deg": 10.151939,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.0229,
+                  "dtheta_norm_span_deg": 0.0265,
+                  "sum_delta_deg": 1.487088,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02448,
+                  "dtheta_norm_span_deg": 0.03698,
+                  "sum_delta_deg": 4.004001,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0010983181099197515,
+              "roll_p_high": 0.04279007696434096,
+              "pitch_p_low": 0.0006031817779268288,
+              "pitch_p_high": 0.030711502386533886,
+              "yaw_p_low": 0.0008614450086798478,
+              "yaw_p_high": 0.01747637322419609,
+              "max_tilt_jump_deg": 0.3371
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06686,
+                "p50": 0.14564,
+                "p75": 0.20647,
+                "p95": 0.23794,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.86604,
+                "p50": 32.107,
+                "p75": 49.72306,
+                "p95": 51.67302,
+                "max": 51.70941
+              },
+              "ds_m": {
+                "p25": 0.00405,
+                "p50": 0.82972,
+                "p75": 1.41202,
+                "p95": 1.56412,
+                "max": 1.6304
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 71.023,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00438,
+                "p50": 0.00683,
+                "p75": 0.01049,
+                "p95": 0.01909,
+                "max": 0.37884
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.02966,
+                "p50": 0.05368,
+                "p75": 0.08741,
+                "p95": 0.14804,
+                "max": 3.49896
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_FULL/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 1.374,
+              "tilt_drift_rms_deg": 1.25,
+              "yaw4dof_z_rmse_m": 9.342,
+              "rpe_100m_m": 0.7778,
+              "yaw4dof_xy_rmse_m": 0.614,
+              "yaw_drift_end_deg": 0.602
+            },
+            "e5_4_map": {
+              "n_points": 4444297,
+              "n_voxels": 1668509,
+              "n_revisit_voxels": 45694,
+              "n_revisit_points": 268414,
+              "p2p_p50_m": 0.02941,
+              "p2p_p95_m": 0.13944,
+              "bimodal_tested_voxels": 4611,
+              "bimodal_voxels": 483,
+              "bimodal_pct": 10.475
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 1.53844,
+              "max_sum_delta_deg": 10.151939,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 1.53844,
+                  "dtheta_norm_span_deg": 1.46777,
+                  "sum_delta_deg": 10.151939,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.0229,
+                  "dtheta_norm_span_deg": 0.0265,
+                  "sum_delta_deg": 1.487088,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02448,
+                  "dtheta_norm_span_deg": 0.03698,
+                  "sum_delta_deg": 4.004001,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0010982970965178473,
+              "roll_p_high": 0.04279102094475616,
+              "pitch_p_low": 0.0006032318060220985,
+              "pitch_p_high": 0.03071106168099285,
+              "yaw_p_low": 0.0008614572377466303,
+              "yaw_p_high": 0.01747578964946193,
+              "max_tilt_jump_deg": 0.3371
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06686,
+                "p50": 0.14564,
+                "p75": 0.20647,
+                "p95": 0.23794,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.86604,
+                "p50": 32.10754,
+                "p75": 49.72306,
+                "p95": 51.67302,
+                "max": 51.70941
+              },
+              "ds_m": {
+                "p25": 0.00405,
+                "p50": 0.82986,
+                "p75": 1.41202,
+                "p95": 1.56412,
+                "max": 1.6304
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 71.121,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00438,
+                "p50": 0.00683,
+                "p75": 0.01056,
+                "p95": 0.01912,
+                "max": 0.37884
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.02952,
+                "p50": 0.05405,
+                "p75": 0.08781,
+                "p95": 0.14802,
+                "max": 3.49896
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_FULL/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 1.374,
+              "tilt_drift_rms_deg": 1.25,
+              "yaw4dof_z_rmse_m": 9.342,
+              "rpe_100m_m": 0.7778,
+              "yaw4dof_xy_rmse_m": 0.614,
+              "yaw_drift_end_deg": 0.602
+            },
+            "e5_4_map": {
+              "n_points": 4444297,
+              "n_voxels": 1668509,
+              "n_revisit_voxels": 45694,
+              "n_revisit_points": 268414,
+              "p2p_p50_m": 0.02941,
+              "p2p_p95_m": 0.13944,
+              "bimodal_tested_voxels": 4611,
+              "bimodal_voxels": 483,
+              "bimodal_pct": 10.475
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 1.53844,
+              "max_sum_delta_deg": 10.151939,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 1.53844,
+                  "dtheta_norm_span_deg": 1.46777,
+                  "sum_delta_deg": 10.151939,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.0229,
+                  "dtheta_norm_span_deg": 0.0265,
+                  "sum_delta_deg": 1.487088,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02448,
+                  "dtheta_norm_span_deg": 0.03698,
+                  "sum_delta_deg": 4.004001,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0010982970965178473,
+              "roll_p_high": 0.04279102094475616,
+              "pitch_p_low": 0.0006032318060220985,
+              "pitch_p_high": 0.03071106168099285,
+              "yaw_p_low": 0.0008614572377466303,
+              "yaw_p_high": 0.01747578964946193,
+              "max_tilt_jump_deg": 0.3371
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06686,
+                "p50": 0.14564,
+                "p75": 0.20647,
+                "p95": 0.23794,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.86604,
+                "p50": 32.10754,
+                "p75": 49.72306,
+                "p95": 51.67302,
+                "max": 51.70941
+              },
+              "ds_m": {
+                "p25": 0.00405,
+                "p50": 0.82986,
+                "p75": 1.41202,
+                "p95": 1.56412,
+                "max": 1.6304
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 71.121,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00438,
+                "p50": 0.00683,
+                "p75": 0.01056,
+                "p95": 0.01912,
+                "max": 0.37884
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.02952,
+                "p50": 0.05405,
+                "p75": 0.08781,
+                "p95": 0.14802,
+                "max": 3.49896
+              }
+            }
+          }
+        ]
+      },
+      "ParkingGarage1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 1.9713333333333332,
+            "std": 0.004932882862316289,
+            "min": 1.968,
+            "max": 1.977,
+            "values": [
+              1.977,
+              1.969,
+              1.968
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 1.7343333333333335,
+            "std": 0.0005773502691896904,
+            "min": 1.734,
+            "max": 1.735,
+            "values": [
+              1.734,
+              1.735,
+              1.734
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 0.6823333333333333,
+            "std": 0.0005773502691896263,
+            "min": 0.682,
+            "max": 0.683,
+            "values": [
+              0.683,
+              0.682,
+              0.682
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.4895,
+            "std": 0.0021000000000000107,
+            "min": 0.4871,
+            "max": 0.491,
+            "values": [
+              0.4871,
+              0.491,
+              0.4904
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.2956666666666667,
+            "std": 0.0005773502691896263,
+            "min": 0.295,
+            "max": 0.296,
+            "values": [
+              0.295,
+              0.296,
+              0.296
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.07233333333333335,
+            "std": 0.011060440015358042,
+            "min": 0.062,
+            "max": 0.084,
+            "values": [
+              0.062,
+              0.071,
+              0.084
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13090666666666664,
+          "std": 6.658328118480285e-05,
+          "min": 0.13085,
+          "max": 0.13098,
+          "values": [
+            0.13089,
+            0.13085,
+            0.13098
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 25.316333333333333,
+          "std": 0.07900210967647277,
+          "min": 25.237,
+          "max": 25.395,
+          "values": [
+            25.395,
+            25.317,
+            25.237
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_FULL/ParkingGarage1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 1.977,
+              "tilt_drift_rms_deg": 1.734,
+              "yaw4dof_z_rmse_m": 0.683,
+              "rpe_100m_m": 0.4871,
+              "yaw4dof_xy_rmse_m": 0.295,
+              "yaw_drift_end_deg": 0.062
+            },
+            "e5_4_map": {
+              "n_points": 1090375,
+              "n_voxels": 274094,
+              "n_revisit_voxels": 84859,
+              "n_revisit_points": 572544,
+              "p2p_p50_m": 0.03266,
+              "p2p_p95_m": 0.13089,
+              "bimodal_tested_voxels": 15495,
+              "bimodal_voxels": 3935,
+              "bimodal_pct": 25.395
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.12294,
+              "max_sum_delta_deg": 12.512951,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.12294,
+                  "dtheta_norm_span_deg": 0.12421,
+                  "sum_delta_deg": 12.512951,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.01545085756718886,
+              "roll_p_high": 0.17785267467088617,
+              "pitch_p_low": 0.005872820727035216,
+              "pitch_p_high": 0.08773523616281412,
+              "yaw_p_low": 0.012112616579990569,
+              "yaw_p_high": 0.04917401530317986,
+              "max_tilt_jump_deg": 0.4378
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03906,
+                "p50": 0.05814,
+                "p75": 0.08725,
+                "p95": 0.12608,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.6955,
+                "p50": 15.76279,
+                "p75": 22.7347,
+                "p95": 31.81611,
+                "max": 41.22004
+              },
+              "ds_m": {
+                "p25": 0.17328,
+                "p50": 0.27259,
+                "p75": 0.36895,
+                "p95": 0.50211,
+                "max": 0.52459
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 314.977,
+              "pt_ins_shift_med_m": {
+                "p25": 0.01047,
+                "p50": 0.01844,
+                "p75": 0.03905,
+                "p95": 0.07677,
+                "max": 0.40086
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.08488,
+                "p50": 0.15352,
+                "p75": 0.30369,
+                "p95": 0.53906,
+                "max": 3.02014
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_FULL/ParkingGarage1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 1.969,
+              "tilt_drift_rms_deg": 1.735,
+              "yaw4dof_z_rmse_m": 0.682,
+              "rpe_100m_m": 0.491,
+              "yaw4dof_xy_rmse_m": 0.296,
+              "yaw_drift_end_deg": 0.071
+            },
+            "e5_4_map": {
+              "n_points": 1089387,
+              "n_voxels": 274033,
+              "n_revisit_voxels": 84903,
+              "n_revisit_points": 572384,
+              "p2p_p50_m": 0.03258,
+              "p2p_p95_m": 0.13085,
+              "bimodal_tested_voxels": 15539,
+              "bimodal_voxels": 3934,
+              "bimodal_pct": 25.317
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.11998,
+              "max_sum_delta_deg": 12.756516,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.11998,
+                  "dtheta_norm_span_deg": 0.12281,
+                  "sum_delta_deg": 12.756516,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.01564992634524236,
+              "roll_p_high": 0.15676702559572442,
+              "pitch_p_low": 0.005681638478881751,
+              "pitch_p_high": 0.09779107479551508,
+              "yaw_p_low": 0.01194473976985027,
+              "yaw_p_high": 0.04713115509537326,
+              "max_tilt_jump_deg": 0.4378
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03869,
+                "p50": 0.05769,
+                "p75": 0.08738,
+                "p95": 0.12616,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.69719,
+                "p50": 15.75862,
+                "p75": 22.74848,
+                "p95": 31.81612,
+                "max": 41.21094
+              },
+              "ds_m": {
+                "p25": 0.17292,
+                "p50": 0.27245,
+                "p75": 0.3687,
+                "p95": 0.50203,
+                "max": 0.52494
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 314.522,
+              "pt_ins_shift_med_m": {
+                "p25": 0.01051,
+                "p50": 0.01841,
+                "p75": 0.03813,
+                "p95": 0.07976,
+                "max": 0.40086
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.08509,
+                "p50": 0.15274,
+                "p75": 0.2993,
+                "p95": 0.53742,
+                "max": 3.02014
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_FULL/ParkingGarage1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 1.968,
+              "tilt_drift_rms_deg": 1.734,
+              "yaw4dof_z_rmse_m": 0.682,
+              "rpe_100m_m": 0.4904,
+              "yaw4dof_xy_rmse_m": 0.296,
+              "yaw_drift_end_deg": 0.084
+            },
+            "e5_4_map": {
+              "n_points": 1089530,
+              "n_voxels": 274028,
+              "n_revisit_voxels": 84912,
+              "n_revisit_points": 572454,
+              "p2p_p50_m": 0.03264,
+              "p2p_p95_m": 0.13098,
+              "bimodal_tested_voxels": 15493,
+              "bimodal_voxels": 3910,
+              "bimodal_pct": 25.237
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.11998,
+              "max_sum_delta_deg": 12.756516,
+              "segments": [
+                {
+                  "t_start": 1761296024.6,
+                  "t_end": 1761296032.7,
+                  "dur_s": 8.1,
+                  "dtheta_vec_max_deg": 0.11998,
+                  "dtheta_norm_span_deg": 0.12281,
+                  "sum_delta_deg": 12.756516,
+                  "n_delta_nonzero": 81
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2235,
+              "dt": 0.09999,
+              "roll_p_low": 0.015596372260915944,
+              "roll_p_high": 0.15628369856873547,
+              "pitch_p_low": 0.005650801910019878,
+              "pitch_p_high": 0.09495194600218188,
+              "yaw_p_low": 0.01193838606024572,
+              "yaw_p_high": 0.04679188692184971,
+              "max_tilt_jump_deg": 0.4378
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2236,
+              "eta": {
+                "p25": 0.03902,
+                "p50": 0.05789,
+                "p75": 0.08757,
+                "p95": 0.12616,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 12.69719,
+                "p50": 15.76213,
+                "p75": 22.73496,
+                "p95": 31.8147,
+                "max": 41.21094
+              },
+              "ds_m": {
+                "p25": 0.17252,
+                "p50": 0.27226,
+                "p75": 0.3682,
+                "p95": 0.50203,
+                "max": 0.52494
+              },
+              "K_mean_diag": {
+                "p25": 1.0,
+                "p50": 1.0,
+                "p75": 1.0,
+                "p95": 1.0,
+                "max": 1.0
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 314.357,
+              "pt_ins_shift_med_m": {
+                "p25": 0.01037,
+                "p50": 0.01849,
+                "p75": 0.0394,
+                "p95": 0.07634,
+                "max": 0.40086
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.08488,
+                "p50": 0.1532,
+                "p75": 0.30417,
+                "p95": 0.52938,
+                "max": 3.02014
+              }
+            }
+          }
+        ]
+      }
+    },
+    "A_MAP_STEP": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 2.6056666666666666,
+            "std": 0.008082903768654896,
+            "min": 2.601,
+            "max": 2.615,
+            "values": [
+              2.615,
+              2.601,
+              2.601
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 1.728,
+            "std": 0.0034641016151377583,
+            "min": 1.726,
+            "max": 1.732,
+            "values": [
+              1.732,
+              1.726,
+              1.726
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 3.9163333333333328,
+            "std": 0.014433756729740593,
+            "min": 3.908,
+            "max": 3.933,
+            "values": [
+              3.933,
+              3.908,
+              3.908
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.6778000000000001,
+            "std": 0.00017320508075693275,
+            "min": 0.6777,
+            "max": 0.678,
+            "values": [
+              0.678,
+              0.6777,
+              0.6777
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.6926666666666668,
+            "std": 0.047920072342738915,
+            "min": 0.665,
+            "max": 0.748,
+            "values": [
+              0.748,
+              0.665,
+              0.665
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.5383333333333333,
+            "std": 0.04907477288111817,
+            "min": 0.51,
+            "max": 0.595,
+            "values": [
+              0.595,
+              0.51,
+              0.51
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13791333333333333,
+          "std": 0.00013279056191361853,
+          "min": 0.13776,
+          "max": 0.13799,
+          "values": [
+            0.13776,
+            0.13799,
+            0.13799
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 10.753333333333332,
+          "std": 0.25518881898181467,
+          "min": 10.606,
+          "max": 11.048,
+          "values": [
+            11.048,
+            10.606,
+            10.606
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 2.615,
+              "tilt_drift_rms_deg": 1.732,
+              "yaw4dof_z_rmse_m": 3.933,
+              "rpe_100m_m": 0.678,
+              "yaw4dof_xy_rmse_m": 0.748,
+              "yaw_drift_end_deg": 0.595
+            },
+            "e5_4_map": {
+              "n_points": 4426615,
+              "n_voxels": 1659201,
+              "n_revisit_voxels": 44378,
+              "n_revisit_points": 264999,
+              "p2p_p50_m": 0.02758,
+              "p2p_p95_m": 0.13776,
+              "bimodal_tested_voxels": 4399,
+              "bimodal_voxels": 486,
+              "bimodal_pct": 11.048
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.03107,
+              "max_sum_delta_deg": 0.002233,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01661,
+                  "dtheta_norm_span_deg": 0.01777,
+                  "sum_delta_deg": 0.001526,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01203,
+                  "dtheta_norm_span_deg": 0.01477,
+                  "sum_delta_deg": 0.001019,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.03107,
+                  "dtheta_norm_span_deg": 0.0279,
+                  "sum_delta_deg": 0.002233,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.001404134610820178,
+              "roll_p_high": 0.03888232109646425,
+              "pitch_p_low": 0.0007498238670478211,
+              "pitch_p_high": 0.025791096469426036,
+              "yaw_p_low": 0.0010361014478321227,
+              "yaw_p_high": 0.01677599531726045,
+              "max_tilt_jump_deg": 0.1036
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 1.205,
+              "theta_min_deg": 0.896,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06696,
+                "p50": 0.14486,
+                "p75": 0.20737,
+                "p95": 0.23764,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.8546,
+                "p50": 32.11174,
+                "p75": 49.74909,
+                "p95": 51.67325,
+                "max": 51.70926
+              },
+              "ds_m": {
+                "p25": 0.00355,
+                "p50": 0.83114,
+                "p75": 1.4126,
+                "p95": 1.56375,
+                "max": 1.63038
+              },
+              "K_mean_diag": {
+                "p25": 0.00027,
+                "p50": 0.12726,
+                "p75": 0.28446,
+                "p95": 0.46608,
+                "max": 0.67129
+              },
+              "tr_clipped_pct": 80.33,
+              "sum_delta_deg": 33.752,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00037,
+                "p50": 0.00375,
+                "p75": 0.00704,
+                "p95": 0.01045,
+                "max": 0.01407
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00183,
+                "p50": 0.02625,
+                "p75": 0.05294,
+                "p95": 0.0823,
+                "max": 0.15979
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 2.601,
+              "tilt_drift_rms_deg": 1.726,
+              "yaw4dof_z_rmse_m": 3.908,
+              "rpe_100m_m": 0.6777,
+              "yaw4dof_xy_rmse_m": 0.665,
+              "yaw_drift_end_deg": 0.51
+            },
+            "e5_4_map": {
+              "n_points": 4427630,
+              "n_voxels": 1657942,
+              "n_revisit_voxels": 44230,
+              "n_revisit_points": 261993,
+              "p2p_p50_m": 0.02811,
+              "p2p_p95_m": 0.13799,
+              "bimodal_tested_voxels": 4403,
+              "bimodal_voxels": 467,
+              "bimodal_pct": 10.606
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.0292,
+              "max_sum_delta_deg": 0.002215,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01661,
+                  "dtheta_norm_span_deg": 0.01777,
+                  "sum_delta_deg": 0.001526,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01424,
+                  "dtheta_norm_span_deg": 0.01428,
+                  "sum_delta_deg": 0.001041,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.0292,
+                  "dtheta_norm_span_deg": 0.02711,
+                  "sum_delta_deg": 0.002215,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0012100522659059874,
+              "roll_p_high": 0.04650090003037756,
+              "pitch_p_low": 0.0007331547448596752,
+              "pitch_p_high": 0.02697285457506355,
+              "yaw_p_low": 0.0010681445758700231,
+              "yaw_p_high": 0.015837378593673103,
+              "max_tilt_jump_deg": 0.1036
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 1.191,
+              "theta_min_deg": 0.875,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06653,
+                "p50": 0.14495,
+                "p75": 0.20721,
+                "p95": 0.23717,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85705,
+                "p50": 32.10651,
+                "p75": 49.74506,
+                "p95": 51.67351,
+                "max": 51.7096
+              },
+              "ds_m": {
+                "p25": 0.00357,
+                "p50": 0.83286,
+                "p75": 1.41063,
+                "p95": 1.56427,
+                "max": 1.63338
+              },
+              "K_mean_diag": {
+                "p25": 0.00027,
+                "p50": 0.12815,
+                "p75": 0.28442,
+                "p95": 0.46695,
+                "max": 0.67379
+              },
+              "tr_clipped_pct": 80.37,
+              "sum_delta_deg": 33.75,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00039,
+                "p50": 0.00375,
+                "p75": 0.00703,
+                "p95": 0.01042,
+                "max": 0.01449
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00173,
+                "p50": 0.02627,
+                "p75": 0.05293,
+                "p95": 0.08266,
+                "max": 0.15968
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 2.601,
+              "tilt_drift_rms_deg": 1.726,
+              "yaw4dof_z_rmse_m": 3.908,
+              "rpe_100m_m": 0.6777,
+              "yaw4dof_xy_rmse_m": 0.665,
+              "yaw_drift_end_deg": 0.51
+            },
+            "e5_4_map": {
+              "n_points": 4427630,
+              "n_voxels": 1657942,
+              "n_revisit_voxels": 44230,
+              "n_revisit_points": 261993,
+              "p2p_p50_m": 0.02811,
+              "p2p_p95_m": 0.13799,
+              "bimodal_tested_voxels": 4403,
+              "bimodal_voxels": 467,
+              "bimodal_pct": 10.606
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.0292,
+              "max_sum_delta_deg": 0.002215,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01661,
+                  "dtheta_norm_span_deg": 0.01777,
+                  "sum_delta_deg": 0.001526,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01424,
+                  "dtheta_norm_span_deg": 0.01428,
+                  "sum_delta_deg": 0.001041,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.0292,
+                  "dtheta_norm_span_deg": 0.02711,
+                  "sum_delta_deg": 0.002215,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0012100522659059874,
+              "roll_p_high": 0.04650090003037756,
+              "pitch_p_low": 0.0007331547448596752,
+              "pitch_p_high": 0.02697285457506355,
+              "yaw_p_low": 0.0010681445758700231,
+              "yaw_p_high": 0.015837378593673103,
+              "max_tilt_jump_deg": 0.1036
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 1.191,
+              "theta_min_deg": 0.875,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06653,
+                "p50": 0.14495,
+                "p75": 0.20721,
+                "p95": 0.23717,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85705,
+                "p50": 32.10651,
+                "p75": 49.74506,
+                "p95": 51.67351,
+                "max": 51.7096
+              },
+              "ds_m": {
+                "p25": 0.00357,
+                "p50": 0.83286,
+                "p75": 1.41063,
+                "p95": 1.56427,
+                "max": 1.63338
+              },
+              "K_mean_diag": {
+                "p25": 0.00027,
+                "p50": 0.12815,
+                "p75": 0.28442,
+                "p95": 0.46695,
+                "max": 0.67379
+              },
+              "tr_clipped_pct": 80.37,
+              "sum_delta_deg": 33.75,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00039,
+                "p50": 0.00375,
+                "p75": 0.00703,
+                "p95": 0.01042,
+                "max": 0.01449
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00173,
+                "p50": 0.02627,
+                "p75": 0.05293,
+                "p95": 0.08266,
+                "max": 0.15968
+              }
+            }
+          }
+        ]
+      }
+    },
+    "A_MAP_STEP_NOTR": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 2.33,
+            "std": 0.0009999999999998899,
+            "min": 2.329,
+            "max": 2.331,
+            "values": [
+              2.33,
+              2.331,
+              2.329
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 1.7983333333333331,
+            "std": 0.0015275252316519965,
+            "min": 1.797,
+            "max": 1.8,
+            "values": [
+              1.797,
+              1.8,
+              1.798
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 8.502333333333334,
+            "std": 0.005507570547286113,
+            "min": 8.496,
+            "max": 8.506,
+            "values": [
+              8.496,
+              8.506,
+              8.505
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.8246000000000001,
+            "std": 0.0010583005244258245,
+            "min": 0.8234,
+            "max": 0.8254,
+            "values": [
+              0.8234,
+              0.825,
+              0.8254
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.6553333333333333,
+            "std": 0.006806859285554052,
+            "min": 0.65,
+            "max": 0.663,
+            "values": [
+              0.653,
+              0.65,
+              0.663
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.569,
+            "std": 0.0020000000000000018,
+            "min": 0.567,
+            "max": 0.571,
+            "values": [
+              0.567,
+              0.569,
+              0.571
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13854333333333332,
+          "std": 0.0003106981386061717,
+          "min": 0.13829,
+          "max": 0.13889,
+          "values": [
+            0.13829,
+            0.13845,
+            0.13889
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 9.691666666666668,
+          "std": 0.1310890282721378,
+          "min": 9.58,
+          "max": 9.836,
+          "values": [
+            9.58,
+            9.659,
+            9.836
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP_NOTR/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 2.33,
+              "tilt_drift_rms_deg": 1.797,
+              "yaw4dof_z_rmse_m": 8.496,
+              "rpe_100m_m": 0.8234,
+              "yaw4dof_xy_rmse_m": 0.653,
+              "yaw_drift_end_deg": 0.567
+            },
+            "e5_4_map": {
+              "n_points": 4491603,
+              "n_voxels": 1673965,
+              "n_revisit_voxels": 45039,
+              "n_revisit_points": 268840,
+              "p2p_p50_m": 0.02773,
+              "p2p_p95_m": 0.13829,
+              "bimodal_tested_voxels": 4405,
+              "bimodal_voxels": 422,
+              "bimodal_pct": 9.58
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.03222,
+              "max_sum_delta_deg": 0.031161,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01494,
+                  "dtheta_norm_span_deg": 0.01712,
+                  "sum_delta_deg": 0.031161,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01798,
+                  "dtheta_norm_span_deg": 0.02298,
+                  "sum_delta_deg": 0.000281,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.03222,
+                  "dtheta_norm_span_deg": 0.03865,
+                  "sum_delta_deg": 0.000408,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.001323325947446008,
+              "roll_p_high": 0.04389297907381181,
+              "pitch_p_low": 0.0009291847682231377,
+              "pitch_p_high": 0.027339572827996664,
+              "yaw_p_low": 0.0009384703138711817,
+              "yaw_p_high": 0.016461291018205183,
+              "max_tilt_jump_deg": 0.1037
+            },
+            "e5_7_step": {
+              "converged": true,
+              "s_conv_m": 1628.95,
+              "t_conv_s": 1748861740.488,
+              "k_conv": 2097,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 0.131,
+              "theta_min_deg": 0.006,
+              "overshoot_pct": 5.29,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": {
+              "valid": true,
+              "n_poses": 200,
+              "dist_after_conv_m": 134.88,
+              "rpe_100m_m": 0.6004,
+              "rpe_100m_n_segs": 1,
+              "yaw4dof_xy_rmse_m": 0.1216,
+              "yaw_drift_end_deg": 0.0486
+            },
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06529,
+                "p50": 0.14713,
+                "p75": 0.20805,
+                "p95": 0.23877,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85644,
+                "p50": 32.10886,
+                "p75": 49.74008,
+                "p95": 51.67327,
+                "max": 51.7092
+              },
+              "ds_m": {
+                "p25": 0.00358,
+                "p50": 0.82991,
+                "p75": 1.41188,
+                "p95": 1.56418,
+                "max": 1.63381
+              },
+              "K_mean_diag": {
+                "p25": 0.00029,
+                "p50": 0.12811,
+                "p75": 0.28849,
+                "p95": 0.4648,
+                "max": 0.65767
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 60.038,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00041,
+                "p50": 0.00503,
+                "p75": 0.00894,
+                "p95": 0.03254,
+                "max": 0.06051
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00206,
+                "p50": 0.03836,
+                "p75": 0.07982,
+                "p95": 0.21787,
+                "max": 0.49978
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP_NOTR/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 2.331,
+              "tilt_drift_rms_deg": 1.8,
+              "yaw4dof_z_rmse_m": 8.506,
+              "rpe_100m_m": 0.825,
+              "yaw4dof_xy_rmse_m": 0.65,
+              "yaw_drift_end_deg": 0.569
+            },
+            "e5_4_map": {
+              "n_points": 4489099,
+              "n_voxels": 1674052,
+              "n_revisit_voxels": 45005,
+              "n_revisit_points": 267921,
+              "p2p_p50_m": 0.02773,
+              "p2p_p95_m": 0.13845,
+              "bimodal_tested_voxels": 4452,
+              "bimodal_voxels": 430,
+              "bimodal_pct": 9.659
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02226,
+              "max_sum_delta_deg": 0.031161,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01494,
+                  "dtheta_norm_span_deg": 0.01712,
+                  "sum_delta_deg": 0.031161,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.02219,
+                  "dtheta_norm_span_deg": 0.02219,
+                  "sum_delta_deg": 0.000273,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02226,
+                  "dtheta_norm_span_deg": 0.03266,
+                  "sum_delta_deg": 0.00039,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0009793481721935065,
+              "roll_p_high": 0.03789649603111221,
+              "pitch_p_low": 0.0008066652408551842,
+              "pitch_p_high": 0.03024507461865283,
+              "yaw_p_low": 0.000917525532168665,
+              "yaw_p_high": 0.015747401406908015,
+              "max_tilt_jump_deg": 0.1035
+            },
+            "e5_7_step": {
+              "converged": true,
+              "s_conv_m": 1628.09,
+              "t_conv_s": 1748861740.388,
+              "k_conv": 2096,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 0.132,
+              "theta_min_deg": 0.003,
+              "overshoot_pct": 5.98,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": {
+              "valid": true,
+              "n_poses": 200,
+              "dist_after_conv_m": 135.74,
+              "rpe_100m_m": 0.5818,
+              "rpe_100m_n_segs": 1,
+              "yaw4dof_xy_rmse_m": 0.1221,
+              "yaw_drift_end_deg": 0.057
+            },
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06494,
+                "p50": 0.14771,
+                "p75": 0.2075,
+                "p95": 0.23827,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85903,
+                "p50": 32.10848,
+                "p75": 49.73318,
+                "p95": 51.67337,
+                "max": 51.70928
+              },
+              "ds_m": {
+                "p25": 0.00332,
+                "p50": 0.82841,
+                "p75": 1.41134,
+                "p95": 1.56427,
+                "max": 1.63041
+              },
+              "K_mean_diag": {
+                "p25": 0.00029,
+                "p50": 0.12765,
+                "p75": 0.28849,
+                "p95": 0.46551,
+                "max": 0.6585
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 59.797,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00037,
+                "p50": 0.00497,
+                "p75": 0.00891,
+                "p95": 0.03254,
+                "max": 0.06032
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00191,
+                "p50": 0.03906,
+                "p75": 0.07967,
+                "p95": 0.21787,
+                "max": 0.50177
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_MAP_STEP_NOTR/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 2.329,
+              "tilt_drift_rms_deg": 1.798,
+              "yaw4dof_z_rmse_m": 8.505,
+              "rpe_100m_m": 0.8254,
+              "yaw4dof_xy_rmse_m": 0.663,
+              "yaw_drift_end_deg": 0.571
+            },
+            "e5_4_map": {
+              "n_points": 4486380,
+              "n_voxels": 1674091,
+              "n_revisit_voxels": 44855,
+              "n_revisit_points": 265764,
+              "p2p_p50_m": 0.028,
+              "p2p_p95_m": 0.13889,
+              "bimodal_tested_voxels": 4382,
+              "bimodal_voxels": 431,
+              "bimodal_pct": 9.836
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02091,
+              "max_sum_delta_deg": 0.031161,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01494,
+                  "dtheta_norm_span_deg": 0.01712,
+                  "sum_delta_deg": 0.031161,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01791,
+                  "dtheta_norm_span_deg": 0.02125,
+                  "sum_delta_deg": 0.000296,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02091,
+                  "dtheta_norm_span_deg": 0.03595,
+                  "sum_delta_deg": 0.000404,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0012703028016225696,
+              "roll_p_high": 0.040513520033365905,
+              "pitch_p_low": 0.0008717784485770736,
+              "pitch_p_high": 0.031194914649605995,
+              "yaw_p_low": 0.0009183438989718771,
+              "yaw_p_high": 0.018523349431502405,
+              "max_tilt_jump_deg": 0.1035
+            },
+            "e5_7_step": {
+              "converged": true,
+              "s_conv_m": 1628.09,
+              "t_conv_s": 1748861740.388,
+              "k_conv": 2096,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 0.13,
+              "theta_min_deg": 0.003,
+              "overshoot_pct": 5.86,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": {
+              "valid": true,
+              "n_poses": 200,
+              "dist_after_conv_m": 135.74,
+              "rpe_100m_m": 0.59,
+              "rpe_100m_n_segs": 1,
+              "yaw4dof_xy_rmse_m": 0.1217,
+              "yaw_drift_end_deg": 0.0488
+            },
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06553,
+                "p50": 0.14769,
+                "p75": 0.20751,
+                "p95": 0.23822,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.85903,
+                "p50": 32.10746,
+                "p75": 49.73549,
+                "p95": 51.67336,
+                "max": 51.70957
+              },
+              "ds_m": {
+                "p25": 0.00346,
+                "p50": 0.83213,
+                "p75": 1.41149,
+                "p95": 1.56424,
+                "max": 1.63364
+              },
+              "K_mean_diag": {
+                "p25": 0.00029,
+                "p50": 0.12806,
+                "p75": 0.28885,
+                "p95": 0.46542,
+                "max": 0.6585
+              },
+              "tr_clipped_pct": 0.0,
+              "sum_delta_deg": 59.803,
+              "pt_ins_shift_med_m": {
+                "p25": 0.0004,
+                "p50": 0.00489,
+                "p75": 0.00898,
+                "p95": 0.03254,
+                "max": 0.06032
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00211,
+                "p50": 0.03851,
+                "p75": 0.0801,
+                "p95": 0.21787,
+                "max": 0.50177
+              }
+            }
+          }
+        ]
+      }
+    },
+    "C0_STEP": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 3.109,
+            "std": 0.004999999999999893,
+            "min": 3.104,
+            "max": 3.114,
+            "values": [
+              3.104,
+              3.109,
+              3.114
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 2.1999999999999997,
+            "std": 0.002999999999999892,
+            "min": 2.197,
+            "max": 2.203,
+            "values": [
+              2.2,
+              2.197,
+              2.203
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 3.7793333333333337,
+            "std": 0.02154839514519184,
+            "min": 3.757,
+            "max": 3.8,
+            "values": [
+              3.781,
+              3.757,
+              3.8
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.5659666666666667,
+            "std": 0.0008082903768654465,
+            "min": 0.5651,
+            "max": 0.5667,
+            "values": [
+              0.5661,
+              0.5651,
+              0.5667
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.6686666666666667,
+            "std": 0.023437861108329284,
+            "min": 0.642,
+            "max": 0.686,
+            "values": [
+              0.678,
+              0.642,
+              0.686
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.6023333333333333,
+            "std": 0.0270985854489369,
+            "min": 0.574,
+            "max": 0.628,
+            "values": [
+              0.605,
+              0.574,
+              0.628
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13951333333333335,
+          "std": 0.0004247744499535446,
+          "min": 0.13913,
+          "max": 0.13997,
+          "values": [
+            0.13913,
+            0.13997,
+            0.13944
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 10.118333333333332,
+          "std": 0.34436221240625875,
+          "min": 9.793,
+          "max": 10.479,
+          "values": [
+            10.479,
+            9.793,
+            10.083
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/C0_STEP/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 3.104,
+              "tilt_drift_rms_deg": 2.2,
+              "yaw4dof_z_rmse_m": 3.781,
+              "rpe_100m_m": 0.5661,
+              "yaw4dof_xy_rmse_m": 0.678,
+              "yaw_drift_end_deg": 0.605
+            },
+            "e5_4_map": {
+              "n_points": 4411171,
+              "n_voxels": 1653800,
+              "n_revisit_voxels": 45206,
+              "n_revisit_points": 265150,
+              "p2p_p50_m": 0.02845,
+              "p2p_p95_m": 0.13913,
+              "bimodal_tested_voxels": 4428,
+              "bimodal_voxels": 464,
+              "bimodal_pct": 10.479
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02538,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01644,
+                  "dtheta_norm_span_deg": 0.01778,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.02321,
+                  "dtheta_norm_span_deg": 0.02195,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02538,
+                  "dtheta_norm_span_deg": 0.03471,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0010307328593640675,
+              "roll_p_high": 0.04272569132572867,
+              "pitch_p_low": 0.0007469665107103448,
+              "pitch_p_high": 0.026414321924153526,
+              "yaw_p_low": 0.0008914737697383493,
+              "yaw_p_high": 0.016236701109517127,
+              "max_tilt_jump_deg": 0.1015
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 3.673,
+              "theta_min_deg": 1.63,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/C0_STEP/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 3.109,
+              "tilt_drift_rms_deg": 2.197,
+              "yaw4dof_z_rmse_m": 3.757,
+              "rpe_100m_m": 0.5651,
+              "yaw4dof_xy_rmse_m": 0.642,
+              "yaw_drift_end_deg": 0.574
+            },
+            "e5_4_map": {
+              "n_points": 4403577,
+              "n_voxels": 1652800,
+              "n_revisit_voxels": 44999,
+              "n_revisit_points": 262304,
+              "p2p_p50_m": 0.02825,
+              "p2p_p95_m": 0.13997,
+              "bimodal_tested_voxels": 4452,
+              "bimodal_voxels": 436,
+              "bimodal_pct": 9.793
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02747,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01644,
+                  "dtheta_norm_span_deg": 0.01778,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01649,
+                  "dtheta_norm_span_deg": 0.0252,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02747,
+                  "dtheta_norm_span_deg": 0.0418,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.001099676737655721,
+              "roll_p_high": 0.042569546842289634,
+              "pitch_p_low": 0.0006989064531049777,
+              "pitch_p_high": 0.026832590319702483,
+              "yaw_p_low": 0.0007488014181192451,
+              "yaw_p_high": 0.017358116016857807,
+              "max_tilt_jump_deg": 0.1015
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 3.66,
+              "theta_min_deg": 1.63,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/C0_STEP/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 3.114,
+              "tilt_drift_rms_deg": 2.203,
+              "yaw4dof_z_rmse_m": 3.8,
+              "rpe_100m_m": 0.5667,
+              "yaw4dof_xy_rmse_m": 0.686,
+              "yaw_drift_end_deg": 0.628
+            },
+            "e5_4_map": {
+              "n_points": 4409701,
+              "n_voxels": 1654104,
+              "n_revisit_voxels": 45419,
+              "n_revisit_points": 264535,
+              "p2p_p50_m": 0.02852,
+              "p2p_p95_m": 0.13944,
+              "bimodal_tested_voxels": 4433,
+              "bimodal_voxels": 447,
+              "bimodal_pct": 10.083
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02752,
+              "max_sum_delta_deg": 0.0,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01644,
+                  "dtheta_norm_span_deg": 0.01778,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01336,
+                  "dtheta_norm_span_deg": 0.02029,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02752,
+                  "dtheta_norm_span_deg": 0.03829,
+                  "sum_delta_deg": 0.0,
+                  "n_delta_nonzero": 0
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.001178323247901876,
+              "roll_p_high": 0.040553443778528764,
+              "pitch_p_low": 0.0008812503279979772,
+              "pitch_p_high": 0.02773947590942558,
+              "yaw_p_low": 0.0008453243791312896,
+              "yaw_p_high": 0.01535992913403926,
+              "max_tilt_jump_deg": 0.1015
+            },
+            "e5_7_step": {
+              "converged": false,
+              "s_conv_m": null,
+              "t_conv_s": null,
+              "k_conv": null,
+              "theta_init_deg": 1.641,
+              "theta_end_deg": 3.681,
+              "theta_min_deg": 1.63,
+              "overshoot_pct": 0.0,
+              "total_dist_m": 1763.83
+            },
+            "post_conv_e5_3": null,
+            "insert_diag": null
+          }
+        ]
+      }
+    },
+    "A_MAP_CONE": {
+      "Beltway1": {
+        "metrics": {
+          "tilt_drift_end_deg": {
+            "n": 3,
+            "mean": 5.390666666666667,
+            "std": 0.014571661996262858,
+            "min": 5.377,
+            "max": 5.406,
+            "values": [
+              5.389,
+              5.406,
+              5.377
+            ]
+          },
+          "tilt_drift_rms_deg": {
+            "n": 3,
+            "mean": 3.638666666666667,
+            "std": 0.010692676621563474,
+            "min": 3.632,
+            "max": 3.651,
+            "values": [
+              3.632,
+              3.651,
+              3.633
+            ]
+          },
+          "yaw4dof_z_rmse_m": {
+            "n": 3,
+            "mean": 13.713666666666667,
+            "std": 0.029091808698211378,
+            "min": 13.686,
+            "max": 13.744,
+            "values": [
+              13.686,
+              13.744,
+              13.711
+            ]
+          },
+          "rpe_100m_m": {
+            "n": 3,
+            "mean": 0.5158666666666667,
+            "std": 0.0024337899115028697,
+            "min": 0.5137,
+            "max": 0.5185,
+            "values": [
+              0.5137,
+              0.5154,
+              0.5185
+            ]
+          },
+          "yaw4dof_xy_rmse_m": {
+            "n": 3,
+            "mean": 0.904,
+            "std": 0.020297783130184457,
+            "min": 0.886,
+            "max": 0.926,
+            "values": [
+              0.9,
+              0.926,
+              0.886
+            ]
+          },
+          "yaw_drift_end_deg": {
+            "n": 3,
+            "mean": 0.8613333333333334,
+            "std": 0.010115993936995688,
+            "min": 0.855,
+            "max": 0.873,
+            "values": [
+              0.856,
+              0.873,
+              0.855
+            ]
+          }
+        },
+        "e5_4_p2p_p95_m": {
+          "n": 3,
+          "mean": 0.13944333333333334,
+          "std": 0.0005629683235612268,
+          "min": 0.13885,
+          "max": 0.13997,
+          "values": [
+            0.13997,
+            0.13951,
+            0.13885
+          ]
+        },
+        "e5_4_bimodal_pct": {
+          "n": 3,
+          "mean": 10.355,
+          "std": 0.8230583211413391,
+          "min": 9.55,
+          "max": 11.195,
+          "values": [
+            10.32,
+            11.195,
+            9.55
+          ]
+        },
+        "reps": [
+          {
+            "rep": 1,
+            "run_dir": "/project/outputs/e5/A_MAP_CONE/Beltway1/rep1",
+            "metrics": {
+              "tilt_drift_end_deg": 5.389,
+              "tilt_drift_rms_deg": 3.632,
+              "yaw4dof_z_rmse_m": 13.686,
+              "rpe_100m_m": 0.5137,
+              "yaw4dof_xy_rmse_m": 0.9,
+              "yaw_drift_end_deg": 0.856
+            },
+            "e5_4_map": {
+              "n_points": 4449949,
+              "n_voxels": 1673087,
+              "n_revisit_voxels": 45014,
+              "n_revisit_points": 264219,
+              "p2p_p50_m": 0.02877,
+              "p2p_p95_m": 0.13997,
+              "bimodal_tested_voxels": 4467,
+              "bimodal_voxels": 461,
+              "bimodal_pct": 10.32
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02421,
+              "max_sum_delta_deg": 0.003709,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01924,
+                  "dtheta_norm_span_deg": 0.02868,
+                  "sum_delta_deg": 0.001553,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01615,
+                  "dtheta_norm_span_deg": 0.01687,
+                  "sum_delta_deg": 0.001188,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02421,
+                  "dtheta_norm_span_deg": 0.02634,
+                  "sum_delta_deg": 0.003709,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0014144642098279096,
+              "roll_p_high": 0.03905438863962443,
+              "pitch_p_low": 0.0010996343175505173,
+              "pitch_p_high": 0.027615393809266787,
+              "yaw_p_low": 0.0008721147444776744,
+              "yaw_p_high": 0.016535447900832837,
+              "max_tilt_jump_deg": 0.106
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06728,
+                "p50": 0.14605,
+                "p75": 0.20938,
+                "p95": 0.23961,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.87528,
+                "p50": 32.15158,
+                "p75": 49.79313,
+                "p95": 51.66373,
+                "max": 51.71128
+              },
+              "ds_m": {
+                "p25": 0.00348,
+                "p50": 0.83059,
+                "p75": 1.41116,
+                "p95": 1.56373,
+                "max": 1.63439
+              },
+              "K_mean_diag": {
+                "p25": 0.0003,
+                "p50": 0.12849,
+                "p75": 0.28512,
+                "p95": 0.46609,
+                "max": 0.66828
+              },
+              "tr_clipped_pct": 99.96,
+              "sum_delta_deg": 33.711,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00034,
+                "p50": 0.00364,
+                "p75": 0.00721,
+                "p95": 0.01043,
+                "max": 0.01413
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00156,
+                "p50": 0.02534,
+                "p75": 0.05289,
+                "p95": 0.08438,
+                "max": 0.1666
+              }
+            }
+          },
+          {
+            "rep": 2,
+            "run_dir": "/project/outputs/e5/A_MAP_CONE/Beltway1/rep2",
+            "metrics": {
+              "tilt_drift_end_deg": 5.406,
+              "tilt_drift_rms_deg": 3.651,
+              "yaw4dof_z_rmse_m": 13.744,
+              "rpe_100m_m": 0.5154,
+              "yaw4dof_xy_rmse_m": 0.926,
+              "yaw_drift_end_deg": 0.873
+            },
+            "e5_4_map": {
+              "n_points": 4448964,
+              "n_voxels": 1672745,
+              "n_revisit_voxels": 45216,
+              "n_revisit_points": 265631,
+              "p2p_p50_m": 0.02873,
+              "p2p_p95_m": 0.13951,
+              "bimodal_tested_voxels": 4502,
+              "bimodal_voxels": 504,
+              "bimodal_pct": 11.195
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02375,
+              "max_sum_delta_deg": 0.003894,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01924,
+                  "dtheta_norm_span_deg": 0.02868,
+                  "sum_delta_deg": 0.001553,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.02375,
+                  "dtheta_norm_span_deg": 0.01696,
+                  "sum_delta_deg": 0.001087,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02327,
+                  "dtheta_norm_span_deg": 0.02558,
+                  "sum_delta_deg": 0.003894,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.001408580233872699,
+              "roll_p_high": 0.04621609444117189,
+              "pitch_p_low": 0.00097838869322201,
+              "pitch_p_high": 0.026036565048025928,
+              "yaw_p_low": 0.0009022137027886538,
+              "yaw_p_high": 0.01570656441270283,
+              "max_tilt_jump_deg": 0.106
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06807,
+                "p50": 0.14567,
+                "p75": 0.20956,
+                "p95": 0.23917,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.87573,
+                "p50": 32.15859,
+                "p75": 49.77771,
+                "p95": 51.66378,
+                "max": 51.71126
+              },
+              "ds_m": {
+                "p25": 0.00395,
+                "p50": 0.83074,
+                "p75": 1.41113,
+                "p95": 1.56395,
+                "max": 1.63555
+              },
+              "K_mean_diag": {
+                "p25": 0.0003,
+                "p50": 0.12908,
+                "p75": 0.28513,
+                "p95": 0.46612,
+                "max": 0.66828
+              },
+              "tr_clipped_pct": 99.96,
+              "sum_delta_deg": 33.711,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00031,
+                "p50": 0.00363,
+                "p75": 0.00725,
+                "p95": 0.01043,
+                "max": 0.01228
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00152,
+                "p50": 0.02534,
+                "p75": 0.05235,
+                "p95": 0.08402,
+                "max": 0.1666
+              }
+            }
+          },
+          {
+            "rep": 3,
+            "run_dir": "/project/outputs/e5/A_MAP_CONE/Beltway1/rep3",
+            "metrics": {
+              "tilt_drift_end_deg": 5.377,
+              "tilt_drift_rms_deg": 3.633,
+              "yaw4dof_z_rmse_m": 13.711,
+              "rpe_100m_m": 0.5185,
+              "yaw4dof_xy_rmse_m": 0.886,
+              "yaw_drift_end_deg": 0.855
+            },
+            "e5_4_map": {
+              "n_points": 4443824,
+              "n_voxels": 1671988,
+              "n_revisit_voxels": 44821,
+              "n_revisit_points": 262686,
+              "p2p_p50_m": 0.02892,
+              "p2p_p95_m": 0.13885,
+              "bimodal_tested_voxels": 4471,
+              "bimodal_voxels": 427,
+              "bimodal_pct": 9.55
+            },
+            "e5_5_stationary": {
+              "pass": false,
+              "max_dtheta_deg": 0.02625,
+              "max_sum_delta_deg": 0.003886,
+              "segments": [
+                {
+                  "t_start": 1748861530.4,
+                  "t_end": 1748861536.5,
+                  "dur_s": 6.1,
+                  "dtheta_vec_max_deg": 0.01924,
+                  "dtheta_norm_span_deg": 0.02868,
+                  "sum_delta_deg": 0.001553,
+                  "n_delta_nonzero": 57
+                },
+                {
+                  "t_start": 1748861668.3,
+                  "t_end": 1748861679.1,
+                  "dur_s": 10.8,
+                  "dtheta_vec_max_deg": 0.01272,
+                  "dtheta_norm_span_deg": 0.01318,
+                  "sum_delta_deg": 0.001126,
+                  "n_delta_nonzero": 108
+                },
+                {
+                  "t_start": 1748861679.2,
+                  "t_end": 1748861721.5,
+                  "dur_s": 42.3,
+                  "dtheta_vec_max_deg": 0.02625,
+                  "dtheta_norm_span_deg": 0.02919,
+                  "sum_delta_deg": 0.003886,
+                  "n_delta_nonzero": 423
+                }
+              ]
+            },
+            "e5_6_stability": {
+              "n": 2297,
+              "dt": 0.09999,
+              "roll_p_low": 0.0016110009945236297,
+              "roll_p_high": 0.04429530571886711,
+              "pitch_p_low": 0.0012075085529066993,
+              "pitch_p_high": 0.02511912863100087,
+              "yaw_p_low": 0.0009760976373500438,
+              "yaw_p_high": 0.01572886146034464,
+              "max_tilt_jump_deg": 0.106
+            },
+            "e5_7_step": null,
+            "post_conv_e5_3": null,
+            "insert_diag": {
+              "n_frames": 2298,
+              "eta": {
+                "p25": 0.06687,
+                "p50": 0.14643,
+                "p75": 0.20971,
+                "p95": 0.23846,
+                "max": 1.0
+              },
+              "R_eff_m": {
+                "p25": 26.878,
+                "p50": 32.15108,
+                "p75": 49.78514,
+                "p95": 51.66373,
+                "max": 51.71101
+              },
+              "ds_m": {
+                "p25": 0.00373,
+                "p50": 0.83081,
+                "p75": 1.41102,
+                "p95": 1.56435,
+                "max": 1.63396
+              },
+              "K_mean_diag": {
+                "p25": 0.0003,
+                "p50": 0.1282,
+                "p75": 0.28498,
+                "p95": 0.46922,
+                "max": 0.67024
+              },
+              "tr_clipped_pct": 99.96,
+              "sum_delta_deg": 33.711,
+              "pt_ins_shift_med_m": {
+                "p25": 0.00036,
+                "p50": 0.00366,
+                "p75": 0.00727,
+                "p95": 0.01038,
+                "max": 0.01187
+              },
+              "pt_ins_shift_max_m": {
+                "p25": 0.00173,
+                "p50": 0.02549,
+                "p75": 0.05287,
+                "p95": 0.08438,
+                "max": 0.16401
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

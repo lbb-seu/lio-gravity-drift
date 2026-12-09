@@ -1,0 +1,822 @@
+{
+  "matrix": "/project/wt_e5/configs/e5/matrix_e5_rerun.json",
+  "max_parallel": 4,
+  "slot_max": 4,
+  "rate": 1.5,
+  "batch_wall_s": 786.7,
+  "machine_load1_peak": 8.28,
+  "machine_mem_avail_min_mib": 22641.2,
+  "post_residual_procs": [],
+  "results": [
+    {
+      "cfg": "OFF_R",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e5/OFF_R/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 273.5,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796496919.770435019]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/Beltway1/rep1/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796496919.770708608]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.478,
+        "n_match_mean": 6181.6,
+        "age_summary": {
+          "total": 14205263,
+          "mean": 76.74,
+          "median": 19,
+          "p90": 280,
+          "max": 1010
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 145.0,
+        "cpu_pct_mean": 137.2,
+        "rss_mib_peak": 803.7,
+        "rss_mib_mean": 631.3,
+        "load1_peak": 8.28
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "OFF_R",
+      "seq": "Beltway1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e5/OFF_R/Beltway1/rep2",
+      "rc": 0,
+      "wall_s": 288.5,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796496934.680908169]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/Beltway1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/Beltway1/rep2/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796496934.681154668]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.477,
+        "n_match_mean": 6181.9,
+        "age_summary": {
+          "total": 14205946,
+          "mean": 76.49,
+          "median": 19,
+          "p90": 279,
+          "max": 1011
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 146.0,
+        "cpu_pct_mean": 135.8,
+        "rss_mib_peak": 794.0,
+        "rss_mib_mean": 629.2,
+        "load1_peak": 8.28
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "OFF_R",
+      "seq": "Beltway1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e5/OFF_R/Beltway1/rep3",
+      "rc": 0,
+      "wall_s": 303.5,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796496949.788185040]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/Beltway1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/Beltway1/rep3/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796496949.788464789]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.418,
+        "n_match_mean": 6182.5,
+        "age_summary": {
+          "total": 14207426,
+          "mean": 76.81,
+          "median": 19,
+          "p90": 280,
+          "max": 1014
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 146.0,
+        "cpu_pct_mean": 134.5,
+        "rss_mib_peak": 791.6,
+        "rss_mib_mean": 623.2,
+        "load1_peak": 8.28
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "OFF_R",
+      "seq": "ParkingGarage1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e5/OFF_R/ParkingGarage1/rep1",
+      "rc": 0,
+      "wall_s": 424.6,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497074.872270383]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/ParkingGarage1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/ParkingGarage1/rep1/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497074.872525462]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.822,
+        "n_match_mean": 2896.6,
+        "age_summary": {
+          "total": 6476711,
+          "mean": 315.19,
+          "median": 63,
+          "p90": 1173,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 82.3,
+        "cpu_pct_mean": 71.4,
+        "rss_mib_peak": 364.3,
+        "rss_mib_mean": 339.1,
+        "load1_peak": 6.56
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "OFF_R",
+      "seq": "ParkingGarage1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e5/OFF_R/ParkingGarage1/rep2",
+      "rc": 0,
+      "wall_s": 167.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497092.965305899]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/ParkingGarage1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/ParkingGarage1/rep2/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497092.965558688]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.83,
+        "n_match_mean": 2896.4,
+        "age_summary": {
+          "total": 6476360,
+          "mean": 314.86,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 81.4,
+        "cpu_pct_mean": 76.9,
+        "rss_mib_peak": 365.0,
+        "rss_mib_mean": 340.1,
+        "load1_peak": 6.51
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "OFF_R",
+      "seq": "ParkingGarage1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e5/OFF_R/ParkingGarage1/rep3",
+      "rc": 0,
+      "wall_s": 182.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497122.995201143]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/OFF_R/ParkingGarage1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/OFF_R/ParkingGarage1/rep3/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497122.995545611]: [GAUGE_PARAMS] enable=0 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=<off>",
+      "echoed_gauge": {
+        "enable": "0",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "<off>"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.83,
+        "n_match_mean": 2896.4,
+        "age_summary": {
+          "total": 6476360,
+          "mean": 314.86,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": false,
+        "rows": 0,
+        "all_finite": true
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 84.6,
+        "cpu_pct_mean": 76.0,
+        "rss_mib_peak": 375.0,
+        "rss_mib_mean": 338.1,
+        "load1_peak": 7.03
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "Beltway1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e5/Z0_R/Beltway1/rep1",
+      "rc": 0,
+      "wall_s": 326.1,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497277.115430512]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/Beltway1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/Beltway1/rep1/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497277.115697071]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/Beltway1/rep1/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/Beltway1/rep1/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.426,
+        "n_match_mean": 6182.0,
+        "age_summary": {
+          "total": 14206130,
+          "mean": 76.77,
+          "median": 19,
+          "p90": 279,
+          "max": 1014
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2297,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2297
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 34,
+        "cpu_pct_peak": 145.0,
+        "cpu_pct_mean": 134.7,
+        "rss_mib_peak": 828.2,
+        "rss_mib_mean": 645.7,
+        "load1_peak": 8.1
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "Beltway1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e5/Z0_R/Beltway1/rep2",
+      "rc": 0,
+      "wall_s": 172.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497244.538978006]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/Beltway1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/Beltway1/rep2/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497244.539234685]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/Beltway1/rep2/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/Beltway1/rep2/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.48,
+        "n_match_mean": 6181.5,
+        "age_summary": {
+          "total": 14205082,
+          "mean": 76.47,
+          "median": 19,
+          "p90": 279,
+          "max": 1011
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2297,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2297
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 34,
+        "cpu_pct_peak": 141.0,
+        "cpu_pct_mean": 132.7,
+        "rss_mib_peak": 769.2,
+        "rss_mib_mean": 627.7,
+        "load1_peak": 8.1
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "Beltway1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e5/Z0_R/Beltway1/rep3",
+      "rc": 0,
+      "wall_s": 172.4,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2297,
+      "n_gt": 2301,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497262.019237685]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/Beltway1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/Beltway1/rep3/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497262.019512684]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/Beltway1/rep3/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/Beltway1/rep3/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "L_eff_rms_mean": 40.401,
+        "n_match_mean": 6206.6,
+        "age_summary": {
+          "total": 14262777,
+          "mean": 77.14,
+          "median": 19,
+          "p90": 281,
+          "max": 1014
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2298,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2297,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2297
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 146.0,
+        "cpu_pct_mean": 135.8,
+        "rss_mib_peak": 800.0,
+        "rss_mib_mean": 632.3,
+        "load1_peak": 8.1
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "ParkingGarage1",
+      "rep": 1,
+      "out_dir": "/project/outputs/e5/Z0_R/ParkingGarage1/rep1",
+      "rc": 0,
+      "wall_s": 167.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497292.149483721]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/ParkingGarage1/rep1/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/ParkingGarage1/rep1/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497292.149817749]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/ParkingGarage1/rep1/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/ParkingGarage1/rep1/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.83,
+        "n_match_mean": 2896.4,
+        "age_summary": {
+          "total": 6476360,
+          "mean": 314.86,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2235,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2235
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 88.8,
+        "cpu_pct_mean": 78.3,
+        "rss_mib_peak": 377.3,
+        "rss_mib_mean": 346.5,
+        "load1_peak": 8.1
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "ParkingGarage1",
+      "rep": 2,
+      "out_dir": "/project/outputs/e5/Z0_R/ParkingGarage1/rep2",
+      "rc": 0,
+      "wall_s": 167.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497418.376218621]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/ParkingGarage1/rep2/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/ParkingGarage1/rep2/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497418.376540299]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/ParkingGarage1/rep2/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/ParkingGarage1/rep2/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.83,
+        "n_match_mean": 2896.4,
+        "age_summary": {
+          "total": 6476360,
+          "mean": 314.86,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2235,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2235
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 77.9,
+        "cpu_pct_mean": 68.3,
+        "rss_mib_peak": 374.9,
+        "rss_mib_mean": 333.3,
+        "load1_peak": 3.79
+      },
+      "leftover": []
+    },
+    {
+      "cfg": "Z0_R",
+      "seq": "ParkingGarage1",
+      "rep": 3,
+      "out_dir": "/project/outputs/e5/Z0_R/ParkingGarage1/rep3",
+      "rc": 0,
+      "wall_s": 167.9,
+      "eff_rate": 1.5,
+      "coverage_pct": 99.8,
+      "n_assoc": 2235,
+      "n_gt": 2239,
+      "states_csv_exists": true,
+      "eval_json_exists": true,
+      "all_finite": true,
+      "echoed_params_line": "[INFO] [1796497435.877815932]: [FASTLIO_PARAMS] filter_size_surf=0.5000 filter_size_map=0.5000 cube_side_length=1000.0 det_range=150.0 blind=2.00 max_range=150.00 cone_delta_deg=0.0000 grav_proc_noise=0.000e+00 map_stats_file=/project/outputs/e5/Z0_R/ParkingGarage1/rep3/map_stats.csv",
+      "echoed_params": {
+        "filter_size_surf": "0.5000",
+        "filter_size_map": "0.5000",
+        "cube_side_length": "1000.0",
+        "det_range": "150.0",
+        "blind": "2.00",
+        "max_range": "150.00",
+        "cone_delta_deg": "0.0000",
+        "grav_proc_noise": "0.000e+00",
+        "map_stats_file": "/project/outputs/e5/Z0_R/ParkingGarage1/rep3/map_stats.csv"
+      },
+      "echoed_gauge_line": "[INFO] [1796497435.878093250]: [GAUGE_PARAMS] enable=1 k_mode=map trust_region=1 topic=/gauge/tilt_err init_pitch_offset_deg=0.0000 insert_log=/project/outputs/e5/Z0_R/ParkingGarage1/rep3/insert_log.csv",
+      "echoed_gauge": {
+        "enable": "1",
+        "k_mode": "map",
+        "trust_region": "1",
+        "topic": "/gauge/tilt_err",
+        "init_pitch_offset_deg": "0.0000",
+        "insert_log": "/project/outputs/e5/Z0_R/ParkingGarage1/rep3/insert_log.csv"
+      },
+      "map_stats": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "L_eff_rms_mean": 28.83,
+        "n_match_mean": 2896.4,
+        "age_summary": {
+          "total": 6476360,
+          "mean": 314.86,
+          "median": 63,
+          "p90": 1172,
+          "max": 2000
+        }
+      },
+      "insert_log": {
+        "exists": true,
+        "rows": 2236,
+        "all_finite": true,
+        "max_abs_delta": 0.0,
+        "valid_rows": 2235,
+        "tr_clipped_rows": 0,
+        "sources": {
+          "none": 1,
+          "zero": 2235
+        }
+      },
+      "resource": {
+        "n_samples_fastlio": 33,
+        "cpu_pct_peak": 77.0,
+        "cpu_pct_mean": 68.6,
+        "rss_mib_peak": 380.2,
+        "rss_mib_mean": 344.1,
+        "load1_peak": 3.6
+      },
+      "leftover": []
+    }
+  ]
+}

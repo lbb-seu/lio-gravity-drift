@@ -1,0 +1,495 @@
+{
+  "host": "9950x",
+  "generated_utc": "2026-12-06T10:41:53Z",
+  "gt_cal": "odyssey",
+  "batch_health_file": "outputs/vs2e/_batch_logs/vs2d_batch_health_20261206T103212Z.json",
+  "batch_health": {
+    "n_jobs": 6,
+    "n_healthy": 6,
+    "batch_wall_s": 356.5,
+    "load1_peak": 5.04,
+    "post_leftover_procs": 0
+  },
+  "parameter_comparison": {
+    "ws_e1_binary": {
+      "path": "/project/ws_e1/devel/lib/fast_lio/fastlio_mapping",
+      "sha256": "0d57a983a2d5876741a7090d09202b8f7aed500f2f360b5f1800cbcee5349e45",
+      "build_time_local": "2026-12-05 16:54 +0800",
+      "source_basis": "pre-E3 (between 9ab073a and ecdab64; contains vag/vel_source from 1988dec, does NOT contain ecdab64 preprocess/max_range)"
+    },
+    "ws_vs2_binary": {
+      "path": "/project/ws_vs2/devel/lib/fast_lio/fastlio_mapping",
+      "sha256": "58a7a14cd240a4e735d84eb9a1c85af808d3d86c59a42f8e48b1e0bd4d8944fa",
+      "build_time_local": "2026-12-06 17:48 +0800",
+      "source_basis": "wt_vs2 based on HEAD (post-ecdab64, plus VS-2 matched_kernel / init_from_meas)"
+    },
+    "effective_parameter_comparison": [
+      {
+        "category": "preprocess",
+        "param": "preprocess/max_range",
+        "ws_e1_effective": "无上限过滤 (not implemented in preprocess.cpp)",
+        "ws_vs2_effective": "150.0 m (code default; drops range > 150 m in oust64_handler)",
+        "differs_at_runtime": true,
+        "source": "git diff 9ab073a..HEAD -- algorithms/vag-fast-lio2/FAST_LIO/src/preprocess.cpp; outputs/vs2e/C0/rep1/fastlio2.log"
+      },
+      {
+        "category": "preprocess",
+        "param": "preprocess/blind",
+        "ws_e1_effective": "2.0 m (from YAML)",
+        "ws_vs2_effective": "2.0 m (from YAML)",
+        "differs_at_runtime": false,
+        "source": "configs/vs1/C0_rep1.yaml; outputs/vs2e/C0/rep1/fastlio2.log"
+      },
+      {
+        "category": "preprocess",
+        "param": "preprocess/cone_delta_deg",
+        "ws_e1_effective": "不存在 (0.0 deg)",
+        "ws_vs2_effective": "0.0 deg (no-op default)",
+        "differs_at_runtime": false,
+        "source": "git diff 9ab073a..HEAD -- algorithms/vag-fast-lio2/FAST_LIO/src/preprocess.cpp"
+      },
+      {
+        "category": "launch_order",
+        "param": "<rosparam load> vs <param> order in fastlio2_odyssey.launch",
+        "ws_e1_effective": "9ab073a 中 rosparam 在 param 之前（launch 覆盖 YAML）；当前统一使用 HEAD 的 fastlio2_odyssey.launch",
+        "ws_vs2_effective": "ecdab64 将 rosparam 移到 param 之后（YAML 可覆盖 launch 默认值）",
+        "differs_at_runtime": false,
+        "source": "git diff 9ab073a..HEAD -- configs/odyssey/fastlio2_odyssey.launch"
+      },
+      {
+        "category": "voxel_and_map",
+        "param": "filter_size_surf / filter_size_map / cube_side_length",
+        "ws_e1_effective": "0.5 / 0.5 / 1000.0 (from fastlio2_odyssey.launch; C0/V05/OFF/V2 YAML 未设)",
+        "ws_vs2_effective": "0.5 / 0.5 / 1000.0 (from fastlio2_odyssey.launch; C0/V05/OFF/V2 YAML 未设)",
+        "differs_at_runtime": false,
+        "source": "configs/odyssey/fastlio2_odyssey.launch; outputs/vs2e/C0/rep1/fastlio2.log"
+      },
+      {
+        "category": "mapping_and_preprocess",
+        "param": "point_filter_num / max_iteration / feature_extract_enable / mapping/det_range",
+        "ws_e1_effective": "4 / 3 / 0 / 150.0",
+        "ws_vs2_effective": "4 / 3 / 0 / 150.0",
+        "differs_at_runtime": false,
+        "source": "configs/odyssey/fastlio2_odyssey.launch; configs/vs1/C0_rep1.yaml"
+      },
+      {
+        "category": "mapping_misc",
+        "param": "mapping/grav_proc_noise / mapping/map_stats_file",
+        "ws_e1_effective": "不存在 (0.0 / off)",
+        "ws_vs2_effective": "0.0 / <off> (no-op default)",
+        "differs_at_runtime": false,
+        "source": "outputs/vs2e/C0/rep1/fastlio2.log"
+      }
+    ]
+  },
+  "groups": {
+    "C0_vs2": {
+      "ws": "ws_vs2",
+      "seq": "Beltway1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "rep": 1,
+          "seq": "Beltway1",
+          "eval_file": "outputs/vs2e/C0/rep1/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0/rep1/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.64,
+          "yaw4dof_z_rmse_m": 7.435,
+          "rpe_100m_m": 0.3754,
+          "tilt_drift_max_deg": 2.737,
+          "yaw_drift_end_deg": 0.573,
+          "se3_ate_rmse_m": 2.076
+        },
+        {
+          "rep": 2,
+          "seq": "Beltway1",
+          "eval_file": "outputs/vs2e/C0/rep2/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0/rep2/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.699,
+          "yaw4dof_z_rmse_m": 7.4,
+          "rpe_100m_m": 0.376,
+          "tilt_drift_max_deg": 2.714,
+          "yaw_drift_end_deg": 0.645,
+          "se3_ate_rmse_m": 2.072
+        },
+        {
+          "rep": 3,
+          "seq": "Beltway1",
+          "eval_file": "outputs/vs2e/C0/rep3/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0/rep3/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.699,
+          "yaw4dof_z_rmse_m": 7.4,
+          "rpe_100m_m": 0.3759,
+          "tilt_drift_max_deg": 2.712,
+          "yaw_drift_end_deg": 0.649,
+          "se3_ate_rmse_m": 2.072
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.679333,
+          "std": 0.027813,
+          "min": 0.64,
+          "max": 0.699,
+          "values": [
+            0.64,
+            0.699,
+            0.699
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 7.411667,
+          "std": 0.016499,
+          "min": 7.4,
+          "max": 7.435,
+          "values": [
+            7.435,
+            7.4,
+            7.4
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.375767,
+          "std": 0.000262,
+          "min": 0.3754,
+          "max": 0.376,
+          "values": [
+            0.3754,
+            0.376,
+            0.3759
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 2.721,
+          "std": 0.011343,
+          "min": 2.712,
+          "max": 2.737,
+          "values": [
+            2.737,
+            2.714,
+            2.712
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.622333,
+          "std": 0.034922,
+          "min": 0.573,
+          "max": 0.649,
+          "values": [
+            0.573,
+            0.645,
+            0.649
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 2.073333,
+          "std": 0.001886,
+          "min": 2.072,
+          "max": 2.076,
+          "values": [
+            2.076,
+            2.072,
+            2.072
+          ]
+        }
+      }
+    },
+    "C0_PG_vs2": {
+      "ws": "ws_vs2",
+      "seq": "ParkingGarage1",
+      "n_reps": 3,
+      "reps": [
+        {
+          "rep": 1,
+          "seq": "ParkingGarage1",
+          "eval_file": "outputs/vs2e/C0_PG/rep1/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0_PG/rep1/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.205,
+          "yaw4dof_z_rmse_m": 0.454,
+          "rpe_100m_m": 0.3071,
+          "tilt_drift_max_deg": 1.175,
+          "yaw_drift_end_deg": 0.028,
+          "se3_ate_rmse_m": 0.107
+        },
+        {
+          "rep": 2,
+          "seq": "ParkingGarage1",
+          "eval_file": "outputs/vs2e/C0_PG/rep2/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0_PG/rep2/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.205,
+          "yaw4dof_z_rmse_m": 0.453,
+          "rpe_100m_m": 0.3076,
+          "tilt_drift_max_deg": 1.174,
+          "yaw_drift_end_deg": 0.029,
+          "se3_ate_rmse_m": 0.107
+        },
+        {
+          "rep": 3,
+          "seq": "ParkingGarage1",
+          "eval_file": "outputs/vs2e/C0_PG/rep3/eval.json",
+          "official_metrics_file": "outputs/vs2e/C0_PG/rep3/official_metrics.json",
+          "coverage_pct": 99.8,
+          "gt_cal": "odyssey",
+          "yaw4dof_xy_rmse_m": 0.205,
+          "yaw4dof_z_rmse_m": 0.453,
+          "rpe_100m_m": 0.3076,
+          "tilt_drift_max_deg": 1.172,
+          "yaw_drift_end_deg": 0.027,
+          "se3_ate_rmse_m": 0.107
+        }
+      ],
+      "summary": {
+        "yaw4dof_xy_rmse_m": {
+          "mean": 0.205,
+          "std": 0.0,
+          "min": 0.205,
+          "max": 0.205,
+          "values": [
+            0.205,
+            0.205,
+            0.205
+          ]
+        },
+        "yaw4dof_z_rmse_m": {
+          "mean": 0.453333,
+          "std": 0.000471,
+          "min": 0.453,
+          "max": 0.454,
+          "values": [
+            0.454,
+            0.453,
+            0.453
+          ]
+        },
+        "rpe_100m_m": {
+          "mean": 0.307433,
+          "std": 0.000236,
+          "min": 0.3071,
+          "max": 0.3076,
+          "values": [
+            0.3071,
+            0.3076,
+            0.3076
+          ]
+        },
+        "tilt_drift_max_deg": {
+          "mean": 1.173667,
+          "std": 0.001247,
+          "min": 1.172,
+          "max": 1.175,
+          "values": [
+            1.175,
+            1.174,
+            1.172
+          ]
+        },
+        "yaw_drift_end_deg": {
+          "mean": 0.028,
+          "std": 0.000816,
+          "min": 0.027,
+          "max": 0.029,
+          "values": [
+            0.028,
+            0.029,
+            0.027
+          ]
+        },
+        "se3_ate_rmse_m": {
+          "mean": 0.107,
+          "std": 0.0,
+          "min": 0.107,
+          "max": 0.107,
+          "values": [
+            0.107,
+            0.107,
+            0.107
+          ]
+        }
+      }
+    }
+  },
+  "reference_values": {
+    "VS1_C0_ws_e1_from_vs2_verdict": {
+      "source": "outputs/vs2/verdict.json",
+      "yaw4dof_xy_rmse_m": 0.583,
+      "yaw4dof_z_rmse_m": 7.113333,
+      "rpe_100m_m": 0.381267
+    },
+    "VS1_C0_PG_ws_e1_from_vs2_verdict": {
+      "source": "outputs/vs2/verdict.json",
+      "yaw4dof_xy_rmse_m": 0.204667,
+      "yaw4dof_z_rmse_m": 0.452,
+      "rpe_100m_m": 0.308533
+    },
+    "VS2D_C0_ws_e1": {
+      "source": "outputs/vs2d/summary.json",
+      "yaw4dof_xy_rmse_m": 0.588,
+      "yaw4dof_z_rmse_m": 7.147667,
+      "rpe_100m_m": 0.381033
+    },
+    "VS2_V2_ws_vs2": {
+      "source": "outputs/vs2/verdict.json",
+      "yaw4dof_xy_rmse_m": 0.701667,
+      "yaw4dof_z_rmse_m": 0.883667,
+      "rpe_100m_m": 0.3755
+    },
+    "VS2_OFF_ws_vs2": {
+      "source": "outputs/vs2/verdict.json",
+      "yaw4dof_xy_rmse_m": 0.681,
+      "yaw4dof_z_rmse_m": 0.978,
+      "rpe_100m_m": 0.3786
+    },
+    "VS2D_V2_ws_vs2": {
+      "source": "outputs/vs2d/summary.json",
+      "yaw4dof_xy_rmse_m": 0.698,
+      "yaw4dof_z_rmse_m": 0.881333,
+      "rpe_100m_m": 0.370867
+    },
+    "VS2D_OFF_ws_vs2": {
+      "source": "outputs/vs2d/summary.json",
+      "yaw4dof_xy_rmse_m": 0.681,
+      "yaw4dof_z_rmse_m": 0.978,
+      "rpe_100m_m": 0.3786
+    },
+    "VS2_V2_PG_ws_vs2": {
+      "source": "outputs/vs2/verdict.json",
+      "yaw4dof_xy_rmse_m": 0.207,
+      "yaw4dof_z_rmse_m": 0.452,
+      "rpe_100m_m": 0.2981
+    }
+  },
+  "same_build_ratios": {
+    "beltway1_V2_vs2_over_C0_vs2": {
+      "numerator_source": "outputs/vs2/verdict.json",
+      "denominator_source": "outputs/vs2e/summary.json",
+      "xy": {
+        "numerator": 0.701667,
+        "denominator": 0.679333,
+        "ratio": 1.032876,
+        "delta_pct": 3.29
+      },
+      "z": {
+        "numerator": 0.883667,
+        "denominator": 7.411667,
+        "ratio": 0.119226,
+        "delta_pct": -88.08
+      },
+      "rpe_100m": {
+        "numerator": 0.3755,
+        "denominator": 0.375767,
+        "ratio": 0.999289,
+        "delta_pct": -0.07
+      }
+    },
+    "beltway1_V2_vs2d_over_C0_vs2": {
+      "numerator_source": "outputs/vs2d/summary.json",
+      "denominator_source": "outputs/vs2e/summary.json",
+      "xy": {
+        "numerator": 0.698,
+        "denominator": 0.679333,
+        "ratio": 1.027478,
+        "delta_pct": 2.75
+      },
+      "z": {
+        "numerator": 0.881333,
+        "denominator": 7.411667,
+        "ratio": 0.118912,
+        "delta_pct": -88.11
+      },
+      "rpe_100m": {
+        "numerator": 0.370867,
+        "denominator": 0.375767,
+        "ratio": 0.98696,
+        "delta_pct": -1.3
+      }
+    },
+    "beltway1_OFF_vs2_over_C0_vs2": {
+      "numerator_source": "outputs/vs2/verdict.json",
+      "denominator_source": "outputs/vs2e/summary.json",
+      "xy": {
+        "numerator": 0.681,
+        "denominator": 0.679333,
+        "ratio": 1.002454,
+        "delta_pct": 0.25
+      },
+      "z": {
+        "numerator": 0.978,
+        "denominator": 7.411667,
+        "ratio": 0.131954,
+        "delta_pct": -86.8
+      },
+      "rpe_100m": {
+        "numerator": 0.3786,
+        "denominator": 0.375767,
+        "ratio": 1.007539,
+        "delta_pct": 0.75
+      }
+    },
+    "beltway1_OFF_vs2d_over_C0_vs2": {
+      "numerator_source": "outputs/vs2d/summary.json",
+      "denominator_source": "outputs/vs2e/summary.json",
+      "xy": {
+        "numerator": 0.681,
+        "denominator": 0.679333,
+        "ratio": 1.002454,
+        "delta_pct": 0.25
+      },
+      "z": {
+        "numerator": 0.978,
+        "denominator": 7.411667,
+        "ratio": 0.131954,
+        "delta_pct": -86.8
+      },
+      "rpe_100m": {
+        "numerator": 0.3786,
+        "denominator": 0.375767,
+        "ratio": 1.007539,
+        "delta_pct": 0.75
+      }
+    },
+    "pg1_V2_PG_vs2_over_C0_PG_vs2": {
+      "numerator_source": "outputs/vs2/verdict.json",
+      "denominator_source": "outputs/vs2e/summary.json",
+      "xy": {
+        "numerator": 0.207,
+        "denominator": 0.205,
+        "ratio": 1.009756,
+        "delta_pct": 0.98
+      },
+      "z": {
+        "numerator": 0.452,
+        "denominator": 0.453333,
+        "ratio": 0.99706,
+        "delta_pct": -0.29
+      },
+      "rpe_100m": {
+        "numerator": 0.2981,
+        "denominator": 0.307433,
+        "ratio": 0.969642,
+        "delta_pct": -3.04
+      }
+    }
+  },
+  "p1_xy_gate_same_build_check": {
+    "gate_rule": "V2 4-DoF XY mean <= 1.10 x C0_vs2 mean (Beltway1)",
+    "c0_vs2_xy_mean_m": 0.679333,
+    "threshold_1p10_x_c0_vs2_m": 0.747266,
+    "vs2_v2_xy_mean_m": 0.701667,
+    "vs2_v2_ratio": 1.032876,
+    "vs2_v2_meets_1p10_numeric": true,
+    "vs2d_v2_xy_mean_m": 0.698,
+    "vs2d_v2_ratio": 1.027478,
+    "vs2d_v2_meets_1p10_numeric": true,
+    "locked_vs2_verdict_unchanged": "FAIL"
+  }
+}

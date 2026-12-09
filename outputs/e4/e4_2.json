@@ -1,0 +1,78 @@
+{
+  "test": "E4-2",
+  "seq": "Beltway1",
+  "run": "C0/Beltway1/rep1",
+  "n_moving_windows": 52,
+  "n_total_windows": 72,
+  "min_frac_within_1p1_bound": 1.0,
+  "min_ff_reduction_factor": 150.56529725712312,
+  "cases": {
+    "x_0.001dps": {
+      "axis": "x",
+      "rate_deg_s": 0.001,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9803143101908417,
+      "median_dev_raw": 0.00013478276936965117,
+      "median_dev_ff": 8.943911497459697e-07,
+      "ff_reduction_factor": 150.69778967282153
+    },
+    "y_0.001dps": {
+      "axis": "y",
+      "rate_deg_s": 0.001,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9961008182809087,
+      "median_dev_raw": 0.00016973955714214716,
+      "median_dev_ff": 9.961625856969023e-07,
+      "ff_reduction_factor": 170.39342731728837
+    },
+    "z_0.001dps": {
+      "axis": "z",
+      "rate_deg_s": 0.001,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9985605566776422,
+      "median_dev_raw": 0.000402743283854407,
+      "median_dev_ff": 1.832418587618653e-06,
+      "ff_reduction_factor": 219.7878184469838
+    },
+    "x_0.01dps": {
+      "axis": "x",
+      "rate_deg_s": 0.01,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9790805203630513,
+      "median_dev_raw": 0.0013468293041884686,
+      "median_dev_ff": 8.94515089946964e-06,
+      "ff_reduction_factor": 150.56529725712312
+    },
+    "y_0.01dps": {
+      "axis": "y",
+      "rate_deg_s": 0.01,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9935560450985725,
+      "median_dev_raw": 0.0016969591989539961,
+      "median_dev_ff": 9.960301451688813e-06,
+      "ff_reduction_factor": 170.37227308680193
+    },
+    "z_0.01dps": {
+      "axis": "z",
+      "rate_deg_s": 0.01,
+      "n_moving": 52,
+      "n_total": 72,
+      "frac_within_1p1_bound": 1.0,
+      "max_ratio_to_bound": 0.9985449518186498,
+      "median_dev_raw": 0.004031314716632992,
+      "median_dev_ff": 1.83272177577076e-05,
+      "ff_reduction_factor": 219.96326828918717
+    }
+  },
+  "verdict": "SUPPORT"
+}

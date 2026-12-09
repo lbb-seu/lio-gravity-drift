@@ -1,0 +1,28 @@
+{
+  "description": "Dry-run verification of run_mlite_batch.py using ws_e5 binary + oracle_gt_node on Beltway1",
+  "host": "9950x",
+  "ws": "/project/ws_e5",
+  "base_yaml": "/project/configs/odyssey/fastlio2_odyssey.yaml",
+  "rate": 1.5,
+  "base_port": 12290,
+  "max_parallel": 1,
+  "configs": {
+    "DRYRUN_ORACLE": {
+      "description": "Dry-run with ws_e5 + oracle_gt_node (results not counted)",
+      "gauge_mode": "oracle_gt",
+      "overrides": {
+        "gauge": {
+          "enable": true,
+          "k_mode": "map",
+          "trust_region": true,
+          "topic": "/gauge/tilt_err",
+          "init_pitch_offset_deg": 0.0
+        }
+      },
+      "seqs": [
+        "Beltway1"
+      ],
+      "reps": 1
+    }
+  }
+}

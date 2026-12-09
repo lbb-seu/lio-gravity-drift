@@ -1,0 +1,113 @@
+{
+  "sequence": "ParkingGarage1",
+  "qualified": true,
+  "failed_gates": [],
+  "ref_source": "refsys/imu.txt",
+  "gates": {
+    "min_turn_windows": 100,
+    "max_half_diff_deg": 0.2,
+    "max_static_residual_deg": 0.25,
+    "pass_turn_windows": true,
+    "pass_half_diff": true,
+    "pass_static_residual": true,
+    "static_status": "ok"
+  },
+  "dR_cal": [
+    [
+      0.9999790693708261,
+      0.0012265433658723013,
+      -0.006352669645761158
+    ],
+    [
+      -0.0012296665383347838,
+      0.9999991250101976,
+      -0.00048774895498747244
+    ],
+    [
+      0.0063520658419953385,
+      0.0004955504113870598,
+      0.9999797026386723
+    ]
+  ],
+  "quat_xyzw": [
+    0.0002458261353486544,
+    -0.0031762005879219617,
+    -0.0006140557077571966,
+    0.9999947371136132
+  ],
+  "euler_zyx_deg": [
+    0.028394,
+    -0.363949,
+    -0.070456
+  ],
+  "rotvec_deg": [
+    0.02817,
+    -0.363966,
+    -0.070366
+  ],
+  "est_gyro_bias_deg_s": [
+    0.016778,
+    0.059762,
+    0.016935
+  ],
+  "n_turn_windows": 799,
+  "n_total_windows": 1115,
+  "n_excluded_step_windows": 15,
+  "excluded_step_frames": [
+    485
+  ],
+  "residual_vec_deg": {
+    "mean": 0.030246,
+    "median": 0.032515,
+    "rms": 0.03347,
+    "p95": 0.052185,
+    "max": 0.074569
+  },
+  "half_split": {
+    "n_half1": 399,
+    "n_half2": 400,
+    "half1_rpy_deg": [
+      0.031241,
+      -0.363493,
+      -0.029428
+    ],
+    "half2_rpy_deg": [
+      0.03258,
+      -0.366896,
+      -0.116098
+    ],
+    "half1_vs_half2_rotvec_deg": [
+      0.000787,
+      -0.003451,
+      -0.086667
+    ],
+    "half_diff_deg": 0.086739
+  },
+  "static_verification": {
+    "has_static_segment": true,
+    "status": "ok",
+    "n_segments": 1,
+    "total_duration_s": 7.9,
+    "static_residual_deg": 0.088402,
+    "uncalibrated_residual_deg": 0.355186,
+    "segments": [
+      {
+        "frame_start": 1069,
+        "frame_end": 1148,
+        "t_rel_start_s": 106.9,
+        "t_rel_end_s": 114.8,
+        "duration_s": 7.9,
+        "n_imu_samples": 1975,
+        "residual_deg": 0.088402,
+        "uncalibrated_residual_deg": 0.355186,
+        "axis_err_deg_xyz": [
+          -0.08733,
+          0.013721,
+          8.1e-05
+        ]
+      }
+    ]
+  },
+  "operator": "scripts/odyssey/calib_gt_extrinsic.py",
+  "operator_sha256": "3d5fea89efdf122373a5849dcdfe8e342b887839c6ad336361f05172511d9dc9"
+}

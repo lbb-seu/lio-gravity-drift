@@ -1,0 +1,84 @@
+{
+  "host": "9950x",
+  "jacobian_fd_check": {
+    "df_dx_rel_err": 1.317e-10,
+    "df_dw_rel_err": 4.168e-10,
+    "p2p_full_rel_err": 4.027e-10,
+    "p2p_rot_rel_err": 3.381e-10,
+    "p2p_theta_rel_err": 5.604e-10,
+    "grav_rot_rel_err": 1.081e-10,
+    "grav_ba_rel_err": 7.67e-10,
+    "threshold": 1e-06,
+    "pass": true
+  },
+  "q_discretization_check": {
+    "q_rate_rel_err": 7.219e-16,
+    "rot_transport_rel_err": 9.413e-15,
+    "pass": true
+  },
+  "full_23dof_update_check": {
+    "update_dx_rel_err": 2.375e-16,
+    "update_P_rel_err": 7.585e-17,
+    "pass": true
+  },
+  "p0_correlated_prior_check": {
+    "p0_max_asym": 1.059e-22,
+    "p0_min_eig": 1.522714e-06,
+    "p0_notheta_min_eig": 1e-10,
+    "p0_max_cond": 2626888.0,
+    "p0_notheta_max_cond": 40000000000.0,
+    "hx_B_max_inf": 7.105e-15,
+    "dfdx_B_pos_max_inf": 0.0,
+    "pass": true
+  },
+  "b2_analytic_check": {
+    "b2_first_ready_scan": 9,
+    "b2_ready_count": 12,
+    "b2_max_adyn_x_mg": 0.0,
+    "b2_max_zk_err_mg": [
+      0.007603,
+      0.021348,
+      0.0
+    ],
+    "b2_3d_ready_count": 12,
+    "b2_3d_max_zk_err_mg": [
+      0.000183,
+      0.021343,
+      0.025904
+    ],
+    "threshold_mg": 0.1,
+    "pass": true
+  },
+  "static_synthetic_check": {
+    "static_any_nan": false,
+    "static_min_eig": 3.7354e-09,
+    "static_bg_true_dph": [
+      80.0,
+      -110.0,
+      95.0
+    ],
+    "static_bg_est_5s_dph": [
+      81.42,
+      -106.09,
+      102.18
+    ],
+    "static_bg_err_5s_dph": [
+      1.417,
+      3.906,
+      7.179
+    ],
+    "threshold_dph": 20.0,
+    "pass": true
+  },
+  "off_path_bit_identical_check": {
+    "bit_identical": true,
+    "main_sha256": "bf393092778dbf5d12dc531913a1c3a63bc2b635a70bf8593470ce554653b3dd",
+    "wt_ie3s_sha256": "bf393092778dbf5d12dc531913a1c3a63bc2b635a70bf8593470ce554653b3dd",
+    "untouched_files": {
+      "algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp": true,
+      "algorithms/vag-fast-lio2/FAST_LIO/include/vag_gravity_anchor.hpp": true
+    },
+    "pass": true
+  },
+  "all_pass": true
+}

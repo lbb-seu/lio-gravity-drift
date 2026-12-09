@@ -1,0 +1,37 @@
+{
+  "source": "gt_refsys_DIAGNOSTIC_ONLY_GT",
+  "tag": "DIAGNOSTIC_ONLY_GT",
+  "diagnostic_only_gt": true,
+  "uses_gt": true,
+  "warning": "DIAGNOSTIC_ONLY_GT: derived from refsys ground truth poses; strictly for closed-loop vs open-loop mechanism diagnosis, never for benchmark reporting.",
+  "seq": "Beltway1",
+  "input_path": "/mnt/sata/datasets/odyssey/Beltway1/refsys/lidar_poses_ref.txt",
+  "timestamp_source": "/mnt/sata/datasets/odyssey/Beltway1/metadata/lidar_timestamps.txt",
+  "dt_valid_range_s": [
+    0.001,
+    1.0
+  ],
+  "n_input_poses": 2301,
+  "n_skipped_malformed_rows": 0,
+  "n_skipped_dt": 0,
+  "output_csv": "/project/outputs/e1-v2/exog/Beltway1_DIAGNOSTIC_ONLY_GT_vb.csv",
+  "output_csv_sha256": "aae1ea3bec7a55f511a1946ca382a6af63e1fd40e8b418fb6a282dff58503233",
+  "n_output_rows": 2300,
+  "t_min": 1748861530.5000427,
+  "t_max": 1748861760.3999572,
+  "dt_min_s": 0.09973835945129395,
+  "dt_median_s": 0.09997391700744629,
+  "dt_max_s": 0.10037517547607422,
+  "v_b_rms_mps": [
+    9.767829,
+    0.057816,
+    0.224993
+  ],
+  "v_b_max_abs_mps": [
+    17.477015,
+    1.626342,
+    10.583458
+  ],
+  "speed_mean_mps": 7.668849,
+  "speed_max_mps": 17.552572
+}

@@ -1,0 +1,219 @@
+{
+  "version": "final_plan_b",
+  "host": "9950x",
+  "sequence": "ParkingGarage1",
+  "qualified": true,
+  "failed_gates": [],
+  "gates": {
+    "min_turn_windows": 100,
+    "max_half_diff_deg": 0.2,
+    "max_bootstrap_yaw_std_deg": 0.1,
+    "max_static_residual_deg": 0.25,
+    "n_turn_windows": 703,
+    "half_diff_deg": 0.056346,
+    "bootstrap_yaw_std_deg": 0.030895,
+    "static_residual_deg": 0.10881,
+    "pass_turn_windows": true,
+    "pass_half_diff": true,
+    "pass_bootstrap_yaw_std": true,
+    "pass_static_residual": true,
+    "static_status": "ok"
+  },
+  "dR_cal": [
+    [
+      0.9999704329489965,
+      -0.005252688724012903,
+      -0.00561627002240689
+    ],
+    [
+      0.005247837121192194,
+      0.9999858443533218,
+      -0.0008782360291130999
+    ],
+    [
+      0.005620803620959619,
+      0.0008487367919576721,
+      0.9999838429757318
+    ]
+  ],
+  "quat_xyzw": [
+    0.0004317464368868616,
+    -0.002809289438354129,
+    0.002625151110539634,
+    0.9999925150067438
+  ],
+  "euler_zyx_deg": [
+    0.04863,
+    -0.32205,
+    0.300685
+  ],
+  "rotvec_deg": [
+    0.049475,
+    -0.321922,
+    0.300821
+  ],
+  "r_seq_m300_from_pose": {
+    "n_windows": 703,
+    "kabsch_mode": "centered",
+    "dR": [
+      [
+        0.9999849694746452,
+        0.001408610099855545,
+        -0.005298739697248341
+      ],
+      [
+        -0.0014122212645151233,
+        0.9999987730852606,
+        -0.000677834104301521
+      ],
+      [
+        0.005297778392180829,
+        0.000685306908974683,
+        0.9999857318474841
+      ]
+    ],
+    "quat_xyzw": [
+      0.0003407865536604699,
+      -0.00264913963069622,
+      -0.0007052105319689764,
+      0.999996184293644
+    ],
+    "euler_zyx_deg": [
+      0.039266,
+      -0.303542,
+      -0.080915
+    ],
+    "rotvec_deg": [
+      0.039051,
+      -0.303569,
+      -0.080811
+    ],
+    "est_bias_deg_s": [
+      0.011393,
+      0.063381,
+      0.020449
+    ],
+    "bootstrap": {
+      "n_resamples": 200,
+      "seed": 20261206,
+      "rpy_mean_deg": [
+        0.039344,
+        -0.303373,
+        -0.082803
+      ],
+      "rpy_std_deg": [
+        0.002507,
+        0.003048,
+        0.030895
+      ]
+    },
+    "half_split": {
+      "n_half1": 351,
+      "n_half2": 352,
+      "half1_rpy_deg": [
+        0.025778,
+        -0.324009,
+        -0.108815
+      ],
+      "half2_rpy_deg": [
+        0.053737,
+        -0.315937,
+        -0.157221
+      ],
+      "half1_vs_half2_rotvec_deg": [
+        0.027689,
+        0.008038,
+        -0.04841
+      ],
+      "half_diff_deg": 0.056346
+    },
+    "residual_vec_deg": {
+      "mean": 0.034932,
+      "median": 0.033518,
+      "rms": 0.040115,
+      "p95": 0.070774,
+      "per_axis_mean": [
+        -0.0,
+        -0.0,
+        0.0
+      ],
+      "per_axis_std": [
+        0.02227,
+        0.018277,
+        0.027914
+      ]
+    }
+  },
+  "r_rig_ouster_from_m300": {
+    "rig_path": "configs/eval/odyssey_rig_ouster_m300.json",
+    "rig_sha256": "78708a07ff8003756ffe57de01e97e52ffc8140cc503d45c50c0be60804d3931",
+    "dR_rig": [
+      [
+        0.9999777630305805,
+        -0.006661054889348566,
+        -0.00032216783998566094
+      ],
+      [
+        0.006661001947622904,
+        0.9999778016471077,
+        -0.00016512441218920781
+      ],
+      [
+        0.00032326059116342444,
+        0.00016297477971309298,
+        0.9999999344709035
+      ]
+    ],
+    "euler_zyx_deg": [
+      0.009338,
+      -0.018521,
+      0.38165
+    ],
+    "rotvec_deg": [
+      0.009399,
+      -0.01849,
+      0.381652
+    ]
+  },
+  "n_turn_windows": 703,
+  "n_total_windows": 1115,
+  "n_excluded_step_windows": 15,
+  "excluded_step_frames": [
+    485
+  ],
+  "gt_quality_filter": {
+    "ref_imu_available": true,
+    "max_ref_gyro_vs_pose_deg": 0.1,
+    "n_turn_windows_candidate": 798,
+    "n_rejected_gt_quality": 95,
+    "n_passed_gt_quality": 703
+  },
+  "static_verification_m300": {
+    "has_static_segment": true,
+    "status": "ok",
+    "n_segments": 1,
+    "total_duration_s": 7.9,
+    "static_residual_deg": 0.10881,
+    "uncalibrated_residual_deg": 0.355186,
+    "segments": [
+      {
+        "frame_start": 1069,
+        "frame_end": 1148,
+        "t_rel_start_s": 106.9,
+        "t_rel_end_s": 114.8,
+        "duration_s": 7.9,
+        "n_imu_samples": 1975,
+        "residual_deg": 0.10881,
+        "uncalibrated_residual_deg": 0.355186,
+        "axis_err_deg_xyz": [
+          -0.098296,
+          -0.046664,
+          0.000147
+        ]
+      }
+    ]
+  },
+  "operator": "scripts/odyssey/calib_gt_extrinsic.py",
+  "operator_sha256": "7f23b12715aa52909c483df9133baa86dfd7ee47686d1a03349e1e9b85a4596e",
+  "rig_sha256": "78708a07ff8003756ffe57de01e97e52ffc8140cc503d45c50c0be60804d3931"
+}

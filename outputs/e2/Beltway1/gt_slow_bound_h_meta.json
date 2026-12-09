@@ -1,0 +1,57 @@
+{
+  "sequence": "Beltway1",
+  "taus_frames": [
+    1,
+    5,
+    10,
+    20,
+    50,
+    100,
+    200,
+    300
+  ],
+  "jump_pair": [
+    438,
+    439
+  ],
+  "calibration_source": "gt_jitter_h.run_calibration_and_residuals",
+  "bias_method": "stationary_segment_mean",
+  "gyro_bias_rad_s": [
+    -5.044894970550171e-05,
+    -5.6586358087744213e-05,
+    5.7821272316795945e-05
+  ],
+  "R_lg": [
+    [
+      0.9999999247170032,
+      -0.0003752986015255963,
+      9.857458182234956e-05
+    ],
+    [
+      0.0003752910855929631,
+      0.9999999266709934,
+      7.625358610552921e-05
+    ],
+    [
+      -9.860319245832104e-05,
+      -7.62165862033344e-05,
+      0.9999999922342213
+    ]
+  ],
+  "R_lg_angle_deg": 0.022657404603253637,
+  "time_offset_ms": -2,
+  "multi_lag_method": "binary_lifting_1frame_gyro_vs_R_kT_R_k_plus_tau",
+  "multi_lag_row_count": 17722,
+  "stationary_definition": {
+    "speed_lt_mps": 0.05,
+    "omega_lt_rad_s": 0.02,
+    "min_duration_s": 2.0
+  },
+  "leveling_method": "load_gt_leveled_world_up_to_lidar_then_R_lg_T_to_imu_vs_refsys_acc_mean",
+  "g_world_gt": [
+    -0.09423165729577128,
+    0.2247934624272367,
+    9.810452101296283
+  ],
+  "stationary_segment_count": 3
+}

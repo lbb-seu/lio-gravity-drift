@@ -1,0 +1,66 @@
+{
+  "seq": "boreas-2024-12-04-14-28",
+  "algo": "fastlio2",
+  "run_dir": "/project/outputs/final/Boreas_tunnel/VAG_final/rep1",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2738,
+  "n_gt": 2742,
+  "coverage_pct": 99.9,
+  "dist_3d_m": 1980.6,
+  "gt_z_span_m": 31.19,
+  "se3_ate_rmse_m": 1.567,
+  "se3_z_rmse_m": 0.15,
+  "yaw4dof_xy_rmse_m": 1.627,
+  "yaw4dof_z_rmse_m": 1.585,
+  "yaw4dof_z_max_m": 3.422,
+  "yaw4dof_z_end_err_m": 1.062,
+  "t0_z_rmse_m": 3.688,
+  "t0_z_end_err_m": -4.706,
+  "tilt_abs_rms_deg": 0.729,
+  "tilt_abs_end_deg": 0.773,
+  "tilt_drift_rms_deg": 0.344,
+  "tilt_drift_max_deg": 2.818,
+  "tilt_drift_end_deg": 0.081,
+  "roll_drift_end_deg": -0.043,
+  "pitch_drift_end_deg": -0.084,
+  "yaw_drift_end_deg": 1.248,
+  "reint_m300_3s_z_rmse_m": 9.16,
+  "reint_m300_3s_z_end_err_m": 4.717,
+  "reint_vcomp_1s_z_rmse_m": 2.432,
+  "reint_vcomp_1s_z_end_err_m": 3.419,
+  "gt_cal": "none",
+  "gt_cal_sha256": null,
+  "state_info": {
+    "n_states": 2738,
+    "g_col": 51,
+    "g_init": [
+      0.1078,
+      -0.092,
+      -9.808
+    ],
+    "g_end": [
+      0.117,
+      -0.0884,
+      -9.8079
+    ],
+    "g_tilt_drift_end_deg": 0.057,
+    "g_tilt_drift_max_deg": 0.218,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0167,
+      -0.0045,
+      -0.0109
+    ],
+    "ba_max_norm": 0.0388,
+    "ba_end_norm": 0.0204,
+    "bg_end_deg_s": [
+      -0.0047,
+      0.0011,
+      0.0022
+    ]
+  }
+}

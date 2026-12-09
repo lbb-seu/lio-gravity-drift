@@ -1,0 +1,29 @@
+{
+  "algo": "rko-lio",
+  "rko_lio_version": "0.4.3",
+  "seq": "ParkingGarage1",
+  "imu": "m300",
+  "extrinsics": "identity (m300 already in Ouster frame)",
+  "timestamp_convention": "scan_end_ns (timestamps.max, matches lidar_timestamps[k+1] within ~0.05 ms)",
+  "config": {
+    "deskew": true,
+    "max_iterations": 100,
+    "voxel_size": 1.0,
+    "max_range": 160.0,
+    "min_range": 3.0,
+    "convergence_criterion": 1e-05,
+    "max_correspondence_distance": 0.5,
+    "max_num_threads": 1,
+    "initialization_phase": false,
+    "max_expected_jerk": 1e-05,
+    "double_downsample": true,
+    "min_beta": 50.0
+  },
+  "n_scans": 2239,
+  "poses": 2239,
+  "dropped_scans": 0,
+  "n_imu_fed": 56000,
+  "wall_s": 84.631,
+  "fps": 26.456,
+  "peak_rss_mib": 103.25
+}

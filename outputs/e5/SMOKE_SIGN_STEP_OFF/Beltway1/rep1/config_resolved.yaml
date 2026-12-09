@@ -1,0 +1,53 @@
+common:
+  imu_topic: /imu/data
+  lid_topic: /ouster/points
+  time_offset_lidar_to_imu: 0.0
+  time_sync_en: false
+cube_side_length: 1000
+filter_size_map: 0.5
+filter_size_surf: 0.5
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  det_range: 150.0
+  extrinsic_R:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  extrinsic_T:
+  - 0.0
+  - 0.0
+  - 0.0
+  extrinsic_est_en: false
+  fov_degree: 360
+  gyr_cov: 0.1
+  map_stats_file: /project/outputs/e5/SMOKE_SIGN_STEP_OFF/Beltway1/rep1/map_stats.csv
+pcd_save:
+  interval: -1
+  pcd_save_en: true
+  file_path: /project/outputs/e5/SMOKE_SIGN_STEP_OFF/Beltway1/rep1/map.pcd
+preprocess:
+  blind: 2.0
+  lidar_type: 3
+  scan_line: 128
+  scan_rate: 10
+  timestamp_unit: 3
+publish:
+  dense_publish_en: false
+  path_en: true
+  scan_bodyframe_pub_en: false
+  scan_publish_en: false
+gauge:
+  enable: false
+  k_mode: full
+  trust_region: false
+  topic: /gauge/tilt_err
+  init_pitch_offset_deg: 2.0
+  insert_log: /project/outputs/e5/SMOKE_SIGN_STEP_OFF/Beltway1/rep1/insert_log.csv

@@ -1,0 +1,20 @@
+{
+  "host": "9950x",
+  "overall_verdict_match": true,
+  "conclusion_match": true,
+  "failed_gates_match": true,
+  "n_gates_checked": 17,
+  "gate_mismatches": [],
+  "n_summary_groups_checked": 13,
+  "summary_mismatches": [],
+  "diff_vs_ie2_all_zero": true,
+  "eval_raw_trajectory_test_pass": true,
+  "pg1_pure_rlg_report_summary": {
+    "gt_vs_rlg_rms_deg": 0.2971,
+    "ie_vs_c0_rpe_t5_rlg_ratio_3rep": 1.2236,
+    "rep1_ie_rpe_rlg": 0.2854,
+    "rep1_c0_rpe_rlg": 0.2327,
+    "rep1_ie_nees_rlg_med": 4.362,
+    "mean3_ie_nees_rlg_med": 4.4497
+  }
+}

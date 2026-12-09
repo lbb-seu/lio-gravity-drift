@@ -1,0 +1,432 @@
+{
+  "host": "9950x",
+  "quartiles": {
+    "BW1_orig_GT": {
+      "source": "/project/outputs/e2/Beltway1/M_GT_step1_v6/registrations.csv",
+      "full_t_err_norm_med_m": 0.0548,
+      "full_t_err_z_std_m": 0.0127,
+      "chunks": [
+        {
+          "quartile": "Q1",
+          "frame_range": [
+            300,
+            787
+          ],
+          "n_frames": 482,
+          "sigma_beta_roll_deg": 0.0188,
+          "sigma_beta_pitch_deg": 0.013,
+          "c_roll": 0.000660547869533046,
+          "c_pitch": 0.00038790744048755496,
+          "c_mean": 0.0005242276550103005,
+          "t_err_norm_med_m": 0.0521,
+          "t_err_z_std_m": 0.0074
+        },
+        {
+          "quartile": "Q2",
+          "frame_range": [
+            788,
+            1276
+          ],
+          "n_frames": 489,
+          "sigma_beta_roll_deg": 0.0171,
+          "sigma_beta_pitch_deg": 0.0245,
+          "c_roll": 0.00034141688480116613,
+          "c_pitch": 0.001167100955170423,
+          "c_mean": 0.0007542589199857945,
+          "t_err_norm_med_m": 0.0573,
+          "t_err_z_std_m": 0.0168
+        },
+        {
+          "quartile": "Q3",
+          "frame_range": [
+            1277,
+            1765
+          ],
+          "n_frames": 88,
+          "sigma_beta_roll_deg": 0.0112,
+          "sigma_beta_pitch_deg": 0.0106,
+          "c_roll": 0.0009627641447591404,
+          "c_pitch": 0.0002546570698371931,
+          "c_mean": 0.0006087106072981668,
+          "t_err_norm_med_m": 0.0566,
+          "t_err_z_std_m": 0.0078
+        },
+        {
+          "quartile": "Q4",
+          "frame_range": [
+            1766,
+            2254
+          ],
+          "n_frames": 335,
+          "sigma_beta_roll_deg": 0.0126,
+          "sigma_beta_pitch_deg": 0.0389,
+          "c_roll": 0.00037428783337696884,
+          "c_pitch": 0.003529797416603488,
+          "c_mean": 0.0019520426249902286,
+          "t_err_norm_med_m": 0.0541,
+          "t_err_z_std_m": 0.0119
+        }
+      ]
+    },
+    "BW1_RLG_orig_ext": {
+      "source": "/project/outputs/ie_v2/t0/Beltway1_RLG_orig_ext/registrations.csv",
+      "full_t_err_norm_med_m": 0.0556,
+      "full_t_err_z_std_m": 0.0125,
+      "chunks": [
+        {
+          "quartile": "Q1",
+          "frame_range": [
+            300,
+            787
+          ],
+          "n_frames": 482,
+          "sigma_beta_roll_deg": 0.0179,
+          "sigma_beta_pitch_deg": 0.0137,
+          "c_roll": 0.000557858313813443,
+          "c_pitch": 0.0004882814056846495,
+          "c_mean": 0.0005230698597490462,
+          "t_err_norm_med_m": 0.0561,
+          "t_err_z_std_m": 0.0073
+        },
+        {
+          "quartile": "Q2",
+          "frame_range": [
+            788,
+            1276
+          ],
+          "n_frames": 489,
+          "sigma_beta_roll_deg": 0.0151,
+          "sigma_beta_pitch_deg": 0.0237,
+          "c_roll": 0.00028590843930524884,
+          "c_pitch": 0.0011143112968029902,
+          "c_mean": 0.0007001098680541194,
+          "t_err_norm_med_m": 0.0568,
+          "t_err_z_std_m": 0.0165
+        },
+        {
+          "quartile": "Q3",
+          "frame_range": [
+            1277,
+            1765
+          ],
+          "n_frames": 88,
+          "sigma_beta_roll_deg": 0.011,
+          "sigma_beta_pitch_deg": 0.0131,
+          "c_roll": 0.0009041797882919233,
+          "c_pitch": 0.0003752807656335063,
+          "c_mean": 0.0006397302769627148,
+          "t_err_norm_med_m": 0.0576,
+          "t_err_z_std_m": 0.0082
+        },
+        {
+          "quartile": "Q4",
+          "frame_range": [
+            1766,
+            2254
+          ],
+          "n_frames": 335,
+          "sigma_beta_roll_deg": 0.0128,
+          "sigma_beta_pitch_deg": 0.039,
+          "c_roll": 0.0003512727790014251,
+          "c_pitch": 0.0033657435794573064,
+          "c_mean": 0.0018585081792293658,
+          "t_err_norm_med_m": 0.053,
+          "t_err_z_std_m": 0.0118
+        }
+      ]
+    },
+    "PG1_orig_GT": {
+      "source": "/project/outputs/e2/ParkingGarage1/M_GT_step1_v6/registrations.csv",
+      "full_t_err_norm_med_m": 0.046,
+      "full_t_err_z_std_m": 0.0355,
+      "chunks": [
+        {
+          "quartile": "Q1",
+          "frame_range": [
+            300,
+            772
+          ],
+          "n_frames": 377,
+          "sigma_beta_roll_deg": 0.1433,
+          "sigma_beta_pitch_deg": 0.0701,
+          "c_roll": 0.01615439981015625,
+          "c_pitch": 0.007744758558546103,
+          "c_mean": 0.011949579184351177,
+          "t_err_norm_med_m": 0.0487,
+          "t_err_z_std_m": 0.0535
+        },
+        {
+          "quartile": "Q2",
+          "frame_range": [
+            773,
+            1246
+          ],
+          "n_frames": 312,
+          "sigma_beta_roll_deg": 0.075,
+          "sigma_beta_pitch_deg": 0.0397,
+          "c_roll": 0.006720626804888875,
+          "c_pitch": 0.0032358490281859066,
+          "c_mean": 0.004978237916537391,
+          "t_err_norm_med_m": 0.0403,
+          "t_err_z_std_m": 0.0135
+        },
+        {
+          "quartile": "Q3",
+          "frame_range": [
+            1247,
+            1719
+          ],
+          "n_frames": 473,
+          "sigma_beta_roll_deg": 0.0449,
+          "sigma_beta_pitch_deg": 0.0356,
+          "c_roll": 0.0029243531490356473,
+          "c_pitch": 0.0029318028953517566,
+          "c_mean": 0.002928078022193702,
+          "t_err_norm_med_m": 0.0648,
+          "t_err_z_std_m": 0.0202
+        },
+        {
+          "quartile": "Q4",
+          "frame_range": [
+            1720,
+            2193
+          ],
+          "n_frames": 474,
+          "sigma_beta_roll_deg": 0.1569,
+          "sigma_beta_pitch_deg": 0.159,
+          "c_roll": 0.013047064336560582,
+          "c_pitch": 0.019658191463439414,
+          "c_mean": 0.0163526279,
+          "t_err_norm_med_m": 0.0387,
+          "t_err_z_std_m": 0.0175
+        }
+      ]
+    },
+    "PG1_RLG_orig_ext": {
+      "source": "/project/outputs/ie_v2/t0/PG1_RLG_orig_ext/registrations.csv",
+      "full_t_err_norm_med_m": 0.0662,
+      "full_t_err_z_std_m": 0.0474,
+      "chunks": [
+        {
+          "quartile": "Q1",
+          "frame_range": [
+            300,
+            772
+          ],
+          "n_frames": 377,
+          "sigma_beta_roll_deg": 0.0747,
+          "sigma_beta_pitch_deg": 0.0663,
+          "c_roll": 0.00599233630848867,
+          "c_pitch": 0.008529712390355043,
+          "c_mean": 0.007261024349421857,
+          "t_err_norm_med_m": 0.0536,
+          "t_err_z_std_m": 0.064
+        },
+        {
+          "quartile": "Q2",
+          "frame_range": [
+            773,
+            1246
+          ],
+          "n_frames": 312,
+          "sigma_beta_roll_deg": 0.0542,
+          "sigma_beta_pitch_deg": 0.0571,
+          "c_roll": 0.003267787674694863,
+          "c_pitch": 0.005124664238905116,
+          "c_mean": 0.0041962259567999895,
+          "t_err_norm_med_m": 0.069,
+          "t_err_z_std_m": 0.0418
+        },
+        {
+          "quartile": "Q3",
+          "frame_range": [
+            1247,
+            1719
+          ],
+          "n_frames": 473,
+          "sigma_beta_roll_deg": 0.0205,
+          "sigma_beta_pitch_deg": 0.0191,
+          "c_roll": 0.0005190445347558307,
+          "c_pitch": 0.0007102716170129914,
+          "c_mean": 0.0006146580758844111,
+          "t_err_norm_med_m": 0.0695,
+          "t_err_z_std_m": 0.0216
+        },
+        {
+          "quartile": "Q4",
+          "frame_range": [
+            1720,
+            2193
+          ],
+          "n_frames": 474,
+          "sigma_beta_roll_deg": 0.0498,
+          "sigma_beta_pitch_deg": 0.0516,
+          "c_roll": 0.002153971453010201,
+          "c_pitch": 0.0035749586354449528,
+          "c_mean": 0.002864465044227577,
+          "t_err_norm_med_m": 0.0665,
+          "t_err_z_std_m": 0.0385
+        }
+      ]
+    },
+    "PG1_RLG_recal_ext": {
+      "source": "/project/outputs/ie_v2/t0/PG1_RLG_recal_ext/registrations.csv",
+      "full_t_err_norm_med_m": 0.0601,
+      "full_t_err_z_std_m": 0.0463,
+      "chunks": [
+        {
+          "quartile": "Q1",
+          "frame_range": [
+            300,
+            772
+          ],
+          "n_frames": 377,
+          "sigma_beta_roll_deg": 0.0402,
+          "sigma_beta_pitch_deg": 0.0726,
+          "c_roll": 0.001788942517596177,
+          "c_pitch": 0.009795684841887939,
+          "c_mean": 0.005792313679742058,
+          "t_err_norm_med_m": 0.0685,
+          "t_err_z_std_m": 0.0642
+        },
+        {
+          "quartile": "Q2",
+          "frame_range": [
+            773,
+            1246
+          ],
+          "n_frames": 312,
+          "sigma_beta_roll_deg": 0.0429,
+          "sigma_beta_pitch_deg": 0.0639,
+          "c_roll": 0.0019902693243859394,
+          "c_pitch": 0.00822856723591731,
+          "c_mean": 0.005109418280151625,
+          "t_err_norm_med_m": 0.0563,
+          "t_err_z_std_m": 0.0388
+        },
+        {
+          "quartile": "Q3",
+          "frame_range": [
+            1247,
+            1719
+          ],
+          "n_frames": 473,
+          "sigma_beta_roll_deg": 0.0254,
+          "sigma_beta_pitch_deg": 0.0097,
+          "c_roll": 0.0009317021737309295,
+          "c_pitch": 0.00022082631357373615,
+          "c_mean": 0.0005762642436523328,
+          "t_err_norm_med_m": 0.0643,
+          "t_err_z_std_m": 0.0145
+        },
+        {
+          "quartile": "Q4",
+          "frame_range": [
+            1720,
+            2193
+          ],
+          "n_frames": 474,
+          "sigma_beta_roll_deg": 0.0498,
+          "sigma_beta_pitch_deg": 0.049,
+          "c_roll": 0.002203210108058752,
+          "c_pitch": 0.002972174420531353,
+          "c_mean": 0.002587692264295053,
+          "t_err_norm_med_m": 0.0584,
+          "t_err_z_std_m": 0.0372
+        }
+      ]
+    }
+  },
+  "mlio_v4": {
+    "Beltway1": {
+      "source": "/project/outputs/e2/Beltway1/M_LIO_v4/registrations.csv",
+      "roll": {
+        "n_frames": 279,
+        "b": 5.577699296351858e-08,
+        "a": 0.00019935546785084706,
+        "c": 0.00027978662218208924,
+        "sigma_beta_deg": 0.013531632077661554
+      },
+      "pitch": {
+        "n_frames": 279,
+        "b": 1.0540683841788928e-08,
+        "a": 0.00011825405527255981,
+        "c": 8.913591857373566e-05,
+        "sigma_beta_deg": 0.0058824334972263715
+      },
+      "c_mean": 0.00018446127037791246
+    },
+    "ParkingGarage1": {
+      "source": "/project/outputs/e2/ParkingGarage1/M_LIO_v4/registrations.csv",
+      "roll": {
+        "n_frames": 328,
+        "b": 1.8046072964660588e-07,
+        "a": 0.0002065436603448266,
+        "c": 0.0008737171082633327,
+        "sigma_beta_deg": 0.0243396308355659
+      },
+      "pitch": {
+        "n_frames": 328,
+        "b": 2.796211491725715e-07,
+        "a": 0.00015381797074428646,
+        "c": 0.00181787048561072,
+        "sigma_beta_deg": 0.03029755904526467
+      },
+      "c_mean": 0.0013457937969370264
+    },
+    "c_mean_ratio_PG1_over_BW1": 7.295806833487865
+  },
+  "pg1_pos_drift_check": {
+    "source_reg": "/project/outputs/ie_v2/t0/PG1_RLG_recal_ext/registrations.csv",
+    "source_ie2": "/project/outputs/ie2/IE2_PG/rep1/trajectory.tum",
+    "corr_tz_e_pitch": 0.6901,
+    "corr_tz_e_roll": -0.3709,
+    "dz_gt_minus_ie2_std_m": 0.148,
+    "dz_win300_std_m": 0.0842,
+    "corr_tz_dz_win300": -0.6419,
+    "corr_epitch_dz_win300": -0.5792,
+    "r2_epitch_explained_by_dz_win300": 0.3354
+  },
+  "rlg_vs_lvl_check": {
+    "Beltway1": {
+      "k_anc": 1601,
+      "gt_vs_rlg_rms_deg": 0.0327,
+      "gt_vs_rlg_max_deg": 0.0465,
+      "Q_e2_to_rlg_deg": [
+        -0.0241,
+        -0.0251,
+        0.0
+      ],
+      "world_diff_after_Q_std_deg": [
+        0.0029,
+        0.0033,
+        0.0156
+      ],
+      "world_diff_after_Q_max_deg": [
+        0.0209,
+        0.0148,
+        0.0683
+      ]
+    },
+    "ParkingGarage1": {
+      "k_anc": 1145,
+      "gt_vs_rlg_rms_deg": 0.2971,
+      "gt_vs_rlg_max_deg": 1.0602,
+      "Q_e2_to_rlg_deg": [
+        0.0882,
+        0.0459,
+        0.0
+      ],
+      "world_diff_after_Q_std_deg": [
+        0.1445,
+        0.2552,
+        0.0804
+      ],
+      "world_diff_after_Q_max_deg": [
+        0.5034,
+        1.0143,
+        0.2211
+      ]
+    }
+  }
+}

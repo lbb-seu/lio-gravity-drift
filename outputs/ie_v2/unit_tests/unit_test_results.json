@@ -1,0 +1,132 @@
+{
+  "host": "9950x",
+  "jacobian_25d_fd_check": {
+    "df_dx_rel_err": 1.579e-10,
+    "df_dx_wE_abs_err": 2.312e-11,
+    "df_dx_rot_wE_abs_err": 2.492e-11,
+    "predict_Fx_wE_rel_err": 2.159e-10,
+    "df_dw_rel_err": 4.908e-10,
+    "p2p_full_rel_err": 5.413e-10,
+    "p2p_rot_rel_err": 5.473e-10,
+    "p2p_theta_rel_err": 8.814e-10,
+    "grav_rot_rel_err": 1.151e-10,
+    "grav_ba_rel_err": 5.38e-10,
+    "threshold": 1e-06,
+    "pass": true,
+    "a5_note": "FD reference has the O(Omega_E*dphi) rot-rot term -[R^T w_E]x removed: intentionally omitted from F (Addendum C item 7); df_dx_rot_wE_abs_err now = FD sanity of that omitted block",
+    "a5_omitted_rotrot_ana_max": 0.0,
+    "a5_omitted_over_retained_max": 0.0004028,
+    "a5_omitted_over_retained_min": 0.0001156
+  },
+  "q_discretization_check": {
+    "q_rate_rel_err": 7.219e-16,
+    "rot_transport_rel_err": 9.413e-15,
+    "pass": true
+  },
+  "subspace_decoupling_check": {
+    "cross_gain_xy_from_z": 0.0,
+    "cross_gain_z_from_xy": 0.0,
+    "pi0_cov_diff": 0.0,
+    "pi0_state_diff": 0.0,
+    "p_post_asym": 0.0,
+    "p_post_min_eig": 2.101877e-09,
+    "sym_cloud_tilt_from_yaw": 3.707e-15,
+    "iekf_2iter_spec_err": 1.854e-15,
+    "pass": true
+  },
+  "addendum_b_theta_projector_check": {
+    "G_ortho_err": 2.22e-16,
+    "proj_inv_err": 6.661e-16,
+    "HL_B_max": 2.888e-14,
+    "HL_Ptilde_B_max": 1.833e-16,
+    "3d_sigma_c_leakage": 1.091e-11,
+    "cross_yaw_tilt_analytic": 4.547e-13,
+    "cross_yaw_pitilt_analytic": 4.547e-13,
+    "cross_yaw_tilt_ekf": 1.288e-15,
+    "pi0_gain_max": 0.0,
+    "pass": true
+  },
+  "addendum_c_iekf_oscillation_check": {
+    "addc_cases": 8,
+    "addc_prefix_max_growth": 3644.0,
+    "addc_prefix_diverge_cases": 3,
+    "addc_prefix_hB_rel_max": 0.009738,
+    "addc_fix_hTB_rel_max": 1.133e-16,
+    "addc_fix_max_contraction": 0.0002328,
+    "addc_fix_last_step_deg": 2.371e-11,
+    "addc_fix_max_dtheta_deg": 0.001541,
+    "addc_fix_ref_err": 2.714e-13,
+    "addc_pi0_max": 0.0,
+    "addc_finite": true,
+    "pass": true
+  },
+  "unified_prior_check": {
+    "p0_max_asym": 0.0,
+    "p0_min_eig": 1.133339e-09,
+    "p0_notheta_min_eig": 1e-10,
+    "hx_B_max_inf": 1.066e-14,
+    "dfdx_B_pos_max_inf": 0.0,
+    "blk4_min_eig_k0": 1.133339e-09,
+    "blk4_max_cond_k0": 4.6663,
+    "blk4_min_eig_k1": 7.411881e-11,
+    "blk4_max_cond_k1": 31.6517,
+    "pass": true
+  },
+  "b2_analytic_and_gauge_check": {
+    "b2_first_ready_scan": 9,
+    "b2_ready_count": 12,
+    "b2_max_adyn_x_mg": 0.0,
+    "b2_max_zk_err_mg": [
+      0.00758,
+      0.021341,
+      2.7e-05
+    ],
+    "b2_3d_ready_count": 12,
+    "b2_3d_max_zk_err_mg": [
+      0.00019,
+      0.021346,
+      0.025906
+    ],
+    "b2_gauge_tilt_max_err": 1.921e-14,
+    "b2_gauge_yaw_max_err": 2.82e-14,
+    "pass": true
+  },
+  "static_and_dynamic_startup_check": {
+    "static_any_nan": false,
+    "static_min_eig": 2.284927e-10,
+    "static_confirmed_at_5s": true,
+    "static_locked_after_move": true,
+    "static_blk4_cond": 11.1586,
+    "static_bg_err_5s_dph": [
+      3.922,
+      2.859,
+      5.808
+    ],
+    "adda_stat_m_sigma_c_deg": 3.0,
+    "adda_stat_m_P_sigma_c_deg": 3.0,
+    "adda_stat_m_confirmed": true,
+    "adda_stat_m_kappa_err": 0.0,
+    "adda_stat_e_sigma_c_deg": 3.0,
+    "adda_stat_e_P_sigma_c_deg": 3.0,
+    "adda_cold_sigma_c_deg": 3.0,
+    "adda_cold_locked_off": true,
+    "adda_cold_false_trigger": false,
+    "dyn_gyr_std_sigma_c_deg": 3.0,
+    "dyn_gyr_false_trigger": false,
+    "dyn_gyr_locked_off": true,
+    "dyn_gyr_norm_sigma_c_deg": 3.0,
+    "dyn_gyr_norm_false_trigger": false,
+    "dyn_gyr_norm_locked_off": true,
+    "dyn_acc_norm_sigma_c_deg": 3.0,
+    "dyn_acc_norm_false_trigger": false,
+    "dyn_acc_norm_locked_off": true,
+    "pass": true
+  },
+  "off_path_unit_bit_identical_check": {
+    "bit_identical": true,
+    "main_sha256": "6cbf4fb8ae66ce9df35645fc5d6bb9df13371515971ce5af70f0e5ca89f58374",
+    "wt_iev2_sha256": "6cbf4fb8ae66ce9df35645fc5d6bb9df13371515971ce5af70f0e5ca89f58374",
+    "pass": true
+  },
+  "all_pass": true
+}

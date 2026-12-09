@@ -1,0 +1,108 @@
+{
+  "test": "E4-1",
+  "seq": "Beltway1",
+  "run": "C0/Beltway1/rep1",
+  "n_windows": 72,
+  "n_samples": 10,
+  "max_z_rel_diff": 7.659207984719925e-15,
+  "max_b_rel_diff": 2.913687575796009e-11,
+  "max_u_equiv_err": 1.335151839133034e-13,
+  "thresholds": {
+    "z_rel": 1e-09,
+    "b_rel": 1e-09,
+    "u_err": 1e-06
+  },
+  "samples": [
+    {
+      "sample": 0,
+      "tilt_deg": 3.325,
+      "yaw_deg": 126.779,
+      "max_z_rel_diff": 7.659207984719925e-15,
+      "max_b_abs_diff": 3.8642652931479936e-13,
+      "max_b_rel_diff": 3.39248507622214e-12,
+      "max_u_equiv_err": 3.7697635675546876e-14
+    },
+    {
+      "sample": 1,
+      "tilt_deg": 3.458,
+      "yaw_deg": -125.868,
+      "max_z_rel_diff": 5.618904408198985e-15,
+      "max_b_abs_diff": 1.505716354345646e-13,
+      "max_b_rel_diff": 2.913687575796009e-11,
+      "max_u_equiv_err": 1.7392237303322e-14
+    },
+    {
+      "sample": 2,
+      "tilt_deg": 3.136,
+      "yaw_deg": 105.71,
+      "max_z_rel_diff": 7.137494061056165e-15,
+      "max_b_abs_diff": 7.830798175246591e-13,
+      "max_b_rel_diff": 2.8917301753833798e-11,
+      "max_u_equiv_err": 7.849835611386277e-14
+    },
+    {
+      "sample": 3,
+      "tilt_deg": 1.888,
+      "yaw_deg": -91.446,
+      "max_z_rel_diff": 6.398392540510879e-15,
+      "max_b_abs_diff": 2.1993153919203824e-13,
+      "max_b_rel_diff": 2.8994650357011347e-11,
+      "max_u_equiv_err": 2.1448048098570436e-14
+    },
+    {
+      "sample": 4,
+      "tilt_deg": 9.268,
+      "yaw_deg": -76.353,
+      "max_z_rel_diff": 7.430523666595188e-15,
+      "max_b_abs_diff": 5.144848913355865e-13,
+      "max_b_rel_diff": 2.908918965726885e-11,
+      "max_u_equiv_err": 5.086722854174971e-14
+    },
+    {
+      "sample": 5,
+      "tilt_deg": 6.164,
+      "yaw_deg": 87.577,
+      "max_z_rel_diff": 5.7505119000981825e-15,
+      "max_b_abs_diff": 3.3759463975571833e-13,
+      "max_b_rel_diff": 2.9018406466272087e-11,
+      "max_u_equiv_err": 3.441295444899776e-14
+    },
+    {
+      "sample": 6,
+      "tilt_deg": 8.856,
+      "yaw_deg": -25.173,
+      "max_z_rel_diff": 5.8815494082287544e-15,
+      "max_b_abs_diff": 1.3126886505241944e-12,
+      "max_b_rel_diff": 1.495913820066731e-11,
+      "max_u_equiv_err": 1.335151839133034e-13
+    },
+    {
+      "sample": 7,
+      "tilt_deg": 4.447,
+      "yaw_deg": 84.251,
+      "max_z_rel_diff": 5.501098400454357e-15,
+      "max_b_abs_diff": 5.353579845247452e-13,
+      "max_b_rel_diff": 4.784848271930106e-12,
+      "max_u_equiv_err": 5.3121656818229134e-14
+    },
+    {
+      "sample": 8,
+      "tilt_deg": 6.474,
+      "yaw_deg": 82.601,
+      "max_z_rel_diff": 7.207755582828422e-15,
+      "max_b_abs_diff": 5.189007125043546e-13,
+      "max_b_rel_diff": 2.9024935679895485e-11,
+      "max_u_equiv_err": 5.345838609883179e-14
+    },
+    {
+      "sample": 9,
+      "tilt_deg": 4.525,
+      "yaw_deg": -120.404,
+      "max_z_rel_diff": 5.301946107488304e-15,
+      "max_b_abs_diff": 3.281140899718947e-13,
+      "max_b_rel_diff": 2.9012702089145026e-11,
+      "max_u_equiv_err": 3.507176199748179e-14
+    }
+  ],
+  "verdict": "SUPPORT"
+}

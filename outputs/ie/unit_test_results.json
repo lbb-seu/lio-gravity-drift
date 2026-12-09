@@ -1,0 +1,38 @@
+{
+  "host": "9950x",
+  "jacobian_fd_check": {
+    "df_dx_rel_err": 1.624630275226e-10,
+    "df_dw_rel_err": 4.813274744584e-10,
+    "p2p_full_rel_err": 1.047516036422e-09,
+    "p2p_rot_rel_err": 9.24361712146e-10,
+    "p2p_theta_rel_err": 9.130014145615e-10,
+    "grav_rot_rel_err": 8.201459892116e-11,
+    "grav_ba_rel_err": 5.938664039312e-10,
+    "q_rate_rel_err": 7.219030800463e-16,
+    "update_dx_rel_err": 3.04844972717e-16,
+    "update_P_rel_err": 4.36123598158e-17,
+    "rot_transport_rel_err": 9.412870471501e-15,
+    "threshold": 1e-06,
+    "pass": true
+  },
+  "q_discretization_check": {
+    "q_rate_rel_err": 7.219030800463e-16,
+    "pass": true
+  },
+  "full_23dof_update_check": {
+    "update_dx_rel_err": 3.04844972717e-16,
+    "update_P_rel_err": 4.36123598158e-17,
+    "pass": true
+  },
+  "off_path_bit_identical_check": {
+    "bit_identical": true,
+    "main_sha256": "bf393092778dbf5d12dc531913a1c3a63bc2b635a70bf8593470ce554653b3dd",
+    "wt_ie_sha256": "bf393092778dbf5d12dc531913a1c3a63bc2b635a70bf8593470ce554653b3dd",
+    "untouched_files": {
+      "algorithms/vag-fast-lio2/FAST_LIO/src/IMU_Processing.hpp": true,
+      "algorithms/vag-fast-lio2/FAST_LIO/include/vag_gravity_anchor.hpp": true
+    },
+    "pass": true
+  },
+  "all_pass": true
+}

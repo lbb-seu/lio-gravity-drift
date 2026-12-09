@@ -1,0 +1,234 @@
+{
+  "host": "9950x",
+  "container": "lio-lab",
+  "repo": "/project",
+  "make_view_script": "scripts/boreas/make_view.py",
+  "make_view_modified": false,
+  "frozen_binary": "/project/ws_iev2/devel/lib/fast_lio/fastlio_mapping",
+  "frozen_binary_sha256": "677924b5b53ac78db87c568ee9c26d4e10f71d841fe93d6898ce2b5ebc093b3d",
+  "stage0_config": "outputs/blind/prep/boreas/_configs/c0_boreas_stage0.yaml",
+  "views": {
+    "boreas-2024-12-04-14-28": {
+      "alias": "tunnel",
+      "role": "reference_consumed",
+      "view_dir": "/mnt/sata/datasets/boreas-rt-view/boreas-2024-12-04-14-28",
+      "source_dir": "/mnt/sata/datasets/boreas-rt/boreas-2024-12-04-14-28",
+      "file_count": 6,
+      "total_size_bytes": 8386662,
+      "lidar_frames": 2742,
+      "dropped_frames": [
+        "1733340510180115.bin",
+        "1733340795496826.bin"
+      ],
+      "lidar_dt_median_s": 0.103638,
+      "lidar_hz_median": 9.649,
+      "lidar_monotonic": true,
+      "imu_file": "dmu_imu_infilled.csv",
+      "imu_samples": 57077,
+      "imu_dt_median_s": 0.005,
+      "imu_hz_median": 200.003,
+      "imu_max_gap_s": 0.005,
+      "imu_monotonic": true,
+      "imu_covers_first_frame_margin_s": 0.0624,
+      "imu_covers_last_frame_start_margin_s": 0.2047,
+      "imu_covers_all_frames_120ms_end": true,
+      "static_3s_f_mean_m_s2": [
+        -0.1136,
+        0.0871,
+        9.7916
+      ],
+      "static_3s_f_norm_mean_m_s2": 9.7949,
+      "imu_axis_up": "+Z",
+      "fastlio_extrinsic_T": [
+        -0.0,
+        -0.0,
+        0.28
+      ],
+      "imu_only_initial_static_s": 4.68,
+      "inventory_initial_static_s": 4.75,
+      "files": {
+        "m300/imu.txt": {
+          "size_bytes": 7223247,
+          "sha256": "fc1ee666de21f1c84375783e4fe35bb40b455e2eac94d7ce09747c07630aa36d"
+        },
+        "metadata/boreas_scans.txt": {
+          "size_bytes": 274200,
+          "sha256": "66e5e12789b8d9687c11dc9804c47026f29446854ba71bb372450056d58d4717"
+        },
+        "metadata/boreas_view.json": {
+          "size_bytes": 942,
+          "sha256": "f3115e77c976219849b626585a47331194df6a8f4670d9fc968dd95a1c17793c"
+        },
+        "metadata/lidar_timestamps.txt": {
+          "size_bytes": 54840,
+          "sha256": "9045c8b88b99598d6611bf92f89c955afb8225daa1e479b57349bda5189353ac"
+        },
+        "refsys/gravity_up.txt": {
+          "size_bytes": 76,
+          "sha256": "0dd85e669db37bece490c6d425f0fa262892a3f38a265b505ccbed3b51648674"
+        },
+        "refsys/lidar_poses_ref.txt": {
+          "size_bytes": 833357,
+          "sha256": "a133065e9a62be0f7837b6be2bdf1df5face5af34ff5ab7391c7e24c3babf85c"
+        }
+      }
+    },
+    "boreas-2024-12-04-11-45": {
+      "alias": "skyway",
+      "role": "blind_new",
+      "view_dir": "/mnt/sata/datasets/boreas-rt-view/boreas-2024-12-04-11-45",
+      "source_dir": "/mnt/sata/datasets/boreas-rt/boreas-2024-12-04-11-45",
+      "file_count": 6,
+      "total_size_bytes": 17229097,
+      "lidar_frames": 5627,
+      "dropped_frames": [
+        "1733330730809936.bin",
+        "1733331316498535.bin"
+      ],
+      "lidar_dt_median_s": 0.10376,
+      "lidar_hz_median": 9.638,
+      "lidar_monotonic": true,
+      "imu_file": "dmu_imu_infilled.csv",
+      "imu_samples": 117165,
+      "imu_dt_median_s": 0.005,
+      "imu_hz_median": 200.003,
+      "imu_max_gap_s": 0.005,
+      "imu_monotonic": true,
+      "imu_covers_first_frame_margin_s": 0.1295,
+      "imu_covers_last_frame_start_margin_s": 0.2018,
+      "imu_covers_all_frames_120ms_end": true,
+      "static_3s_f_mean_m_s2": [
+        0.5742,
+        -0.3953,
+        9.7695
+      ],
+      "static_3s_f_norm_mean_m_s2": 9.7968,
+      "imu_axis_up": "+Z",
+      "fastlio_extrinsic_T": [
+        -0.0,
+        -0.0,
+        0.28
+      ],
+      "imu_only_initial_static_s": 9.27,
+      "inventory_initial_static_s": 9.3,
+      "files": {
+        "m300/imu.txt": {
+          "size_bytes": 14836379,
+          "sha256": "216f129152121ccc35f61ed9924df3ed840eb501f8d8ea9dcf71497e3f1cdee6"
+        },
+        "metadata/boreas_scans.txt": {
+          "size_bytes": 562700,
+          "sha256": "783db68630d7cbf14b56a8b68d547732c3f0f8b23618d131e20127d4bbb09e5e"
+        },
+        "metadata/boreas_view.json": {
+          "size_bytes": 943,
+          "sha256": "a6462a6789a4d068f3595efb84e59d5a085d6d5f550a2697c95d0d832d308177"
+        },
+        "metadata/lidar_timestamps.txt": {
+          "size_bytes": 112540,
+          "sha256": "fde7c75dafdc5a743ade1ff2dcf644a180d01f2242ed22ef634612443e1856bc"
+        },
+        "refsys/gravity_up.txt": {
+          "size_bytes": 76,
+          "sha256": "c79b04c79a46943b66106181f3a2948e43112665338ebeb51750754223ac677b"
+        },
+        "refsys/lidar_poses_ref.txt": {
+          "size_bytes": 1716459,
+          "sha256": "4ce0c7f917c29989c67a4f359f4a7935c709f566aadca1ca7205865542c0c43f"
+        }
+      }
+    },
+    "boreas-2025-07-18-16-24": {
+      "alias": "freeway",
+      "role": "blind_new",
+      "view_dir": "/mnt/sata/datasets/boreas-rt-view/boreas-2025-07-18-16-24",
+      "source_dir": "/mnt/sata/datasets/boreas-rt/boreas-2025-07-18-16-24",
+      "file_count": 6,
+      "total_size_bytes": 103604707,
+      "lidar_frames": 30999,
+      "dropped_frames": [
+        "1752870301189270.bin"
+      ],
+      "lidar_dt_median_s": 0.10376,
+      "lidar_hz_median": 9.638,
+      "lidar_monotonic": true,
+      "imu_file": "dmu_imu_infilled.csv",
+      "imu_samples": 713842,
+      "imu_dt_median_s": 0.005,
+      "imu_hz_median": 200.003,
+      "imu_max_gap_s": 0.005,
+      "imu_monotonic": true,
+      "imu_covers_first_frame_margin_s": 0.0965,
+      "imu_covers_last_frame_start_margin_s": 344.8103,
+      "imu_covers_all_frames_120ms_end": true,
+      "static_3s_f_mean_m_s2": [
+        0.0024,
+        0.1491,
+        9.7855
+      ],
+      "static_3s_f_norm_mean_m_s2": 9.7885,
+      "imu_axis_up": "+Z",
+      "fastlio_extrinsic_T": [
+        -0.0,
+        -0.0,
+        0.28
+      ],
+      "imu_only_initial_static_s": 12.35,
+      "inventory_initial_static_s": 12.2,
+      "files": {
+        "m300/imu.txt": {
+          "size_bytes": 90391297,
+          "sha256": "0923c0241e69b75333cca27f2b1b0f8f8823bb83fcc8a8037874bc24f73deffb"
+        },
+        "metadata/boreas_scans.txt": {
+          "size_bytes": 3099900,
+          "sha256": "71820584587cf5f4b41894fabe53c6b2870e1a5934b17f591d115d6a6048ba7d"
+        },
+        "metadata/boreas_view.json": {
+          "size_bytes": 916,
+          "sha256": "688742d40eaefb1fdcf54a8355de929bb9b1c2f649cd8a5710929bbb210986b3"
+        },
+        "metadata/lidar_timestamps.txt": {
+          "size_bytes": 619980,
+          "sha256": "95f84805800a22150b9b73994762a13464a0123425d8ff43832beeccefd9b02b"
+        },
+        "refsys/gravity_up.txt": {
+          "size_bytes": 76,
+          "sha256": "93874bdecc292be038398a53ea76a715dd0200c2d7fffced13b1288ca598e198"
+        },
+        "refsys/lidar_poses_ref.txt": {
+          "size_bytes": 9492538,
+          "sha256": "75898cb66f2700f98449f992d4470fc6e795915bf412afd37a016ccba348d468"
+        }
+      }
+    }
+  },
+  "stage0_smoke": {
+    "boreas-2024-12-04-11-45": {
+      "out_dir": "outputs/blind/prep/boreas/smoke_skyway_600",
+      "rc": 0,
+      "max_scans": 600,
+      "pump_scans": 600,
+      "odom_poses_dedup": 597,
+      "coverage_pct": 99.5,
+      "pump_eff_rate": 1.829,
+      "wall_s": 37.36,
+      "all_finite": true,
+      "pump_skipped_scans": 1,
+      "pump_timeouts": 0
+    },
+    "boreas-2025-07-18-16-24": {
+      "out_dir": "outputs/blind/prep/boreas/smoke_freeway_600",
+      "rc": 0,
+      "max_scans": 600,
+      "pump_scans": 600,
+      "odom_poses_dedup": 597,
+      "coverage_pct": 99.5,
+      "pump_eff_rate": 1.707,
+      "wall_s": 42.07,
+      "all_finite": true,
+      "pump_skipped_scans": 1,
+      "pump_timeouts": 0
+    }
+  }
+}

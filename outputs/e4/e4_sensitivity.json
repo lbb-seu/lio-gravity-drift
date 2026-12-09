@@ -1,0 +1,114 @@
+{
+  "D_theta_0p1x": {
+    "config": {
+      "D_theta_deg2_per_m": 0.001,
+      "window_s": 3.0
+    },
+    "e4_3": {
+      "Beltway1_roll": {
+        "rms_deg": 0.2547338644286956,
+        "end_deg": 0.05421817704030022,
+        "nees": 0.7870746862692798
+      },
+      "Beltway1_pitch": {
+        "rms_deg": 0.2728949115454014,
+        "end_deg": 0.15834439025058172,
+        "nees": 0.8448356037269953
+      },
+      "PG1_roll_rms_deg": 0.1407364076115913,
+      "PG1_pitch_rms_deg": 0.26735214349146386,
+      "verdict": "PARTIAL"
+    },
+    "e4_4": {
+      "Beltway1_max_err_3turns": 0.0010048505737752442,
+      "Beltway1_rho": 0.42857142857142866,
+      "PG1_max_err_3turns": 0.0010674677343223127,
+      "PG1_rho": 0.8571428571428572,
+      "verdict": "PARTIAL"
+    }
+  },
+  "D_theta_10x": {
+    "config": {
+      "D_theta_deg2_per_m": 0.1,
+      "window_s": 3.0
+    },
+    "e4_3": {
+      "Beltway1_roll": {
+        "rms_deg": 0.47164248212098775,
+        "end_deg": 0.03027177192096543,
+        "nees": 0.19466069093363725
+      },
+      "Beltway1_pitch": {
+        "rms_deg": 0.5871666166880994,
+        "end_deg": 0.13251304547935963,
+        "nees": 1.0766269394284167
+      },
+      "PG1_roll_rms_deg": 0.19648169772736493,
+      "PG1_pitch_rms_deg": 0.2912074329029622,
+      "verdict": "FAIL"
+    },
+    "e4_4": {
+      "Beltway1_max_err_3turns": 0.003301573219304579,
+      "Beltway1_rho": -0.19841269841269846,
+      "PG1_max_err_3turns": 0.04177977285275128,
+      "PG1_rho": 0.8095238095238096,
+      "verdict": "FALSIFIED"
+    }
+  },
+  "Tw_2p5s": {
+    "config": {
+      "D_theta_deg2_per_m": 0.01,
+      "window_s": 2.5
+    },
+    "e4_3": {
+      "Beltway1_roll": {
+        "rms_deg": 0.3332430658995649,
+        "end_deg": 0.017297821442495153,
+        "nees": 0.4346449423301042
+      },
+      "Beltway1_pitch": {
+        "rms_deg": 0.48285577204865193,
+        "end_deg": 0.03811060601126694,
+        "nees": 1.1588606159082935
+      },
+      "PG1_roll_rms_deg": 0.12082879546331425,
+      "PG1_pitch_rms_deg": 0.2602330945938345,
+      "verdict": "FAIL"
+    },
+    "e4_4": {
+      "Beltway1_max_err_3turns": 0.0014996321071832916,
+      "Beltway1_rho": 0.3571428571428572,
+      "PG1_max_err_3turns": 0.0060842416685301555,
+      "PG1_rho": 0.8333333333333335,
+      "verdict": "PARTIAL"
+    }
+  },
+  "Tw_3p5s": {
+    "config": {
+      "D_theta_deg2_per_m": 0.01,
+      "window_s": 3.5
+    },
+    "e4_3": {
+      "Beltway1_roll": {
+        "rms_deg": 0.41343350540908547,
+        "end_deg": 0.042965381988222785,
+        "nees": 0.7126398389864864
+      },
+      "Beltway1_pitch": {
+        "rms_deg": 0.5419134816415383,
+        "end_deg": 0.02748144746935141,
+        "nees": 1.5720006752025126
+      },
+      "PG1_roll_rms_deg": 0.11710760926996044,
+      "PG1_pitch_rms_deg": 0.2574086418209622,
+      "verdict": "FAIL"
+    },
+    "e4_4": {
+      "Beltway1_max_err_3turns": 0.002274020306219115,
+      "Beltway1_rho": -0.04761904761904762,
+      "PG1_max_err_3turns": 0.005414369004160708,
+      "PG1_rho": 0.9285714285714287,
+      "verdict": "FALSIFIED"
+    }
+  }
+}

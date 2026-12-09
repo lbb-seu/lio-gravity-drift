@@ -1,0 +1,266 @@
+{
+  "segment_analysis.py": {
+    "raw": {
+      "C0_base": {
+        "ape_rmse_m": 14.307,
+        "ape_vert_rmse_m": 13.1703,
+        "rpe_100m_rmse_m": 0.5763,
+        "vert_mse_share": 0.6411,
+        "kitti_pct": 0.5471,
+        "seg_pitch_abs_err_mean_deg": 0.9962,
+        "seg_roll_abs_err_mean_deg": 0.3898,
+        "seg_err_vert_mean_m": 0.3262
+      },
+      "L050": {
+        "ape_rmse_m": 6.4468,
+        "ape_vert_rmse_m": 3.0608,
+        "rpe_100m_rmse_m": 0.692,
+        "vert_mse_share": 0.7476,
+        "kitti_pct": 0.5447,
+        "seg_pitch_abs_err_mean_deg": 0.4156,
+        "seg_roll_abs_err_mean_deg": -0.0173,
+        "seg_err_vert_mean_m": 0.4513
+      },
+      "cmp_L050_vs_C0": {
+        "delta_rpe_rmse_m": 0.1158,
+        "pct_segments_worse": 82.4
+      }
+    },
+    "cal": {
+      "C0_base": {
+        "ape_rmse_m": 12.6128,
+        "ape_vert_rmse_m": 12.5815,
+        "rpe_100m_rmse_m": 0.6262,
+        "vert_mse_share": 0.244,
+        "kitti_pct": 0.6768,
+        "seg_pitch_abs_err_mean_deg": 0.6732,
+        "seg_roll_abs_err_mean_deg": 0.5091,
+        "seg_err_vert_mean_m": -0.1373
+      },
+      "L050": {
+        "ape_rmse_m": 2.4976,
+        "ape_vert_rmse_m": 2.3755,
+        "rpe_100m_rmse_m": 0.6164,
+        "vert_mse_share": 0.2275,
+        "kitti_pct": 0.4409,
+        "seg_pitch_abs_err_mean_deg": 0.0959,
+        "seg_roll_abs_err_mean_deg": 0.0972,
+        "seg_err_vert_mean_m": -0.0122
+      },
+      "cmp_L050_vs_C0": {
+        "delta_rpe_rmse_m": -0.0098,
+        "pct_segments_worse": 35.3
+      }
+    }
+  },
+  "tilt_xy_attribution.py": {
+    "raw": [
+      "/project/outputs/step1/C0_base/Beltway1/rep1: 4DoF XY 0.56 | NoYaw XY 0.29 | yaw err rms 0.38 end +0.66 deg | tilt_drift p50/p95/max 2.60/2.95/3.06 | >3deg 2.8% in 3 excursions",
+      "/project/outputs/step1/L050/Beltway1/rep1: 4DoF XY 0.56 | NoYaw XY 0.39 | yaw err rms 0.40 end +0.60 deg | tilt_drift p50/p95/max 0.46/0.82/1.10 | >3deg 0.0% in 0 excursions"
+    ],
+    "cal": [
+      "/project/outputs/step1/C0_base/Beltway1/rep1: 4DoF XY 0.56 | NoYaw XY 0.24 | yaw err rms 0.37 end +0.64 deg | tilt_drift p50/p95/max 2.18/2.77/2.82 | >3deg 0.0% in 0 excursions",
+      "/project/outputs/step1/L050/Beltway1/rep1: 4DoF XY 0.56 | NoYaw XY 0.35 | yaw err rms 0.39 end +0.58 deg | tilt_drift p50/p95/max 0.21/0.41/0.61 | >3deg 0.0% in 0 excursions"
+    ]
+  },
+  "map_gravity_tracking.py": {
+    "raw": [
+      "/project/outputs/step1/C0_base/Beltway1/rep1",
+      "  t      0s  map tilt 0.28  online-g err 0.28  sigma_g 0.181 deg  NEES       2.4",
+      "  t     33s  map tilt 0.73  online-g err 0.64  sigma_g 0.035 deg  NEES     338.3",
+      "  t     66s  map tilt 0.95  online-g err 0.33  sigma_g 0.022 deg  NEES     231.7",
+      "  t     98s  map tilt 1.57  online-g err 1.19  sigma_g 0.015 deg  NEES    6076.9",
+      "  t    131s  map tilt 2.67  online-g err 1.80  sigma_g 0.014 deg  NEES   17254.9",
+      "  t    164s  map tilt 2.67  online-g err 1.70  sigma_g 0.013 deg  NEES   16647.9",
+      "  t    197s  map tilt 2.71  online-g err 1.70  sigma_g 0.013 deg  NEES   17024.3",
+      "  t    230s  map tilt 2.88  online-g err 1.70  sigma_g 0.011 deg  NEES   22959.6",
+      "  fixed initial g          4DoF Z rmse   7.15 end  -12.04 | XY rmse   0.59 | tilt rms 2.09 end 2.88",
+      "  online g, incremental    4DoF Z rmse   5.89 end   -9.25 | XY rmse   0.60 | tilt rms 1.39 end 1.70"
+    ],
+    "cal": [
+      "/project/outputs/step1/C0_base/Beltway1/rep1",
+      "  t      0s  map tilt 0.12  online-g err 0.12  sigma_g 0.181 deg  NEES       0.5",
+      "  t     33s  map tilt 0.47  online-g err 0.42  sigma_g 0.035 deg  NEES     146.3",
+      "  t     66s  map tilt 1.29  online-g err 0.66  sigma_g 0.022 deg  NEES     949.1",
+      "  t     98s  map tilt 1.50  online-g err 0.97  sigma_g 0.015 deg  NEES    3998.2",
+      "  t    131s  map tilt 2.37  online-g err 1.55  sigma_g 0.014 deg  NEES   12665.1",
+      "  t    164s  map tilt 2.37  online-g err 1.44  sigma_g 0.013 deg  NEES   11957.6",
+      "  t    197s  map tilt 2.39  online-g err 1.44  sigma_g 0.013 deg  NEES   12101.6",
+      "  t    230s  map tilt 2.73  online-g err 1.46  sigma_g 0.011 deg  NEES   16930.8",
+      "  fixed initial g          4DoF Z rmse   7.15 end  -12.04 | XY rmse   0.59 | tilt rms 1.89 end 2.73",
+      "  online g, incremental    4DoF Z rmse   5.89 end   -9.25 | XY rmse   0.60 | tilt rms 1.17 end 1.46"
+    ]
+  },
+  "metrics_step1.py": {
+    "Beltway1/C0_base/rep1": {
+      "raw": {
+        "seq": "Beltway1",
+        "n_assoc_official": 2296,
+        "dist_m_official": 1763.83,
+        "ape_t0_m": 14.307,
+        "ape_t0_xy_m": 5.5888,
+        "ape_t0_z_m": 13.1703,
+        "ape_t0_xy_body0_m": 5.6585,
+        "ape_t0_z_body0_m": 13.1405,
+        "rpe_100m_m": 0.5763,
+        "rpe_100m_n_segs": 17,
+        "kitti_pct": 0.5471
+      },
+      "cal": {
+        "seq": "Beltway1",
+        "n_assoc_official": 2296,
+        "dist_m_official": 1763.83,
+        "ape_t0_m": 12.6128,
+        "ape_t0_xy_m": 0.8892,
+        "ape_t0_z_m": 12.5815,
+        "ape_t0_xy_body0_m": 1.0757,
+        "ape_t0_z_body0_m": 12.5669,
+        "rpe_100m_m": 0.6262,
+        "rpe_100m_n_segs": 17,
+        "kitti_pct": 0.6768
+      }
+    },
+    "Beltway1/L050/rep1": {
+      "raw": {
+        "seq": "Beltway1",
+        "n_assoc_official": 2296,
+        "dist_m_official": 1763.83,
+        "ape_t0_m": 6.4468,
+        "ape_t0_xy_m": 5.6739,
+        "ape_t0_z_m": 3.0608,
+        "ape_t0_xy_body0_m": 5.6871,
+        "ape_t0_z_body0_m": 3.0362,
+        "rpe_100m_m": 0.692,
+        "rpe_100m_n_segs": 17,
+        "kitti_pct": 0.5447
+      },
+      "cal": {
+        "seq": "Beltway1",
+        "n_assoc_official": 2296,
+        "dist_m_official": 1763.83,
+        "ape_t0_m": 2.4976,
+        "ape_t0_xy_m": 0.7714,
+        "ape_t0_z_m": 2.3755,
+        "ape_t0_xy_body0_m": 0.7896,
+        "ape_t0_z_body0_m": 2.3695,
+        "rpe_100m_m": 0.6164,
+        "rpe_100m_n_segs": 17,
+        "kitti_pct": 0.4409
+      }
+    },
+    "ParkingGarage1/C0_base/rep1": {
+      "raw": {
+        "seq": "ParkingGarage1",
+        "n_assoc_official": 2235,
+        "dist_m_official": 597.91,
+        "ape_t0_m": 0.3963,
+        "ape_t0_xy_m": 0.2258,
+        "ape_t0_z_m": 0.3257,
+        "ape_t0_xy_body0_m": 0.2187,
+        "ape_t0_z_body0_m": 0.3305,
+        "rpe_100m_m": 0.2817,
+        "rpe_100m_n_segs": 5,
+        "kitti_pct": 0.1622
+      },
+      "cal": {
+        "seq": "ParkingGarage1",
+        "n_assoc_official": 2235,
+        "dist_m_official": 597.91,
+        "ape_t0_m": 0.38,
+        "ape_t0_xy_m": 0.1267,
+        "ape_t0_z_m": 0.3582,
+        "ape_t0_xy_body0_m": 0.1309,
+        "ape_t0_z_body0_m": 0.3567,
+        "rpe_100m_m": 0.3713,
+        "rpe_100m_n_segs": 5,
+        "kitti_pct": 0.1974
+      }
+    },
+    "ParkingGarage1/L050/rep1": {
+      "raw": {
+        "seq": "ParkingGarage1",
+        "n_assoc_official": 2235,
+        "dist_m_official": 597.91,
+        "ape_t0_m": 1.4483,
+        "ape_t0_xy_m": 0.446,
+        "ape_t0_z_m": 1.3779,
+        "ape_t0_xy_body0_m": 0.4088,
+        "ape_t0_z_body0_m": 1.3894,
+        "rpe_100m_m": 0.6668,
+        "rpe_100m_n_segs": 5,
+        "kitti_pct": 0.2411
+      },
+      "cal": {
+        "seq": "ParkingGarage1",
+        "n_assoc_official": 2235,
+        "dist_m_official": 597.91,
+        "ape_t0_m": 1.4715,
+        "ape_t0_xy_m": 0.3022,
+        "ape_t0_z_m": 1.4401,
+        "ape_t0_xy_body0_m": 0.2704,
+        "ape_t0_z_body0_m": 1.4465,
+        "rpe_100m_m": 0.7513,
+        "rpe_100m_n_segs": 5,
+        "kitti_pct": 0.2272
+      }
+    }
+  },
+  "analyze_step1.py": {
+    "raw": {
+      "non_ov_rpe_base_mean": 0.5171,
+      "non_ov_rpe_target_mean": 0.6341,
+      "non_ov_rpe_delta_mean": 0.117,
+      "non_ov_rpe_target_z_mean": 0.504,
+      "sliding_corrs_delta": {
+        "speed_mean": {
+          "pearson_r": 0.401,
+          "spearman_rho": 0.367
+        },
+        "a_long_rms": {
+          "pearson_r": 0.039,
+          "spearman_rho": -0.053
+        },
+        "a_dyn_rms": {
+          "pearson_r": 0.073,
+          "spearman_rho": -0.151
+        },
+        "a_lat_rms": {
+          "pearson_r": -0.159,
+          "spearman_rho": -0.347
+        },
+        "yaw_rate_rms_deg": {
+          "pearson_r": -0.294,
+          "spearman_rho": -0.448
+        }
+      }
+    },
+    "cal": {
+      "non_ov_rpe_base_mean": 0.5994,
+      "non_ov_rpe_target_mean": 0.5886,
+      "non_ov_rpe_delta_mean": -0.0107,
+      "non_ov_rpe_target_z_mean": 0.2014,
+      "sliding_corrs_delta": {
+        "speed_mean": {
+          "pearson_r": -0.044,
+          "spearman_rho": -0.257
+        },
+        "a_long_rms": {
+          "pearson_r": 0.183,
+          "spearman_rho": 0.245
+        },
+        "a_dyn_rms": {
+          "pearson_r": 0.607,
+          "spearman_rho": 0.355
+        },
+        "a_lat_rms": {
+          "pearson_r": 0.303,
+          "spearman_rho": 0.291
+        },
+        "yaw_rate_rms_deg": {
+          "pearson_r": 0.25,
+          "spearman_rho": 0.309
+        }
+      }
+    }
+  }
+}
