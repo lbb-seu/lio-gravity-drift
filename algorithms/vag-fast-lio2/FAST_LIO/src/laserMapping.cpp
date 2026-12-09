@@ -47,7 +47,9 @@
 #include <Eigen/Core>
 #include "IMU_Processing.hpp"
 #include "vag_gravity_anchor.hpp"
+#include "ctf_tilt_filter.hpp"
 VagGravityAnchor vag_anchor;
+CtfTiltFilter ctf_filter;
 double vag_last_w_roll = 0.0;
 double vag_last_w_pitch = 0.0;
 #include <nav_msgs/Odometry.h>
@@ -884,7 +886,53 @@ int main(int argc, char** argv)
         vag_anchor.cfg.extra_delay_scans = eff_extra_delay;
     }
     nh.param<std::string>("vag/diag_log_file", vag_anchor.cfg.diag_log_file, "");
+    nh.param<bool>("vag/matched_kernel", vag_anchor.cfg.matched_kernel, false);
+    nh.param<bool>("vag/init_from_meas", vag_anchor.cfg.init_from_meas, false);
+    nh.param<double>("vag/init_meas_T", vag_anchor.cfg.init_meas_T, 5.0);
     vag_anchor.reset();
+
+    nh.param<bool>("ctf/enable", ctf_filter.cfg.enable, false);
+    nh.param<bool>("ctf/no_theta", ctf_filter.cfg.no_theta, false);
+    nh.param<bool>("ctf/e3c_mode", ctf_filter.cfg.e3c_mode, false);
+    nh.param<double>("ctf/init_meas_T", ctf_filter.cfg.init_meas_T, 5.0);
+    nh.param<double>("ctf/init_meas_skip_T", ctf_filter.cfg.init_meas_skip_T, 1.0);
+    nh.param<int>("ctf/vel_window", ctf_filter.cfg.vel_window, 5);
+    nh.param<double>("ctf/norm_gate_sigma", ctf_filter.cfg.norm_gate_sigma, 0.6);
+    nh.param<double>("ctf/L0", ctf_filter.cfg.L0, 4.0);
+    nh.param<double>("ctf/max_step_deg_per_m", ctf_filter.cfg.max_step_deg_per_m, 0.05);
+    nh.param<double>("ctf/arw_deg_sqrt_h", ctf_filter.cfg.arw_deg_sqrt_h, 0.15);
+    nh.param<double>("ctf/sigma_ba_const_mg", ctf_filter.cfg.sigma_ba_const_mg, 0.5);
+    nh.param<double>("ctf/sigma_ba_m_mg", ctf_filter.cfg.sigma_ba_m_mg, 0.1);
+    nh.param<double>("ctf/tau_a", ctf_filter.cfg.tau_a, 600.0);
+    nh.param<double>("ctf/sigma_bg_const_dph", ctf_filter.cfg.sigma_bg_const_dph, 0.5);
+    nh.param<double>("ctf/sigma_bg_m_dph", ctf_filter.cfg.sigma_bg_m_dph, 0.5);
+    nh.param<double>("ctf/tau_g", ctf_filter.cfg.tau_g, 300.0);
+    nh.param<double>("ctf/q_theta_deg2_per_m", ctf_filter.cfg.q_theta_deg2_per_m, 2.5e-3);
+    nh.param<double>("ctf/sigma_dtheta0_deg", ctf_filter.cfg.sigma_dtheta0_deg, 0.10);
+    nh.param<double>("ctf/sigma_theta0_deg", ctf_filter.cfg.sigma_theta0_deg, 0.05);
+    nh.param<double>("ctf/sigma_lidar_deg", ctf_filter.cfg.sigma_lidar_deg, 0.02);
+    nh.param<double>("ctf/lidar_corr_frames", ctf_filter.cfg.lidar_corr_frames, 30.0);
+    nh.param<double>("ctf/sigma_grav_1axis_deg", ctf_filter.cfg.sigma_grav_1axis_deg, 0.50);
+    nh.param<double>("ctf/grav_overlap_frames", ctf_filter.cfg.grav_overlap_frames, 3.5);
+    nh.param<std::string>("ctf/diag_log_file", ctf_filter.cfg.diag_log_file, "");
+    ctf_filter.reset();
+    if (ctf_filter.cfg.enable && !ctf_filter.cfg.diag_log_file.empty()) {
+        if (!ctf_filter.openDiagLog()) {
+            ROS_WARN("[CTF] Failed to open ctf/diag_log_file=%s", ctf_filter.cfg.diag_log_file.c_str());
+        }
+    }
+    if (ctf_filter.cfg.enable) {
+        ROS_INFO("[CTF] Enabled: no_theta=%d e3c=%d L0=%.2f max_step=%.3f arw=%.3f ba_c=%.2f ba_m=%.2f bg_c=%.2f bg_m=%.2f q_th=%.4e r_l=%.4f*%.1f r_g=%.3f*%.1f diag=%d",
+                 ctf_filter.cfg.no_theta ? 1 : 0, ctf_filter.cfg.e3c_mode ? 1 : 0,
+                 ctf_filter.cfg.L0, ctf_filter.cfg.max_step_deg_per_m,
+                 ctf_filter.cfg.arw_deg_sqrt_h,
+                 ctf_filter.cfg.sigma_ba_const_mg, ctf_filter.cfg.sigma_ba_m_mg,
+                 ctf_filter.cfg.sigma_bg_const_dph, ctf_filter.cfg.sigma_bg_m_dph,
+                 ctf_filter.cfg.q_theta_deg2_per_m,
+                 ctf_filter.cfg.sigma_lidar_deg, ctf_filter.cfg.lidar_corr_frames,
+                 ctf_filter.cfg.sigma_grav_1axis_deg, ctf_filter.cfg.grav_overlap_frames,
+                 ctf_filter.cfg.diag_log_file.empty() ? 0 : 1);
+    }
     if (vag_anchor.cfg.enable && vag_anchor.isExogVelSource()) {
         if (!vag_anchor.loadExogVelocityCsv(vag_anchor.cfg.vel_exog_file)) {
             ROS_WARN("[VAG] Failed to load vag/vel_exog_file='%s' (loaded=%zu); exog velocities unavailable",
@@ -1103,7 +1151,7 @@ int main(int argc, char** argv)
                 if (!vag_anchor.isInitialized()) {
                     V3D g0(state_point.grav[0], state_point.grav[1], state_point.grav[2]);
                     vag_anchor.initFromStaticGravity(g0, G_m_s2);
-                    if (vag_anchor.cfg.lock_gravity) {
+                    if (vag_anchor.shouldLockGravity()) {
                         auto P_init = kf.get_P();
                         P_init.block<2, 23>(21, 0).setZero();
                         P_init.block<23, 2>(0, 21).setZero();
@@ -1123,6 +1171,13 @@ int main(int argc, char** argv)
                 }
                 V3D bg_cur(state_point.bg[0], state_point.bg[1], state_point.bg[2]);
                 vag_anchor.prepareScan(Measures.imu, bg_cur, p_imu->get_acc_scale(), Measures.lidar_beg_time, Measures.lidar_end_time);
+            }
+            if (ctf_filter.cfg.enable && p_imu->is_imu_inited()) {
+                if (!ctf_filter.isInitialized()) {
+                    V3D g0(state_point.grav[0], state_point.grav[1], state_point.grav[2]);
+                    ctf_filter.initFromStaticGravity(g0, G_m_s2);
+                }
+                ctf_filter.prepareScan(Measures.imu, p_imu->get_acc_scale(), Measures.lidar_beg_time, Measures.lidar_end_time);
             }
             if (p_imu->is_imu_inited()) {
                 if (grav_proc_noise > 0.0) {
@@ -1144,11 +1199,31 @@ int main(int argc, char** argv)
             vag_last_w_roll = 0.0;
             vag_last_w_pitch = 0.0;
             kf.update_iterated_dyn_share_modified(LASER_POINT_COV, solve_H_time);
+            if (ctf_filter.cfg.enable && ctf_filter.isInitialized()) {
+                auto x_post = kf.get_x();
+                auto P_post = kf.get_P();
+                Eigen::Matrix3d R_reg = x_post.rot.toRotationMatrix();
+                Eigen::Vector3d p_reg(x_post.pos[0], x_post.pos[1], x_post.pos[2]);
+                Eigen::Matrix3d R_corr = R_reg;
+                Eigen::Vector3d g_lock = ctf_filter.gLock();
+                bool should_lock = false;
+                ctf_filter.updateAndCorrect(R_reg, p_reg, Measures.lidar_end_time, R_corr, g_lock, should_lock);
+                if (should_lock) {
+                    x_post.rot = SO3(R_corr);
+                    x_post.grav = S2(g_lock);
+                    kf.change_x(x_post);
+                    P_post.block<2, 23>(21, 0).setZero();
+                    P_post.block<23, 2>(0, 21).setZero();
+                    P_post(21, 21) = 1e-10;
+                    P_post(22, 22) = 1e-10;
+                    kf.change_P(P_post);
+                }
+            }
             if (vag_anchor.cfg.enable && vag_anchor.isInitialized()) {
                 auto x_post = kf.get_x();
                 auto P_post = kf.get_P();
                 bool changed_x = false, changed_P = false;
-                if (vag_anchor.cfg.lock_gravity) {
+                if (vag_anchor.shouldLockGravity()) {
                     x_post.grav = S2(vag_anchor.gInit());
                     P_post.block<2, 23>(21, 0).setZero();
                     P_post.block<23, 2>(0, 21).setZero();
