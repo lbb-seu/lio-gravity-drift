@@ -1,0 +1,3990 @@
+C3P-VoxelMap: Compact, Cumulative and Coalescible Probabilistic Voxel Mapping
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Works
+III
+System Overview
+IV
+Cumulative Probabilistic Update
+IV-A
+Probabilistic Plane Representation
+IV-B
+Cumulative Update
+IV-C
+Complexity Analysis
+V
+On-demand Voxel Merging
+V-A
+Locality-Sensitive Hash
+V-B
+Voxel Merging
+V-C
+Accuracy Analysis
+VI
+Experiments
+VI-A
+Accuracy Evaluation
+VI-B
+Efficiency Evaluation
+VII
+Conclusion
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2406.01195v2 [cs.RO] 10 Oct 2024
+C
+3
+P-VoxelMap: Compact, Cumulative and Coalescible Probabilistic Voxel Mapping
+Xu Yang
+Wenhao Li
+Qijie Ge
+Lulu Suo
+Weijie Tang
+Zhengyu Wei
+Longxiang Huang
+Bo Wang
+†
+†
+thanks:
+All authors are with Deptrum Ltd.
+Wenhao Li and Qijie Ge contributed equally to this work.
+Corresponding author: Xu Yang
+xu.yang@deptrum.com
+Abstract
+This work presents a compact, cumulative, and coalescible probabilistic voxel mapping method to enhance performance, accuracy, and memory efficiency in LiDAR odometry.
+Probabilistic voxel mapping requires storing past point clouds and re-iterating them to update the uncertainty at every iteration, which consumes large memory space and CPU cycles.
+To solve this problem, we propose a two-fold strategy.
+First, we introduce a compact point-free representation for probabilistic voxels and derive a cumulative update of the planar uncertainty without caching original point clouds.
+Our voxel structure only keeps track of a predetermined set of statistics for points that lie inside it.
+This method reduces the runtime complexity from
+O
+⁡
+(
+M
+​
+N
+)
+O(MN)
+to
+O
+⁡
+(
+N
+)
+O(N)
+and the space complexity from
+O
+⁡
+(
+N
+)
+O(N)
+to
+O
+⁡
+(
+1
+)
+O(1)
+where
+M
+M
+is the number of iterations and
+N
+N
+is the number of points.
+Second, to further minimize memory usage and enhance mapping accuracy, we provide a strategy to dynamically merge voxels associated with the same physical planes by taking advantage of the geometric features in the real world.
+Rather than constantly scanning for these coalescible voxels at every iteration, our merging strategy accumulates voxels in a locality-sensitive hash and triggers merging lazily.
+On-demand merging reduces memory footprint with minimal computational overhead and improves localization accuracy thanks to cross-voxel denoising.
+Experiments exhibit 20% higher accuracy, 20% faster performance, and 70% lower memory consumption than the state-of-the-art.
+I
+Introduction
+LiDAR SLAM has been extensively studied in the past decade thanks to the wide availability of depth sensors.
+The direct and precise depth acquisition facilitates pose estimation and map reconstruction.
+Numerous works contribute to the advancement of LiDAR SLAM
+[
+1
+,
+2
+,
+3
+,
+4
+,
+5
+,
+6
+,
+7
+]
+.
+These works can be broadly divided into direct and indirect methods based on how they use raw point clouds.
+Indirect methods explicitly extract geometric features like straight lines or planes from point clouds and perform localization and mapping with respect to the extracted features
+[
+1
+,
+4
+,
+7
+]
+.
+Although effective in creating sparse maps, feature extraction and correspondence association are computationally intensive and heavily rely on sensor-specific patterns like circular LiDAR scans.
+In contrast, direct methods obviate the need for feature extraction and directly register raw points to the map
+[
+2
+,
+6
+]
+.
+These approaches leverage all available raw points for mapping and create dense maps.
+Consequently, there is a growing demand for efficient map organization in real-time LiDAR SLAM, particularly on resource-constrained platforms like embedded devices.
+Direct methods usually adopt one of the two kinds of map representations for point registration: irregular tree structures or regular voxel maps.
+K-d tree partitions the space into blocks of dynamic sizes.
+To locate a plane for pose estimation, a tree traverse searches for the nearest neighbors
+[
+6
+,
+2
+]
+.
+The performance of traversal may degrade when the tree is heavily unbalanced.
+Tree re-balancing and maintenance are complicated and often cause unexpected global pauses for real-time tasks.
+In contrast, hash-based voxel maps are more effective and universal.
+Voxel map partitions the space into blocks of fixed size and locates them with a hash function.
+Recent works
+[
+5
+,
+3
+]
+have demonstrated the outstanding efficiency of voxel maps.
+Given these advantages, voxel maps still face several challenges:
+Fig. 1:
+Bias-variance tradeoff of voxel maps. (a) Small voxels capture details of the environment but are susceptible to noise, i.e., large variance (note the wiggling planes on the walls and the ground). (b) Large voxels are more resistant to noise but might lead to approximation bias (note the thick wall is over-smoothed into a plane).
+1.
+Probabilistic voxel mapping requires keeping all points to update the map because an iteration on all points is required to recompute the uncertainty of voxel planes
+[
+3
+]
+.
+This non-cumulative process is both time-consuming and memory-inefficient.
+2.
+A regular voxel structure cannot capture large geometric features, e.g., walls, floors, ceilings, in the real world.
+This inflexibility leads to a duplication in representing a single large feature with many voxels.
+3.
+Bias-variance tradeoff on voxel sizes.
+Large voxels excel at collecting a substantial amount of points to reduce variance, but they tend to oversmooth the environment, resulting in a representation bias.
+Conversely, small voxels excel at capturing map details, i.e., lower bias, but are susceptible to noise, i.e., higher variance, especially when the point cloud is sparse.
+(see Fig.
+1
+)
+To address the above challenges, we propose C
+3
+P-VoxelMap with the following contributions:
+1.
+We derive a compact point-free representation of plane uncertainty and a cumulative update scheme for each voxel.
+Our approach eliminates the recalculation of Jacobians for plane parameters w.r.t. each point and reduces the computation workload substantially.
+Moreover, the memory consumption of each voxel is independent of the number of points therein, resulting in significant memory savings.
+2.
+We introduce a voxel merging strategy to dynamically adapt to large planar features in the real world.
+With voxel merging, a large planar feature only requires one or a few voxels to represent.
+Moreover, voxel merging improves mapping accuracy by estimating a single large feature with points from multiple voxels.
+3.
+We propose an on-demand merging strategy with a locality-sensitive hash that triggers a merge operation only when enough coalescible voxels are aggregated.
+This strategy realizes voxel merging with minimal overhead and avoids brute-force search.
+II
+Related Works
+This section briefly reviews the related works on direct and voxel-based mapping methods in recent years and details the difference with our proposed C
+3
+P-VoxelMap.
+Probabilistic voxel mapping originates from NDT
+[
+8
+]
+and has evolved into many variations
+[
+9
+,
+10
+,
+3
+]
+.
+[
+9
+]
+first proposed to model voxelized point clouds with Gaussian distributions and minimize the Mahalanobis distance between source points and the target voxel distributions, leading to an efficient inquiry and registration.
+LiTAMIN
+[
+11
+]
+incorporates NDT’s voxelization in the target point set, which is usually large in size while adopting a k-d tree for nearest neighbor search (NNS) in the source point set.
+LiTAMIN2
+[
+10
+]
+extends LiTAMIN by applying KL-divergence to measure the distribution-to-distribution distance.
+Different from Fast-LIO2
+[
+6
+]
+that uses NNS of a k-d tree, Faster-LIO
+[
+5
+]
+points out that the strict NNS is unnecessary for LIO and utilizes the voxel structure with approximate NNS.
+To manage the unbounded growth of the map, incremental voxel pruning removes voxels that haven’t been recently used.
+Consequently, Faster-LIO achieves similar accuracy as Fast-LIO2
+[
+6
+]
+while being more efficient in computation and memory consumption.
+In
+[
+6
+]
+and
+[
+5
+]
+, local planes are treated as deterministic features.
+That is, the system only estimates the pose of a plane but not its uncertainty during state estimation.
+However, the pose of a plane is regressed from points from multiple LiDAR scans and is estimated in the global frame, thus, the uncertainty raised from both LiDAR measurements and ego-pose estimation contributes to the latent plane distribution.
+To address this issue, VoxelMap
+[
+3
+]
+proposes a probabilistic plane representation and explicitly parameterizes the plane as a multivariate function of all points.
+The uncertainty of a plane is jointly determined by the points and the ego-poses.
+Probabilistic plane representation has demonstrated its effectiveness in improving mapping accuracy
+[
+3
+]
+.
+However, to update a plane with newly observed points, all past points are required to calculate the new uncertainty, which creates a big burden for both memory and computation.
+To enhance memory efficiency, VoxelMap++
+[
+12
+]
+replaces the 6-DoF plane parameters with a 3-DoF representation.
+Since each voxel contains only a single plane but hundreds of points, the memory usage is dominated by the points therein.
+Thus, the space savings from 3-DoF representation are limited.
+In this work, a compact representation and a cumulative plane update are proposed, eliminating the storage of past points and repeated computation.
+To overcome the inability to adapt to large geometric features,
+[
+13
+]
+and
+[
+3
+]
+utilize a coarse-to-fine voxel hierarchy.
+A regular voxel hash map is used for the coarse level, and for finer granularity, each voxel is further subdivided into sub-voxels that are indexed by an octree.
+Representing larger or irregular features in this voxel hierarchy is still unmanageable.
+[
+12
+]
+proposes to merge voxels with similar plane parameters.
+This design shares some similarities with our on-demand merging, but there exist several key differences.
+First, instead of searching for coalescible voxels constantly with union-find
+[
+12
+]
+, our on-demand merging is triggered only when enough mergeable voxels are gathered in the locality-sensitive hash. Therefore, the voxel merging overhead is much smaller.
+Second, our merging strategy incorporates cross-voxel updates of probabilistic planes with respect to the uncertainty from all voxels.
+In sum,
+[
+6
+,
+5
+,
+3
+,
+12
+]
+are the most relevant works to ours.
+The differences among these methods are listed in Table
+I
+.
+In terms of the state estimation, all the above methods are developed under the Iterative Error State Kalman filter (IESKF).
+Since this work mainly focuses on how to manage the voxel map compactly, we keep the state estimation algorithm the same.
+[
+6
+]
+gives a detailed introduction to IESKF.
+TABLE I:
+Comparison of Methods
+Map Structure
+Plane Rep.
+Plane Update
+Fast-LIO2
+Incremental K-d tree
+Det.
+No update
+Faster-LIO
+Incremental Voxel
+Det.
+No update
+VoxelMap
+Adaptive Voxel
+Prob.
+Non-cumulative
+VoxelMap++
+Mergeable Voxel
+Prob.
+Non-cumulative
+Ours
+C
+3
+P Voxel
+Prob.
+Cumulative
+•
+Det. is short for Deterministic.
+•
+Prob. is short for Probabilistic.
+III
+System Overview
+C
+3
+P-VoxelMap incorporates a coalescible voxel map with probabilistic plane representation and optimizes the estimation with IESKF.
+The voxel map is a 3D grid of the space where
+each voxel stores a probabilistic plane extracted from point clouds aggregated across multiple frames.
+The uncertainty of a plane is represented by a covariance matrix, jointly determined by the noise of all past points and the associated camera poses.
+IESKF optimizes probabilistic plane configurations and camera poses by minimizing the point-to-plane distance.
+This probabilistic representation provides a more accurate point-to-plane measurement model than deterministic representations, as it accounts for the plane’s uncertainty
+[
+3
+]
+.
+C
+3
+P-VoxelMap enables cumulative update to the covariance of probabilistic planes without storing and re-iterating on past point clouds (see Section
+IV
+).
+To merge voxels representing the same physical planes on demand,
+voxels are hashed into buckets based on their locations and plane orientations.
+When a bucket accumulates sufficient voxels, small planes are merged into a large one.
+The uncertainty of the merged plane is updated using the same cumulative method as for individual voxel planes.
+Each voxel subsequently adopts the merged plane as its feature in the filtering process
+(see Section
+V
+).
+IV
+Cumulative Probabilistic Update
+IV-A
+Probabilistic Plane Representation
+Following the formulation in probabilistic voxel mapping
+[
+3
+]
+, our system employs planes as the feature in the voxel map, which exist ubiquitously in the real world.
+A probabilistic plane is composed of a normal vector
+𝐧
+\mathbf{\mathbf{n}}
+, a center point
+𝐪
+\mathbf{q}
+, and a covariance matrix
+𝚺
+𝐧
+,
+𝐪
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}\
+denoting the uncertainty.
+The uncertainty model of a voxel plane considers both sensor noise and the estimated pose noise in the world frame.
+Considering a point
+𝐩
+\mathbf{p}
+as a 3-dimensional random variable sampled from a plane, the parameter of the plane can be formulated as a multi-variate function
+f
+f
+of all points:
+[
+𝐧
+g
+​
+t
+,
+𝐪
+g
+​
+t
+]
+T
+\displaystyle\left[\mathbf{n}^{gt},\mathbf{q}^{gt}\right]^{T}
+=
+f
+⁡
+(
+𝐩
+1
++
+𝜹
+𝐩
+1
+,
+𝐩
+2
++
+𝜹
+𝐩
+2
+,
+…
+,
+𝐩
+N
++
+𝜹
+𝐩
+N
+)
+\displaystyle=f\left(\mathbf{p}_{1}+\boldsymbol{\delta}_{{\mathbf{p}_{1}}},\mathbf{p}_{2}+\boldsymbol{\delta}_{{\mathbf{p}_{2}}},\ldots,\mathbf{p}_{N}+\boldsymbol{\delta}_{{\mathbf{p}_{N}}}\right)
+(1)
+≈
+[
+𝐧
+,
+𝐪
+]
+T
++
+∑
+i
+=
+1
+N
+∂
+𝐟
+∂
+𝐩
+i
+​
+𝜹
+𝐩
+i
+\displaystyle\approx[\mathbf{n},\mathbf{q}]^{T}+\sum_{i=1}^{N}\frac{\partial\mathbf{f}}{\partial\mathbf{p}_{i}}\boldsymbol{\delta}_{{\mathbf{p}_{i}}}
+where
+[
+𝐧
+g
+​
+t
+,
+𝐪
+g
+​
+t
+]
+\left[\mathbf{n}^{gt},\mathbf{q}^{gt}\right]
+denotes the ground truth plane, and
+𝜹
+𝐩
+i
+\boldsymbol{\delta}_{\mathbf{p}_{i}}
+denotes the Gaussian distributed noise of the
+i
+i
+-th point. Here, function
+f
+f
+first computes the mean
+𝐪
+\mathbf{q}
+and the covariance matrix
+𝐀
+\mathbf{A}
+from the point clouds:
+𝐪
+=
+1
+N
+​
+∑
+i
+=
+1
+N
+𝐩
+i
+𝐀
+=
+1
+N
+​
+∑
+i
+=
+1
+N
+𝐩
+i
+​
+𝐩
+i
+T
+−
+𝐪𝐪
+T
+\mathbf{q}=\frac{1}{N}\sum_{i=1}^{N}{\mathbf{p}_{i}}\qquad\mathbf{A}=\frac{1}{N}\sum_{i=1}^{N}{\mathbf{p}_{i}\mathbf{p}_{i}^{T}-\mathbf{q}\mathbf{q}^{T}}
+(2)
+then followed a singular value decomposition (SVD) of matrix
+𝐀
+\mathbf{A}
+to obtain eigenvalues and eigenvectors:
+𝐀
+=
+𝐔
+​
+diag
+⁡
+(
+λ
+1
+,
+λ
+2
+,
+λ
+3
+)
+​
+𝐔
+T
+𝐔
+=
+[
+𝐮
+1
+,
+𝐮
+2
+,
+𝐮
+3
+]
+\mathbf{A}=\mathbf{U}\operatorname{diag}(\lambda_{1},\lambda_{2},\lambda_{3})\mathbf{U}^{T}\qquad\mathbf{U}=\left[\mathbf{u}_{1},\mathbf{u}_{2},\mathbf{u}_{3}\right]
+(3)
+where
+λ
+1
+\lambda_{1}
+,
+λ
+2
+\lambda_{2}
+and
+λ
+3
+\lambda_{3}
+are singular values in a descend order,
+𝐮
+1
+\mathbf{u}_{1}
+,
+𝐮
+2
+\mathbf{u}_{2}
+and
+𝐮
+3
+\mathbf{u}_{3}
+are singular vectors.
+The normal
+𝐧
+\mathbf{n}
+of the voxel plane is simply obtained by
+𝐧
+=
+𝐮
+3
+\mathbf{n}=\mathbf{u}_{3}
+(4)
+The Jocabian of
+𝐧
+\mathbf{n}
+,
+𝐪
+\mathbf{q}
+w.r.t. each point
+𝐩
+i
+\mathbf{p}_{i}
+in (
+1
+) is computed as follows
+[
+3
+]
+:
+∂
+𝐧
+∂
+𝐩
+i
+=
+𝐔
+⁡
+[
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+1
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+2
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+3
+]
+,
+∂
+𝐪
+∂
+𝐩
+i
+=
+diag
+⁡
+(
+1
+N
+,
+1
+N
+,
+1
+N
+)
+\frac{\partial\mathbf{n}}{\partial\mathbf{p}_{i}}=\mathbf{U}\left[\begin{array}[]{c}\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{1}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{2}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{3}\end{array}\right],\frac{\partial\mathbf{q}}{\partial{\mathbf{p}_{i}}}=\operatorname{diag}\left(\frac{1}{N},\frac{1}{N},\frac{1}{N}\right)
+(5)
+𝐅
+m
+=
+{
+1
+N
+⁡
+(
+λ
+3
+−
+λ
+m
+)
+​
+(
+𝐮
+m
+​
+𝐧
+T
++
+𝐧𝐮
+m
+T
+)
+,
+m
+≠
+3
+,
+𝟎
+1
+×
+3
+,
+m
+=
+3
+.
+\mathbf{F}_{m}=\left\{\begin{array}[]{cc}\frac{1}{N\left(\lambda_{3}-\lambda_{m}\right)}\left(\mathbf{u}_{m}\mathbf{n}^{T}+\mathbf{n}\mathbf{u}_{m}^{T}\right)&,m\neq 3,\\
+\mathbf{0}_{1\times 3}&,m=3.\end{array}\right.
+(6)
+Thus, the plane uncertainty is a linear combination of all
+𝚺
+𝐩
+𝒊
+\boldsymbol{\Sigma_{\mathbf{p}_{i}}}
+:
+𝚺
+𝐧
+,
+𝐪
+=
+∑
+i
+=
+1
+N
+∂
+𝐟
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐟
+∂
+𝐩
+i
+T
+,
+∂
+𝐟
+∂
+𝐩
+i
+=
+[
+∂
+𝐧
+∂
+𝐩
+i
+,
+∂
+𝐪
+∂
+𝐩
+i
+]
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}=\sum_{i=1}^{N}\frac{\partial\mathbf{f}}{\partial\mathbf{p}_{i}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{f}}{\partial\mathbf{p}_{i}}}^{T},\frac{\partial\mathbf{f}}{\partial\mathbf{p}_{i}}=\left[\frac{\partial\mathbf{n}}{\partial\mathbf{p}_{i}},\frac{\partial\mathbf{q}}{\partial\mathbf{p}_{i}}\right]
+(7)
+where
+𝚺
+𝐩
+𝒊
+∈
+ℝ
+3
+×
+3
+\boldsymbol{\Sigma_{\mathbf{p}_{i}}}\in\mathbb{R}^{3\times 3}
+denotes the covariance matrix of the
+i
+i
+-th point in the world coordinate frame.
+IV-B
+Cumulative Update
+Upon the arrival of new points, both the pose
+𝐧
+\mathbf{\mathbf{n}}
+,
+𝐪
+\mathbf{q}
+, and uncertainty
+𝚺
+𝐧
+,
+𝐪
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}\
+of a voxel plane need to be updated.
+Updating
+𝐪
+\mathbf{q}
+cumulatively w.r.t. a new point
+𝐩
+\mathbf{p}
+is straightforward.
+𝐪
+′
+=
+N
+N
++
+1
+​
+𝐪
++
+1
+N
++
+1
+​
+𝐩
+\mathbf{q}^{\prime}=\frac{N}{N+1}\mathbf{q}+\frac{1}{N+1}\mathbf{p}
+(8)
+The update of
+𝐧
+\mathbf{n}
+is based on an cumulative update of
+𝐀
+\mathbf{A}
+𝐀
+′
+=
+N
+N
++
+1
+​
+(
+𝐀
++
+𝐪𝐪
+T
+)
++
+1
+N
++
+1
+​
+𝐩𝐩
+T
+−
+𝐪
+′
+​
+𝐪
+′
+T
+\mathbf{A}^{\prime}=\frac{N}{N+1}(\mathbf{A}+\mathbf{q}\mathbf{q}^{T})+\frac{1}{N+1}\mathbf{p}\mathbf{p}^{T}-\mathbf{q}^{\prime}\mathbf{q^{\prime}}^{T}
+(9)
+The normal vector
+𝐧
+′
+\mathbf{n}^{\prime}
+is the third singular vector of the covariance matrix
+𝐀
+′
+∈
+ℝ
+3
+×
+3
+\mathbf{A}^{\prime}\in\mathbb{R}^{3\times 3}
+under singular value decomposition.
+However, the cumulative update of
+𝚺
+𝐧
+,
+𝐪
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}\
+is non-trivial because this update triggers a re-computation of the Jacobian of
+𝐧
+\mathbf{n}
+,
+𝐪
+\mathbf{q}
+w.r.t.
+𝐩
+i
+\mathbf{p}_{i}
+.
+As shown in (
+7
+), the re-computation involves every point that falls into a voxel in the past.
+The re-computation is not only time-consuming but also memory-inefficient because all past points must be stored and re-iterated.
+We derive a new algorithm that makes cumulative updates possible and avoids the storage of past points.
+By expanding (
+7
+) we have
+𝚺
+𝐧
+,
+𝐪
+\displaystyle\boldsymbol{\Sigma_{\mathbf{n},\mathbf{q}}}
+=
+∑
+i
+=
+1
+N
+∂
+𝐟
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐟
+∂
+𝐩
+i
+T
+\displaystyle=\sum_{i=1}^{N}\frac{\partial\mathbf{f}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{f}}{\partial{{\mathbf{p}_{i}}}}}^{T}
+(10)
+=
+∑
+i
+=
+1
+N
+[
+∂
+𝐧
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐧
+∂
+𝐩
+i
+T
+∂
+𝐧
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐪
+∂
+𝐩
+i
+T
+∂
+𝐪
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐧
+∂
+𝐩
+i
+T
+∂
+𝐪
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐪
+∂
+𝐩
+i
+T
+]
+\displaystyle=\sum_{i=1}^{N}\left[\begin{array}[]{ll}\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}}^{T}&\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}}^{T}\\
+\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}}^{T}&\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}}^{T}\end{array}\right]
+=
+[
+∑
+i
+=
+1
+N
+∂
+𝐧
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐧
+∂
+𝐩
+i
+T
+∑
+i
+=
+1
+N
+∂
+𝐧
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐪
+∂
+𝐩
+i
+T
+∑
+i
+=
+1
+N
+∂
+𝐪
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐧
+∂
+𝐩
+i
+T
+∑
+i
+=
+1
+N
+∂
+𝐪
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐪
+∂
+𝐩
+i
+T
+]
+\displaystyle=\left[\begin{array}[]{ll}\sum_{i=1}^{N}\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}}^{T}&\sum_{i=1}^{N}\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}}^{T}\\
+\sum_{i=1}^{N}\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}}^{T}&\sum_{i=1}^{N}\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{q}}{\partial{{\mathbf{p}_{i}}}}}^{T}\end{array}\right]
+=
+def
+[
+𝚺
+𝐧𝐧
+𝚺
+𝐧𝐪
+𝚺
+𝐧𝐪
+T
+𝚺
+𝐪𝐪
+]
+\displaystyle\stackrel{{\scriptstyle\operatorname{def}}}{{=}}\left[\begin{array}[]{cc}\boldsymbol{\Sigma_{\mathbf{n}\mathbf{n}}}&\boldsymbol{\Sigma_{\mathbf{n}\mathbf{q}}}\\
+\boldsymbol{\Sigma_{\mathbf{n}\mathbf{q}}}^{T}&\boldsymbol{\Sigma_{\mathbf{q}\mathbf{q}}}\end{array}\right]
+Given the similarity in form among
+𝚺
+𝐧𝐧
+\boldsymbol{\Sigma_{\mathbf{n}\mathbf{n}}}
+,
+𝚺
+𝐧𝐪
+\boldsymbol{\Sigma_{\mathbf{n}\mathbf{q}}}
+, and
+𝚺
+𝐪𝐪
+\boldsymbol{\Sigma_{\mathbf{q}\mathbf{q}}}
+, we will use
+𝚺
+𝐧𝐧
+\boldsymbol{\Sigma_{\mathbf{n}\mathbf{n}}}
+as an example to provide a detailed derivation of the cumulative update process for plane covariance.
+First, we substitute (
+5
+) in
+𝚺
+𝐧𝐧
+\boldsymbol{\Sigma_{\mathbf{n}\mathbf{n}}}
+𝚺
+𝐧𝐧
+\displaystyle\boldsymbol{\Sigma_{\mathbf{n}\mathbf{n}}}
+=
+∑
+i
+=
+1
+N
+∂
+𝐧
+∂
+𝐩
+i
+​
+𝚺
+𝐩
+𝒊
+​
+∂
+𝐧
+∂
+𝐩
+i
+T
+\displaystyle=\sum_{i=1}^{N}\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}{\frac{\partial\mathbf{n}}{\partial{{\mathbf{p}_{i}}}}}^{T}
+(11)
+=
+∑
+i
+=
+1
+N
+𝐔
+⁡
+[
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+1
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+2
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+3
+]
+​
+𝚺
+𝐩
+𝒊
+​
+[
+𝐅
+1
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+𝐅
+2
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+𝐅
+3
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+]
+​
+𝐔
+T
+\displaystyle=\sum_{i=1}^{N}\mathbf{U}\left[\begin{array}[]{c}\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{1}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{2}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{3}\end{array}\right]\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\left[\begin{array}[]{c}\mathbf{F}_{1}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\\
+\mathbf{F}_{2}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\\
+\mathbf{F}_{3}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\end{array}\right]\mathbf{U}^{T}
+=
+𝐔
+​
+∑
+i
+=
+1
+N
+[
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+1
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+2
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+3
+]
+​
+𝚺
+𝐩
+𝒊
+​
+[
+𝐅
+1
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+𝐅
+2
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+𝐅
+3
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+]
+​
+𝐔
+T
+\displaystyle=\mathbf{U}\sum_{i=1}^{N}\left[\begin{array}[]{c}\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{1}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{2}\\
+\left(\mathbf{p}_{i}-\mathbf{q}\right)^{T}\mathbf{F}_{3}\end{array}\right]\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\left[\begin{array}[]{c}\mathbf{F}_{1}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\\
+\mathbf{F}_{2}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\\
+\mathbf{F}_{3}^{T}\left(\mathbf{p}_{i}-\mathbf{q}\right)\end{array}\right]\mathbf{U}^{T}
+=
+def
+𝐔𝐁𝐔
+T
+\displaystyle\stackrel{{\scriptstyle\operatorname{def}}}{{=}}\mathbf{U}\mathbf{B}\mathbf{U}^{T}
+where
+𝐁
+∈
+ℝ
+3
+×
+3
+\mathbf{B}\in\mathbb{R}^{3\times 3}
+.
+This transformation isolates
+𝐔
+\mathbf{U}
+from the point-related computation.
+Thus, to derive an update formula concerning new points, we only need to compute
+𝐁
+\mathbf{B}
+cumulatively.
+Let
+b
+m
+​
+n
+b_{mn}
+be the element at
+m
+m
+-th row and
+n
+n
+-th column of
+𝐁
+\mathbf{B}
+.
+b
+m
+​
+n
+\displaystyle b_{mn}
+=
+∑
+i
+=
+1
+N
+(
+𝐩
+i
+−
+𝐪
+)
+T
+​
+𝐅
+𝐦
+​
+𝚺
+𝐩
+𝒊
+​
+𝐅
+𝐧
+T
+​
+(
+𝐩
+i
+−
+𝐪
+)
+\displaystyle=\sum_{i=1}^{N}{\left({{\mathbf{p}_{i}}}-\mathbf{q}\right)^{T}\mathbf{\mathbf{F}_{m}}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{\mathbf{F}_{n}}^{T}\left({{\mathbf{p}_{i}}}-\mathbf{q}\right)}
+(12)
+=
+∑
+i
+=
+1
+N
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝚺
+𝐩
+𝒊
+​
+𝐅
+n
+T
+​
+𝐩
+i
+−
+∑
+i
+=
+1
+N
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝚺
+𝐩
+𝒊
+​
+𝐅
+n
+T
+​
+𝐪
+\displaystyle=\sum_{i=1}^{N}{{{\mathbf{p}_{i}}}}^{T}\mathbf{F}_{m}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}-\sum_{i=1}^{N}{{{\mathbf{p}_{i}}}}^{T}\mathbf{F}_{m}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{F}_{n}^{T}\mathbf{q}
+−
+∑
+i
+=
+1
+N
+𝐪
+T
+𝐅
+m
+𝚺
+𝐩
+𝒊
+𝐅
+n
+T
+𝐩
+i
++
+∑
+i
+=
+1
+N
+𝐪
+T
+𝐅
+m
+𝚺
+𝐩
+𝒊
+𝐅
+n
+T
+𝐪
+\displaystyle-\sum_{i=1}^{N}\mathbf{q}^{T}\mathbf{F}_{m}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{F}_{n}^{T}{{{\mathbf{p}_{i}}}}+\sum_{i=1}^{N}\mathbf{q}^{T}\mathbf{F}_{m}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{F}_{n}^{T}\mathbf{q}
+We would like to leverage statistics of all points to get rid of the dependency on the value of each point individually.
+To achieve this goal, we introduce two lemmas below.
+Lemma 1
+Given a standard orthogonal basis in
+ℝ
+3
+\mathbb{R}^{3}
+:
+𝐞
+1
+=
+[
+1
+,
+0
+,
+0
+]
+T
+,
+𝐞
+2
+=
+[
+0
+,
+1
+,
+0
+]
+T
+,
+𝐞
+3
+=
+[
+0
+,
+0
+,
+1
+]
+T
+\mathbf{e}_{1}=\left[1,0,0\right]^{T},\mathbf{e}_{2}=\left[0,1,0\right]^{T},\mathbf{e}_{3}=\left[0,0,1\right]^{T}
+∀
+𝐀
+∈
+ℝ
+3
+×
+3
+\forall\mathbf{A}\in\mathbb{R}^{3\times 3}
+, each element of
+𝐀
+\mathbf{A}
+can be represented as
+𝐚
+i
+​
+j
+=
+𝐞
+i
+T
+​
+𝐀𝐞
+j
+\mathbf{a}_{ij}=\mathbf{e}_{i}^{T}\mathbf{A}\mathbf{e}_{j}
+,where
+i
+,
+j
+∈
+{
+1
+,
+2
+,
+3
+}
+i,j\in\{1,2,3\}
+Lemma 2
+Given
+𝐱
+\mathbf{x}
+,
+𝐲
+∈
+ℝ
+3
+\mathbf{y}\in\mathbb{R}^{3}
+,
+𝐀
+∈
+ℝ
+3
+×
+3
+\mathbf{A}\in\mathbb{R}^{3\times 3}
+, then
+𝐱
+T
+​
+𝐀𝐲
+∈
+ℝ
+\mathbf{x}^{T}\mathbf{A}\mathbf{y}\in\mathbb{R}
+,
+𝐲𝐱
+T
+​
+𝐀
+∈
+ℝ
+3
+×
+3
+\mathbf{y}\mathbf{x}^{T}\mathbf{A}\in\mathbb{R}^{3\times 3}
+and
+𝐱
+T
+​
+𝐀𝐲
+=
+tr
+⁡
+(
+𝐱
+T
+​
+𝐀𝐲
+)
+=
+tr
+⁡
+(
+𝐲𝐱
+T
+​
+𝐀
+)
+\mathbf{x}^{T}\mathbf{A}\mathbf{y}=\operatorname{tr}(\mathbf{x}^{T}\mathbf{A}\mathbf{y})=\operatorname{tr}(\mathbf{y}\mathbf{x}^{T}\mathbf{A})
+, where
+tr
+(
+.
+)
+\operatorname{tr}(.)
+is the trace of the matrix.
+Let
+b
+m
+​
+n
+p
+​
+p
+b_{mn}^{pp}
+be the first term of
+b
+m
+​
+n
+b_{mn}
+in (
+12
+), i.e.,
+b
+m
+​
+n
+p
+​
+p
+=
+∑
+i
+=
+1
+N
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝚺
+𝐩
+𝒊
+​
+𝐅
+n
+T
+​
+𝐩
+i
+b_{mn}^{pp}=\sum_{i=1}^{N}{{{\mathbf{p}_{i}}}}^{T}\mathbf{F}_{m}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}
+Below we show how to update
+b
+m
+​
+n
+p
+​
+p
+b_{mn}^{pp}
+cumulatively.
+Other terms of
+b
+m
+​
+n
+b_{mn}
+can be computed similarly.
+Let
+𝐯
+i
+m
+=
+𝐅
+m
+T
+​
+𝐩
+i
+∈
+ℝ
+3
+×
+1
+\mathbf{v}_{i}^{m}=\mathbf{F}_{m}^{T}{{\mathbf{p}_{i}}}\in\mathbb{R}^{3\times 1}
+,
+𝐃
+i
+=
+𝚺
+𝐩
+𝒊
+∈
+ℝ
+3
+×
+3
+\mathbf{D}_{i}=\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\in\mathbb{R}^{3\times 3}
+,
+𝐯
+i
+n
+=
+𝐅
+n
+T
+​
+𝐩
+i
+∈
+ℝ
+3
+×
+1
+\mathbf{v}_{i}^{n}=\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}\in\mathbb{R}^{3\times 1}
+.
+According to Lemma 1, each element of
+𝐯
+i
+m
+\mathbf{v}_{i}^{m}
+,
+𝐯
+i
+n
+\mathbf{v}_{i}^{n}
+and
+𝐃
+i
+\mathbf{D}_{i}
+can be explicitly represented by the basis.
+𝐯
+i
+m
+=
+[
+𝐞
+1
+T
+​
+𝐅
+m
+T
+​
+𝐩
+i
+𝐞
+2
+T
+​
+𝐅
+m
+T
+​
+𝐩
+i
+𝐞
+3
+T
+​
+𝐅
+m
+T
+​
+𝐩
+i
+]
+𝐯
+i
+n
+=
+[
+𝐞
+1
+T
+​
+𝐅
+n
+T
+​
+𝐩
+i
+𝐞
+2
+T
+​
+𝐅
+n
+T
+​
+𝐩
+i
+𝐞
+3
+T
+​
+𝐅
+n
+T
+​
+𝐩
+i
+]
+\displaystyle\begin{split}\mathbf{v}_{i}^{m}&=\left[\begin{array}[]{c}\mathbf{e}_{1}^{T}\mathbf{F}_{m}^{T}{{\mathbf{p}_{i}}}\\
+\mathbf{e}_{2}^{T}\mathbf{F}_{m}^{T}{{\mathbf{p}_{i}}}\\
+\mathbf{e}_{3}^{T}\mathbf{F}_{m}^{T}{{\mathbf{p}_{i}}}\end{array}\right]\qquad\mathbf{v}_{i}^{n}=\left[\begin{array}[]{c}\mathbf{e}_{1}^{T}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}\\
+\mathbf{e}_{2}^{T}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}\\
+\mathbf{e}_{3}^{T}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}\end{array}\right]\end{split}
+(13)
+𝐃
+i
+=
+[
+𝐞
+1
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+1
+𝐞
+1
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+2
+𝐞
+1
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+3
+𝐞
+2
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+1
+𝐞
+2
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+2
+𝐞
+2
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+3
+𝐞
+3
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+1
+𝐞
+3
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+2
+𝐞
+3
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+3
+]
+\displaystyle\begin{split}\mathbf{D}_{i}&=\left[\begin{array}[]{lll}\mathbf{e}_{1}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{1}&\mathbf{e}_{1}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{2}&\mathbf{e}_{1}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{3}\\
+\mathbf{e}_{2}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{1}&\mathbf{e}_{2}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{2}&\mathbf{e}_{2}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{3}\\
+\mathbf{e}_{3}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{1}&\mathbf{e}_{3}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{2}&\mathbf{e}_{3}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{3}\end{array}\right]\end{split}
+(14)
+Substituting (
+13
+-
+14
+) in
+b
+m
+​
+n
+p
+​
+p
+b_{mn}^{pp}
+and expanding it yields a more concise form:
+b
+m
+​
+n
+p
+​
+p
+\displaystyle b_{mn}^{pp}
+=
+∑
+i
+=
+1
+N
+𝐯
+i
+m
+​
+T
+​
+𝐃
+i
+​
+𝐯
+i
+n
+\displaystyle=\sum_{i=1}^{N}\mathbf{v}_{i}^{mT}\mathbf{D}_{i}\mathbf{v}_{i}^{n}
+(15)
+=
+∑
+i
+=
+1
+N
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+​
+𝐩
+i
+\displaystyle=\sum_{i=1}^{N}\sum_{j=1}^{3}\sum_{k=1}^{3}{{\mathbf{p}_{i}}}^{T}\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}
+According to the trace trick in Lemma 2 and the associative property of matrix multiplication, (
+15
+) can be further transformed as follows.
+b
+m
+​
+n
+p
+​
+p
+=
+\displaystyle b_{mn}^{pp}=
+∑
+i
+=
+1
+N
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+tr
+⁡
+(
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+​
+𝐩
+i
+)
+\displaystyle\sum_{i=1}^{N}\sum_{j=1}^{3}\sum_{k=1}^{3}\operatorname{tr}\left({{\mathbf{p}_{i}}}^{T}\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}{{\mathbf{p}_{i}}}\right)
+(16)
+=
+\displaystyle=
+∑
+i
+=
+1
+N
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+tr
+⁡
+(
+𝐩
+i
+​
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+)
+\displaystyle\sum_{i=1}^{N}\sum_{j=1}^{3}\sum_{k=1}^{3}\operatorname{tr}\left({{\mathbf{p}_{i}}}{{\mathbf{p}_{i}}}^{T}\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}\right)
+=
+\displaystyle=
+∑
+i
+=
+1
+N
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+tr
+⁡
+(
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐩
+i
+​
+𝐩
+i
+T
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+)
+\displaystyle\sum_{i=1}^{N}\sum_{j=1}^{3}\sum_{k=1}^{3}\operatorname{tr}\left(\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}{{\mathbf{p}_{i}}}{{\mathbf{p}_{i}}}^{T}\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}\right)
+=
+\displaystyle=
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+tr
+⁡
+(
+∑
+i
+=
+1
+N
+(
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐩
+i
+​
+𝐩
+i
+T
+)
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+)
+\displaystyle\sum_{j=1}^{3}\sum_{k=1}^{3}\operatorname{tr}\left(\sum_{i=1}^{N}\left(\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}{{\mathbf{p}_{i}}}{{\mathbf{p}_{i}}}^{T}\right)\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}\right)
+=
+\displaystyle=
+∑
+j
+=
+1
+3
+∑
+k
+=
+1
+3
+tr
+⁡
+(
+𝐗
+j
+,
+k
+​
+𝐅
+m
+​
+𝐞
+j
+​
+𝐞
+k
+T
+​
+𝐅
+n
+T
+)
+\displaystyle\sum_{j=1}^{3}\sum_{k=1}^{3}\operatorname{tr}\left(\mathbf{X}_{j,k}\mathbf{F}_{m}\mathbf{e}_{j}\mathbf{e}_{k}^{T}\mathbf{F}_{n}^{T}\right)
+where
+𝐗
+j
+,
+k
+=
+∑
+i
+=
+1
+N
+𝐞
+j
+T
+​
+𝚺
+𝐩
+𝒊
+​
+𝐞
+k
+​
+𝐩
+i
+​
+𝐩
+i
+T
+∀
+j
+,
+k
+∈
+{
+1
+,
+2
+,
+3
+}
+\mathbf{X}_{j,k}=\sum_{i=1}^{N}\mathbf{e}_{j}^{T}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{k}{{\mathbf{p}_{i}}}{{\mathbf{p}_{i}}}^{T}\quad\forall j,k\in\{1,2,3\}
+(17)
+It is noteworthy that terms related to points, specifically
+𝐩
+i
+\mathbf{p}_{i}
+and its covariance matrix
+𝚺
+𝐩
+𝒊
+\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}
+, can be incrementally accumulated in
+𝐗
+j
+,
+k
+\mathbf{X}_{j,k}
+, thanks to
+𝐗
+j
+,
+k
+\mathbf{X}_{j,k}
+being independent of
+𝐅
+m
+\mathbf{F}_{m}
+. Furthermore, in (
+6
+),
+𝐅
+m
+\mathbf{F}_{m}
+is computed from the singular vectors of the covariance matrix
+𝐀
+\mathbf{A}
+, which has a trivial cumulative update formula in (
+9
+).
+Similarly, all terms in
+𝚺
+𝐧
+,
+𝐪
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}\
+can be updated cumulatively with three statistics
+𝐗
+j
+,
+k
+,
+𝐘
+j
+\mathbf{X}_{j,k},\mathbf{Y}_{j}
+and
+𝐙
+\mathbf{Z}
+.
+𝐘
+j
+=
+∑
+i
+=
+1
+N
+𝚺
+𝐩
+𝒊
+​
+𝐞
+j
+​
+𝐩
+i
+T
+∀
+j
+∈
+{
+1
+,
+2
+,
+3
+}
+\displaystyle\begin{split}\mathbf{Y}_{j}&=\sum_{i=1}^{N}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\mathbf{e}_{j}{{\mathbf{p}_{i}}}^{T}\quad\qquad\forall j\in\{1,2,3\}\end{split}
+(18)
+𝐙
+=
+∑
+i
+=
+1
+N
+𝚺
+𝐩
+𝒊
+\displaystyle\begin{split}\mathbf{Z}&=\sum_{i=1}^{N}\boldsymbol{\Sigma_{{\mathbf{p}_{i}}}}\end{split}
+(19)
+Given a new point
+𝐩
+i
+\mathbf{p}_{i}
+and its covariance matrix
+𝚺
+𝐩
+𝒊
+\boldsymbol{\Sigma_{\mathbf{p}_{i}}}
+, all three statistics can be updated cumulatively.
+IV-C
+Complexity Analysis
+As
+3
+×
+3
+3\times 3
+symmetric matrices, only the upper-triangles of
+𝐗
+j
+,
+k
+\mathbf{X}_{j,k}
+and
+𝐙
+\mathbf{Z}
+need to be stored, each with six scalars respectively.
+Given that
+𝐘
+j
+\mathbf{Y}_{j}
+is asymmetric, nine scalars are needed.
+Considering the number of matrices for each statistic, we can store all statistic matrices for a plane’s uncertainty in a total of
+6
+×
+6
++
+3
+×
+9
++
+6
+=
+69
+6\times 6+3\times 9+6=69
+scalars.
+In contrast, non-cumulative methods like VoxelMap
+[
+3
+]
+store each point in a 3D vector and a
+3
+×
+3
+3\times 3
+covariance matrix, resulting in a space complexity of
+O
+⁡
+(
+N
+)
+O(N)
+where
+N
+N
+is the number of points.
+Our compact representation has a constant
+O
+⁡
+(
+1
+)
+O(1)
+space complexity regardless of the number of points.
+Due to the re-computation in plane uncertainty update, non-cumulative methods have a time complexity of
+O
+⁡
+(
+M
+​
+N
+)
+O(MN)
+where
+M
+M
+is the number of iterations.
+Our cumulative method reduces the time complexity to
+O
+⁡
+(
+N
+)
+O(N)
+, making the updates much more efficient and scalable.
+V
+On-demand Voxel Merging
+The cumulative update strategy reduces the computation and storage for each voxel.
+Further improvement is achieved by reducing the number of voxels through merging.
+To reduce the overhead of searching for coalescible voxels in a brute-force manner, we design a locality-sensitive hash to aggregate voxels aligning on similar physical planes (Section
+V-A
+).
+We propose the merge procedure and criterion to ensure merging consistency (Section
+V-B
+).
+Moreover, we analyze the accuracy improvement of plane estimation due to voxel merging (Section
+V-C
+).
+Fig. 2:
+Locality-sensitive hash keys are comprised of five parameters:
+θ
+\theta
+,
+φ
+\varphi
+are spherical coordinates of normal
+𝐧
+\mathbf{n}
+,
+d
+d
+is distance from origin to the plane,
+u
+u
+and
+v
+v
+are projection coordinates of a voxel on the plane.
+V-A
+Locality-Sensitive Hash
+To hash voxel planes according to their proximity in the parameter space,
+we employ
+[
+θ
+,
+φ
+,
+d
+]
+[\theta,\varphi,d]
+for a representation with minimum DoF, where azimuthal angle
+θ
+\theta
+and polar angle
+φ
+\varphi
+are spherical coordinates computed from the normal vector
+𝐧
+\mathbf{n}
+, as in Fig.
+2
+, and
+d
+d
+is computed by
+d
+=
+−
+𝐧
+T
+​
+𝐪
+d=-\mathbf{n}^{T}\mathbf{q}
+(20)
+Given that a physical plane has limited area in the real world, voxel planes with similar parameters
+θ
+,
+φ
+,
+d
+\theta,\varphi,d
+but distributed far away might be associated with different real-world features and should not be merged.
+To accommodate this property, we introduce a proximity coordinates
+[
+u
+,
+v
+]
+[u,v]
+computed as follows:
+[
+u
+v
+]
+=
+[
+𝐞
+1
+T
+​
+𝐑
+T
+​
+𝐪
+𝐞
+2
+T
+​
+𝐑
+T
+​
+𝐪
+]
+\left[\begin{array}[]{c}u\\
+v\end{array}\right]=\left[\begin{array}[]{c}\mathbf{e}_{1}^{T}\mathbf{R}^{T}\mathbf{q}\\
+\mathbf{e}_{2}^{T}\mathbf{R}^{T}\mathbf{q}\end{array}\right]
+(21)
+where
+𝐑
+\mathbf{R}
+indicates the rotation transform from global frame to the plane as computed in (
+22
+), making
+z
+z
+-axis aligns with the direction of
+𝐧
+\mathbf{n}
+, and
+𝐞
+1
+\mathbf{e}_{1}
+,
+𝐞
+2
+\mathbf{e}_{2}
+are defined in
+Lemma
+1
+.
+𝐑
+=
+[
+c
+​
+o
+​
+s
+​
+θ
+−
+s
+​
+i
+​
+n
+​
+θ
+0
+s
+​
+i
+​
+n
+​
+θ
+c
+​
+o
+​
+s
+​
+θ
+0
+0
+0
+1
+]
+​
+[
+c
+​
+o
+​
+s
+​
+φ
+0
+s
+​
+i
+​
+n
+​
+φ
+0
+1
+0
+−
+s
+​
+i
+​
+n
+​
+φ
+0
+c
+​
+o
+​
+s
+​
+φ
+]
+\mathbf{R}=\left[\begin{array}[]{ccc}cos\theta&-sin\theta&0\\
+sin\theta&cos\theta&0\\
+0&0&1\end{array}\right]\left[\begin{array}[]{ccc}cos\varphi&0&sin\varphi\\
+0&1&0\\
+-sin\varphi&0&cos\varphi\end{array}\right]
+(22)
+A voxel plane is hashed into a bucket indexed by
+𝐤
+∈
+ℝ
+5
+\mathbf{k}\in\mathbb{R}^{5}
+.
+𝐤
+=
+(
+⌊
+θ
+Δ
+​
+θ
+⌋
+,
+⌊
+φ
+Δ
+​
+φ
+⌋
+,
+⌊
+d
+Δ
+​
+d
+⌋
+,
+⌊
+u
+Δ
+​
+u
+⌋
+,
+⌊
+v
+Δ
+​
+v
+⌋
+)
+T
+\mathbf{k}=\left(\lfloor\frac{\theta}{\Delta\theta}\rfloor,\lfloor\frac{\varphi}{\Delta\varphi}\rfloor,\lfloor\frac{d}{\Delta d}\rfloor,\lfloor\frac{u}{\Delta u}\rfloor,\lfloor\frac{v}{\Delta v}\rfloor\right)^{T}
+(23)
+where
+⌊
+⋅
+⌋
+\lfloor\cdot\rfloor
+rounds a number down to the nearest integer;
+Δ
+​
+θ
+\Delta\theta
+,
+Δ
+​
+φ
+\Delta\varphi
+,
+Δ
+​
+d
+\Delta d
+,
+Δ
+​
+u
+\Delta u
+and
+Δ
+​
+v
+\Delta v
+are the widths of the bucket along each dimension.
+Voxels with similar plane orientation and proximate to each other are likely to be hashed into the same bucket.
+V-B
+Voxel Merging
+When a hash bucket accumulates enough voxels, a merge operation is triggered as shown in Fig.
+3
+.
+Given multiple voxels in a bucket to be merged, we first find the voxel with the most points and then merge other voxels into this one by testing them against the merge criterion.
+This is because the uncertainty of a plane is gradually reduced with point accumulation.
+By taking the voxel with the most points as the reference, we are more confident in the merging correctness.
+Fig. 3:
+Illustration of voxel merging. Through LSH, voxel planes proximate to each other in the parameter space are hashed into the same bucket. A merge operation is triggered once a bucket accumulates enough voxels.
+To avoid merging voxels associated with different physical planes by error, we check the following merging criterion.
+Specifically, we require the eigenvalues of the covariance matrix
+𝐀
+\mathbf{A}
+satisfy the planar assumption, i.e.,
+λ
+3
+λ
+1
+<
+η
+λ
+3
+λ
+2
+<
+η
+\frac{\lambda_{3}}{\lambda_{1}}<\eta\qquad\frac{\lambda_{3}}{\lambda_{2}}<\eta
+(24)
+where
+λ
+1
+,
+λ
+2
+,
+λ
+3
+\lambda_{1},\lambda_{2},\lambda_{3}
+are eigenvalues of
+𝐀
+\mathbf{A}
+in the descending order and
+η
+\eta
+is a sufficient small threshold closed to zero.
+Once merged with the reference voxel of a bucket, the parameters of the merged voxels, i.e.,
+𝐧
+\mathbf{n}
+,
+𝐪
+\mathbf{q}
+and
+𝚺
+𝐧
+,
+𝐪
+\boldsymbol{\Sigma}_{\mathbf{n},\mathbf{q}}\
+, as well as the memory allocated for them, are released.
+In contrast, the memory of a reference voxel is shared by other voxels merged into it, leading to a considerable saving of memory footprint.
+Future points falling into any of these merged voxels cumulatively update the reference voxel.
+Thanks to the cumulative update approach presented in Section
+IV-B
+, the statistics term of each voxel can be summed trivially without iterating the vast number of points for the large plane being merged.
+The voxel merging strategy enables a flexible representation of physical planes larger than the voxel dimension with only a single voxel.
+Consequently, the challenge of bias-variance trade-off in terms of voxel size detailed in Section
+I
+can be addressed.
+V-C
+Accuracy Analysis
+Voxel merging enhances mapping accuracy thanks to cross-voxel denoising.
+We provide a theoretic analysis in this section.
+Given two voxels with point set
+ℙ
+\mathbb{P}
+and point set
+ℚ
+\mathbb{Q}
+respectively. Both sets are sampled from the same physical plane. Suppose
+ℙ
+\mathbb{P}
+and
+ℚ
+\mathbb{Q}
+contains
+M
+M
+and
+N
+N
+points following normal distribution:
+ℙ
+=
+{
+𝐩
+1
+,
+𝐩
+2
+,
+…
+,
+𝐩
+M
+}
+∀
+𝐩
+i
+∼
+𝒩
+⁡
+(
+𝝁
+p
+,
+𝚺
+p
+)
+\mathbb{P}=\{\mathbf{p}_{1},\mathbf{p}_{2},...,\mathbf{p}_{M}\}\quad\forall\mathbf{p}_{i}\sim\mathcal{N}(\boldsymbol{\mu}_{p},\boldsymbol{\Sigma}_{p})
+(25)
+ℚ
+=
+{
+𝐪
+1
+,
+𝐪
+2
+,
+…
+,
+𝐪
+N
+}
+∀
+𝐪
+i
+∼
+𝒩
+⁡
+(
+𝝁
+q
+,
+𝚺
+q
+)
+\mathbb{Q}=\{\mathbf{q}_{1},\mathbf{q}_{2},...,\mathbf{q}_{N}\}\quad\forall\mathbf{q}_{i}\sim\mathcal{N}(\boldsymbol{\mu}_{q},\boldsymbol{\Sigma}_{q})
+(26)
+According to Section
+IV-B
+, the mean
+𝝁
+p
+​
+q
+\boldsymbol{\mu}_{pq}
+and covariance matrix
+𝚺
+p
+​
+q
+\boldsymbol{\Sigma}_{pq}
+after merging
+ℙ
+\mathbb{P}
+and
+ℚ
+\mathbb{Q}
+can be updated cumulatively:
+𝝁
+p
+​
+q
+=
+t
+​
+𝝁
+p
++
+(
+1
+−
+t
+)
+​
+𝝁
+q
+,
+t
+=
+M
+M
++
+N
+\boldsymbol{\mu}_{pq}=t\boldsymbol{\mu}_{p}+(1-t)\boldsymbol{\mu}_{q},\quad t=\frac{M}{M+N}
+(27)
+𝚺
+p
+​
+q
+=
+t
+​
+𝚺
+p
++
+(
+1
+−
+t
+)
+​
+𝚺
+q
++
+t
+⁡
+(
+1
+−
+t
+)
+​
+(
+𝝁
+p
+−
+𝝁
+q
+)
+​
+(
+𝝁
+p
+−
+𝝁
+𝒒
+)
+T
+\boldsymbol{\Sigma}_{pq}=t\boldsymbol{\Sigma}_{p}+(1-t)\boldsymbol{\Sigma}_{q}+t(1-t)(\boldsymbol{\mu}_{p}-\boldsymbol{\mu}_{q})(\boldsymbol{\mu}_{p}-\boldsymbol{\mu_{q}})^{T}
+(28)
+where
+t
+​
+𝚺
+p
++
+(
+1
+−
+t
+)
+​
+𝚺
+q
+t\boldsymbol{\Sigma}_{p}+(1-t)\boldsymbol{\Sigma}_{q}
+is linear combination of sample covariance weighted by points, and
+𝝁
+p
+−
+𝝁
+q
+\boldsymbol{\mu}_{p}-\boldsymbol{\mu}_{q}
+is a vector pointing from the center of
+ℚ
+\mathbb{Q}
+to the center of
+ℙ
+\mathbb{P}
+.
+Here we introduce two lemmas to analyze why voxel merging benefits the accuracy.
+Lemma 3
+Given a non-zero vector
+𝐯
+∈
+ℝ
+n
+\mathbf{v}\in\mathbb{R}^{n}
+, the matrix
+𝐯𝐯
+T
+\mathbf{v}\mathbf{v}^{T}
+has only one non-zero eigenvalue
+λ
+=
+∥
+𝐯
+∥
+2
+\lambda=\lVert\mathbf{v}\rVert^{2}
+with the corresponding eigenvector
+𝐯
+\mathbf{v}
+, where
+∥
+⋅
+∥
+\lVert\cdot\rVert
+denotes the Euclidean norm.
+Lemma 4
+For a symmetric matrix
+𝐒
+=
+𝐯𝐯
+T
+\mathbf{S}=\mathbf{v}\mathbf{v}^{T}
+, where
+𝐯
+\mathbf{v}
+is a non-zero vector in
+ℝ
+n
+\mathbb{R}^{n}
+, the eigenvectors and singular vectors of
+𝐒
+\mathbf{S}
+are identical. The principal component of
+𝐒
+\mathbf{S}
+computed using Principal Component Analysis is in the direction of
+𝐯
+\mathbf{v}
+.
+According to Lemma
+3
+and
+4
+, apart from the sample covariance
+𝚺
+p
+\boldsymbol{\Sigma}_{p}
+and
+𝚺
+q
+\boldsymbol{\Sigma}_{q}
+,
+𝚺
+p
+​
+q
+\boldsymbol{\Sigma}_{pq}
+in (
+28
+) increases along the direction of
+𝝁
+p
+−
+𝝁
+q
+\boldsymbol{\mu}_{p}-\boldsymbol{\mu}_{q}
+, which is expected to be on the physical plane.
+The increased variance on the plane enhances the magnitudes of the first and second principal components.
+As a result, the third principal component, i.e., the estimated normal direction in (
+4
+), gains increased robustness under the same noise level, as illustrated in Fig.
+4
+.
+Fig. 4:
+Illustration of accuracy enhancement thanks to voxel merging. The solid angle represents the robustness of plane estimation against noise. Merged voxel demonstrates a smaller angle than the original voxel under the same noise level.
+VI
+Experiments
+This section presents experiments on the accuracy and efficiency of C
+3
+P-VoxelMap against the state-of-the-art on benchmarks including KITTI
+[
+14
+]
+, UTBM
+[
+15
+]
+and our self-collected data with a solid-state LiDAR Livox Mid360.
+The benchmarks cover both urban and indoor scenarios.
+We compare our method with five direct LO/LIO methods, namely Fast-LIO2
+[
+6
+]
+, Faster-LIO
+[
+5
+]
+, VoxelMap
+[
+3
+]
+, VoxelMap++
+[
+12
+]
+and LiTAMIN2
+[
+10
+]
+.
+A comparison of these approaches is shown in Table
+I
+.
+C
+3
+P-VoxelMap is built on
+[
+3
+]
+and publicly available on Github
+1
+1
+1
+https://github.com/deptrum/c3p-voxelmap
+.
+VI-A
+Accuracy Evaluation
+In this section, we evaluate our method on the odometry datasets of the KITTI Vision Benchmark
+[
+14
+]
+and UTBM
+[
+15
+]
+.
+Default parameters are used to evaluate open-sourced algorithms without extra tuning.
+Specifically, for VoxelMap and our proposed method, the maximum voxel size is 3m and the maximum octo-tree layer is 3, leading to a minimum voxel size of 0.375m.
+Since LiTAMIN2 is not open-sourced, we use results reported in the paper
+[
+10
+]
+.
+TABLE II:
+Accuracy (ATE In Meters) Comparison on UTBM Dateset
+Approach
+0713
+0717
+0719
+0720
+Average
+(Length [m])
+(5086)
+(4998)
+(4994)
+(5035)
+(5028)
+Ours
+9.71
+10.28
+13.68
+10.84
+11.09
+VoxelMap
+10.99
+11.26
+15.80
+14.58
+13.13
+Faster-LIO
+14.88
+15.36
+16.30
+15.05
+15.38
+Fast-LIO2
+13.11
+14.98
+16.18
+15.45
+14.9
+The results of experiments on UTBM and KITTI are listed in Table
+II
+and
+III
+, respectively.
+Since KITTI datasets provide no IMU data and the LiDAR scans have already been undistorted, a constant motion model is employed for all methods.
+We utilize absolute trajectory error (ATE) defined in
+[
+16
+]
+as the metric to evaluate all methods.
+Lower ATE indicates higher odometry accuracy.
+The last column is the average ATE of all sequences weighted by the number of frames.
+It is shown that our method demonstrates around 20% higher accuracy than the state-of-the-art
+[
+3
+]
+, especially on long sequences like KITTI-02 and UTBM-0720.
+From Table
+II
+and
+III
+, Fast-LIO2 and Faster-LIO are similar in terms of accuracy, because both methods employ the same deterministic plane representation and the same measurement model in state estimation.
+This experiment indicates that the voxel structure does not contribute directly to the accuracy compared with the k-d tree structure.
+In contrast, VoxelMap
+[
+3
+]
+realizes higher accuracy by adopting probabilistic planes in the residual computation of IESKF.
+Our method further improves the accuracy with respect to VoxelMap thanks to the proposed on-demand merging.
+For a better understanding of the accuracy improvement due to voxel merging, we visualize the merged voxels with distinct colors in Fig.
+5
+.
+The large plane features, e.g., ground, walls, and ceilings, are merged successfully.
+Since the uncertainty of these planes is jointly determined by all merged voxels, a higher mapping accuracy is achieved than estimating the uncertainty of each voxel separately.
+Fig. 5:
+Illustration of voxel planes: (a) w/o merge and (b) w/ merge. Voxel merge eliminates the wiggling of planes and unifies the poses of planes associated with the same physical plane.
+TABLE III:
+Accuracy (ATE In Meters) Comparison on KITTI Odometry Training Sequences
+Approach
+00
+01
+02
+03
+04
+05
+06
+07
+08
+09
+10
+Average
+(Length [m])
+(3724)
+(2453)
+(5067)
+(560)
+(393)
+(2205)
+(1232)
+(694)
+(3222)
+(1705)
+(919)
+(2016)
+Ours
+1.97
+3.69
+5.74
+0.92
+0.26
+0.98
+0.31
+0.56
+3.33
+2.65
+1.34
+2.74
+VoxelMap
+3.34
+4.52
+10.88
+0.95
+0.18
+1.10
+0.30
+0.71
+2.77
+1.84
+1.34
+3.95
+VoxelMap++
+-
+-
+-
+1.39
+0.41
+-
+0.33
+0.55
+-
+1.40
+1.71
+-
+Faster-LIO
+5.016
+19.495
+9.692
+0.977
+0.397
+1.661
+2.142
+1.018
+4.307
+2.326
+1.866
+5.25
+Fast-LIO2
+9.426
+20.77
+9.537
+1.06
+0.435
+1.999
+2.152
+1.15
+4.361
+2.458
+2.399
+6.24
+LiTAMIN2
+5.8
+15.9
+10.7
+0.8
+0.7
+2.4
+0.9
+0.6
+2.5
+2.1
+1.0
+5.1
+Bold
+denotes the best accuracy for the case, “-” indicates a significant drift from the ground-truth.
+TABLE IV:
+Time Evaluation (in milliseconds)
+Map ID
+Ours (w/ merge)
+Ours (w/o merge)
+VoxelMap
+Faster-LIO
+Fast-LIO2
+E
+M
+Total
+E
+M
+Total
+E
+M
+Total
+E
+M
+Total
+E
+M
+Total
+KITTI
+00
+23.54
+7.25
+30.79
+26.06
+4.36
+30.42
+26.06
+14.01
+40.07
+47.49
+1.01
+48.50
+35.30
+3.43
+38.73
+01
+48.23
+14.23
+62.46
+48.92
+9.41
+58.33
+50.47
+21.22
+71.69
+71.87
+2.23
+74.10
+55.26
+7.73
+62.99
+02
+25.35
+8.05
+33.40
+24.26
+4.58
+28.84
+25.84
+16.36
+42.20
+46.81
+1.10
+47.91
+35.07
+3.77
+38.84
+03
+35.60
+10.40
+46.00
+35.72
+6.41
+42.13
+37.41
+25.38
+62.79
+60.05
+1.29
+61.34
+45.58
+4.05
+49.63
+04
+38.28
+11.05
+49.33
+37.24
+7.48
+44.72
+38.82
+22.55
+61.37
+56.96
+1.58
+58.54
+50.23
+6.19
+56.42
+05
+31.52
+8.66
+40.18
+31.15
+5.01
+36.16
+33.57
+16.88
+50.45
+55.53
+0.97
+56.50
+37.14
+3.16
+40.30
+06
+46.83
+12.90
+59.73
+45.09
+7.36
+52.45
+47.97
+29.99
+77.96
+89.70
+1.32
+91.02
+55.77
+3.59
+59.36
+07
+24.11
+6.72
+30.83
+23.85
+4.16
+28.01
+25.04
+14.72
+39.76
+41.10
+0.76
+41.86
+32.25
+2.85
+35.10
+08
+39.32
+10.66
+49.98
+39.31
+6.15
+45.46
+42.06
+18.91
+60.97
+69.34
+1.39
+70.73
+45.23
+4.28
+49.51
+09
+35.85
+9.90
+45.75
+36.86
+6.15
+43.01
+38.53
+18.98
+57.51
+54.85
+1.25
+56.10
+42.77
+4.67
+47.44
+10
+23.74
+6.77
+30.51
+23.70
+4.11
+27.81
+24.50
+14.20
+38.7
+38.39
+0.81
+39.20
+30.39
+2.92
+33.31
+Avg.
+31.37
+9.06
+40.43
+31.59
+5.38
+36.97
+33.18
+17.66
+50.84
+55.58
+1.17
+56.75
+39.78
+3.91
+43.69
+“E” denotes the state estimation stage, “M” denotes the map update stage.
+VI-B
+Efficiency Evaluation
+Besides accuracy, we evaluate both the computation performance and the memory consumption of our algorithm against others.
+Experiments are conducted on a computer with Intel Core i5-12500H of 3.3GHz and 16GB RAM.
+We notice some open-source implementations employ multi-threading techniques, e.g., TBB in Faster-LIO, OpenMP in Fast-LIO2 and VoxelMap.
+To compare the efficiency of the algorithm itself, we leave out the implementation-related performance gain from multi-threading.
+Thus, for a fair comparison, tests are performed on a single-threaded setup.
+Time Efficiency
+:
+The performance results are listed in Table
+IV
+.
+All methods include two primary modules: state estimation and map update, and our C
+3
+P-VoxelMap outperforms others in the overall processing time.
+For the state estimation stage, although the same IESKF framework is employed for all the tested methods, the difference in processing time cannot be ignored.
+As listed in Table
+IV
+, Faster-LIO consumes the longest 55.58 milliseconds in this stage as it requires a nearby voxel search which is time-consuming.
+Fast-LIO2 also spends 8.41 milliseconds more time than ours in indexing neighbor points in the k-d tree and re-estimate planes.
+In contrast,
+[
+3
+]
+and our C
+3
+P-VoxelMap obviate the need for NNS because each voxel contains an individual plane, which can be directly hashed in the voxel map.
+Thus, our method saves 20% and 43% time usage compared with Fast-LIO2 and Faster-LIO, respectively.
+For the map update stage, thanks to our cumulative probabilistic update of voxel planes, the iteration of points and recalculation of Jacobians are eliminated and the time complexity is independent of the number of points.
+As a result, our C
+3
+P-VoxelMap runs 70%(w/o merge) and 49%(w/ merge) faster than the original VoxelMap as shown in Table
+IV
+.
+Since we not only update plane parameters but also update the uncertainty of the probabilistic plane, the time usage in our method takes longer than Fast-LIO2.
+However, our total processing time is 20% lower than VoxelMap and 7% lower than Fast-LIO2.
+Memory Efficiency
+:
+We conduct two experiments to demonstrate the memory efficiency of our method against the others: First, we verify the constant complexity of cumulative probabilistic update.
+Second, we test the memory usage in both structured and unstructured environments.
+To verify the constant space complexity against the number of voxel points therein, we adjust the maximum number of points
+N
+N
+stored in each voxel when comparing our method with the original VoxelMap
+[
+3
+]
+.
+If a voxel is updated by more than
+N
+N
+points, the plane uncertainty will not be updated anymore.
+We compare the memory consumption between the original VoxelMap and ours on KITTI’s 06 sequence under different voxel granularity: a single-layer voxel map with a fixed 2m voxel size, and a multi-layer voxel map with 3m root voxel and a 3-layer sub-voxel as used in
+VI-A
+.
+Fig. 6:
+Comparison of memory usage between VoxelMap and ours.
+As illustrated in Fig.
+6
+, the multi-layer experiment consumes more memory than the single-layer setup as the granularity of the map is finer.
+However, compared to the linear complexity of the original VoxelMap, our method only occupies a constant memory that is independent of the number of points used by the voxel map, leading to constant memory usage.
+TABLE V:
+Comparison of Memory Usage (in mb)
+Approach
+04
+06
+09
+Indoor
+(Length [m])
+(393)
+(1232)
+(1705)
+(560)
+C
+3
+P-VoxelMap
+243.7
+315.9
+878.7
+229.6
+VoxelMap
+521.0
+1433.6
+2150.4
+1433.6
+The comparison of the memory usage between C
+3
+P-VoxelMap and the original VoxelMap is listed in Table
+V
+.
+Besides urban environment tests on benchmark datasets, we also test our algorithm in an indoor environment with Livox Mid-360 LiDAR.
+The results demonstrate that our method behaves 70% greater memory efficiency than the VoxelMap.
+VII
+Conclusion
+This work presents a compact, cumulative, and coalescible probabilistic voxel mapping method termed C
+3
+P-VoxelMap, which involves a point-free representation of voxel planes, a cumulative probabilistic update method, and an on-demand voxel merging strategy.
+The plane uncertainty is represented by a fixed set of statistics regardless of the number of points and supports cumulative updates without re-computation.
+Our compact formulation reduces the space complexity from
+O
+⁡
+(
+N
+)
+O(N)
+to
+O
+⁡
+(
+1
+)
+O(1)
+and the time complexity from
+O
+⁡
+(
+M
+​
+N
+)
+O(MN)
+to
+O
+⁡
+(
+N
+)
+O(N)
+with respect to the number of iterations and the number of points
+N
+.
+The memory efficiency is further optimized by merging voxels associated with the same physical planes.
+Thanks to the proposed locality-sensitive hash, the merging process is triggered on-demand with a small overhead.
+On-demand merging enhances the adaptability of our voxel map to represent the real world and achieves a balance in the bias-variance tradeoff.
+Moreover, this merging method improves the localization accuracy by smoothing out noises thanks to the cross-voxel updates.
+Experiments on KITTI and UTBM benchmark demonstrate that our C
+3
+P-VoxelMap outperforms the state-of-the-art with 20% higher accuracy, 20% higher performance, and 70% lower memory consumption.
+The high performance and low memory footprint of C
+3
+P-VoxelMap show promises in achieving real-time LiDAR SLAM on resource-constrained platforms.
+References
+[1]
+T. Shan and B. Englot, “Lego-loam: Lightweight and ground-optimized lidar odometry and mapping on variable terrain,” in
+2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2018, pp. 4758–4765.
+[2]
+K. Chen, R. Nemiroff, and B. T. Lopez, “Direct lidar-inertial odometry: Lightweight lio with continuous-time motion correction,” in
+2023 IEEE International Conference on Robotics and Automation (ICRA)
+, 2023, pp. 3983–3989.
+[3]
+C. Yuan, W. Xu, X. Liu, X. Hong, and F. Zhang, “Efficient and probabilistic adaptive voxel mapping for accurate online lidar odometry,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 3, pp. 8518–8525, 2022.
+[4]
+L. Zhou, G. Huang, Y. Mao, J. Yu, S. Wang, and M. Kaess, “
+𝒫
+​
+ℒ
+​
+𝒞
+\mathcal{PLC}
+-lislam: Lidar slam with planes, lines, and cylinders,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 3, pp. 7163–7170, 2022.
+[5]
+C. Bai, T. Xiao, Y. Chen, H. Wang, F. Zhang, and X. Gao, “Faster-lio: Lightweight tightly coupled lidar-inertial odometry using parallel sparse incremental voxels,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 2, pp. 4861–4868, 2022.
+[6]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, vol. 38, no. 4, pp. 2053–2073, 2022.
+[7]
+D. V. Nam and K. Gon-Woo, “Solid-state lidar based-slam: A concise review and application,” in
+2021 IEEE International Conference on Big Data and Smart Computing (BigComp)
+, 2021, pp. 302–305.
+[8]
+P. Biber and W. Strasser, “The normal distributions transform: a new approach to laser scan matching,” in
+Proceedings 2003 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS 2003) (Cat. No.03CH37453)
+, vol. 3, 2003, pp. 2743–2748 vol.3.
+[9]
+M. Magnusson, A. Lilienthal, and T. Duckett, “Scan registration for autonomous mining vehicles using 3d-ndt,”
+Journal of Field Robotics
+, vol. 24, no. 10, pp. 803–827, 2007. [Online]. Available:
+https://onlinelibrary.wiley.com/doi/abs/10.1002/rob.20204
+[10]
+M. Yokozuka, K. Koide, S. Oishi, and A. Banno, “Litamin2: Ultra light lidar-based slam using geometric approximation applied with kl-divergence,” in
+2021 IEEE International Conference on Robotics and Automation (ICRA)
+, 2021, pp. 11 619–11 625.
+[11]
+M. Yokozuka, K. Koide, S. Oishi, and A. Banno, “Litamin: Lidar-based tracking and mapping by stabilized icp for geometry approximation with normal distributions,” in
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 5143–5150.
+[12]
+C. Wu, Y. You, Y. Yuan, X. Kong, Y. Zhang, Q. Li, and K. Zhao, “Voxelmap++: Mergeable voxel mapping method for online lidar(-inertial) odometry,”
+IEEE Robotics and Automation Letters
+, vol. 9, no. 1, pp. 427–434, 2024.
+[13]
+Z. Liu and F. Zhang, “Balm: Bundle adjustment for lidar mapping,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 2, pp. 3184–3191, 2021.
+[14]
+A. Geiger, P. Lenz, and R. Urtasun, “Are we ready for autonomous driving? the kitti vision benchmark suite,” in
+2012 IEEE Conference on Computer Vision and Pattern Recognition
+, 2012, pp. 3354–3361.
+[15]
+Z. Yan, L. Sun, T. Krajník, and Y. Ruichek, “Eu long-term dataset with multiple sensors for autonomous driving,” in
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 10 697–10 704.
+[16]
+Z. Zhang and D. Scaramuzza, “A tutorial on quantitative trajectory evaluation for visual(-inertial) odometry,” in
+2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2018, pp. 7244–7251.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

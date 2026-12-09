@@ -1,0 +1,1073 @@
+{
+  "method": "native preprocess only, previous-two-pose delta; huge range and min=-1 to preserve indices then common native baseline range masks; no registration, no cloud saving",
+  "fixed_screening": "8 disjoint ring bands; first/last8 time columns; >=24 points each; boundary>=4 rings with <=8deg gap; within-side range edge .5+.05range; eigen1>=.0025m2, eigen1/eigen2>=.02, eigen0/eigen1<=.05, eigen0<=.01m2; same exclusions for raw/proxy; no cross residual threshold",
+  "identity_synthetic_pass": true,
+  "samples": [
+    {
+      "kind": "stationary",
+      "header": 1784535041.6003003,
+      "end_stamp": 1784535041.7000768,
+      "trajectory_index": 26,
+      "end_stamp_match_error_s": 0.0,
+      "previous_pose_stamps": [
+        1784535041.5003066,
+        1784535041.6002004
+      ],
+      "previous_pose_gaps_s": [
+        0.09989380836486816,
+        0.09987640380859375
+      ],
+      "delta_translation_m": [
+        -0.0025656236041162457,
+        0.001071031018450692,
+        0.0004339561453730585
+      ],
+      "patches": [
+        {
+          "ring_start": 0,
+          "ring_end": 7,
+          "valid_points_per_side": [
+            55,
+            59
+          ],
+          "boundary_valid_rings": 7,
+          "boundary_gap_deg": [
+            -0.35152082592736633,
+            -0.35155716455906827,
+            -0.3515995533699652,
+            -0.35231564435665064,
+            -0.3483050020998917,
+            -0.351597410965411,
+            -0.35175132001288034
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.014046066415725495,
+                0.06796971257874938,
+                1.3703924552340923
+              ],
+              [
+                0.01765491510396351,
+                0.09842818999665985,
+                0.7128507425364734
+              ]
+            ],
+            "normal_abs_z": [
+              0.9131141856337659,
+              0.9132571001557918
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.11130749682476536,
+                "p95": 0.3322616356339698,
+                "n": 59
+              },
+              {
+                "median": 0.09223943230947707,
+                "p95": 0.25154912296803056,
+                "n": 55
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.01404606524679596,
+                0.06796990673916169,
+                1.3703902946662003
+              ],
+              [
+                0.017654876855377952,
+                0.09842868545245724,
+                0.7128502142828252
+              ]
+            ],
+            "normal_abs_z": [
+              0.9131059872257384,
+              0.9132572652317417
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.11057486086142887,
+                "p95": 0.33286915774317877,
+                "n": 59
+              },
+              {
+                "median": 0.09311159445781991,
+                "p95": 0.25070891577896626,
+                "n": 55
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "reconstructed_kiss_reference_nonplanar",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 8,
+          "ring_end": 15,
+          "valid_points_per_side": [
+            63,
+            62
+          ],
+          "boundary_valid_rings": 8,
+          "boundary_gap_deg": [
+            -0.35162264059638915,
+            -0.35164437543059535,
+            -0.35156687581852,
+            -0.3515984939248824,
+            -0.3514341989087484,
+            -0.3515933613623474,
+            -0.3515402229282074,
+            -0.35137712570141844
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.0184979723398754,
+                0.05483656687159021,
+                20.15981768545692
+              ],
+              [
+                0.051135052196156716,
+                0.19173212422794012,
+                107.03202561886519
+              ]
+            ],
+            "normal_abs_z": [
+              0.9833423212022127,
+              0.03811328332194419
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.13227343978568767,
+                "p95": 2.1223065804040266,
+                "n": 62
+              },
+              {
+                "median": 0.21585093794928414,
+                "p95": 0.47636374633929446,
+                "n": 63
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.018497979793872354,
+                0.054836875329597703,
+                20.159810306572293
+              ],
+              [
+                0.051135471407632554,
+                0.19173218082534238,
+                107.03200601022148
+              ]
+            ],
+            "normal_abs_z": [
+              0.9833390030092817,
+              0.038112400893614784
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.13214245774244374,
+                "p95": 2.1216745073665733,
+                "n": 62
+              },
+              {
+                "median": 0.21449695728522233,
+                "p95": 0.4750235969905753,
+                "n": 63
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 16,
+          "ring_end": 23,
+          "valid_points_per_side": [
+            63,
+            62
+          ],
+          "boundary_valid_rings": 8,
+          "boundary_gap_deg": [
+            -0.3516372508391896,
+            -0.3515438989613813,
+            -0.35154774556283996,
+            -0.35151759118622294,
+            -0.3516125971167696,
+            -0.3613947473391761,
+            -0.3516068198951814,
+            -0.3530330345986954
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.044304574376995004,
+                0.22141814899791507,
+                34.45503802730216
+              ],
+              [
+                0.06501348483341556,
+                0.3955368615465986,
+                52.95766043997901
+              ]
+            ],
+            "normal_abs_z": [
+              0.9550225270111317,
+              0.9893688213578073
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.15768020986186643,
+                "p95": 0.8723710682742067,
+                "n": 62
+              },
+              {
+                "median": 0.18750747635145415,
+                "p95": 0.357791065975587,
+                "n": 63
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.04430457040875109,
+                0.2214185231033367,
+                34.45503278407346
+              ],
+              [
+                0.06501356794469967,
+                0.3955378445859455,
+                52.9576516893176
+              ]
+            ],
+            "normal_abs_z": [
+              0.9550231706208627,
+              0.9893688300328345
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.1576861899863461,
+                "p95": 0.871752167350336,
+                "n": 62
+              },
+              {
+                "median": 0.1875710028231607,
+                "p95": 0.3578517214832313,
+                "n": 63
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 24,
+          "ring_end": 31,
+          "valid_points_per_side": [
+            63,
+            63
+          ],
+          "boundary_valid_rings": 8,
+          "boundary_gap_deg": [
+            -0.3515584743107354,
+            -0.3581021628382075,
+            -0.35156474213442834,
+            -0.3456707081133743,
+            -0.35375875832340853,
+            -0.35157676417287576,
+            -0.35156410055245146,
+            -0.3517002339550288
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.051224565934248414,
+                0.6756373926674121,
+                74.79696345926128
+              ],
+              [
+                0.13309048165698242,
+                0.6594873387288405,
+                63.91489165197121
+              ]
+            ],
+            "normal_abs_z": [
+              0.9981014395181126,
+              0.9835164453865736
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.14450304157973842,
+                "p95": 1.2350785940738096,
+                "n": 63
+              },
+              {
+                "median": 0.11679583258256086,
+                "p95": 0.5258630538038986,
+                "n": 63
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.051224568661002,
+                0.6756382698866715,
+                74.79695663851692
+              ],
+              [
+                0.13309046379233402,
+                0.6594884710437102,
+                63.91487843634696
+              ]
+            ],
+            "normal_abs_z": [
+              0.9981022171444234,
+              0.9835164663808119
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.14426812951092194,
+                "p95": 1.2350407878335563,
+                "n": 63
+              },
+              {
+                "median": 0.11658043649593408,
+                "p95": 0.5256943704296455,
+                "n": 63
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 32,
+          "ring_end": 39,
+          "valid_points_per_side": [
+            62,
+            59
+          ],
+          "boundary_valid_rings": 8,
+          "boundary_gap_deg": [
+            -0.3515702704469845,
+            -0.35154995552991863,
+            -0.3515646204138818,
+            -0.35149805596833517,
+            -0.3515331167615159,
+            -0.3515603854888525,
+            -0.35167115787371017,
+            -0.3515631549314264
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.35270561402280626,
+                1.1627360248682939,
+                45.45556642586105
+              ],
+              [
+                0.3917710685972824,
+                1.3290391417737266,
+                20.526872001283603
+              ]
+            ],
+            "normal_abs_z": [
+              0.9959767499404688,
+              0.9709458616080253
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.4871885306774959,
+                "p95": 1.1706454173994518,
+                "n": 59
+              },
+              {
+                "median": 0.45000884121351237,
+                "p95": 1.366617348422335,
+                "n": 62
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.35270561049278637,
+                1.1627376370012195,
+                45.45556894443608
+              ],
+              [
+                0.39177108846866354,
+                1.329040197350209,
+                20.526861604691895
+              ]
+            ],
+            "normal_abs_z": [
+              0.9959786830339179,
+              0.9709459129485466
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.4872906516351406,
+                "p95": 1.170694269592506,
+                "n": 59
+              },
+              {
+                "median": 0.450035275816036,
+                "p95": 1.3664521905812048,
+                "n": 62
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "reconstructed_kiss_reference_nonplanar",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 40,
+          "ring_end": 47,
+          "valid_points_per_side": [
+            64,
+            61
+          ],
+          "boundary_valid_rings": 8,
+          "boundary_gap_deg": [
+            -0.35165981965383253,
+            -0.3518701682646679,
+            -0.35156752894843635,
+            -0.3516054500657333,
+            -0.35158843204038703,
+            -0.35154755596644804,
+            -0.35156474433924245,
+            -0.3515691554463558
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.2679880029767252,
+                1.4944869229866382,
+                11.280968888747486
+              ],
+              [
+                0.24635487466165804,
+                1.5204491543192267,
+                5.84458611802017
+              ]
+            ],
+            "normal_abs_z": [
+              0.8953646219232485,
+              0.9303118999702021
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.31788707649627823,
+                "p95": 1.2241991420301066,
+                "n": 61
+              },
+              {
+                "median": 0.3765522114648449,
+                "p95": 1.1530047563711252,
+                "n": 64
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.26798796530515767,
+                1.4944876001901288,
+                11.280977421287282
+              ],
+              [
+                0.24635487752296084,
+                1.5204504734966053,
+                5.844590460495834
+              ]
+            ],
+            "normal_abs_z": [
+              0.8953739217294907,
+              0.9303118972435223
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.31745239635012035,
+                "p95": 1.2245605714562906,
+                "n": 61
+              },
+              {
+                "median": 0.37655590351340557,
+                "p95": 1.152646551871778,
+                "n": 64
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "reconstructed_kiss_reference_nonplanar",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 48,
+          "ring_end": 55,
+          "valid_points_per_side": [
+            45,
+            51
+          ],
+          "boundary_valid_rings": 5,
+          "boundary_gap_deg": [
+            -0.351573313472187,
+            -0.3515670393564676,
+            -0.3515724927272288,
+            -0.3515634300472925,
+            -0.352686348003715
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.2164585674896248,
+                1.6300050155609038,
+                15.294417850656945
+              ],
+              [
+                0.2054783050952871,
+                1.5004271557923812,
+                54.23100315460625
+              ]
+            ],
+            "normal_abs_z": [
+              0.976659686157441,
+              0.9617053268335696
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.530960222890173,
+                "p95": 0.9959457773147067,
+                "n": 51
+              },
+              {
+                "median": 0.3820692627692052,
+                "p95": 0.8909760795420796,
+                "n": 45
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.2164583189059512,
+                1.6300061502118475,
+                15.294426097109895
+              ],
+              [
+                0.20547831007172737,
+                1.50042902899352,
+                54.23098376534111
+              ]
+            ],
+            "normal_abs_z": [
+              0.9766644184825781,
+              0.961705301258118
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.5312334587326019,
+                "p95": 0.9967317860623717,
+                "n": 51
+              },
+              {
+                "median": 0.3817913226465665,
+                "p95": 0.8913268802187948,
+                "n": 45
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "reconstructed_kiss_reference_nonplanar",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 56,
+          "ring_end": 63,
+          "valid_points_per_side": [
+            3,
+            6
+          ],
+          "boundary_valid_rings": 1,
+          "boundary_gap_deg": [
+            -0.35141934342277636
+          ],
+          "reject_reasons": [
+            "fewer_than_24_valid_per_side",
+            "insufficient_adjacent_boundary_rays"
+          ],
+          "accepted": false
+        }
+      ],
+      "accepted_patch_count": 0
+    },
+    {
+      "kind": "straight",
+      "header": 1784535166.5999854,
+      "end_stamp": 1784535166.7000093,
+      "trajectory_index": 1276,
+      "end_stamp_match_error_s": 0.0,
+      "previous_pose_stamps": [
+        1784535166.5000622,
+        1784535166.5998867
+      ],
+      "previous_pose_gaps_s": [
+        0.09982442855834961,
+        0.10012269020080566
+      ],
+      "delta_translation_m": [
+        1.2645910400094635,
+        -0.030910742238347666,
+        0.15164139488102535
+      ],
+      "patches": [
+        {
+          "ring_start": 0,
+          "ring_end": 7,
+          "valid_points_per_side": [
+            7,
+            16
+          ],
+          "boundary_valid_rings": 1,
+          "boundary_gap_deg": [
+            -0.351718166156445
+          ],
+          "reject_reasons": [
+            "fewer_than_24_valid_per_side",
+            "insufficient_adjacent_boundary_rays"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 8,
+          "ring_end": 15,
+          "valid_points_per_side": [
+            19,
+            34
+          ],
+          "boundary_valid_rings": 3,
+          "boundary_gap_deg": [
+            -0.35345156685491474,
+            -0.352487468523492,
+            -0.3518622259013
+          ],
+          "reject_reasons": [
+            "fewer_than_24_valid_per_side",
+            "insufficient_adjacent_boundary_rays",
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 16,
+          "ring_end": 23,
+          "valid_points_per_side": [
+            27,
+            41
+          ],
+          "boundary_valid_rings": 4,
+          "boundary_gap_deg": [
+            -0.3536225203325216,
+            -0.34932297118254496,
+            -0.35219999870238894,
+            -0.3506005359517417
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.026826498888941796,
+                0.11281946049563947,
+                15.378677937201902
+              ],
+              [
+                0.08260505427252193,
+                0.1211400807625296,
+                12.238897389572996
+              ]
+            ],
+            "normal_abs_z": [
+              0.1508784473259427,
+              0.9939277593971005
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.3750370447548649,
+                "p95": 0.7678669467063655,
+                "n": 41
+              },
+              {
+                "median": 0.3604496706597432,
+                "p95": 0.40568996587073586,
+                "n": 27
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.02681380915090119,
+                0.11272871392259842,
+                15.366278993283938
+              ],
+              [
+                0.0826343692171756,
+                0.12114421065786823,
+                12.240084117810456
+              ]
+            ],
+            "normal_abs_z": [
+              0.14890340914489952,
+              0.9939108468044968
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.3970101169121004,
+                "p95": 0.7895195096222246,
+                "n": 41
+              },
+              {
+                "median": 0.28507076672103543,
+                "p95": 0.6758280566148465,
+                "n": 27
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 24,
+          "ring_end": 31,
+          "valid_points_per_side": [
+            47,
+            55
+          ],
+          "boundary_valid_rings": 7,
+          "boundary_gap_deg": [
+            -0.35360356784647706,
+            -0.35145786024676795,
+            -0.3501124172151151,
+            -0.3514908197406612,
+            -0.3514422850606991,
+            -0.3515290962247377,
+            -0.35085806564725885
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.09853089499499518,
+                0.16268947395593622,
+                81.97220423597882
+              ],
+              [
+                0.16271800960417146,
+                0.2205998003805513,
+                48.70243958158706
+              ]
+            ],
+            "normal_abs_z": [
+              0.6734248203860715,
+              0.5541009200918223
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.16522380622356253,
+                "p95": 1.5215368526524626,
+                "n": 55
+              },
+              {
+                "median": 0.373073028408837,
+                "p95": 1.1433642450349195,
+                "n": 47
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.09853221837723602,
+                0.1627085681629199,
+                81.96103002516854
+              ],
+              [
+                0.16271539014735087,
+                0.220521979579449,
+                48.697528189080515
+              ]
+            ],
+            "normal_abs_z": [
+              0.6740528585291929,
+              0.5545944417649361
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.13730377171342484,
+                "p95": 1.5650202329701264,
+                "n": 55
+              },
+              {
+                "median": 0.3293451421743868,
+                "p95": 0.9984048428037688,
+                "n": 47
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 32,
+          "ring_end": 39,
+          "valid_points_per_side": [
+            44,
+            51
+          ],
+          "boundary_valid_rings": 4,
+          "boundary_gap_deg": [
+            -0.35154254921025085,
+            -0.35215216421784135,
+            -0.3519160971682993,
+            -0.3516902247862106
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                0.04355484405217364,
+                0.6913567231022775,
+                60.54640259112159
+              ],
+              [
+                0.08170958835693919,
+                0.35203420922064704,
+                53.02295433110904
+              ]
+            ],
+            "normal_abs_z": [
+              0.6405139121451777,
+              0.5120878584261064
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.21754341828119375,
+                "p95": 0.8442984538636628,
+                "n": 51
+              },
+              {
+                "median": 0.32456105632627474,
+                "p95": 1.0007319521945863,
+                "n": 44
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                0.04355409604176657,
+                0.691210945524096,
+                60.53459438562341
+              ],
+              [
+                0.08170846449043272,
+                0.35209964640838587,
+                53.01668742628055
+              ]
+            ],
+            "normal_abs_z": [
+              0.6412014888654528,
+              0.5120765839560726
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.22354290045948672,
+                "p95": 0.8484331644259806,
+                "n": 51
+              },
+              {
+                "median": 0.3281950709936215,
+                "p95": 1.0147853604826327,
+                "n": 44
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "raw_rank_or_coverage",
+            "reconstructed_kiss_reference_nonplanar",
+            "reconstructed_kiss_reference_rank_or_coverage",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 40,
+          "ring_end": 47,
+          "valid_points_per_side": [
+            18,
+            19
+          ],
+          "boundary_valid_rings": 0,
+          "boundary_gap_deg": [],
+          "reject_reasons": [
+            "fewer_than_24_valid_per_side",
+            "insufficient_adjacent_boundary_rays",
+            "within_side_range_edge"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 48,
+          "ring_end": 55,
+          "valid_points_per_side": [
+            44,
+            47
+          ],
+          "boundary_valid_rings": 4,
+          "boundary_gap_deg": [
+            -0.3515771668528771,
+            -0.3514709751444798,
+            -0.3515789682860486,
+            -0.35152181788510006
+          ],
+          "raw": {
+            "side_eigenvalues": [
+              [
+                9.42464649274587e-05,
+                0.5228123246572205,
+                6.039131312632832
+              ],
+              [
+                0.05032654027646106,
+                0.5117794377615712,
+                19.7687177302256
+              ]
+            ],
+            "normal_abs_z": [
+              0.9932927362943451,
+              0.9735381557463727
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.03323950523513802,
+                "p95": 1.588014610561825,
+                "n": 47
+              },
+              {
+                "median": 0.1728050016191277,
+                "p95": 0.4029353623285553,
+                "n": 44
+              }
+            ]
+          },
+          "reconstructed_kiss_reference": {
+            "side_eigenvalues": [
+              [
+                9.413126371381843e-05,
+                0.522872641722057,
+                6.040410980980758
+              ],
+              [
+                0.0503232516192858,
+                0.5117107414369543,
+                19.772863749103557
+              ]
+            ],
+            "normal_abs_z": [
+              0.9932228925543588,
+              0.973552080359302
+            ],
+            "cross_prediction_abs_residual_m": [
+              {
+                "median": 0.04618633363209185,
+                "p95": 1.5937069609352514,
+                "n": 47
+              },
+              {
+                "median": 0.19046836773395093,
+                "p95": 0.3198372343165853,
+                "n": 44
+              }
+            ]
+          },
+          "reject_reasons": [
+            "raw_nonplanar",
+            "reconstructed_kiss_reference_nonplanar"
+          ],
+          "accepted": false
+        },
+        {
+          "ring_start": 56,
+          "ring_end": 63,
+          "valid_points_per_side": [
+            2,
+            6
+          ],
+          "boundary_valid_rings": 1,
+          "boundary_gap_deg": [
+            -0.3516562510209269
+          ],
+          "reject_reasons": [
+            "fewer_than_24_valid_per_side",
+            "insufficient_adjacent_boundary_rays"
+          ],
+          "accepted": false
+        }
+      ],
+      "accepted_patch_count": 0
+    }
+  ]
+}

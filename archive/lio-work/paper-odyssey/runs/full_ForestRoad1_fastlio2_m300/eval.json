@@ -1,0 +1,64 @@
+{
+  "seq": "ForestRoad1",
+  "algo": "fastlio2",
+  "run_dir": "/workspace/work/paper-odyssey/runs/full_ForestRoad1_fastlio2_m300",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 3458,
+  "n_gt": 3462,
+  "coverage_pct": 99.9,
+  "dist_3d_m": 1620.2,
+  "gt_z_span_m": 16.36,
+  "se3_ate_rmse_m": 1.766,
+  "se3_z_rmse_m": 0.554,
+  "yaw4dof_xy_rmse_m": 1.689,
+  "yaw4dof_z_rmse_m": 3.073,
+  "yaw4dof_z_max_m": 4.358,
+  "yaw4dof_z_end_err_m": 0.468,
+  "t0_z_rmse_m": 4.268,
+  "t0_z_end_err_m": 0.443,
+  "tilt_abs_rms_deg": 1.079,
+  "tilt_abs_end_deg": 0.548,
+  "tilt_drift_rms_deg": 1.012,
+  "tilt_drift_max_deg": 1.719,
+  "tilt_drift_end_deg": 0.294,
+  "roll_drift_end_deg": -0.223,
+  "pitch_drift_end_deg": 0.145,
+  "yaw_drift_end_deg": 1.201,
+  "reint_m300_3s_z_rmse_m": 0.987,
+  "reint_m300_3s_z_end_err_m": 0.77,
+  "reint_vcomp_1s_z_rmse_m": 0.579,
+  "reint_vcomp_1s_z_end_err_m": 0.567,
+  "state_info": {
+    "n_states": 3456,
+    "g_col": 51,
+    "g_init": [
+      0.0579,
+      0.5867,
+      -9.7913
+    ],
+    "g_end": [
+      -0.0546,
+      0.7133,
+      -9.7829
+    ],
+    "g_tilt_drift_end_deg": 0.991,
+    "g_tilt_drift_max_deg": 1.122,
+    "ba_init": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0574,
+      0.0963,
+      0.012
+    ],
+    "ba_max_norm": 0.131,
+    "ba_end_norm": 0.1128,
+    "bg_end_deg_s": [
+      0.0033,
+      0.0637,
+      0.006
+    ]
+  }
+}

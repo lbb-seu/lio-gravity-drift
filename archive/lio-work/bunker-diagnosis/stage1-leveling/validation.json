@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "command": "npm run docs:build",
+      "exit_code": 0,
+      "log": "docs-build.log"
+    },
+    {
+      "command": "bash -n start.sh",
+      "exit_code": 0,
+      "log": "start-syntax.log"
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "log": "diff-check.log"
+    },
+    {
+      "command": "docker exec lio-lab python3 -m py_compile /workspace/work/bunker-diagnosis/stage1-leveling/analyze.py",
+      "exit_code": 0,
+      "log": "pycompile.log"
+    },
+    {
+      "command": "cached analyze.py recomputation",
+      "exit_code": 0,
+      "log": "recompute.log"
+    }
+  ]
+}

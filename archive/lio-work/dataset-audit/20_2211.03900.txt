@@ -1,0 +1,2612 @@
+SLICT: Multi-input Multi-scale Surfel-Based Lidar-InertialContinuous-Time Odometry and Mapping
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+Introduction
+II
+Preliminary
+II-A
+Notation
+II-B
+State estimate
+II-C
+Maximum-A-Priori (MAP) Optimization
+II-D
+Surfel and UFOMap
+II-D
+1
+Surfel’s attributes
+II-D
+2
+Surfel addition and subtraction
+III
+System Description
+III-A
+Synchronization
+III-B
+IMU propagation
+III-C
+Deskew (motion compensation)
+III-D
+Point-to-Surfel Association
+III-E
+IMU Preintegration
+III-F
+Optimization
+III-G
+Marginalization
+III-H
+Updating the surfel map
+III-I
+Loop Closure
+IV
+Experiments
+IV-A
+NTU VIRAL Datasets
+IV-B
+Newer College Dataset
+IV-C
+In-house Dataset
+V
+Conclusion
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2211.03900v2 [cs.RO] 09 Nov 2022
+SLICT: Multi-input Multi-scale Surfel-Based Lidar-Inertial
+Continuous-Time Odometry and Mapping
+Thien-Minh Nguyen
+Daniel Duberg
+Affiliation:
+Division of Robotics, Perception and Learning, KTH Royal Institute of Technology, Stockholm, 11428, (e-mail: tmng@kth.se, dduberg@kth.se, patric@kth.se).
+Patric Jensfelt
+Affiliation:
+Division of Robotics, Perception and Learning, KTH Royal Institute of Technology, Stockholm, 11428, (e-mail: tmng@kth.se, dduberg@kth.se, patric@kth.se).
+Shenghai Yuan
+Affiliation:
+School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore 639798, 50 Nanyang Avenue. (e-mail: shyuan@ntu.edu.sg, elhxie@ntu.edu.sg)
+Lihua Xie
+†
+†
+thanks:
+This work was partially supported by the
+Wallenberg AI, Autonomous Systems and Software Program (WASP)
+, funded by the Knut and Alice Wallenberg Foundation, under the Wallenberg-NTU Presidential Postdoctoral Fellowship Program.
+†
+†
+thanks:
+*
+Corresponding author.
+Affiliation:
+School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore 639798, 50 Nanyang Avenue. (e-mail: shyuan@ntu.edu.sg, elhxie@ntu.edu.sg)
+Abstract
+While feature association to a
+global map
+has significant benefits, to keep the computations from growing exponentially, most lidar-based odometry and mapping methods opt to associate features with
+local maps
+at one voxel scale.
+Taking advantage of the fact that
+surfels
+(surface elements) at different voxel scales can be organized in a tree-like structure,
+we propose an octree-based global map of
+multi-scale
+surfels that can be updated incrementally. This alleviates the need for recalculating, for example, a k-d tree of the whole map repeatedly.
+The system can also take input from a single or a number of sensors, reinforcing the robustness in degenerate cases.
+We also propose a point-to-surfel (PTS) association scheme, continuous-time optimization on PTS and IMU preintegration factors, along with loop closure and bundle adjustment, making a complete framework for Lidar-Inertial continuous-time odometry and mapping.
+Experiments on public and in-house datasets demonstrate the advantages of our system compared to other state-of-the-art methods. To benefit the community, we release the source code and dataset at
+https://github.com/brytsknguyen/slict
+.
+I
+Introduction
+Thanks to reduced cost and weight, lidar-based navigation systems have made many significant progresses for autonomous systems in recent years, motivating many new advanced algorithms.
+In this paper, we are concerned with two main aspects of a lidar-inertial odometry and mapping (LIOM) system, namely feature extraction-association, and mapping.
+For feature extraction-association (also termed the
+frontend
+[
+1
+]
+), existing methods can be grouped into three main categories. In the first one, planar and corner features are extracted based on the smoothness value, then associated with k-nearest neighbours to construct the corresponding cost factors. This method was proposed in
+[
+2
+]
+and is still widely adopted in many recent works
+[
+3
+,
+4
+,
+5
+,
+6
+,
+7
+]
+. One issue of this method is that the smoothness calculation is specialized for the lidar scans with horizontally separated rings, in environments with man-made structure. To overcome this issue, in FAST-LIO
+[
+8
+,
+9
+]
+, Xu et al propose the
+direct method
+,
+where each lidar point is directly associated with a neighborhood in the map. The method can work well with both the common spinning lidars (Ouster/Velodyne) and prism-based box-shaped lidar (Livox). We find that direct method combined with the filter-based update scheme achieves quite good result (
+[
+8
+,
+9
+,
+10
+,
+11
+]
+) for a smaller computation footprint compared to more computationally demanding iterative gradient-based optimization.
+In another approach, high-abstraction features such as planes, lines
+[
+12
+,
+13
+]
+can be extracted and treated as landmarks. The landmarks’ coefficients will also be jointly estimated with the robot states, in similar fashion with visual-inertial odometry (VIO) systems. This approach has the benefit of dealing with a smaller amount of features. However, the feature extraction process is more complex and may not be able to detect planes or lines in cluttered or unstructured environments such as forests or mines.
+Fig. 1
+:
+While a local map (top) helps keep computation bounded, it limits the association only to recent marginalized features, which gives chance to estimation drift relative to the initial state. In contrast, with a global map, we can achieve early association with the earliest features (white box) and reinforce global consistency.
+In this work, we propose the use of surfel-based features at different resolutions for the frontend task. Different from geometric features such as planes or edges, surfels are characterized by ellipsoidal fitting parameters
+[
+14
+]
+, with complexity between that of the direct method and high-abstraction features. Moreover, surfels can be detected and associated at different scales, which allow us to add more factors in the graph optimization to reinforce the registration of lidar scans with large scale surfaces in the map.
+Instead of associating surfel to surfel like previous works
+[
+14
+,
+15
+,
+16
+]
+, which requires complicated processes that involve surfelizing the input scans, then associating up-to-scale surfels using k-NN search based on high dimensional descriptors, and rejecting some associations based on timestamps and velocities
+[
+15
+]
+, we propose a simpler strategy that directly matches the lidar points to surfels at all possible scales, as long as a high fitting score is met (Sec.
+III-D
+).
+On the mapping side, the update and query processes require special attention. In most conventional systems, a k-d tree structure is built to accelerate the k-NN querying process. However, as the map grows, recomputing the k-d tree on the global map is intractable. One strategy to avoid this issue is to organize the maps into keyframes and build a local map with bounded size from a finite number of nearest keyframes
+[
+3
+,
+4
+,
+5
+,
+7
+,
+14
+]
+. However this strategy is sub-optimal since there are cases where the local map misses important prior observations that were captured in previous keyframes (an example is given in Fig.
+1
+).
+To maintain efficient queries on a single global map, in
+[
+9
+]
+, Xu et al proposes the ikd-Tree framework, which allows one to incrementally update the k-d tree of the map without having to recompute all distances from scratch. So far, the ikd-Tree only manages point-based incrementally updated map.
+In this paper, we propose a more generalized incremental tree of surfels, based on the UFOMap framework
+[
+17
+]
+.
+The contributions in our work can be listed as follows:
+•
+A full-fledged Lidar-Inertial Odometry and Mapping framework with frontend odometry, loop closure and global pose-graph optimization, capable of integrating multiple lidar inputs.
+•
+A multi-scale point-to-surfel (PTS) association strategy and contiuous-time optimization of PTS and IMU preintegration factors on a sliding window.
+•
+An implementation of a hierarchical multi-scale surfel map based on the UFOMap framework, enabling incremental update and efficient query of the global map.
+•
+Extensive experiments on public and in-house datasets to validate the results and effects of the multi-scale surfel association strategy.
+•
+We release the source code and the datasets for the benefit of the community.
+Henceforth, we refer to our method as SLICT (
+S
+urfel-based
+L
+idar-
+I
+nertial
+C
+ontinous-
+T
+ime Odometry and Mapping
+) for short. The remaining of the paper is as follows: Sec.
+II
+provides some preliminary definitions for our problems, where Sec.
+II-D
+details the surfel tree and its implementation on the UFOMap. Sec.
+III
+describes in details the operation of the main blocks in our system. Sec.
+IV
+describes our experiments on public and in-house datasets. Sec.
+V
+concludes our work and provides comments for future extension.
+II
+Preliminary
+II-A
+Notation
+In this paper for a vector
+𝐩
+∈
+ℝ
+3
+\mathbf{p}\in\mathbb{R}^{3}
+,
+𝐩
+⊤
+\mathbf{p}^{\top}
+denotes its transpose, and
+⌊
+𝐩
+⌋
+×
+\left\lfloor\mathbf{p}\right\rfloor_{\times}
+denotes the skew-symmetric matrix of
+𝐩
+\mathbf{p}
+.
+For a physical quantity
+𝐩
+\mathbf{p}
+, we use the hat notation
+𝐩
+^
+\hat{\mathbf{p}}
+to denote the optimization-based estimate of
+𝐩
+\mathbf{p}
+. Similarly, the breve notation
+𝐩
+˘
+\breve{\mathbf{p}}
+is used to refer to an IMU-propogated estimate of
+𝐩
+\mathbf{p}
+.
+To avoid convoluting definitions, we may refer to
+𝐩
+^
+\hat{\mathbf{p}}
+,
+𝐩
+˘
+\breve{\mathbf{p}}
+without first formally defining
+𝐩
+\mathbf{p}
+.
+The robot orientation can be represented by the rotation matrix, denoted as
+𝐑
+\mathbf{R}
+, or quaternion
+𝐪
+\mathbf{q}
+. The two representations can be used interchangeably as the conversion between them is well defined.
+We reserve the left superscript for the coordinate frames of a quantity. For example,
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+denotes a vector
+𝐟
+{\bm{\mathbf{f}}}
+whose coordinates are referenced in the robot’s body at time
+t
+s
+t_{s}
+. For convenience we may also write
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+as
+𝐟
+t
+s
+{}^{t_{s}}{\bm{\mathbf{f}}}
+.
+II-B
+State estimate
+We define a sliding window spanning a time interval
+[
+t
+w
+,
+t
+k
+]
+[t_{w},t_{k}]
+, with
+M
+M
+time instances (
+t
+w
+t_{w}
+,
+t
+k
+t_{k}
+included). Each
+t
+m
+t_{m}
+is associated with a state estimate
+𝒳
+^
+m
+\hat{\mathcal{X}}_{m}
+defined as follows:
+𝒳
+^
+m
+=
+(
+𝐑
+^
+m
+,
+𝐩
+^
+m
+,
+𝐯
+^
+m
+,
+𝐛
+^
+g
+​
+m
+,
+𝐛
+^
+a
+​
+m
+)
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+12
+,
+\hat{\mathcal{X}}_{m}=(\hat{\mathbf{R}}_{m},\hat{\mathbf{p}}_{m},\hat{\mathbf{v}}_{m},\hat{\mathbf{b}}_{gm},\hat{\mathbf{b}}_{am})\in\mathrm{SO(3)}\times\mathbb{R}^{12},
+(1)
+where
+𝐑
+^
+m
+∈
+SO
+⁡
+(
+3
+)
+,
+𝐩
+^
+m
+,
+𝐯
+^
+m
+∈
+ℝ
+3
+\hat{\mathbf{R}}_{m}\in\mathrm{SO(3)},\hat{\mathbf{p}}_{m},\hat{\mathbf{v}}_{m}\in\mathbb{R}^{3}
+are respectively the state estimates of the rotation matrix, position and velocity of the robot, and
+𝐛
+^
+g
+​
+m
+∈
+ℝ
+3
+,
+𝐛
+^
+a
+​
+m
+∈
+ℝ
+3
+\hat{\mathbf{b}}_{gm}\in\mathbb{R}^{3},\hat{\mathbf{b}}_{am}\in\mathbb{R}^{3}
+are the IMU gyroscope and accelerometer biases.
+II-C
+Maximum-A-Priori (MAP) Optimization
+The core of our system lies in solving the following MAP optimization problem:
+f
+⁡
+(
+𝒳
+^
+)
+=
+∑
+m
+=
+w
+k
+−
+1
+‖
+r
+ℐ
+​
+(
+ℐ
+m
+,
+𝒳
+^
+m
+,
+𝒳
+^
+m
++
+1
+)
+‖
+Σ
+ℐ
+2
+\displaystyle f(\hat{\mathcal{X}})=\sum_{m=w}^{k-1}\left\lVert r_{\mathcal{I}}(\mathcal{I}_{m},\hat{\mathcal{X}}_{m},\hat{\mathcal{X}}_{m+1})\right\rVert^{2}_{\Sigma_{\mathcal{I}}}
++
+∑
+m
+=
+w
+k
+−
+1
+∑
+ℒ
+∈
+𝒜
+m
+‖
+r
+ℒ
+(
+ℒ
+(
+𝐟
+B
+t
+s
+,
+𝐧
+,
+μ
+,
+s
+)
+,
+𝒳
+^
+m
+,
+𝒳
+^
+m
++
+1
+)
+‖
+Σ
+ℒ
+2
+,
+\displaystyle+\sum_{m=w}^{k-1}\sum_{\mathcal{L}\in\mathcal{A}_{m}}\left\lVert r_{\mathcal{L}}(\mathcal{L}({}^{B_{t_{s}}}{\bm{\mathbf{f}}},{\bm{\mathbf{n}}},\mu,s),\hat{\mathcal{X}}_{m},\hat{\mathcal{X}}_{m+1})\right\rVert^{2}_{\Sigma_{\mathcal{L}}},
+(2)
+where:
+•
+r
+ℐ
+r_{\mathcal{I}}
+is the cost factor of the preintegration
+ℐ
+m
+\mathcal{I}_{m}
+, which is constructed from the IMU samples in the interval
+[
+t
+m
+,
+t
+m
++
+1
+]
+[t_{m},t_{m+1}]
+, and
+Σ
+ℐ
+\Sigma_{\mathcal{I}}
+is the corresponding covariance matrix;
+•
+r
+ℒ
+r_{\mathcal{L}}
+denotes a lidar PTS factor based on a tuple of PTS association coefficients
+ℒ
+⁡
+(
+𝐟
+B
+t
+s
+,
+𝐧
+,
+μ
+,
+s
+)
+\mathcal{L}({}^{B_{t_{s}}}{\bm{\mathbf{f}}},{\bm{\mathbf{n}}},\mu,s)
+, and
+Σ
+ℒ
+\Sigma_{\mathcal{L}}
+, a covariance, which is scalar in this case;
+•
+𝐧
+{\bm{\mathbf{n}}}
+,
+μ
+\mu
+are the normal and mean of the underlying associated surfel (Sec.
+II-D1
+), and
+s
+=
+t
+s
+−
+t
+m
+t
+m
++
+1
+−
+t
+m
+s=\frac{t_{s}-t_{m}}{t_{m+1}-t_{m}}
+is the normalized time stamp of raw lidar point
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+(elaborated in
+III-D
+).
+•
+Finally
+𝒜
+m
+\mathcal{A}_{m}
+denotes the set of successful PTS associations in
+[
+t
+m
+,
+t
+m
++
+1
+]
+[t_{m},t_{m+1}]
+(more details are given in
+III-D
+).
+It should be noted that each point
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+can be associated with multiple surfels at different scales, as long as the surfel satisfies the association predicates in Sec.
+III-D
+.
+We refer to our method as continuous-time LIOM based on the use of continuous-time factor
+r
+ℒ
+​
+(
+ℒ
+⁡
+(
+𝐟
+B
+t
+s
+)
+,
+𝒳
+^
+m
+,
+𝒳
+^
+m
++
+1
+)
+r_{\mathcal{L}}(\mathcal{L}({}^{B_{t_{s}}}{\bm{\mathbf{f}}}),\hat{\mathcal{X}}_{m},\hat{\mathcal{X}}_{m+1})
+, which is based on raw lidar point
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+. This characterization is consistent with previous works
+[
+7
+,
+14
+]
+. In contrast, discrete-time methods use the deskewed point
+𝐟
+B
+t
+m
+{}^{B_{t_{m}}}{\bm{\mathbf{f}}}
+based on IMU-propagated states
+[
+18
+,
+3
+,
+4
+]
+. To couple
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+with the states
+𝒳
+^
+m
+,
+𝒳
+^
+m
++
+1
+\hat{\mathcal{X}}_{m},\hat{\mathcal{X}}_{m+1}
+, we use a linear interpolation formulation based on the time stamp
+t
+s
+t_{s}
+of
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+, which is elaborated in Sec.
+III-D
+.
+II-D
+Surfel and UFOMap
+Fig. 2
+:
+Illustration of surfel and the tree-like structure: A voxel
+i
+i
+contains a set of points
+𝒱
+i
+\mathcal{V}_{i}
+, which (in this example) contains two subsets
+𝒱
+m
+\mathcal{V}_{m}
+,
+𝒱
+n
+\mathcal{V}_{n}
+, encapsulating the points in the voxels
+m
+m
+,
+n
+n
+at smaller scales. Each of the sets
+𝒱
+i
+\mathcal{V}_{i}
+,
+𝒱
+m
+\mathcal{V}_{m}
+,
+𝒱
+n
+\mathcal{V}_{n}
+define a surfel whose attributes are described in Section
+II-D1
+. As
+𝒱
+m
+⊂
+𝒱
+i
+\mathcal{V}_{m}\subset\mathcal{V}_{i}
+,
+𝒱
+n
+⊂
+𝒱
+i
+\mathcal{V}_{n}\subset\mathcal{V}_{i}
+, there is a hierarchical relationship between the surfels, which we propose to organize in an octree implemented by the UFOMap framework.
+II-D
+1
+Surfel’s attributes
+A node
+i
+i
+in the octree-based UFOMap corresponds to a voxel, and the node’s depth indicates the voxel’s scale. For leaf nodes, they are assigned depth 0, its parent has depth 1, and so forth.
+A surfel at node
+i
+i
+in the UFOMap is defined by the set of points contained within the voxel, denoted as
+𝒱
+i
+=
+{
+𝐟
+1
+,
+…
+​
+𝐟
+N
+i
+}
+\mathcal{V}_{i}=\{{\bm{\mathbf{f}}}_{1},\dots{\bm{\mathbf{f}}}_{N_{i}}\}
+. The following quantities make up the basic attributes of the surfel:
+N
+i
+=
+|
+𝒱
+i
+|
+,
+S
+i
+≜
+∑
+k
+=
+1
+N
+i
+𝐟
+k
+,
+C
+i
+≜
+∑
+k
+=
+1
+N
+i
+𝐟
+k
+​
+𝐟
+k
+⊤
+−
+1
+N
+i
+​
+S
+i
+​
+S
+i
+⊤
+.
+N_{i}=|\mathcal{V}_{i}|,\ \textbf{S}_{i}\triangleq\sum_{k=1}^{N_{i}}{\bm{\mathbf{f}}}_{k},\ \textbf{C}_{i}\triangleq\sum_{k=1}^{N_{i}}{\bm{\mathbf{f}}}_{k}{\bm{\mathbf{f}}}_{k}^{\top}-\frac{1}{N_{i}}\textbf{S}_{i}\textbf{S}_{i}^{\top}.
+(3)
+Each surfel in UFOMap stores the values
+N
+i
+N_{i}
+,
+S
+i
+\textbf{S}_{i}
+,
+C
+i
+\textbf{C}_{i}
+. Given these attributes, we can quickly compute the mean
+μ
+i
+\mu_{i}
+and covariance
+Γ
+i
+\Gamma_{i}
+of
+𝒱
+i
+\mathcal{V}_{i}
+, along with other quantities as follows:
+μ
+i
+≜
+1
+N
+i
+​
+S
+i
+,
+Γ
+i
+≜
+1
+N
+i
+−
+1
+​
+C
+i
+,
+λ
+0
+≤
+λ
+1
+≤
+λ
+2
+,
+\displaystyle\mu_{i}\triangleq\frac{1}{N_{i}}\textbf{S}_{i},\ \Gamma_{i}\triangleq\frac{1}{N_{i}-1}\textbf{C}_{i},\ \lambda_{0}\leq\lambda_{1}\leq\lambda_{2},
+ρ
+i
+=
+2
+​
+λ
+1
+−
+λ
+0
+λ
+0
++
+λ
+1
++
+λ
+2
+,
+𝐧
+i
+≜
+ν
+0
+,
+c
+i
+≜
+−
+ν
+0
+⊤
+​
+μ
+i
+.
+\displaystyle\rho_{i}=2\frac{\lambda_{1}-\lambda_{0}}{\lambda_{0}+\lambda_{1}+\lambda_{2}},\ {\bm{\mathbf{n}}}_{i}\triangleq\nu_{0},\ c_{i}\triangleq-\nu_{0}^{\top}\mu_{i}.
+where
+μ
+i
+\mu_{i}
+is the mean,
+Γ
+i
+\Gamma_{i}
+is the covariance with the eigenvalues
+λ
+0
+\lambda_{0}
+,
+λ
+1
+\lambda_{1}
+,
+λ
+2
+\lambda_{2}
+and
+𝐧
+i
+=
+ν
+0
+{\bm{\mathbf{n}}}_{i}=\nu_{0}
+is the normalized eigenvector associated with
+λ
+0
+\lambda_{0}
+;
+ρ
+i
+\rho_{i}
+is the so-called
+planarity
+value, i.e. the plane-likeness metric of the surfel.
+Besides the aforementioned attributes, the
+depth
+and
+scale
+of the voxel node are also frequently queried. To initialize a surfel map in the UFOMap framework, we assign a
+leaf node size
+, denoted
+ℓ
+\ell
+, for the voxels at the smallest scale, i.e., at depth 0. The scale of a voxel at depth
+D
+D
+is therefore
+2
+D
+​
+ℓ
+2^{D}\ell
+.
+II-D
+2
+Surfel addition and subtraction
+Assuming that a parent node
+i
+i
+has two children
+m
+m
+and
+n
+n
+, the surfel attributes of
+i
+i
+can be calculated via Welford’s formula
+[
+19
+]
+:
+α
+≔
+1
+/
+[
+N
+m
+​
+N
+n
+​
+(
+N
+m
++
+N
+n
+)
+]
+,
+β
+≔
+N
+n
+​
+S
+m
+−
+N
+m
+​
+S
+n
+,
+\displaystyle\alpha\coloneqq 1/\left[N_{m}N_{n}(N_{m}+N_{n})\right],\ \beta\coloneqq N_{n}\textbf{S}_{m}-N_{m}\textbf{S}_{n},
+C
+i
+←
+C
+m
++
+C
+n
++
+α
+​
+β
+​
+β
+⊤
+,
+\displaystyle\textbf{C}_{i}\leftarrow\textbf{C}_{m}+\textbf{C}_{n}+\alpha\beta\beta^{\top},
+N
+i
+←
+N
+m
++
+N
+n
+,
+S
+i
+←
+S
+m
++
+S
+n
+,
+\displaystyle N_{i}\leftarrow N_{m}+N_{n},\ \textbf{S}_{i}\leftarrow\textbf{S}_{m}+\textbf{S}_{n},
+(4)
+The above can be iterated for parent nodes with more than two children.
+Based on (
+4
+), if the child node
+n
+n
+is removed from the map, the surfel attributes of
+i
+i
+can be updated by the procedure:
+N
+i
+←
+N
+i
+−
+N
+n
+,
+S
+i
+←
+S
+i
+−
+S
+n
+,
+\displaystyle N_{i}\leftarrow N_{i}-N_{n},\ \textbf{S}_{i}\leftarrow\textbf{S}_{i}-\textbf{S}_{n},
+α
+≔
+1
+/
+[
+N
+i
+​
+N
+n
+​
+(
+N
+i
++
+N
+n
+)
+]
+,
+β
+≔
+N
+n
+​
+S
+i
+−
+N
+i
+​
+S
+n
+,
+\displaystyle\alpha\coloneqq 1/\left[N_{i}N_{n}(N_{i}+N_{n})\right],\ \beta\coloneqq N_{n}\textbf{S}_{i}-N_{i}\textbf{S}_{n},
+C
+i
+←
+C
+i
+−
+C
+n
+−
+α
+​
+β
+​
+β
+⊤
+.
+\displaystyle\textbf{C}_{i}\leftarrow\textbf{C}_{i}-\textbf{C}_{n}-\alpha\beta\beta^{\top}.
+(5)
+For single point update, i.e. the update at the leaf nodes when new pointcloud is added to the UFOMap, we can still use (
+4
+), (
+5
+) by noticing that when
+N
+n
+=
+1
+N_{n}=1
+,
+C
+n
+=
+0
+\textbf{C}_{n}=0
+.
+III
+System Description
+Fig.
+3
+provides an overview of our system. In the next subsections we describe in details each numbered block.
+Fig. 3
+:
+The general workflow of the system.
+More details are given in Sec.
+III-A
+- Sec.
+III-I
+III-A
+Synchronization
+Synchronization is a prerequisite to optimization based estimation methods. Fig.
+4
+gives a brief explanation of our synchronization scheme. More details are given below.
+The sliding window’s progression is based on the arrival time of new lidar messages from a so-called
+primary
+lidar. The messages from each lidar are stored in an ordered buffer such that data from each lidar can be treated as a continuous stream. As the window shifts from
+[
+t
+w
+−
+Δ
+l
+,
+t
+k
+−
+Δ
+l
+]
+[t_{w}-\Delta_{l},t_{k}-\Delta_{l}]
+to
+[
+t
+w
+,
+t
+k
+]
+[t_{w},t_{k}]
+, (where
+Δ
+l
+\Delta_{l}
+is the sweeping period of the primary lidar, typically
+0.1
+​
+s
+0.1s
+), we extract data points from all the lidar streams in the period
+[
+t
+k
+−
+Δ
+l
+,
+t
+k
+]
+[t_{k}-\Delta_{l},t_{k}]
+and merge them into a unified pointcloud
+𝒫
+k
+\mathcal{P}_{k}
+.
+Similarly, IMU samples are also stored in a buffer, and when the window slides forward for
+Δ
+l
+\Delta_{l}
+seconds, the IMU samples in the periods
+[
+t
+k
+−
+Δ
+l
+,
+t
+k
+]
+[t_{k}-\Delta_{l},t_{k}]
+are also extracted and put onto the sliding window.
+When a new lidar pointcloud is admitted to the sliding window, we also add one or more state estimates to the sliding window.
+Thus the number of pointclouds can be smaller than the number of state estimates, which is different from our previous work MILIOM
+[
+4
+]
+. The addition of more than one state estimates per newly added pointcloud is to better capture the dynamics of the robot.
+In practice we add 2 to 8 new state estimates to the sliding window, depending on the frequency of the IMU.
+Fig. 4
+:
+Synchronization scheme on the sliding window: the window is shifted forward by
+Δ
+l
+\Delta_{l}
+seconds based on the arrival time of the primary lidar messages. Data from each lidar is treated as a continuous stream of points. At time
+t
+k
+t_{k}
+, we extract and merge all points that fall in the period
+[
+t
+k
+−
+Δ
+l
+,
+t
+k
+)
+[t_{k}-\Delta_{l},t_{k})
+into a single pointcloud
+𝒫
+k
+\mathcal{P}_{k}
+. Similarly, IMU samples during
+[
+t
+k
+−
+Δ
+l
+,
+t
+k
+)
+[t_{k}-\Delta_{l},t_{k})
+are also extracted and associated with
+𝒫
+k
+\mathcal{P}_{k}
+. On the sliding window, we define a number of time instances
+t
+m
+∈
+[
+t
+w
+,
+t
+k
+]
+t_{m}\in[t_{w},t_{k}]
+, each is associated with a state estimate
+𝒳
+^
+m
+\hat{\mathcal{X}}_{m}
+. For each lidar point, we use their time stamp
+t
+s
+t_{s}
+to find the interval
+[
+t
+m
+,
+t
+m
++
+1
+)
+∋
+t
+s
+[t_{m},t_{m+1})\ni t_{s}
+, and the same for IMU sample. The interval
+[
+t
+m
+,
+t
+m
++
+1
+)
+[t_{m},t_{m+1})
+determines the state estimates
+𝒳
+^
+m
+,
+𝒳
+^
+m
++
+1
+\hat{\mathcal{X}}_{m},\hat{\mathcal{X}}_{m+1}
+that are coupled with the lidar or IMU measurements in (
+2
+).
+III-B
+IMU propagation
+Given the IMU samples
+{
+(
+𝝎
+,
+𝐚
+)
+τ
+i
+,
+…
+}
+\{(\bm{\omega},\mathbf{a})_{\tau_{i}},\dots\}
+,
+τ
+i
+∈
+[
+t
+m
+,
+t
+m
++
+1
+]
+\tau_{i}\in[t_{m},t_{m+1}]
+, and the starting state
+𝒳
+^
+m
+:=
+𝒳
+˘
+m
+\hat{\mathcal{X}}_{m}:=\breve{\mathcal{X}}_{m}
+, we can forward propagate the robot state to
+𝒳
+˘
+m
++
+1
+\breve{\mathcal{X}}_{m+1}
+, or backward propagate from
+𝒳
+^
+m
++
+1
+\hat{\mathcal{X}}_{m+1}
+to
+𝒳
+˘
+m
+\breve{\mathcal{X}}_{m}
+. After this process we have a sequence of IMU-propagated states
+{
+𝒳
+˘
+τ
+i
+​
+…
+}
+\{\breve{\mathcal{X}}_{\tau_{i}}\dots\}
+,
+τ
+i
+∈
+[
+t
+m
+,
+t
+m
++
+1
+]
+\tau_{i}\in[t_{m},t_{m+1}]
+. This sequence can be used to initialize the new state estimate added to the sliding window, or to remove the motion-induced distortion of the pointcloud. We explain this so-called
+deskew
+process in the next part.
+III-C
+Deskew (motion compensation)
+For each lidar point
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+,
+t
+s
+∈
+[
+t
+m
+,
+t
+m
++
+1
+]
+t_{s}\in[t_{m},t_{m+1}]
+we seek to transform its coordinate to the body frame at time
+t
+m
++
+1
+t_{m+1}
+. To this end, we search for the two IMU-propagated poses closest to
+t
+s
+t_{s}
+, i.e.
+𝐓
+˘
+τ
+a
+,
+𝐓
+˘
+τ
+b
+\breve{\mathbf{T}}_{\tau_{a}},\breve{\mathbf{T}}_{\tau_{b}}
+, where
+τ
+a
+≤
+t
+s
+≤
+τ
+b
+\tau_{a}\leq t_{s}\leq\tau_{b}
+, and find the linearly interpolated pose
+𝐓
+˘
+t
+s
+\breve{\mathbf{T}}_{t_{s}}
+:
+𝐓
+˘
+t
+s
+=
+[
+slerp
+⁡
+(
+𝐑
+˘
+τ
+a
+,
+𝐑
+˘
+τ
+b
+,
+s
+)
+(
+1
+−
+s
+)
+​
+𝐩
+τ
+a
++
+s
+​
+𝐩
+τ
+b
+0
+1
+]
+,
+\breve{\mathbf{T}}_{t_{s}}=\begin{bmatrix}\mathrm{slerp}(\breve{\mathbf{R}}_{\tau_{a}},\breve{\mathbf{R}}_{\tau_{b}},s)&(1-s)\mathbf{p}_{\tau_{a}}+s\mathbf{p}_{\tau_{b}}\\
+0&1\end{bmatrix},
+(6)
+where
+s
+≜
+t
+s
+−
+τ
+a
+τ
+b
+−
+τ
+a
+s\triangleq\frac{t_{s}-\tau_{a}}{\tau_{b}-\tau_{a}}
+and
+slerp
+⁡
+(
+)
+\mathrm{slerp}()
+denotes the spherical linear interpolation operation on
+SO
+⁡
+(
+3
+)
+\mathrm{SO(3)}
+.
+Given
+𝐓
+˘
+t
+s
+\breve{\mathbf{T}}_{t_{s}}
+, we can transform
+𝐟
+B
+t
+s
+{}^{B_{t_{s}}}{\bm{\mathbf{f}}}
+to the world frame by
+𝐟
+=
+𝐑
+˘
+t
+s
+​
+𝐟
+B
+t
+s
++
+𝐩
+^
+t
+​
+s
+{\bm{\mathbf{f}}}=\breve{\mathbf{R}}_{t_{s}}{}^{B_{t_{s}}}{\bm{\mathbf{f}}}+\hat{\mathbf{p}}_{t}s
+. Hence we proceed to associating these lidar points with the surfel map.
+III-D
+Point-to-Surfel Association
+The association consists of two stages.
+In the first stage, for each lidar point
+𝐟
+{\bm{\mathbf{f}}}
+we find all the nodes
+𝒱
+i
+\mathcal{V}_{i}
+matching the following predicates in the surfel map:
+•
+The voxel depth is between 1 and
+D
+max
+D_{\mathrm{max}}
+(the leaf nodes are ignored).
+•
+N
+i
+≥
+N
+min
+N_{i}\geq N_{\text{min}}
+and
+ρ
+i
+>
+ρ
+min
+\rho_{i}>\rho_{\text{min}}
+, i.e.
+𝒱
+i
+\mathcal{V}_{i}
+should have at least
+N
+min
+N_{\text{min}}
+points and the planarity is sufficiently large.
+•
+The voxel’s cube intersects with a sphere of radius
+r
+>
+0
+r>0
+centered at
+𝐟
+{\bm{\mathbf{f}}}
+,  where
+r
+r
+is a user-defined parameter.
+If a surfel
+𝒱
+i
+\mathcal{V}_{i}
+passes all of the aforementioned predicates, in the second stage we calculate the distance of
+𝐟
+{\bm{\mathbf{f}}}
+to the underlying plane of
+𝒱
+i
+\mathcal{V}_{i}
+, i.e.
+d
+i
+=
+𝐧
+i
+⊤
+​
+(
+𝐟
+−
+μ
+i
+)
+d_{i}={\bm{\mathbf{n}}}_{i}^{\top}({\bm{\mathbf{f}}}-\mu_{i})
+. If
+d
+i
+<
+d
+max
+d_{i}<d_{\text{max}}
+, a tuple of PTS coefficients
+ℒ
+=
+(
+𝐟
+t
+s
+,
+𝐧
+i
+,
+μ
+i
+,
+s
+)
+,
+s
+=
+t
+s
+−
+t
+m
+t
+m
++
+1
+−
+t
+m
+\mathcal{L}=({}^{t_{s}}{\bm{\mathbf{f}}},{\bm{\mathbf{n}}}_{i},\mu_{i},s),\ s=\frac{t_{s}-t_{m}}{t_{m+1}-t_{m}}
+will be added to the set of successful association
+𝒜
+m
+\mathcal{A}_{m}
+, which is then used to construct the cost function at the optimization stage (
+2
+).
+Given
+ℒ
+\mathcal{L}
+, the cost factor
+r
+ℒ
+r_{\mathcal{L}}
+in (
+2
+) can be constructed as follows:
+r
+ℒ
+\displaystyle r_{\mathcal{L}}
+=
+𝐧
+⊤
+​
+(
+𝐑
+^
+s
+​
+𝐟
+t
+s
++
+𝐩
+^
+s
+−
+μ
+)
+,
+\displaystyle={\bm{\mathbf{n}}}^{\top}(\hat{\mathbf{R}}_{s}{}^{t_{s}}{\bm{\mathbf{f}}}+\hat{\mathbf{p}}_{s}-\mu),
+𝐑
+^
+s
+\displaystyle\hat{\mathbf{R}}_{s}
+=
+𝐑
+^
+m
+​
+Exp
+​
+[
+s
+​
+Log
+​
+(
+𝐑
+^
+m
+−
+1
+​
+𝐑
+^
+m
++
+1
+)
+]
+,
+\displaystyle=\hat{\mathbf{R}}_{m}\mathrm{Exp}\left[s\mathrm{Log}(\hat{\mathbf{R}}_{m}^{-1}\hat{\mathbf{R}}_{m+1})\right],
+𝐩
+^
+s
+\displaystyle\hat{\mathbf{p}}_{s}
+=
+(
+1
+−
+s
+)
+​
+𝐩
+^
+m
++
+s
+​
+𝐩
+^
+m
++
+1
+.
+\displaystyle=(1-s)\hat{\mathbf{p}}_{m}+s\hat{\mathbf{p}}_{m+1}.
+(7)
+III-E
+IMU Preintegration
+We refer to our previous work
+[
+4
+,
+20
+]
+for the detailed formulation and Jacobian of IMU-preintegration factors in optimization-based estimation.
+III-F
+Optimization
+Once all of the PTS coefficients and IMU preintegrations have been prepared, we proceed to construct and optimize the cost function (
+2
+) using the ceres solver
+[
+21
+]
+.
+It should be noted that the steps described in Sec.
+III-B
+to Sec.
+III-F
+(red boxes in Fig.
+3
+) can be done iteratively.
+III-G
+Marginalization
+After each optimization step, we check if the earliest pose estimate
+𝐓
+^
+w
+\hat{\mathbf{T}}_{w}
+can be marginalized to become a keyframe. To this end, we search for five nearest neighbours of
+𝐓
+^
+w
+\hat{\mathbf{T}}_{w}
+among the existing keyframes. If the Euclidean distance or rotational distance of
+𝐓
+^
+w
+\hat{\mathbf{T}}_{w}
+to all of its neighbours exceeds a threshold, its associated deskewed pointcloud will be inserted to the surfel map. We also marginalize
+𝐓
+^
+w
+\hat{\mathbf{T}}_{w}
+and store its deskewed pointcloud in the buffer to be reused in case of loop closure.
+III-H
+Updating the surfel map
+When a new keyframe is admitted to the buffer, we also update the surfel map using the procedure that was introduced in Sec.
+II-D2
+.
+III-I
+Loop Closure
+When a new keyframe with the pose estimate
+𝐓
+^
+c
+\hat{\mathbf{T}}_{c}
+is admitted to the buffer, we will find
+K
+K
+nearest keyframes of
+𝐓
+^
+c
+\hat{\mathbf{T}}_{c}
+. If the time stamp of one keyframe
+𝐓
+^
+p
+\hat{\mathbf{T}}_{p}
+and
+𝐓
+^
+m
+\hat{\mathbf{T}}_{m}
+differs by a certain amount, it signals the return to a previously explored area. We use the ICP algorithm to calculate the relative pose
+𝐓
+¯
+c
+p
+{}^{p}\bar{\mathbf{T}}_{c}
+between the two keyframes and store this in a buffer
+𝒯
+\mathcal{T}
+.
+When a new loop is admit, we optimize the pose graph with this loop prior:
+=
+∑
+k
+=
+0
+K
+−
+1
+𝐓
+¯
+k
++
+1
+k
+​
+𝐓
+^
+k
+−
+1
+​
+𝐓
+^
+k
++
+1
++
+∑
+𝐓
+¯
+c
+p
+∈
+𝒯
+𝐓
+¯
+c
+p
+​
+𝐓
+^
+p
+−
+1
+​
+𝐓
+^
+c
+,
+=\sum_{k=0}^{K-1}{}^{k}\bar{\mathbf{T}}_{k+1}\hat{\mathbf{T}}_{k}^{-1}\hat{\mathbf{T}}_{k+1}+\sum_{{}^{p}\bar{\mathbf{T}}_{c}\in\mathcal{T}}{}^{p}\bar{\mathbf{T}}_{c}\hat{\mathbf{T}}_{p}^{-1}\hat{\mathbf{T}}_{c},
+(8)
+where
+𝐓
+¯
+k
++
+1
+k
+{}^{k}\bar{\mathbf{T}}_{k+1}
+,
+𝐓
+¯
+c
+p
+{}^{p}\bar{\mathbf{T}}_{c}
+are the relative pose priors, and
+𝒯
+\mathcal{T}
+is the set of relative poses detected. After the pose graph optimization, the global map will be recomputed.
+IV
+Experiments
+We demonstrate the performance of SLICT via three data suites: NTU VIRAL
+[
+22
+]
+, Newer College
+[
+23
+]
+and our in-house datasets, which respectively capture operations at different scales.
+We compare our methods with three other state-of-the-art methods. First is MARS
+[
+14
+]
+, which stands for Multi-Adaptive-Resolution-Surfel with B-spline-based continuous-time optimization. Second is LIO-SAM
+[
+3
+]
+, which uses conventional plane-edge feature and IMU preintegration factors, optimized by the Georgia Tech Smoothing and Mapping framework
+[
+24
+]
+. Third is FAST-LIO2, which uses the direct method for feature association and the ikd-Tree global mapping scheme.
+IV-A
+NTU VIRAL Datasets
+The NTU VIRAL is a multi-lidar dataset collected from an Unmanned Aerial Vehicles, with ground truth of centimeter-level accuracy obtained from a laser-tracker total station. The environments consist of indoor and outdoor spaces where the UAV operates within a volume of 50m radius.
+For all experiments, we merge the data from the so-called horizontal and vertical lidars in the NTU VIRAL dataset and use them as the input of all four methods. All experiments are run on a core-i7 PC. The metric used in this case is the Absolute Trajectory Error (ATE).
+TABLE I
+:
+ATE of SLICT compared with other methods on NTU VIRAL datasets (unit [m]). The best results are in
+bold
+, second best are
+underlined
+. ’x’ denotes divergence.
+Dataset
+MARS
+LIO-
+SAM
+FAST-
+LIO2
+SLICT
+eee_01
+0.2471
+0.0624
+0.0585
+0.0316
+eee_02
+0.1033
+0.0457
+0.0318
+0.0249
+eee_03
+0.0927
+0.0403
+0.0351
+0.0275
+nya_01
+0.0555
+2.0960
+0.0305
+0.0229
+nya_02
+0.0624
+x
+0.0286
+0.0227
+nya_03
+0.0831
+0.0468
+0.0315
+0.0260
+sbs_01
+0.1370
+0.0444
+0.0324
+0.0298
+sbs_02
+0.1256
+0.0461
+0.0322
+0.0291
+sbs_03
+0.1588
+0.0494
+0.0428
+0.0335
+rtp_01
+x
+0.2571
+0.0494
+0.0447
+rtp_02
+0.2329
+0.1091
+0.1151
+0.0466
+rtp_03
+0.1377
+0.0576
+0.0543
+0.0501
+tnp_01
+0.0734
+x
+0.0432
+0.0287
+tnp_02
+0.0681
+0.0330
+0.0590
+0.0201
+tnp_03
+0.0665
+0.0283
+0.0468
+0.0383
+spms_01
+x
+0.1620
+0.0686
+0.0610
+spms_02
+x
+0.6641
+0.0821
+0.1000
+spms_03
+19.8650
+1.0071
+0.0603
+0.0661
+In these experiments we do not enable the loop closure function of SLICT and only compare the odometry result.
+We set sensor’s parameters such as number of lines, minimum distance, IMU noises, etc, according to the dataset’s meta data, while other parameters are kept as default. For SLICT, we choose a sliding window of 400ms with 16 intervals, which encompass 4 pointclouds with 4 state estimates each.
+Tab.
+I
+reports the result of our experiments. SLICT has the highest accuracy in the most experiments, and FAST-LIO2 has the most second best results. MARS and LIO-SAM diverge in some of the experiments. Fig.
+5
+shows the trajectory estimated by different methods and ground truth in sequence rtp_02.
+Fig. 5
+:
+Position estimates by different methods and ground truth in NTU VIRAL sequence rtp_02. SLICT and FAST-LIO2 with sub-decimeter accuracy follow the ground truth closely, while LIO-SAM and MARS have visible deviation.
+We analyze the computational load of SLICT in the NTU VIRAL nya_02 sequence in Fig.
+6
+. On average, it takes 165ms to complete one cycle of the algorithm (
+Δ
+​
+t
+loop
+\Delta t_{\text{loop}}
+, defined as the time from one optimization operatation to another), in which solving the optimization problem takes about 50ms (
+Δ
+​
+t
+solve
+\Delta t_{\text{solve}}
+), and the rest is for deskew, association, and keyframe marginalization. Since lidar input is acquired at 100ms, currently real-time performance is not guaranteed by SLICT. Because we associate the points with surfels at five scales (from
+2
+1
+​
+ℓ
+2^{1}\ell
+to
+2
+5
+​
+ℓ
+2^{5}\ell
+, where
+ℓ
+=
+0.1
+​
+m
+\ell=0.1m
+), the computation load for association is at least a multitude that of direct method, which uses only one voxel scale. However, we think it is justifiable considering that SLICT gives higher accuracy, and real-time performance can be achieved by using a CPU that supports more threads.
+Fig. 6
+:
+Process time of SLICT in NTU VIRAL sequence nya_02.
+IV-B
+Newer College Dataset
+The Newer College Dataset consists of five sequences collected at New College, Oxford, featuring an Ouster lidar with 64 channels and 90-degree vertical field-of-view, and a built-in 100Hz IMU. The ground truth is obtained from ICP-based registration of lidar scan with a centimeter-resolution map captured by an imaging lidar scanner. The environment captured in the dataset features two open squares and an open park over an area of roughly 200m
+×
+\times
+100m (Fig.
+8
+), which is several times larger than those in NTU VIRAL sequences, thus localization drift can be observed more easily.
+TABLE II
+:
+ATE of SLICT and other methods on Newer College Dataset (unit [m]). The best results are in
+bold
+, second best are
+underlined
+. ’x’ demotes a divergent experiment.
+Dataset
+MARS
+LIO-
+SAM
+FAST-
+LIO2
+SLICT
+01_short_experiment
+2.1521
+-
+0.3883
+0.3843
+02_long_experiment
+6.0030
+-
+0.3659
+0.3496
+05_quad_with_dynamics
+0.3729
+-
+0.3443
+0.1155
+06_dynamic_spinning
+x
+-
+0.0800
+0.0844
+07_parkland_mound
+x
+-
+0.1356
+0.1290
+The settings are similar to that in the NTU VIRAL dataset, however for SLICT we assign 2 state estimates for each interval. This is because the dataset’s main IMU, which is the built-in IMU of the Ouster lidar, has a frequency of only 100Hz. Note that LIO-SAM does not work in this case as it requires orientation estimate from the IMU.
+In Tab.
+II
+, we report the ATE of the results. Again, it shows that SLICT has the best results in the most experiments, followed closely by FAST-LIO2. MARS’s ATE in sequence 01, 02, 05 is similar to the reported result in
+[
+14
+]
+. As the Newer College sequences 01, 02 and 07 traverse a significantly larger area than the NTU VIRAL dataset, the ATE increases more visibly compared to the NTU VIRAL experiments. Fig.
+7
+shows the localization error over time of different methods in sequence 01.
+Fig. 7
+:
+Estimation error over time of the methods in the Newer College Dataset, sequence 01. We find that the error is most significant in the z direction due to the subtle changes in elevation of the area.
+Fig. 8
+:
+The global map built by SLICT (red-to-yellow gradient based on the points’ intensity) and keyframe posistions (cyan dots) from sequence 02 of Newer College Dataset, superimposed on the RGB-colored prior map.
+IV-C
+In-house Dataset
+(a)
+Sequence 1
+(b)
+Sequence 2
+(c)
+Sequence 3
+Fig. 9
+:
+Localization estimates from different methods. The zoomed-in plots show the narrow path in the dense-vegetation section (sequences 01 and 02), and the main junction (sequence 03). The elevation difference between these two points are about 13m.
+Fig. 10
+:
+Main routes in the in-house dataset.
+The in-house datasets are collected from a sensor suite consisting of an OS1-128 Lidar, an Livox Mid-70, together with a VectorNav VN100 IMU.
+The sensors are mounted on an All-Terrain-Vehicle (ATV) that travels around 1.5 km loop at the southern part of Nanyang Technical University (NTU) Campus (Fig.
+10
+). This covers an area of about 400m
+×
+\times
+200m, which is about four times the area of the Newer College dataset. At this scale, the effect of a loop closure module can become more appreciable, thus we add new experiments of SLICT with loop closure and pose-graph optimization functions.
+The ground truth of the dataset is constructed in a similar manner to the Newer College Dataset. Specifically, we first build a static map of the environment using the survey scanner Leica RTC360 with centimeter accuracy. We then register the ouster lidar scans with this static map to obtain the ground truth pose at the lidar frequency.
+Three sequences are captured. In sequence 1, we traverse the main routes of the environments. In sequence 2, we increase the traversed distance by revisiting some of the routes. In sequence 3, we travel back and forth on the Nanyang Link route to maximize the loop closure incidents. Fig.
+9
+provides an overview of the routes taken.
+Similar to previous experiments, we directly merge the lidar sensors into a single input and use it for all methods. Tab.
+III
+presents the ATE of the tested methods. Due to the high-speed of the ATV (up to 30 km/h), MARS diverges in all three experiments, and LIO SAM diverges in the last experiment. Without loop closure, SLICT still has the best accuracy, and the loop closure improves the accuracy even further. We also added result of LIO-SAM with loop closure enabled to compare with SLICT.
+Since the change in elevation of the environment is significant (up to 15m between the highest and lowest points) the localization error is also significant, most visibly in the z dimension (Fig.
+11
+). Compared to the Newer College dataset in Fig.
+7
+, we can see that the error in z direction is now almost doubled, which is the main contribution to the ATE in Tab.
+III
+. In Fig.
+12
+, we present some views of the global map built by SLICT in sequence 2.
+TABLE III
+:
+ATE of SLICT and other methods on in-house dataset (unit [m]). The best results are in
+bold
+, second best are
+underlined
+. ’x’ demotes a divergent experiment. LC denotes experiments with loop-closure and pose-graph optimization.
+Dataset
+MARS
+LIO-
+SAM
+FAST-
+LIO2
+SLICT
+LIO-
+SAM
+(LC)
+SLICT
+(LC)
+seq_01
+x
+4.0784
+2.0080
+1.6929
+1.2931
+0.9815
+seq_02
+x
+3.7546
+1.3623
+1.0947
+0.9685
+0.7411
+seq_03
+x
+x
+1.0926
+0.8730
+x
+0.8577
+Fig. 11
+:
+Localization error in sequence 2.
+Fig. 12
+:
+The global map built by SLICT from one experiment. The two images at the bottom show the close-up views of the sections with dense vegetation and the junction areas mentioned in Fig.
+9
+.
+V
+Conclusion
+In this paper we have proposed a full-fledged multi-input Lidar-Inertial Odometry and Mapping system called SLICT. SLICT features a multi-scale global map of surfels that can be updated incrementally using the UFOMap framework. We also propose a method to associate lidar point to surfel (PTS), and a continuous-time MAP optimization of PTS and IMU-preintegration factors. We demonstrate competitive performance on public datasets even without loop closure.
+To achieve a complete system, we add a simple yet effective loop closure mechanism and demonstrate its usefulness with our new datasets. We release the source code for the benefit of the community.
+There remain many possibilities for extension of SLICT. For one, the PTS association still uses simple predicates, which can be made more efficient by some adaptive strategy. Moreover, the UFOMap framework allows one to integrate semantic information to the surfel, which has the potential to improve the association process. For the small drift, a basic loop closure mechanism sufficed, but more advanced methods can also be integrated in the future.
+References
+[1]
+C. Cadena, L. Carlone, H. Carrillo, Y. Latif, D. Scaramuzza, J. Neira, I. Reid,
+and J. J. Leonard, “Past, present, and future of simultaneous localization
+and mapping: Toward the robust-perception age,”
+IEEE Transactions on
+Robotics
+, vol. 32, no. 6, pp. 1309–1332, 2016.
+[2]
+J. Zhang and S. Singh, “Loam: Lidar odometry and mapping in real-time.” in
+Robotics: Science and Systems
+, vol. 2, no. 9, 2014.
+[3]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and R. Daniela, “Lio-sam:
+Tightly-coupled lidar inertial odometry via smoothing and mapping,” in
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+(IROS)
+. IEEE, 2020, pp. 5135–5142.
+[4]
+T.-M. Nguyen, S. Yuan, M. Cao, Y. Lyu, T. H. Nguyen, and L. Xie, “Miliom:
+Tightly coupled multi-input lidar-inertia odometry and mapping,”
+IEEE
+Robotics and Automation Letters
+, vol. 6, no. 3, pp. 5573–5580, May 2021.
+[5]
+P. Chen, W. Shi, S. Bao, M. Wang, W. Fan, and H. Xiang, “Low-drift odometry,
+mapping and ground segmentation using a backpack lidar system,”
+IEEE
+Robotics and Automation Letters
+, 2021.
+[6]
+H. Wang, C. Wang, C.-L. Chen, and L. Xie, “F-loam: Fast lidar odometry and
+mapping,” in
+2021 IEEE/RSJ International Conference on Intelligent
+Robots and Systems (IROS)
+. IEEE,
+2021, pp. 4390–4396.
+[7]
+J. Lv, K. Hu, J. Xu, Y. Liu, X. Ma, and X. Zuo, “Clins: Continuous-time
+trajectory estimation for lidar-inertial system,” in
+2021 IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2021, pp. 6657–6663.
+[8]
+W. Xu and F. Zhang, “Fast-lio: A fast, robust lidar-inertial odometry package
+by tightly-coupled iterated kalman filter,”
+IEEE Robotics and
+Automation Letters
+, vol. 6, no. 2, pp. 3317–3324, 2021.
+[9]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct
+lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, 2022.
+[10]
+J. Lin, C. Zheng, W. Xu, and F. Zhang, “R 2 live: A robust, real-time,
+lidar-inertial-visual tightly-coupled state estimator and mapping,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 4, pp. 7469–7476,
+2021.
+[11]
+J. Lin and F. Zhang, “R 3 live: A robust, real-time, rgb-colored,
+lidar-inertial-visual tightly-coupled state estimation and mapping package,”
+in
+2022 International Conference on Robotics and Automation
+(ICRA)
+. IEEE, 2022, pp.
+10 672–10 678.
+[12]
+D. Wisth, M. Camurri, S. Das, and M. Fallon, “Unified multi-modal landmark
+tracking for tightly coupled lidar-visual-inertial odometry,”
+IEEE
+Robotics and Automation Letters
+, vol. 6, no. 2, pp. 1004–1011, 2021.
+[13]
+D. Wisth, M. Camurri, and M. Fallon, “Vilens: Visual, inertial, lidar, and leg
+odometry for all-terrain legged robots,”
+IEEE Transactions on
+Robotics
+, 2022.
+[14]
+J. Quenzel and S. Behnke, “Real-time multi-adaptive-resolution-surfel 6d lidar
+odometry using continuous-time trajectory optimization,” in
+2021
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+(IROS)
+. IEEE, 2021, pp. 5499–5506.
+[15]
+M. Bosse, R. Zlot, and P. Flick, “Zebedee: Design of a spring-mounted 3-d
+range sensor with application to mobile mapping,”
+IEEE Transactions on
+Robotics
+, vol. 28, no. 5, pp. 1104–1119, 2012.
+[16]
+M. Bosse and R. Zlot, “Continuous 3d scan-matching with a spinning 2d laser,”
+in
+2009 IEEE International Conference on Robotics and
+Automation
+. IEEE, 2009, pp.
+4312–4319.
+[17]
+D. Duberg and P. Jensfelt, “UFOMap: An efficient probabilistic 3D mapping
+framework that embraces the unknown,”
+IEEE Robotics and Automation
+Letters
+, vol. 5, no. 4, pp. 6411–6418, 2020.
+[18]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d lidar inertial odometry and
+mapping,” in
+2019 International Conference on Robotics and Automation
+(ICRA)
+. IEEE, 2019, pp. 3144–3150.
+[19]
+B. Welford, “Note on a method for calculating corrected sums of squares and
+products,”
+Technometrics
+, vol. 4, no. 3, pp. 419–420, 1962.
+[20]
+T.-M. Nguyen, M. Cao, S. Yuan, Y. Lyu, T. H. Nguyen, and L. Xie,
+“Viral-fusion: A visual-inertial-ranging-lidar sensor fusion approach,”
+IEEE Transactions on Robotics
+, vol. 38, no. 2, pp. 958–977, 2022.
+[21]
+S. Agarwal and K. Mierle, “Ceres solver: Tutorial & reference.” [Online].
+Available:
+http://ceres-solver.org/
+[22]
+T.-M. Nguyen, S. Yuan, M. Cao, Y. Lyu, T. H. Nguyen, and L. Xie, “Ntu viral: A
+visual-inertial-ranging-lidar dataset, from an aerial vehicle viewpoint,”
+The International Journal of Robotics Research
+, vol. 41, no. 3, pp.
+270–280, 2022.
+[23]
+M. Ramezani, Y. Wang, M. Camurri, D. Wisth, M. Mattamala, and M. Fallon, “The
+newer college dataset: Handheld lidar, inertial and vision with ground
+truth,” in
+2020 IEEE/RSJ International Conference on Intelligent
+Robots and Systems (IROS)
+, 2020, pp. 4353–4360.
+[24]
+F. Dellaert, R. Roberts, V. Agrawal, A. Cunningham, C. Beall, D.-N. Ta,
+F. Jiang, lucacarlone, nikai, J. L. Blanco-Claraco, S. Williams, ydjian,
+J. Lambert, A. Melim, Z. Lv, A. Krishnan, J. Dong, G. Chen, K. Chande,
+balderdash devil, DiffDecisionTrees, S. An, mpaluri, E. P. Mendes, M. Bosse,
+A. Patel, A. Baid, P. Furgale, matthewbroadwaynavenio, and roderick koehle,
+“borglab/gtsam,” May 2022. [Online]. Available:
+https://doi.org/10.5281/zenodo.5794541
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

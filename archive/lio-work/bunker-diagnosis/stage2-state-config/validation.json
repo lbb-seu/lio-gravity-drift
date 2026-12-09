@@ -1,0 +1,22 @@
+{
+  "checks": {
+    "npm run docs:build": {
+      "exit_code": 0,
+      "log": "docs-build.log"
+    },
+    "bash -n start.sh": {
+      "exit_code": 0
+    },
+    "git diff --check": {
+      "exit_code": 0
+    },
+    "docker exec lio-lab python3 -m py_compile /workspace/work/bunker-diagnosis/stage2-state-config/analyze.py": {
+      "exit_code": 0
+    },
+    "analyze.py": {
+      "exit_code": 0,
+      "assertions": "input finite, strictly increasing timestamps, all numeric-source hashes unchanged after analysis"
+    }
+  },
+  "not_run": "No estimator run, no pointcloud reading, no parameter changes."
+}

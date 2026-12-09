@@ -1,0 +1,3844 @@
+{
+  "method": {
+    "bin_m": 200,
+    "smoothing_s": [
+      5,
+      10
+    ],
+    "sampling_s": 1,
+    "min_speed_mps": 2,
+    "origin_unix": 1784535039.1,
+    "concentration": "largest 20% of covered 1m distance cells ranked by abs tilt change per metre; partial last cell weighted",
+    "selection": "top 3 nonadjacent full 200m bins by sum of within-bin absolute tilt change across 3 LIOs, 10s smoothing; controls lowest-change nonadjacent bins ranked by normalized speed/yaw-rate difference"
+  },
+  "algorithms": {
+    "dlio": {
+      "relative_KISS_alignment_unix": 1784535043.0,
+      "first_last_tilt_deg": [
+        4.431573497790572,
+        26.608945717237177
+      ],
+      "windows": {
+        "5": {
+          "relative_KISS_angle_absolute_total_deg": 72.82474452126588,
+          "relative_KISS_angle_moving_net_deg": 35.402169279285005,
+          "absolute_total_deg": 242.32503050848916,
+          "net_deg": 25.004741217580555,
+          "top20pct_distance_absolute_share": 0.5782073558823451,
+          "peak_abs_rate": {
+            "unix": 1784535884.0,
+            "elapsed_s": 844.9000000953674,
+            "distance_m": 7889.163400434767,
+            "degps": 2.855748141629004
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 4.604297214752574,
+              "net_change_deg": 0.21296298281925097,
+              "relative_KISS_angle_absolute_change_deg": 1.3812186923198966,
+              "relative_KISS_angle_net_change_deg": -0.5822430583623421,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 5.77686861079095,
+              "net_change_deg": 2.6842533272582267,
+              "relative_KISS_angle_absolute_change_deg": 1.4670672778270362,
+              "relative_KISS_angle_net_change_deg": 0.9522239947518646,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 3.861480195968988,
+              "net_change_deg": -2.7534568903224264,
+              "relative_KISS_angle_absolute_change_deg": 0.8634063907533072,
+              "relative_KISS_angle_net_change_deg": 0.6234760736917957,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 2.2383959099591433,
+              "net_change_deg": 1.1844031557799042,
+              "relative_KISS_angle_absolute_change_deg": 1.8009187340445534,
+              "relative_KISS_angle_net_change_deg": 1.8009187340445534,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 5.7237502885930756,
+              "net_change_deg": -2.7648228809814066,
+              "relative_KISS_angle_absolute_change_deg": 1.7793552207108019,
+              "relative_KISS_angle_net_change_deg": 1.7556222772008927,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 1.8358915586219777,
+              "net_change_deg": -0.006849708692841627,
+              "relative_KISS_angle_absolute_change_deg": 2.038185759124553,
+              "relative_KISS_angle_net_change_deg": 2.038185759124553,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.6818728266063372,
+              "net_change_deg": -1.6007353223499463,
+              "relative_KISS_angle_absolute_change_deg": 1.3387987195857205,
+              "relative_KISS_angle_net_change_deg": 1.257467687033901,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 6.090581514498999,
+              "net_change_deg": 6.079942353254192,
+              "relative_KISS_angle_absolute_change_deg": 0.9865819444688828,
+              "relative_KISS_angle_net_change_deg": 0.9308589417082747,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 8.450497837178839,
+              "net_change_deg": 0.14944093249052592,
+              "relative_KISS_angle_absolute_change_deg": 0.7009608699417207,
+              "relative_KISS_angle_net_change_deg": 0.7009608699417207,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 4.450479158798661,
+              "net_change_deg": -1.4073002023903705,
+              "relative_KISS_angle_absolute_change_deg": 1.5628807019078135,
+              "relative_KISS_angle_net_change_deg": 1.5628807019078135,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 4.052086096142473,
+              "net_change_deg": 2.4466230119753742,
+              "relative_KISS_angle_absolute_change_deg": 1.2783096129405305,
+              "relative_KISS_angle_net_change_deg": 1.1857005290031193,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 4.996931410810216,
+              "net_change_deg": 4.722483039218805,
+              "relative_KISS_angle_absolute_change_deg": 1.080355570494273,
+              "relative_KISS_angle_net_change_deg": 1.0540866639349495,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 7.355318557436423,
+              "net_change_deg": -2.78410127114752,
+              "relative_KISS_angle_absolute_change_deg": 1.255647904821707,
+              "relative_KISS_angle_net_change_deg": 1.0431024190649083,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 5.900448278597601,
+              "net_change_deg": 0.41083208066570265,
+              "relative_KISS_angle_absolute_change_deg": 1.804626152096283,
+              "relative_KISS_angle_net_change_deg": 1.6546226798168817,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 5.751449513101871,
+              "net_change_deg": 5.149680673337205,
+              "relative_KISS_angle_absolute_change_deg": 2.091225305448546,
+              "relative_KISS_angle_net_change_deg": 1.4829891096509584,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 4.932256645370369,
+              "net_change_deg": -4.504958293610375,
+              "relative_KISS_angle_absolute_change_deg": 0.7808464054935236,
+              "relative_KISS_angle_net_change_deg": 0.6566090161147038,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 2.190751816303697,
+              "net_change_deg": 0.7832257589829705,
+              "relative_KISS_angle_absolute_change_deg": 0.44944690678215693,
+              "relative_KISS_angle_net_change_deg": 0.30706038957454496,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 2.0400081683687414,
+              "net_change_deg": 1.5907509583702346,
+              "relative_KISS_angle_absolute_change_deg": 1.4916881005579299,
+              "relative_KISS_angle_net_change_deg": 1.4916881005579299,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.030450050552684,
+              "net_change_deg": 2.030450050552684,
+              "relative_KISS_angle_absolute_change_deg": 1.5856109801952485,
+              "relative_KISS_angle_net_change_deg": 1.5856109801952485,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 4.407542709842112,
+              "net_change_deg": 4.407542709842112,
+              "relative_KISS_angle_absolute_change_deg": 2.421439839487803,
+              "relative_KISS_angle_net_change_deg": 2.421439839487803,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 6.652266538018743,
+              "net_change_deg": 1.423202208222179,
+              "relative_KISS_angle_absolute_change_deg": 1.7664279379434937,
+              "relative_KISS_angle_net_change_deg": 1.0476938189374785,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 6.856274725423724,
+              "net_change_deg": 6.116382742174004,
+              "relative_KISS_angle_absolute_change_deg": 2.8333422392833114,
+              "relative_KISS_angle_net_change_deg": 2.672855475912989,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 5.513348396301076,
+              "net_change_deg": -3.5661621562356203,
+              "relative_KISS_angle_absolute_change_deg": 0.3962625484445148,
+              "relative_KISS_angle_net_change_deg": -0.17148934391834914,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 6.582640688617364,
+              "net_change_deg": -0.2447316389575569,
+              "relative_KISS_angle_absolute_change_deg": 2.424548239609795,
+              "relative_KISS_angle_net_change_deg": 2.423824565929781,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 4.560186614941436,
+              "net_change_deg": 2.4045501657720507,
+              "relative_KISS_angle_absolute_change_deg": 2.1389308178249813,
+              "relative_KISS_angle_net_change_deg": 1.9244826734733813,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 2.883621561319277,
+              "net_change_deg": 1.9131284466057004,
+              "relative_KISS_angle_absolute_change_deg": 1.603223409800698,
+              "relative_KISS_angle_net_change_deg": 1.4563306919061247,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 2.4718140278510212,
+              "net_change_deg": 1.7861724279837397,
+              "relative_KISS_angle_absolute_change_deg": 1.2814980178862072,
+              "relative_KISS_angle_net_change_deg": 1.168974452001578,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 11.130107962917048,
+              "net_change_deg": -0.34078788820766803,
+              "relative_KISS_angle_absolute_change_deg": 1.9131584244336608,
+              "relative_KISS_angle_net_change_deg": 0.2218822009485848,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 4.531211244193617,
+              "net_change_deg": 1.7329023282729672,
+              "relative_KISS_angle_absolute_change_deg": 1.046115634581355,
+              "relative_KISS_angle_net_change_deg": 0.9249199380637094,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 4.441501283658198,
+              "net_change_deg": 2.60373953716892,
+              "relative_KISS_angle_absolute_change_deg": 0.9205629540547307,
+              "relative_KISS_angle_net_change_deg": 0.72684636330888,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 10.556101397633974,
+              "net_change_deg": 10.029349092547285,
+              "relative_KISS_angle_absolute_change_deg": 2.480918187085308,
+              "relative_KISS_angle_net_change_deg": 1.3894750417829016,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 4.499198218157105,
+              "net_change_deg": -3.131644734674282,
+              "relative_KISS_angle_absolute_change_deg": 0.9512883251065176,
+              "relative_KISS_angle_net_change_deg": -0.7494268783406142,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 6.711672943556387,
+              "net_change_deg": -3.4326737806705623,
+              "relative_KISS_angle_absolute_change_deg": 1.512234859489368,
+              "relative_KISS_angle_net_change_deg": 0.4570762523134704,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 5.619121057898553,
+              "net_change_deg": 1.3125213103579227,
+              "relative_KISS_angle_absolute_change_deg": 2.174997910037881,
+              "relative_KISS_angle_net_change_deg": 2.1151656737335074,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 6.402078407505265,
+              "net_change_deg": 0.11152313341046494,
+              "relative_KISS_angle_absolute_change_deg": 1.221343261400719,
+              "relative_KISS_angle_net_change_deg": -0.40584555897297037,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 5.977733926603847,
+              "net_change_deg": 3.9907922626089345,
+              "relative_KISS_angle_absolute_change_deg": 3.283427760481736,
+              "relative_KISS_angle_net_change_deg": -2.609180795384596,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 6.191944766054796,
+              "net_change_deg": -5.327720530254162,
+              "relative_KISS_angle_absolute_change_deg": 2.4536119428608103,
+              "relative_KISS_angle_net_change_deg": -2.41112096873767,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 5.671417709910408,
+              "net_change_deg": -5.502578213314472,
+              "relative_KISS_angle_absolute_change_deg": 2.1277337431318344,
+              "relative_KISS_angle_net_change_deg": -2.1277337431318344,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 3.8741920353648283,
+              "net_change_deg": -2.0434686614905644,
+              "relative_KISS_angle_absolute_change_deg": 1.6470945525122254,
+              "relative_KISS_angle_net_change_deg": -1.2958932059916997,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 42.827238640267,
+              "net_change_deg": -0.8601212987910287,
+              "relative_KISS_angle_absolute_change_deg": 10.48945266629445,
+              "relative_KISS_angle_net_change_deg": 4.720070917006272,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        },
+        "10": {
+          "relative_KISS_angle_absolute_total_deg": 64.02056766559767,
+          "relative_KISS_angle_moving_net_deg": 35.89864937150711,
+          "absolute_total_deg": 189.8381170099889,
+          "net_deg": 24.88664962576118,
+          "top20pct_distance_absolute_share": 0.5826087679008751,
+          "peak_abs_rate": {
+            "unix": 1784535884.0,
+            "elapsed_s": 844.9000000953674,
+            "distance_m": 7889.163400434767,
+            "degps": 1.9530375495696255
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 3.373361021577665,
+              "net_change_deg": 0.31096457680817835,
+              "relative_KISS_angle_absolute_change_deg": 0.8002772972379981,
+              "relative_KISS_angle_net_change_deg": -0.15959748723022865,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 2.385520584039287,
+              "net_change_deg": 1.8515253150543556,
+              "relative_KISS_angle_absolute_change_deg": 1.0398668969006153,
+              "relative_KISS_angle_net_change_deg": 0.8348988906529791,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 2.8433418226047733,
+              "net_change_deg": -1.9487065754698678,
+              "relative_KISS_angle_absolute_change_deg": 0.7571058799582253,
+              "relative_KISS_angle_net_change_deg": 0.7378855643684392,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 1.0714723126447527,
+              "net_change_deg": 0.8828865639190635,
+              "relative_KISS_angle_absolute_change_deg": 1.6684476745437604,
+              "relative_KISS_angle_net_change_deg": 1.6684476745437604,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 4.257665060907327,
+              "net_change_deg": -2.691001758157931,
+              "relative_KISS_angle_absolute_change_deg": 1.8291131728317787,
+              "relative_KISS_angle_net_change_deg": 1.8291131728317787,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 0.945123919252941,
+              "net_change_deg": 0.11129938716112697,
+              "relative_KISS_angle_absolute_change_deg": 2.0049577493040127,
+              "relative_KISS_angle_net_change_deg": 2.0049577493040127,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.5927433869395,
+              "net_change_deg": -1.318337718455623,
+              "relative_KISS_angle_absolute_change_deg": 1.3320457230940548,
+              "relative_KISS_angle_net_change_deg": 1.3320457230940548,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 5.841136335466753,
+              "net_change_deg": 5.841136335466753,
+              "relative_KISS_angle_absolute_change_deg": 0.9400110346734358,
+              "relative_KISS_angle_net_change_deg": 0.9400110346734358,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 7.134344038273502,
+              "net_change_deg": 0.3007027793105568,
+              "relative_KISS_angle_absolute_change_deg": 0.6724151792435205,
+              "relative_KISS_angle_net_change_deg": 0.6724151792435205,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 3.8750130701428773,
+              "net_change_deg": -1.4054567252998282,
+              "relative_KISS_angle_absolute_change_deg": 1.5021565201105904,
+              "relative_KISS_angle_net_change_deg": 1.5021565201105904,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 2.7958020865167583,
+              "net_change_deg": 2.4223104547030054,
+              "relative_KISS_angle_absolute_change_deg": 1.2805135221692119,
+              "relative_KISS_angle_net_change_deg": 1.2731306086813277,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 4.249479069919921,
+              "net_change_deg": 4.232836890800964,
+              "relative_KISS_angle_absolute_change_deg": 1.0539989483166181,
+              "relative_KISS_angle_net_change_deg": 1.05234358289799,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 5.035632291689245,
+              "net_change_deg": -2.9591742081494576,
+              "relative_KISS_angle_absolute_change_deg": 1.0258455598258482,
+              "relative_KISS_angle_net_change_deg": 1.0258455598258482,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 3.24738947451762,
+              "net_change_deg": 1.6750497719262913,
+              "relative_KISS_angle_absolute_change_deg": 1.268534029201657,
+              "relative_KISS_angle_net_change_deg": 1.2554592810543816,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 4.925270523122052,
+              "net_change_deg": 4.415573217725111,
+              "relative_KISS_angle_absolute_change_deg": 1.825088166402665,
+              "relative_KISS_angle_net_change_deg": 1.825088166402665,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 4.173287111724104,
+              "net_change_deg": -4.12972622811014,
+              "relative_KISS_angle_absolute_change_deg": 0.7348478677745511,
+              "relative_KISS_angle_net_change_deg": 0.7348478677745511,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 1.3083932797602653,
+              "net_change_deg": 0.5568221073908592,
+              "relative_KISS_angle_absolute_change_deg": 0.3254908361195703,
+              "relative_KISS_angle_net_change_deg": 0.28644312237810965,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.339802282305337,
+              "net_change_deg": 1.339802282305337,
+              "relative_KISS_angle_absolute_change_deg": 1.4126596576854737,
+              "relative_KISS_angle_net_change_deg": 1.4126596576854737,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.053094349759327,
+              "net_change_deg": 2.053094349759327,
+              "relative_KISS_angle_absolute_change_deg": 1.5218539553060673,
+              "relative_KISS_angle_net_change_deg": 1.5218539553060673,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 4.24606419923181,
+              "net_change_deg": 4.24606419923181,
+              "relative_KISS_angle_absolute_change_deg": 2.4946321591996785,
+              "relative_KISS_angle_net_change_deg": 2.4946321591996785,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 3.2293855647145797,
+              "net_change_deg": 1.0515599379799347,
+              "relative_KISS_angle_absolute_change_deg": 1.1398241296608518,
+              "relative_KISS_angle_net_change_deg": 1.1244660624595397,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 7.168336117915171,
+              "net_change_deg": 6.324426021711016,
+              "relative_KISS_angle_absolute_change_deg": 2.5798917527981686,
+              "relative_KISS_angle_net_change_deg": 2.5798917527981686,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 4.26325346407021,
+              "net_change_deg": -3.225407962902068,
+              "relative_KISS_angle_absolute_change_deg": 0.3375892660682709,
+              "relative_KISS_angle_net_change_deg": -0.06444758634859937,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 4.40461823909618,
+              "net_change_deg": 0.26969622346593525,
+              "relative_KISS_angle_absolute_change_deg": 2.349226652099574,
+              "relative_KISS_angle_net_change_deg": 2.2966364747002004,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 1.99036010522995,
+              "net_change_deg": 1.7676968852835522,
+              "relative_KISS_angle_absolute_change_deg": 1.9956792136928385,
+              "relative_KISS_angle_net_change_deg": 1.9956792136928385,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 2.4321246192750685,
+              "net_change_deg": 2.0896748001475522,
+              "relative_KISS_angle_absolute_change_deg": 1.4901588727423132,
+              "relative_KISS_angle_net_change_deg": 1.4871069529876735,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 2.499421170998378,
+              "net_change_deg": 2.301014211707244,
+              "relative_KISS_angle_absolute_change_deg": 1.3114697952426013,
+              "relative_KISS_angle_net_change_deg": 1.0340609512040402,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 8.754348021599856,
+              "net_change_deg": -0.40834207923876775,
+              "relative_KISS_angle_absolute_change_deg": 1.2214553307419962,
+              "relative_KISS_angle_net_change_deg": 0.44318121690478307,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 3.057106422884086,
+              "net_change_deg": 1.5785707290662394,
+              "relative_KISS_angle_absolute_change_deg": 0.8530559304752146,
+              "relative_KISS_angle_net_change_deg": 0.8530559304752146,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 2.4757870469086853,
+              "net_change_deg": 1.7505347091072068,
+              "relative_KISS_angle_absolute_change_deg": 0.7195996149956585,
+              "relative_KISS_angle_net_change_deg": 0.7195996149956585,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 10.595968168087197,
+              "net_change_deg": 10.595968168087197,
+              "relative_KISS_angle_absolute_change_deg": 2.097129464309198,
+              "relative_KISS_angle_net_change_deg": 1.3769966451820963,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 3.164581811756193,
+              "net_change_deg": -3.164581811756193,
+              "relative_KISS_angle_absolute_change_deg": 0.7659760726207097,
+              "relative_KISS_angle_net_change_deg": -0.7065437903945408,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 6.0370820149400615,
+              "net_change_deg": -3.0813313818024923,
+              "relative_KISS_angle_absolute_change_deg": 0.7947582290366242,
+              "relative_KISS_angle_net_change_deg": 0.308299004726841,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 4.008663478061486,
+              "net_change_deg": 1.0587167414370882,
+              "relative_KISS_angle_absolute_change_deg": 2.251485702580702,
+              "relative_KISS_angle_net_change_deg": 2.251485702580702,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 4.113200920668625,
+              "net_change_deg": -0.5175292816398596,
+              "relative_KISS_angle_absolute_change_deg": 0.732582180337161,
+              "relative_KISS_angle_net_change_deg": -0.3472162625492672,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 5.403695233658432,
+              "net_change_deg": 4.467523136172765,
+              "relative_KISS_angle_absolute_change_deg": 3.0040300244337246,
+              "relative_KISS_angle_net_change_deg": -2.7264686302349403,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 5.455579450710843,
+              "net_change_deg": -5.406916908690803,
+              "relative_KISS_angle_absolute_change_deg": 2.2825370160834453,
+              "relative_KISS_angle_net_change_deg": -2.2825370160834453,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 4.914268306404026,
+              "net_change_deg": -4.914268306404026,
+              "relative_KISS_angle_absolute_change_deg": 2.0359426269987893,
+              "relative_KISS_angle_net_change_deg": -2.0359426269987893,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 2.6596929584855076,
+              "net_change_deg": -2.539506362740454,
+              "relative_KISS_angle_absolute_change_deg": 1.5371740167118801,
+              "relative_KISS_angle_net_change_deg": -1.5371740167118801,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 36.51670767412855,
+              "net_change_deg": -0.8985128611497863,
+              "relative_KISS_angle_absolute_change_deg": 9.031139944068606,
+              "relative_KISS_angle_net_change_deg": 4.883881795322381,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        }
+      }
+    },
+    "fastlio2": {
+      "relative_KISS_alignment_unix": 1784535040.0,
+      "first_last_tilt_deg": [
+        0.003752652972201188,
+        28.906018899640458
+      ],
+      "windows": {
+        "5": {
+          "relative_KISS_angle_absolute_total_deg": 41.050513418792164,
+          "relative_KISS_angle_moving_net_deg": 27.699582772514095,
+          "absolute_total_deg": 250.25022359215535,
+          "net_deg": 26.304421703817226,
+          "top20pct_distance_absolute_share": 0.5757450667839376,
+          "peak_abs_rate": {
+            "unix": 1784535884.0,
+            "elapsed_s": 844.9000000953674,
+            "distance_m": 7889.163400434767,
+            "degps": 2.484673724741235
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 10.63700468396848,
+              "net_change_deg": 6.109889825505555,
+              "relative_KISS_angle_absolute_change_deg": 0.6726047989086973,
+              "relative_KISS_angle_net_change_deg": 0.24084248437592792,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 9.07916072737319,
+              "net_change_deg": -2.6297118185457924,
+              "relative_KISS_angle_absolute_change_deg": 0.7051342646176614,
+              "relative_KISS_angle_net_change_deg": 0.4031926209805087,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 3.9935313974411732,
+              "net_change_deg": 2.243243369087012,
+              "relative_KISS_angle_absolute_change_deg": 0.8116052003430982,
+              "relative_KISS_angle_net_change_deg": 0.6409821346198332,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 2.3144129042301174,
+              "net_change_deg": 0.8540690912282933,
+              "relative_KISS_angle_absolute_change_deg": 1.189850605075747,
+              "relative_KISS_angle_net_change_deg": 1.189850605075747,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 7.333764412949055,
+              "net_change_deg": -7.333764412949055,
+              "relative_KISS_angle_absolute_change_deg": 1.3510389184776743,
+              "relative_KISS_angle_net_change_deg": 1.3510389184776743,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 2.4599922106514174,
+              "net_change_deg": -1.3934146752328735,
+              "relative_KISS_angle_absolute_change_deg": 1.0632239482341896,
+              "relative_KISS_angle_net_change_deg": 1.0632239482341896,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 2.6553963067761486,
+              "net_change_deg": 2.439943073613171,
+              "relative_KISS_angle_absolute_change_deg": 0.9444331769739671,
+              "relative_KISS_angle_net_change_deg": 0.8558589964033958,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 6.300333319639734,
+              "net_change_deg": 6.28414874314916,
+              "relative_KISS_angle_absolute_change_deg": 0.879001239476386,
+              "relative_KISS_angle_net_change_deg": 0.8587966501357069,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 7.663997745344105,
+              "net_change_deg": -0.6629379505465955,
+              "relative_KISS_angle_absolute_change_deg": 0.6247185029889559,
+              "relative_KISS_angle_net_change_deg": 0.3740440200152291,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 5.527852819662373,
+              "net_change_deg": -4.904909660632037,
+              "relative_KISS_angle_absolute_change_deg": 1.4026368771657456,
+              "relative_KISS_angle_net_change_deg": 1.4026368771657456,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 4.347992654732675,
+              "net_change_deg": 4.029217524209567,
+              "relative_KISS_angle_absolute_change_deg": 0.7624076056975966,
+              "relative_KISS_angle_net_change_deg": 0.7499026986917094,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 5.666695846027271,
+              "net_change_deg": 5.271017129092603,
+              "relative_KISS_angle_absolute_change_deg": 0.7699321625416573,
+              "relative_KISS_angle_net_change_deg": 0.7572781579209469,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 9.593186896927488,
+              "net_change_deg": -4.143516374137512,
+              "relative_KISS_angle_absolute_change_deg": 1.0689489286466731,
+              "relative_KISS_angle_net_change_deg": 1.068484874175752,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 6.515232702926765,
+              "net_change_deg": 0.775512365890247,
+              "relative_KISS_angle_absolute_change_deg": 1.416411276762446,
+              "relative_KISS_angle_net_change_deg": 1.416411276762446,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 6.300974248247968,
+              "net_change_deg": 4.353267893220277,
+              "relative_KISS_angle_absolute_change_deg": 1.0788986427873386,
+              "relative_KISS_angle_net_change_deg": 0.7790643266998121,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 6.171660903148652,
+              "net_change_deg": -5.744787085905397,
+              "relative_KISS_angle_absolute_change_deg": 0.687743173097763,
+              "relative_KISS_angle_net_change_deg": 0.6702354360323763,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 2.2168495928076766,
+              "net_change_deg": 0.6743075706545554,
+              "relative_KISS_angle_absolute_change_deg": 0.7786724692522835,
+              "relative_KISS_angle_net_change_deg": 0.7786724692522835,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 2.184218010782505,
+              "net_change_deg": 1.8252076436640081,
+              "relative_KISS_angle_absolute_change_deg": 1.523974512718981,
+              "relative_KISS_angle_net_change_deg": 1.5227806520192875,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.5352706961279807,
+              "net_change_deg": 2.5352706961279807,
+              "relative_KISS_angle_absolute_change_deg": 2.20027255712354,
+              "relative_KISS_angle_net_change_deg": 2.20027255712354,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 4.044615369008103,
+              "net_change_deg": 4.044615369008103,
+              "relative_KISS_angle_absolute_change_deg": 1.189700112672405,
+              "relative_KISS_angle_net_change_deg": 1.189700112672405,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 6.776600726356975,
+              "net_change_deg": 1.0598911425789623,
+              "relative_KISS_angle_absolute_change_deg": 1.1560852992022852,
+              "relative_KISS_angle_net_change_deg": 1.1560852992022852,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 6.078037180167694,
+              "net_change_deg": 4.676185547858548,
+              "relative_KISS_angle_absolute_change_deg": 0.9268743331468876,
+              "relative_KISS_angle_net_change_deg": 0.9268743331468876,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 5.596638916128416,
+              "net_change_deg": -3.340373125516127,
+              "relative_KISS_angle_absolute_change_deg": 1.5524672344856434,
+              "relative_KISS_angle_net_change_deg": 1.5524672344856434,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 6.096666845900945,
+              "net_change_deg": -0.7586868276307008,
+              "relative_KISS_angle_absolute_change_deg": 0.9802158447832063,
+              "relative_KISS_angle_net_change_deg": 0.9802158447832063,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 4.553019274034757,
+              "net_change_deg": 1.7579436722754345,
+              "relative_KISS_angle_absolute_change_deg": 1.054578926473738,
+              "relative_KISS_angle_net_change_deg": 0.9733184320674368,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 2.4264477309487376,
+              "net_change_deg": 0.9674192510014308,
+              "relative_KISS_angle_absolute_change_deg": 0.8509957142770368,
+              "relative_KISS_angle_net_change_deg": 0.7733990126640542,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 2.1663703631083564,
+              "net_change_deg": 1.1576672762748643,
+              "relative_KISS_angle_absolute_change_deg": 0.9234663290085159,
+              "relative_KISS_angle_net_change_deg": 0.8861588029075911,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 10.540079596538703,
+              "net_change_deg": -0.4585244965038697,
+              "relative_KISS_angle_absolute_change_deg": 0.43127700953209924,
+              "relative_KISS_angle_net_change_deg": 0.2485586415285006,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 4.663910974279304,
+              "net_change_deg": 1.9099945024688338,
+              "relative_KISS_angle_absolute_change_deg": 0.9606721272611267,
+              "relative_KISS_angle_net_change_deg": 0.9324454232618393,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 4.205184021970862,
+              "net_change_deg": 2.2288982026624815,
+              "relative_KISS_angle_absolute_change_deg": 0.7705251561827531,
+              "relative_KISS_angle_net_change_deg": 0.7116872547850654,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 10.235020959413017,
+              "net_change_deg": 9.245702521824814,
+              "relative_KISS_angle_absolute_change_deg": 1.0149568185817053,
+              "relative_KISS_angle_net_change_deg": 0.06611433109101128,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 4.900766873977986,
+              "net_change_deg": -3.618308926519518,
+              "relative_KISS_angle_absolute_change_deg": 0.9261527018940967,
+              "relative_KISS_angle_net_change_deg": -0.8426668014054215,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 6.573684423842995,
+              "net_change_deg": -4.202625626319975,
+              "relative_KISS_angle_absolute_change_deg": 0.6660315118935252,
+              "relative_KISS_angle_net_change_deg": -0.16362169488814615,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 5.522423371741027,
+              "net_change_deg": 0.23660717003384946,
+              "relative_KISS_angle_absolute_change_deg": 0.45374754313904475,
+              "relative_KISS_angle_net_change_deg": -0.07686916998834192,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 5.537266670261413,
+              "net_change_deg": 1.2825673284882875,
+              "relative_KISS_angle_absolute_change_deg": 0.6778096829843356,
+              "relative_KISS_angle_net_change_deg": 0.6778096829843356,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 5.792789932254479,
+              "net_change_deg": 3.8709523692469503,
+              "relative_KISS_angle_absolute_change_deg": 1.340845241701846,
+              "relative_KISS_angle_net_change_deg": -0.9986982652027514,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 5.426280427034591,
+              "net_change_deg": -3.624658320954964,
+              "relative_KISS_angle_absolute_change_deg": 0.811075059317627,
+              "relative_KISS_angle_net_change_deg": -0.6111003212081236,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 3.440604086471911,
+              "net_change_deg": -2.6225964236954304,
+              "relative_KISS_angle_absolute_change_deg": 0.4232886885089222,
+              "relative_KISS_angle_net_change_deg": 0.34321628024526873,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 3.6850896841937413,
+              "net_change_deg": 2.258215075221486,
+              "relative_KISS_angle_absolute_change_deg": 0.6220132090502553,
+              "relative_KISS_angle_net_change_deg": 0.3162652969575781,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 38.49119808475673,
+              "net_change_deg": -0.34851692547939805,
+              "relative_KISS_angle_absolute_change_deg": 3.3862260138047056,
+              "relative_KISS_angle_net_change_deg": 0.33465333826165633,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        },
+        "10": {
+          "relative_KISS_angle_absolute_total_deg": 36.83491304629002,
+          "relative_KISS_angle_moving_net_deg": 27.727482008109902,
+          "absolute_total_deg": 196.02934395168697,
+          "net_deg": 27.711744995816346,
+          "top20pct_distance_absolute_share": 0.5748110545427373,
+          "peak_abs_rate": {
+            "unix": 1784535887.0,
+            "elapsed_s": 847.9000000953674,
+            "distance_m": 7896.722449741099,
+            "degps": 1.6737555712996723
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 9.30594580913433,
+              "net_change_deg": 6.202745423868195,
+              "relative_KISS_angle_absolute_change_deg": 0.6120891482416624,
+              "relative_KISS_angle_net_change_deg": 0.3950889480025007,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 4.2395031848042555,
+              "net_change_deg": -3.4790582696022794,
+              "relative_KISS_angle_absolute_change_deg": 0.5543795585419424,
+              "relative_KISS_angle_net_change_deg": 0.40037536125274187,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 2.9629416792119416,
+              "net_change_deg": 2.8001421960035957,
+              "relative_KISS_angle_absolute_change_deg": 0.7009695884473277,
+              "relative_KISS_angle_net_change_deg": 0.6407431389955007,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 1.4287868376360038,
+              "net_change_deg": 0.9024584945263214,
+              "relative_KISS_angle_absolute_change_deg": 1.1401412342163957,
+              "relative_KISS_angle_net_change_deg": 1.1401412342163957,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 6.984839350933011,
+              "net_change_deg": -6.984839350933011,
+              "relative_KISS_angle_absolute_change_deg": 1.3302473649676338,
+              "relative_KISS_angle_net_change_deg": 1.3302473649676338,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 1.4227800278311746,
+              "net_change_deg": -1.3558297499691458,
+              "relative_KISS_angle_absolute_change_deg": 1.0561608415200663,
+              "relative_KISS_angle_net_change_deg": 1.0561608415200663,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 2.3064003558596107,
+              "net_change_deg": 2.009621721141483,
+              "relative_KISS_angle_absolute_change_deg": 0.9510219220736129,
+              "relative_KISS_angle_net_change_deg": 0.9510219220736129,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 6.337844381639935,
+              "net_change_deg": 6.337844381639935,
+              "relative_KISS_angle_absolute_change_deg": 0.7888159104220476,
+              "relative_KISS_angle_net_change_deg": 0.7888159104220476,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 6.557798723087956,
+              "net_change_deg": -0.4867330402069783,
+              "relative_KISS_angle_absolute_change_deg": 0.4905655264252582,
+              "relative_KISS_angle_net_change_deg": 0.4331158501575958,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 5.154729637883756,
+              "net_change_deg": -4.903588148634903,
+              "relative_KISS_angle_absolute_change_deg": 1.2698811005761002,
+              "relative_KISS_angle_net_change_deg": 1.2698811005761002,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 4.268108119246511,
+              "net_change_deg": 4.229271243385908,
+              "relative_KISS_angle_absolute_change_deg": 0.8539864952840936,
+              "relative_KISS_angle_net_change_deg": 0.8539864952840936,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 4.810818832981999,
+              "net_change_deg": 4.678500638732666,
+              "relative_KISS_angle_absolute_change_deg": 0.7387891595980953,
+              "relative_KISS_angle_net_change_deg": 0.7387891595980953,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 6.8911757234247055,
+              "net_change_deg": -4.342264642891527,
+              "relative_KISS_angle_absolute_change_deg": 1.0410380852342858,
+              "relative_KISS_angle_net_change_deg": 1.0410380852342858,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 4.176353206536584,
+              "net_change_deg": 2.1462348526646107,
+              "relative_KISS_angle_absolute_change_deg": 1.3086748997044584,
+              "relative_KISS_angle_net_change_deg": 1.3086748997044584,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 5.030193905593157,
+              "net_change_deg": 3.6218030407405752,
+              "relative_KISS_angle_absolute_change_deg": 0.9196631968115856,
+              "relative_KISS_angle_net_change_deg": 0.9017407212915263,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 5.352745616967956,
+              "net_change_deg": -5.352745616967956,
+              "relative_KISS_angle_absolute_change_deg": 0.7122255839291984,
+              "relative_KISS_angle_net_change_deg": 0.7122255839291984,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 1.8092714316444098,
+              "net_change_deg": 0.3766265093173562,
+              "relative_KISS_angle_absolute_change_deg": 0.7624044801160217,
+              "relative_KISS_angle_net_change_deg": 0.7624044801160217,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.5498217469415962,
+              "net_change_deg": 1.5498217469415962,
+              "relative_KISS_angle_absolute_change_deg": 1.4530150331080627,
+              "relative_KISS_angle_net_change_deg": 1.4530150331080627,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.5333241785740626,
+              "net_change_deg": 2.5333241785740626,
+              "relative_KISS_angle_absolute_change_deg": 2.152197700765246,
+              "relative_KISS_angle_net_change_deg": 2.152197700765246,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 3.975765466679265,
+              "net_change_deg": 3.975765466679265,
+              "relative_KISS_angle_absolute_change_deg": 1.271580423366462,
+              "relative_KISS_angle_net_change_deg": 1.271580423366462,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 3.2276034147017043,
+              "net_change_deg": 0.6499795908414328,
+              "relative_KISS_angle_absolute_change_deg": 1.142704671182571,
+              "relative_KISS_angle_net_change_deg": 1.142704671182571,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 5.974213809204503,
+              "net_change_deg": 4.931708218373455,
+              "relative_KISS_angle_absolute_change_deg": 1.0105271598644556,
+              "relative_KISS_angle_net_change_deg": 1.0105271598644556,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 4.4467289212126815,
+              "net_change_deg": -3.072848395289725,
+              "relative_KISS_angle_absolute_change_deg": 1.498635501162056,
+              "relative_KISS_angle_net_change_deg": 1.498635501162056,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 4.108228127721404,
+              "net_change_deg": -0.24675142010536888,
+              "relative_KISS_angle_absolute_change_deg": 0.9499731620244987,
+              "relative_KISS_angle_net_change_deg": 0.9294111507818883,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 1.9260628024537887,
+              "net_change_deg": 1.1174032556469875,
+              "relative_KISS_angle_absolute_change_deg": 1.0580530386561477,
+              "relative_KISS_angle_net_change_deg": 1.0580530386561477,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 1.750560365415435,
+              "net_change_deg": 1.1544395492733095,
+              "relative_KISS_angle_absolute_change_deg": 0.7749825007529267,
+              "relative_KISS_angle_net_change_deg": 0.7749825007529267,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 2.008299562320566,
+              "net_change_deg": 1.688423544936981,
+              "relative_KISS_angle_absolute_change_deg": 0.8049354916088092,
+              "relative_KISS_angle_net_change_deg": 0.8015737154760529,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 8.318753541583128,
+              "net_change_deg": -0.5725574094866346,
+              "relative_KISS_angle_absolute_change_deg": 0.3730619165708795,
+              "relative_KISS_angle_net_change_deg": 0.34925446691582707,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 3.266115485358089,
+              "net_change_deg": 1.8028172126511244,
+              "relative_KISS_angle_absolute_change_deg": 0.9187503923048226,
+              "relative_KISS_angle_net_change_deg": 0.9111215778717252,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 2.195681163490807,
+              "net_change_deg": 1.3953250835872204,
+              "relative_KISS_angle_absolute_change_deg": 0.7027944669953037,
+              "relative_KISS_angle_net_change_deg": 0.7027944669953037,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 9.774422213138891,
+              "net_change_deg": 9.774422213138891,
+              "relative_KISS_angle_absolute_change_deg": 0.863748216726286,
+              "relative_KISS_angle_net_change_deg": 0.06602996675739803,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 3.652124373490281,
+              "net_change_deg": -3.652124373490281,
+              "relative_KISS_angle_absolute_change_deg": 0.8285512772388053,
+              "relative_KISS_angle_net_change_deg": -0.8282991204950498,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 5.339872295382591,
+              "net_change_deg": -3.7497515779991275,
+              "relative_KISS_angle_absolute_change_deg": 0.44905908914448034,
+              "relative_KISS_angle_net_change_deg": -0.11297241552346904,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 3.9637862508136408,
+              "net_change_deg": -0.12754399445395848,
+              "relative_KISS_angle_absolute_change_deg": 0.3305291234584864,
+              "relative_KISS_angle_net_change_deg": -0.14649017863922964,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 3.224636620893225,
+              "net_change_deg": 0.6694395262193034,
+              "relative_KISS_angle_absolute_change_deg": 0.7128413674252485,
+              "relative_KISS_angle_net_change_deg": 0.7128413674252485,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 5.483676876601411,
+              "net_change_deg": 4.386225306550347,
+              "relative_KISS_angle_absolute_change_deg": 1.236216739076081,
+              "relative_KISS_angle_net_change_deg": -1.0381239114565695,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 4.735130525300534,
+              "net_change_deg": -3.8002367106816948,
+              "relative_KISS_angle_absolute_change_deg": 0.6449583020749863,
+              "relative_KISS_angle_net_change_deg": -0.6009463212770889,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 2.4198342184563657,
+              "net_change_deg": -1.9885986014986443,
+              "relative_KISS_angle_absolute_change_deg": 0.41494924797279253,
+              "relative_KISS_angle_net_change_deg": 0.3939084739134273,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 2.5758113051721594,
+              "net_change_deg": 1.7079323190037385,
+              "relative_KISS_angle_absolute_change_deg": 0.4207898783467492,
+              "relative_KISS_angle_net_change_deg": 0.23528571822071243,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 30.538653862363365,
+              "net_change_deg": 1.1849405835892277,
+              "relative_KISS_angle_absolute_change_deg": 1.5910042503540751,
+              "relative_KISS_angle_net_change_deg": 0.2659459249439209,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        }
+      }
+    },
+    "bievr-lio": {
+      "relative_KISS_alignment_unix": 1784535040.0,
+      "first_last_tilt_deg": [
+        4.320924622231061,
+        48.04215174205206
+      ],
+      "windows": {
+        "5": {
+          "relative_KISS_angle_absolute_total_deg": 51.41340829324887,
+          "relative_KISS_angle_moving_net_deg": 45.21367257749609,
+          "absolute_total_deg": 214.50011298206334,
+          "net_deg": 41.54268899920177,
+          "top20pct_distance_absolute_share": 0.5646302097389189,
+          "peak_abs_rate": {
+            "unix": 1784535903.0,
+            "elapsed_s": 863.9000000953674,
+            "distance_m": 7940.283801128198,
+            "degps": -2.1709949939805497
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 4.808799204720036,
+              "net_change_deg": 0.23060558155291755,
+              "relative_KISS_angle_absolute_change_deg": 0.9851506023705179,
+              "relative_KISS_angle_net_change_deg": 0.5967572758418529,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 5.49921839392947,
+              "net_change_deg": 2.759660174923578,
+              "relative_KISS_angle_absolute_change_deg": 1.6596999117178037,
+              "relative_KISS_angle_net_change_deg": 1.6596999117178037,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 4.671683141098252,
+              "net_change_deg": -3.461754236164114,
+              "relative_KISS_angle_absolute_change_deg": 0.8776157507598525,
+              "relative_KISS_angle_net_change_deg": 0.7576513655462427,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 2.7619877239300976,
+              "net_change_deg": 1.8660033033521621,
+              "relative_KISS_angle_absolute_change_deg": 1.6757483946105314,
+              "relative_KISS_angle_net_change_deg": 1.6757483946105314,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 7.738281034031478,
+              "net_change_deg": -1.0220829964349125,
+              "relative_KISS_angle_absolute_change_deg": 2.2177253839856954,
+              "relative_KISS_angle_net_change_deg": 2.2177253839856954,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 1.740384541292797,
+              "net_change_deg": 0.9409318855634341,
+              "relative_KISS_angle_absolute_change_deg": 1.874821882354456,
+              "relative_KISS_angle_net_change_deg": 1.874821882354456,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.2434551865914356,
+              "net_change_deg": -1.0327602017363828,
+              "relative_KISS_angle_absolute_change_deg": 1.5718112914177187,
+              "relative_KISS_angle_net_change_deg": 1.5718112914177187,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 4.243512200389681,
+              "net_change_deg": 3.7655038090518183,
+              "relative_KISS_angle_absolute_change_deg": 1.8140222780102189,
+              "relative_KISS_angle_net_change_deg": 1.8140222780102189,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 8.518816230393401,
+              "net_change_deg": 0.3583794303381147,
+              "relative_KISS_angle_absolute_change_deg": 0.4593396060108912,
+              "relative_KISS_angle_net_change_deg": 0.24370259432001085,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 4.259493504582977,
+              "net_change_deg": 1.256965095581812,
+              "relative_KISS_angle_absolute_change_deg": 1.9136179516657066,
+              "relative_KISS_angle_net_change_deg": 1.9136179516657066,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 4.1142963743149075,
+              "net_change_deg": 1.2971687740164022,
+              "relative_KISS_angle_absolute_change_deg": 1.691239979035947,
+              "relative_KISS_angle_net_change_deg": 1.691239979035947,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 5.11649189144811,
+              "net_change_deg": 4.248527358431126,
+              "relative_KISS_angle_absolute_change_deg": 1.2709914819372266,
+              "relative_KISS_angle_net_change_deg": 1.2709914819372266,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 4.995879460766513,
+              "net_change_deg": -0.5665145948547199,
+              "relative_KISS_angle_absolute_change_deg": 2.028176823193604,
+              "relative_KISS_angle_net_change_deg": 2.028176823193604,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 4.566963707521204,
+              "net_change_deg": 0.6167722653768948,
+              "relative_KISS_angle_absolute_change_deg": 2.132716297096948,
+              "relative_KISS_angle_net_change_deg": 2.132716297096948,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 5.230241198946235,
+              "net_change_deg": 4.591897915721457,
+              "relative_KISS_angle_absolute_change_deg": 1.006219752699895,
+              "relative_KISS_angle_net_change_deg": 0.8796350453138437,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 2.8465191530743432,
+              "net_change_deg": -1.8004038204812964,
+              "relative_KISS_angle_absolute_change_deg": 0.7696177608911867,
+              "relative_KISS_angle_net_change_deg": 0.7179109411352442,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 2.0614105945650643,
+              "net_change_deg": 1.4560813136286264,
+              "relative_KISS_angle_absolute_change_deg": 0.8200672174355006,
+              "relative_KISS_angle_net_change_deg": 0.8200672174355006,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.6864242713333688,
+              "net_change_deg": 1.2736613314070446,
+              "relative_KISS_angle_absolute_change_deg": 1.4638595821390474,
+              "relative_KISS_angle_net_change_deg": 1.4612299107155486,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.21964531310142,
+              "net_change_deg": 2.21964531310142,
+              "relative_KISS_angle_absolute_change_deg": 2.283833431977836,
+              "relative_KISS_angle_net_change_deg": 2.283833431977836,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 3.2309296661422415,
+              "net_change_deg": 3.1975365082683673,
+              "relative_KISS_angle_absolute_change_deg": 1.5354815802007415,
+              "relative_KISS_angle_net_change_deg": 1.5354815802007415,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 4.2799895241202925,
+              "net_change_deg": 1.3512835783812598,
+              "relative_KISS_angle_absolute_change_deg": 1.1891673259967206,
+              "relative_KISS_angle_net_change_deg": 1.1891673259967206,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 5.586676940673684,
+              "net_change_deg": 5.144305266635641,
+              "relative_KISS_angle_absolute_change_deg": 1.1277094341296596,
+              "relative_KISS_angle_net_change_deg": 1.1223787137010923,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 5.102464771484865,
+              "net_change_deg": -1.6960418203193974,
+              "relative_KISS_angle_absolute_change_deg": 1.3023271351956218,
+              "relative_KISS_angle_net_change_deg": 1.3023271351956218,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 4.69098479360942,
+              "net_change_deg": 0.7095069424300853,
+              "relative_KISS_angle_absolute_change_deg": 0.6747654493385369,
+              "relative_KISS_angle_net_change_deg": 0.5924246406350733,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 4.5709575447069355,
+              "net_change_deg": 0.23527930138867958,
+              "relative_KISS_angle_absolute_change_deg": 1.3813954049450174,
+              "relative_KISS_angle_net_change_deg": 1.3397470397341564,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 2.221280994316494,
+              "net_change_deg": 1.7836522866574072,
+              "relative_KISS_angle_absolute_change_deg": 1.0287731966571698,
+              "relative_KISS_angle_net_change_deg": 0.9793232491759909,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 1.8540912977936799,
+              "net_change_deg": 1.1117095243828388,
+              "relative_KISS_angle_absolute_change_deg": 0.8818827707561354,
+              "relative_KISS_angle_net_change_deg": 0.7957922775070188,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 8.39449381635984,
+              "net_change_deg": -0.1442800324910678,
+              "relative_KISS_angle_absolute_change_deg": 0.4753190509680394,
+              "relative_KISS_angle_net_change_deg": 0.414838675217581,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 4.109627981299006,
+              "net_change_deg": 2.019806171860985,
+              "relative_KISS_angle_absolute_change_deg": 0.8015802773757059,
+              "relative_KISS_angle_net_change_deg": 0.7423362747322386,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 3.5060288027484887,
+              "net_change_deg": 2.0143459536556776,
+              "relative_KISS_angle_absolute_change_deg": 0.9973769107012913,
+              "relative_KISS_angle_net_change_deg": 0.9605044554138686,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 11.190758981247207,
+              "net_change_deg": 10.005188992457157,
+              "relative_KISS_angle_absolute_change_deg": 0.7495378176433007,
+              "relative_KISS_angle_net_change_deg": 0.5617086978238746,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 3.9557878596851808,
+              "net_change_deg": -3.0640032484201996,
+              "relative_KISS_angle_absolute_change_deg": 0.5927858388784912,
+              "relative_KISS_angle_net_change_deg": -0.546475583455269,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 6.944276311001751,
+              "net_change_deg": -5.99097413171652,
+              "relative_KISS_angle_absolute_change_deg": 0.8096683473701631,
+              "relative_KISS_angle_net_change_deg": 0.6886617514655313,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 5.3252487759496105,
+              "net_change_deg": 2.7383356927819236,
+              "relative_KISS_angle_absolute_change_deg": 1.694142584044819,
+              "relative_KISS_angle_net_change_deg": 1.694142584044819,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 6.10952152854729,
+              "net_change_deg": 3.4066291886614124,
+              "relative_KISS_angle_absolute_change_deg": 1.2384888872904583,
+              "relative_KISS_angle_net_change_deg": 1.2384888872904583,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 7.203591902128252,
+              "net_change_deg": 6.280909983550586,
+              "relative_KISS_angle_absolute_change_deg": 1.225263703669583,
+              "relative_KISS_angle_net_change_deg": 1.1308951480885838,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 5.349526465546106,
+              "net_change_deg": -3.2144154689319038,
+              "relative_KISS_angle_absolute_change_deg": 0.6987510239034123,
+              "relative_KISS_angle_net_change_deg": 0.3812784420155424,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 3.5781622484498925,
+              "net_change_deg": -2.6290494295949927,
+              "relative_KISS_angle_absolute_change_deg": 0.7273547182080193,
+              "relative_KISS_angle_net_change_deg": 0.5501655229393378,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 3.8315213827107044,
+              "net_change_deg": 1.8884789543494094,
+              "relative_KISS_angle_absolute_change_deg": 0.6853099458419649,
+              "relative_KISS_angle_net_change_deg": 0.5314112561458444,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 35.14068826751191,
+              "net_change_deg": -2.603802917160955,
+              "relative_KISS_angle_absolute_change_deg": 3.0800515108234308,
+              "relative_KISS_angle_net_change_deg": 0.3977150463153336,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        },
+        "10": {
+          "relative_KISS_angle_absolute_total_deg": 47.96618496866265,
+          "relative_KISS_angle_moving_net_deg": 45.25990893411255,
+          "absolute_total_deg": 163.65497532176244,
+          "net_deg": 43.85076839296652,
+          "top20pct_distance_absolute_share": 0.5618103031841993,
+          "peak_abs_rate": {
+            "unix": 1784535887.0,
+            "elapsed_s": 847.9000000953674,
+            "distance_m": 7896.722449741099,
+            "degps": 1.4338514445896493
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 3.652988663953553,
+              "net_change_deg": 0.263658626374343,
+              "relative_KISS_angle_absolute_change_deg": 0.85398305649125,
+              "relative_KISS_angle_net_change_deg": 0.7373922728117147,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 2.5185292205823835,
+              "net_change_deg": 1.9529622766934178,
+              "relative_KISS_angle_absolute_change_deg": 1.6160831605198034,
+              "relative_KISS_angle_net_change_deg": 1.6160831605198034,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 3.4244707171536746,
+              "net_change_deg": -2.6759962269788424,
+              "relative_KISS_angle_absolute_change_deg": 0.7757574023422089,
+              "relative_KISS_angle_net_change_deg": 0.7757574023422089,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 1.7653078955128514,
+              "net_change_deg": 1.5853584134141059,
+              "relative_KISS_angle_absolute_change_deg": 1.6547182645375726,
+              "relative_KISS_angle_net_change_deg": 1.6547182645375726,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 5.336651144223119,
+              "net_change_deg": -1.059510277370209,
+              "relative_KISS_angle_absolute_change_deg": 2.1832986079901495,
+              "relative_KISS_angle_net_change_deg": 2.1832986079901495,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 1.264915401552777,
+              "net_change_deg": 1.1194723900625778,
+              "relative_KISS_angle_absolute_change_deg": 1.8761033398307818,
+              "relative_KISS_angle_net_change_deg": 1.8761033398307818,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.1521799267679107,
+              "net_change_deg": -0.7407510083009523,
+              "relative_KISS_angle_absolute_change_deg": 1.6462008583641374,
+              "relative_KISS_angle_net_change_deg": 1.6462008583641374,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 3.735892833253489,
+              "net_change_deg": 3.735892833253489,
+              "relative_KISS_angle_absolute_change_deg": 1.7358694137361308,
+              "relative_KISS_angle_net_change_deg": 1.7358694137361308,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 6.7424173670568575,
+              "net_change_deg": 0.4933438154601948,
+              "relative_KISS_angle_absolute_change_deg": 0.44002857013619767,
+              "relative_KISS_angle_net_change_deg": 0.35833755724574523,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 4.312274126675684,
+              "net_change_deg": 1.1933772762348802,
+              "relative_KISS_angle_absolute_change_deg": 1.756571115020627,
+              "relative_KISS_angle_net_change_deg": 1.756571115020627,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 2.6829745010037644,
+              "net_change_deg": 1.1333041340322563,
+              "relative_KISS_angle_absolute_change_deg": 1.7854720339648296,
+              "relative_KISS_angle_net_change_deg": 1.7854720339648296,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 3.744777351922348,
+              "net_change_deg": 3.744777351922348,
+              "relative_KISS_angle_absolute_change_deg": 1.2728719022909232,
+              "relative_KISS_angle_net_change_deg": 1.2728719022909232,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 3.2648480937072044,
+              "net_change_deg": -0.6221078814233145,
+              "relative_KISS_angle_absolute_change_deg": 1.9349033673924225,
+              "relative_KISS_angle_net_change_deg": 1.9349033673924225,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 2.739850240471778,
+              "net_change_deg": 1.6455548544606806,
+              "relative_KISS_angle_absolute_change_deg": 2.04876807726421,
+              "relative_KISS_angle_net_change_deg": 2.04876807726421,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 4.446259316144392,
+              "net_change_deg": 4.073213075065439,
+              "relative_KISS_angle_absolute_change_deg": 1.0268710174120024,
+              "relative_KISS_angle_net_change_deg": 1.0268710174120024,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 2.1289449509991023,
+              "net_change_deg": -1.6610966003312875,
+              "relative_KISS_angle_absolute_change_deg": 0.7989896980806073,
+              "relative_KISS_angle_net_change_deg": 0.7989896980806073,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 1.3970307191498605,
+              "net_change_deg": 1.3414216621382877,
+              "relative_KISS_angle_absolute_change_deg": 0.7802493031795308,
+              "relative_KISS_angle_net_change_deg": 0.7802493031795308,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.1497081604855204,
+              "net_change_deg": 1.1441040996717966,
+              "relative_KISS_angle_absolute_change_deg": 1.3997833526471446,
+              "relative_KISS_angle_net_change_deg": 1.3997833526471446,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 2.294015376732105,
+              "net_change_deg": 2.294015376732105,
+              "relative_KISS_angle_absolute_change_deg": 2.20257689302791,
+              "relative_KISS_angle_net_change_deg": 2.20257689302791,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 2.977530791843037,
+              "net_change_deg": 2.977530791843037,
+              "relative_KISS_angle_absolute_change_deg": 1.6156306404923342,
+              "relative_KISS_angle_net_change_deg": 1.6156306404923342,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 2.107575012630008,
+              "net_change_deg": 1.0655661432556442,
+              "relative_KISS_angle_absolute_change_deg": 1.1841365675219322,
+              "relative_KISS_angle_net_change_deg": 1.1841365675219322,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 5.608951313423496,
+              "net_change_deg": 5.118264846164784,
+              "relative_KISS_angle_absolute_change_deg": 1.1968499268393344,
+              "relative_KISS_angle_net_change_deg": 1.1968499268393344,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 3.78733855601498,
+              "net_change_deg": -1.3199388899877604,
+              "relative_KISS_angle_absolute_change_deg": 1.2512026848865005,
+              "relative_KISS_angle_net_change_deg": 1.2512026848865005,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 2.672056884342439,
+              "net_change_deg": 0.9705169556968656,
+              "relative_KISS_angle_absolute_change_deg": 0.6032762276631232,
+              "relative_KISS_angle_net_change_deg": 0.5681927309678443,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 2.8816303834345334,
+              "net_change_deg": 0.21134247131323747,
+              "relative_KISS_angle_absolute_change_deg": 1.3752268979393634,
+              "relative_KISS_angle_net_change_deg": 1.3752268979393634,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 1.8199765967371704,
+              "net_change_deg": 1.627043364215801,
+              "relative_KISS_angle_absolute_change_deg": 1.0149455777703835,
+              "relative_KISS_angle_net_change_deg": 1.0149455777703835,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 1.6611579314599112,
+              "net_change_deg": 1.4341617182523407,
+              "relative_KISS_angle_absolute_change_deg": 0.7547934375558825,
+              "relative_KISS_angle_net_change_deg": 0.7379079488515359,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 6.773101572074161,
+              "net_change_deg": -0.026161902189905106,
+              "relative_KISS_angle_absolute_change_deg": 0.5173968298935137,
+              "relative_KISS_angle_net_change_deg": 0.4968339719492576,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 2.9623226038953376,
+              "net_change_deg": 1.9340555311586414,
+              "relative_KISS_angle_absolute_change_deg": 0.7253995229844961,
+              "relative_KISS_angle_net_change_deg": 0.7124389076366313,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 1.8399284028251301,
+              "net_change_deg": 1.2419748577294527,
+              "relative_KISS_angle_absolute_change_deg": 0.9394924932471653,
+              "relative_KISS_angle_net_change_deg": 0.9394924932471653,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 10.401630265972301,
+              "net_change_deg": 10.401630265972301,
+              "relative_KISS_angle_absolute_change_deg": 0.6684964767917165,
+              "relative_KISS_angle_net_change_deg": 0.541481375885084,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 3.0760932051661527,
+              "net_change_deg": -3.0760932051661527,
+              "relative_KISS_angle_absolute_change_deg": 0.4914120126738908,
+              "relative_KISS_angle_net_change_deg": -0.4914120126738908,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 6.472590740139054,
+              "net_change_deg": -5.691702464649751,
+              "relative_KISS_angle_absolute_change_deg": 0.6891917549333186,
+              "relative_KISS_angle_net_change_deg": 0.6668742820745734,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 3.6395057125897665,
+              "net_change_deg": 2.596628499798399,
+              "relative_KISS_angle_absolute_change_deg": 1.6861119432600447,
+              "relative_KISS_angle_net_change_deg": 1.6861119432600447,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 2.8477604410118076,
+              "net_change_deg": 2.7462723832217435,
+              "relative_KISS_angle_absolute_change_deg": 1.254352611445242,
+              "relative_KISS_angle_net_change_deg": 1.254352611445242,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 7.327877247127972,
+              "net_change_deg": 6.75501481777377,
+              "relative_KISS_angle_absolute_change_deg": 1.0701379732789178,
+              "relative_KISS_angle_net_change_deg": 1.0701379732789178,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 4.725377363907377,
+              "net_change_deg": -3.366438907204177,
+              "relative_KISS_angle_absolute_change_deg": 0.4793611370748039,
+              "relative_KISS_angle_net_change_deg": 0.4103808645961067,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 2.4073797317866124,
+              "net_change_deg": -1.8705729182763022,
+              "relative_KISS_angle_absolute_change_deg": 0.6665039110469593,
+              "relative_KISS_angle_net_change_deg": 0.663678747231998,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 2.8919026578401983,
+              "net_change_deg": 1.2427895479248505,
+              "relative_KISS_angle_absolute_change_deg": 0.4437136807013289,
+              "relative_KISS_angle_net_change_deg": 0.4026002868456189,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 27.0192519001927,
+              "net_change_deg": -0.08210970499160908,
+              "relative_KISS_angle_absolute_change_deg": 1.549453226433961,
+              "relative_KISS_angle_net_change_deg": 0.37202687640812115,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        }
+      }
+    },
+    "kiss-icp": {
+      "relative_KISS_alignment_unix": 1784535040.0,
+      "first_last_tilt_deg": [
+        0.0015000540562222372,
+        3.0457840314704696
+      ],
+      "windows": {
+        "5": {
+          "relative_KISS_angle_absolute_total_deg": 0.0,
+          "relative_KISS_angle_moving_net_deg": 0.0,
+          "absolute_total_deg": 228.88192665214413,
+          "net_deg": 4.272523315027398,
+          "top20pct_distance_absolute_share": 0.5674591847752665,
+          "peak_abs_rate": {
+            "unix": 1784535904.0,
+            "elapsed_s": 864.9000000953674,
+            "distance_m": 7942.479253587618,
+            "degps": -2.013886243314875
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 10.92087016167741,
+              "net_change_deg": 7.125076134990813,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 9.929859305959733,
+              "net_change_deg": -2.595209711912867,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 3.875708233682847,
+              "net_change_deg": 2.959628298503242,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 2.3425822229612514,
+              "net_change_deg": 1.052256326343997,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 5.269335965261234,
+              "net_change_deg": -5.0479551783816845,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 2.3811174099805568,
+              "net_change_deg": -0.3578465591988609,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.574355256595842,
+              "net_change_deg": 1.247405494864708,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 4.82921091755762,
+              "net_change_deg": 3.4399981704854694,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 4.190631037717679,
+              "net_change_deg": -0.07898475705776065,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 4.961319855117869,
+              "net_change_deg": -4.516190601996803,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 4.660158033738145,
+              "net_change_deg": 2.344773819875974,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 5.755735578438894,
+              "net_change_deg": 3.346034207620174,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 6.3011960835541405,
+              "net_change_deg": -2.9690876271383395,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 3.769558616012459,
+              "net_change_deg": 1.0660736712002183,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 7.342904343196551,
+              "net_change_deg": 0.9576484808024865,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 3.9773379061874614,
+              "net_change_deg": -3.707695007060682,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 2.007284305513399,
+              "net_change_deg": -1.505757652183731,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.5442884838519353,
+              "net_change_deg": 0.153962762345361,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 1.3436964384403511,
+              "net_change_deg": 0.18551418664644626,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 3.7219838959612863,
+              "net_change_deg": 0.816173491827052,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 4.999905436742397,
+              "net_change_deg": 1.0874266276945725,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 5.531140048847753,
+              "net_change_deg": 1.6417632420988841,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 4.356930971212933,
+              "net_change_deg": -4.0599974932491625,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 5.259791000384474,
+              "net_change_deg": -2.1150848146510044,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 4.311893243252762,
+              "net_change_deg": 2.497809884662439,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 2.207413601976183,
+              "net_change_deg": -1.9317595945439323,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 1.9869640456918627,
+              "net_change_deg": -0.5793488751302838,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 11.887583796357776,
+              "net_change_deg": 0.5920934519091974,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 2.940755010661595,
+              "net_change_deg": -1.6585355594408884,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 3.35415599099329,
+              "net_change_deg": -0.45099062384261135,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 8.829768540788061,
+              "net_change_deg": 7.794144418092294,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 2.5712957509286243,
+              "net_change_deg": -1.6865309641626363,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 11.043671836950358,
+              "net_change_deg": -1.6414405197983433,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 5.70736744333932,
+              "net_change_deg": 0.8702622187920968,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 7.798344431341604,
+              "net_change_deg": -3.0321968311832443,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 7.021744196655234,
+              "net_change_deg": 5.984777145755462,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 5.822232098083029,
+              "net_change_deg": -3.4218022951550537,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 6.003115342897867,
+              "net_change_deg": -2.6491883814738286,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 4.026585775027679,
+              "net_change_deg": 0.5765877741063057,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 32.52213403860472,
+              "net_change_deg": 2.538716553971922,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        },
+        "10": {
+          "relative_KISS_angle_absolute_total_deg": 0.0,
+          "relative_KISS_angle_moving_net_deg": 0.0,
+          "absolute_total_deg": 168.65440073086273,
+          "net_deg": 3.769425342977274,
+          "top20pct_distance_absolute_share": 0.5509404449837872,
+          "peak_abs_rate": {
+            "unix": 1784535903.0,
+            "elapsed_s": 863.9000000953674,
+            "distance_m": 7940.283801128198,
+            "degps": -1.2334066963543666
+          },
+          "bins": [
+            {
+              "distance_start_m": 0.0,
+              "distance_end_m": 200.0,
+              "absolute_change_deg": 9.797785319487929,
+              "net_change_deg": 7.078910556162565,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 191.76708098977352,
+              "median_speed_mps": 8.006884567432976,
+              "median_abs_yawrate_degps": 3.9242640745737454
+            },
+            {
+              "distance_start_m": 200.0,
+              "distance_end_m": 400.0,
+              "absolute_change_deg": 4.440601014365337,
+              "net_change_deg": -3.5002623418740706,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.97953719480105,
+              "median_speed_mps": 10.159019209479254,
+              "median_abs_yawrate_degps": 3.724160546099664
+            },
+            {
+              "distance_start_m": 400.0,
+              "distance_end_m": 600.0,
+              "absolute_change_deg": 3.6024490167312626,
+              "net_change_deg": 3.6024490167312626,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 207.34973786838037,
+              "median_speed_mps": 12.955762237305265,
+              "median_abs_yawrate_degps": 4.7831179112238615
+            },
+            {
+              "distance_start_m": 600.0,
+              "distance_end_m": 800.0,
+              "absolute_change_deg": 1.3122685666092018,
+              "net_change_deg": 1.0640682353391426,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.86418375629785,
+              "median_speed_mps": 11.714560048237445,
+              "median_abs_yawrate_degps": 1.6972042615419667
+            },
+            {
+              "distance_start_m": 800.0,
+              "distance_end_m": 1000.0,
+              "absolute_change_deg": 4.72837272268459,
+              "net_change_deg": -4.72837272268459,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.93150132979645,
+              "median_speed_mps": 10.321697098670484,
+              "median_abs_yawrate_degps": 3.4158194445437426
+            },
+            {
+              "distance_start_m": 1000.0,
+              "distance_end_m": 1200.0,
+              "absolute_change_deg": 1.0799308833962744,
+              "net_change_deg": -0.4008656648385145,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.71406260713866,
+              "median_speed_mps": 12.528925615519483,
+              "median_abs_yawrate_degps": 0.7669728002083115
+            },
+            {
+              "distance_start_m": 1200.0,
+              "distance_end_m": 1400.0,
+              "absolute_change_deg": 1.416225523542047,
+              "net_change_deg": 0.969222680882301,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 206.40059811553078,
+              "median_speed_mps": 12.266310835273998,
+              "median_abs_yawrate_degps": 0.24419319173743131
+            },
+            {
+              "distance_start_m": 1400.0,
+              "distance_end_m": 1600.0,
+              "absolute_change_deg": 3.6413743977322968,
+              "net_change_deg": 3.249733292379788,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.60349427421852,
+              "median_speed_mps": 9.01049405771596,
+              "median_abs_yawrate_degps": 1.8936060506661392
+            },
+            {
+              "distance_start_m": 1600.0,
+              "distance_end_m": 1800.0,
+              "absolute_change_deg": 3.3498204822069955,
+              "net_change_deg": 0.07351942427487579,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.76363662057975,
+              "median_speed_mps": 10.659655965167985,
+              "median_abs_yawrate_degps": 2.6205370437060864
+            },
+            {
+              "distance_start_m": 1800.0,
+              "distance_end_m": 2000.0,
+              "absolute_change_deg": 4.685171225798685,
+              "net_change_deg": -4.685171225798685,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.88326098399853,
+              "median_speed_mps": 10.942811447619647,
+              "median_abs_yawrate_degps": 2.8879053510331025
+            },
+            {
+              "distance_start_m": 2000.0,
+              "distance_end_m": 2200.0,
+              "absolute_change_deg": 3.8039936465383803,
+              "net_change_deg": 3.094982317821078,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.57589123573644,
+              "median_speed_mps": 10.556967359993905,
+              "median_abs_yawrate_degps": 2.5445886431818603
+            },
+            {
+              "distance_start_m": 2200.0,
+              "distance_end_m": 2400.0,
+              "absolute_change_deg": 3.5851174520801603,
+              "net_change_deg": 2.7921710762278895,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.14576288936178,
+              "median_speed_mps": 10.09193841829483,
+              "median_abs_yawrate_degps": 1.2156103918303083
+            },
+            {
+              "distance_start_m": 2400.0,
+              "distance_end_m": 2600.0,
+              "absolute_change_deg": 4.203235227201519,
+              "net_change_deg": -2.8264650579042137,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.68086220883833,
+              "median_speed_mps": 11.305592790694163,
+              "median_abs_yawrate_degps": 1.1348490200795704
+            },
+            {
+              "distance_start_m": 2600.0,
+              "distance_end_m": 2800.0,
+              "absolute_change_deg": 3.2908878246787427,
+              "net_change_deg": 1.433590731016924,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.9065576721914,
+              "median_speed_mps": 11.637262930544239,
+              "median_abs_yawrate_degps": 2.820898000072596
+            },
+            {
+              "distance_start_m": 2800.0,
+              "distance_end_m": 3000.0,
+              "absolute_change_deg": 3.934110323990474,
+              "net_change_deg": 0.574006179624039,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.45587816572106,
+              "median_speed_mps": 9.643650301732123,
+              "median_abs_yawrate_degps": 1.4095594920431829
+            },
+            {
+              "distance_start_m": 3000.0,
+              "distance_end_m": 3200.0,
+              "absolute_change_deg": 3.448739100775292,
+              "net_change_deg": -3.448739100775292,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.19593012464884,
+              "median_speed_mps": 11.082070086367139,
+              "median_abs_yawrate_degps": 1.6260748176225486
+            },
+            {
+              "distance_start_m": 3200.0,
+              "distance_end_m": 3400.0,
+              "absolute_change_deg": 1.8793237545573964,
+              "net_change_deg": -1.771526524921451,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 204.62867722125839,
+              "median_speed_mps": 10.355566664957905,
+              "median_abs_yawrate_degps": 1.008366930063647
+            },
+            {
+              "distance_start_m": 3400.0,
+              "distance_end_m": 3600.0,
+              "absolute_change_deg": 1.2944019929478427,
+              "net_change_deg": 0.15900424695877913,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.3960795495109,
+              "median_speed_mps": 10.997249358189492,
+              "median_abs_yawrate_degps": 0.16143554875926802
+            },
+            {
+              "distance_start_m": 3600.0,
+              "distance_end_m": 3800.0,
+              "absolute_change_deg": 0.3983936541523949,
+              "net_change_deg": -0.05242361733493439,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 210.36772817839665,
+              "median_speed_mps": 15.115879342597509,
+              "median_abs_yawrate_degps": 0.1509525400918431
+            },
+            {
+              "distance_start_m": 3800.0,
+              "distance_end_m": 4000.0,
+              "absolute_change_deg": 1.46852749678174,
+              "net_change_deg": 1.153334451215554,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.74092540865513,
+              "median_speed_mps": 12.22685733565072,
+              "median_abs_yawrate_degps": 1.3223307168253833
+            },
+            {
+              "distance_start_m": 4000.0,
+              "distance_end_m": 4200.0,
+              "absolute_change_deg": 2.4588450958963124,
+              "net_change_deg": 0.8160616502134994,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 199.61447460349018,
+              "median_speed_mps": 11.745800950661305,
+              "median_abs_yawrate_degps": 3.0927180832834793
+            },
+            {
+              "distance_start_m": 4200.0,
+              "distance_end_m": 4400.0,
+              "absolute_change_deg": 3.8213331914178816,
+              "net_change_deg": 2.099137241043575,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 197.04346176507715,
+              "median_speed_mps": 7.6942728362869275,
+              "median_abs_yawrate_degps": 1.8084032507744277
+            },
+            {
+              "distance_start_m": 4400.0,
+              "distance_end_m": 4600.0,
+              "absolute_change_deg": 4.22867442858744,
+              "net_change_deg": -4.139870190503063,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 205.17223329799072,
+              "median_speed_mps": 10.43295834527271,
+              "median_abs_yawrate_degps": 2.3880067014631914
+            },
+            {
+              "distance_start_m": 4600.0,
+              "distance_end_m": 4800.0,
+              "absolute_change_deg": 4.036537986470226,
+              "net_change_deg": -1.9245675866502596,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 191.9373765686305,
+              "median_speed_mps": 9.661058534892618,
+              "median_abs_yawrate_degps": 2.945843609744919
+            },
+            {
+              "distance_start_m": 4800.0,
+              "distance_end_m": 5000.0,
+              "absolute_change_deg": 3.1404905056131422,
+              "net_change_deg": 1.4340677020571793,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 204.73579354974117,
+              "median_speed_mps": 10.131320246870928,
+              "median_abs_yawrate_degps": 3.474174969086109
+            },
+            {
+              "distance_start_m": 5000.0,
+              "distance_end_m": 5200.0,
+              "absolute_change_deg": 1.9213978534738798,
+              "net_change_deg": -1.1427754242063104,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.3241655985039,
+              "median_speed_mps": 9.802353591373048,
+              "median_abs_yawrate_degps": 0.7254622121431324
+            },
+            {
+              "distance_start_m": 5200.0,
+              "distance_end_m": 5400.0,
+              "absolute_change_deg": 1.4811197923913753,
+              "net_change_deg": -0.08823100202816825,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.9617734692156,
+              "median_speed_mps": 9.864351783806342,
+              "median_abs_yawrate_degps": 0.4170528689308688
+            },
+            {
+              "distance_start_m": 5400.0,
+              "distance_end_m": 5600.0,
+              "absolute_change_deg": 8.914634940599768,
+              "net_change_deg": -0.23368474259648986,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.68494859552175,
+              "median_speed_mps": 7.357549595581531,
+              "median_abs_yawrate_degps": 2.7864325089700213
+            },
+            {
+              "distance_start_m": 5600.0,
+              "distance_end_m": 5800.0,
+              "absolute_change_deg": 2.6828490494141857,
+              "net_change_deg": -1.6318099167409936,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 199.60657662347148,
+              "median_speed_mps": 8.141107167246446,
+              "median_abs_yawrate_degps": 0.9255194241691429
+            },
+            {
+              "distance_start_m": 5800.0,
+              "distance_end_m": 6000.0,
+              "absolute_change_deg": 1.6147083281088248,
+              "net_change_deg": -0.0341997036891315,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 196.24826626603317,
+              "median_speed_mps": 9.908671956830403,
+              "median_abs_yawrate_degps": 0.9480171188054387
+            },
+            {
+              "distance_start_m": 6000.0,
+              "distance_end_m": 6200.0,
+              "absolute_change_deg": 7.934849486128038,
+              "net_change_deg": 7.577100063687732,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.8309506642372,
+              "median_speed_mps": 7.848465468444374,
+              "median_abs_yawrate_degps": 1.8074942567942056
+            },
+            {
+              "distance_start_m": 6200.0,
+              "distance_end_m": 6400.0,
+              "absolute_change_deg": 1.8647278623839476,
+              "net_change_deg": -1.7481871288274604,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.24769847908465,
+              "median_speed_mps": 8.665178710432883,
+              "median_abs_yawrate_degps": 0.721862512308379
+            },
+            {
+              "distance_start_m": 6400.0,
+              "distance_end_m": 6600.0,
+              "absolute_change_deg": 9.520966266330248,
+              "net_change_deg": -1.2380377765079835,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 194.43584899958023,
+              "median_speed_mps": 7.957026050783043,
+              "median_abs_yawrate_degps": 5.0761656178840795
+            },
+            {
+              "distance_start_m": 6600.0,
+              "distance_end_m": 6800.0,
+              "absolute_change_deg": 3.428166159800921,
+              "net_change_deg": 0.3946652105551278,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 203.46419991647872,
+              "median_speed_mps": 8.914892152482935,
+              "median_abs_yawrate_degps": 1.508375306602023
+            },
+            {
+              "distance_start_m": 6800.0,
+              "distance_end_m": 7000.0,
+              "absolute_change_deg": 6.292230674081765,
+              "net_change_deg": -3.2041201179051653,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 198.45336987567862,
+              "median_speed_mps": 8.721933230483955,
+              "median_abs_yawrate_degps": 2.052946421919385
+            },
+            {
+              "distance_start_m": 7000.0,
+              "distance_end_m": 7200.0,
+              "absolute_change_deg": 6.855706071249767,
+              "net_change_deg": 6.259049480182611,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 200.2759189243534,
+              "median_speed_mps": 7.422578617263753,
+              "median_abs_yawrate_degps": 2.661153711676293
+            },
+            {
+              "distance_start_m": 7200.0,
+              "distance_end_m": 7400.0,
+              "absolute_change_deg": 5.345388727109752,
+              "net_change_deg": -3.5737383989415665,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 205.3778565281873,
+              "median_speed_mps": 7.661981015513902,
+              "median_abs_yawrate_degps": 1.500660620951716
+            },
+            {
+              "distance_start_m": 7400.0,
+              "distance_end_m": 7600.0,
+              "absolute_change_deg": 4.04217656416148,
+              "net_change_deg": -1.8112969404290364,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 195.83527736170072,
+              "median_speed_mps": 8.4672952113051,
+              "median_abs_yawrate_degps": 0.4718753872719469
+            },
+            {
+              "distance_start_m": 7600.0,
+              "distance_end_m": 7800.0,
+              "absolute_change_deg": 3.2807733583679237,
+              "net_change_deg": -0.11110117856150126,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 201.71782567499577,
+              "median_speed_mps": 8.731782866448611,
+              "median_abs_yawrate_degps": 0.6659470096580057
+            },
+            {
+              "distance_start_m": 7800.0,
+              "distance_end_m": 7998.348792974377,
+              "absolute_change_deg": 20.428094763017366,
+              "net_change_deg": 2.239798150322232,
+              "relative_KISS_angle_absolute_change_deg": 0.0,
+              "relative_KISS_angle_net_change_deg": 0.0,
+              "covered_m": 183.683648250214,
+              "median_speed_mps": 2.7498295299169513,
+              "median_abs_yawrate_degps": 1.66803337817318
+            }
+          ]
+        }
+      }
+    }
+  },
+  "selected_windows": [
+    {
+      "kind": "hotspot",
+      "paired_hotspot_bin": 30,
+      "bin": 30,
+      "distance_m": [
+        6000.0,
+        6200.0
+      ],
+      "unix": [
+        1784535636.1215873,
+        1784535646.8125186,
+        1784535661.9321785
+      ],
+      "elapsed_s": [
+        597.0215873718262,
+        607.7125186920166,
+        622.8321785926819
+      ],
+      "grade_median_deg": 0.8237082579127579,
+      "abs_yawrate_median_degps": 2.092449211239218,
+      "speed_median_mps": 7.642144064607435
+    },
+    {
+      "kind": "control",
+      "paired_hotspot_bin": 30,
+      "bin": 34,
+      "distance_m": [
+        6800.0,
+        7000.0
+      ],
+      "unix": [
+        1784535733.030514,
+        1784535744.5991228,
+        1784535756.2338908
+      ],
+      "elapsed_s": [
+        693.9305140972137,
+        705.4991228580475,
+        717.1338908672333
+      ],
+      "grade_median_deg": 0.7819963388237599,
+      "abs_yawrate_median_degps": 2.052946421919385,
+      "speed_median_mps": 8.625144959599686
+    },
+    {
+      "kind": "hotspot",
+      "paired_hotspot_bin": 27,
+      "bin": 27,
+      "distance_m": [
+        5400.0,
+        5600.0
+      ],
+      "unix": [
+        1784535561.8495562,
+        1784535574.3537092,
+        1784535591.6528127
+      ],
+      "elapsed_s": [
+        522.7495563030243,
+        535.2537093162537,
+        552.5528128147125
+      ],
+      "grade_median_deg": -0.0185200872931731,
+      "abs_yawrate_median_degps": 2.954868031799575,
+      "speed_median_mps": 7.522694193616309
+    },
+    {
+      "kind": "control",
+      "paired_hotspot_bin": 27,
+      "bin": 37,
+      "distance_m": [
+        7400.0,
+        7600.0
+      ],
+      "unix": [
+        1784535808.5726175,
+        1784535821.592087,
+        1784535832.0365052
+      ],
+      "elapsed_s": [
+        769.4726176261902,
+        782.4920871257782,
+        792.936505317688
+      ],
+      "grade_median_deg": -1.632538452676385,
+      "abs_yawrate_median_degps": 0.4680275604761896,
+      "speed_median_mps": 8.656084479712305
+    },
+    {
+      "kind": "hotspot",
+      "paired_hotspot_bin": 8,
+      "bin": 8,
+      "distance_m": [
+        1600.0,
+        1800.0
+      ],
+      "unix": [
+        1784535204.296749,
+        1784535214.7920024,
+        1784535223.865903
+      ],
+      "elapsed_s": [
+        165.19674921035767,
+        175.69200253486633,
+        184.76590299606323
+      ],
+      "grade_median_deg": -0.6242594800429236,
+      "abs_yawrate_median_degps": 2.593023390208956,
+      "speed_median_mps": 10.649671561073891
+    },
+    {
+      "kind": "control",
+      "paired_hotspot_bin": 8,
+      "bin": 10,
+      "distance_m": [
+        2000.0,
+        2200.0
+      ],
+      "unix": [
+        1784535242.0591967,
+        1784535251.2602537,
+        1784535261.2019618
+      ],
+      "elapsed_s": [
+        202.95919680595398,
+        212.16025376319885,
+        222.10196185112
+      ],
+      "grade_median_deg": -0.6443956128478256,
+      "abs_yawrate_median_degps": 2.5445886431818603,
+      "speed_median_mps": 10.557592431956902
+    }
+  ],
+  "sources_sha256": {
+    "results/bunker/ground_truth/20260720_151037-enu-positions.txt": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+    "work/bunker-diagnosis/stage1-leveling/rtk-derivatives.csv": "1d9ba59d6d4ec9f6f032ba0c82577e2eac87dc2e69181c9fe955d33c270ad391",
+    "results/bunker/20261110T122250+0800-dlio-20260720_151037/trajectory.tum": "b5c8a422947b9b7d7b03894b4ebbe05a151a3827f3d4034b5ebc0e3066fa96a1",
+    "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/trajectory.tum": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+    "results/bunker/20261110T125355+0800-bievr-lio-20260720_151037/trajectory.tum": "613ca61b7037050fc5c422ae5280d07388ca43dc2ad9f84e882d31b88db17b61",
+    "results/kiss-icp/20261111T125919-20260720_151037/trajectory.tum": "5b2b3b6f8faa3f59b8cf48c4c539225891f280dee0260b4c7638f32fc4f69be4",
+    "work/bunker-diagnosis/stage2-state-config/dlio-10s.csv": "132dd3fa50db0d52305e633c4925cc9ee14a5df2008f7ecbc5065ca4d3c84ad3",
+    "work/bunker-diagnosis/stage2-state-config/fastlio2-10s.csv": "dcb51ab0413cf50326f64a4112b5773689097d2b1d07000d7b807ce519773230",
+    "work/bunker-diagnosis/motion-bias/source-mat_pre.txt": "be29d46fabb4309c01745101de269fc4ae2a05f19193ade87e853ee863322d2f",
+    "work/bunker-diagnosis/stage2-state-config/bievr-lio-10s.csv": "aa5f65c6a5e95f38f931bcc6aff065c2e1cee37bd2886db7382bc00f1735ed24"
+  },
+  "validation": {
+    "finite_inputs": true,
+    "strict_time_all_poses": true,
+    "hash_unchanged": true,
+    "bag_reads": 0
+  }
+}

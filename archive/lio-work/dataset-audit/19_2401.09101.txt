@@ -1,0 +1,7760 @@
+PIN-SLAM: LiDAR SLAM Using a Point-Based Implicit Neural Representation for Achieving Global Map Consistency
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Work
+II-A
+LiDAR Odometry and SLAM
+II-B
+Implicit Neural Map Representation
+II-C
+Global Consistency in SLAM
+III
+Our Approach to Globally Consistent
+Implicit Neural SLAM
+III-A
+Neural Point-based Map Representation
+III-A
+1
+Map Representation
+III-A
+2
+Map Data Structure
+III-A
+3
+Map Initialization and Update
+III-A
+4
+Local Map
+III-A
+5
+Map Training Samples
+III-A
+6
+Map Training Losses
+III-B
+Preprocessing
+III-C
+Odometry Estimation
+III-D
+Mapping and Local Bundle Adjustment
+III-E
+Loop Closure Detection
+III-F
+Globally Consistent Implicit Neural Map Adjustment
+IV
+Extension to RGB-D or Metric-Semantic SLAM
+V
+Experimental Evaluation
+V-A
+Experimental Setup
+V-A
+1
+Datasets
+V-A
+2
+Parameters and Implementation Details
+V-B
+Localization Accuracy Evaluation
+V-B
+1
+LiDAR Odometry Evaluation on KITTI
+V-B
+2
+LiDAR SLAM Evaluation
+V-B
+3
+RGB-D SLAM Evaluation
+V-B
+4
+Additional Challenging Scenarios
+V-C
+Evaluation of the Loop Closure Detection Performance
+V-D
+Evaluation of the Mapping Performance
+V-D
+1
+3D Reconstruction Quality
+V-D
+2
+Map Consistency
+V-E
+Ablation studies
+V-F
+Memory and Computational Resources
+V-F
+1
+Memory Requirement
+V-F
+2
+Computational Requirement
+V-G
+Extension on Semantic Mapping
+VI
+Conclusion
+VII
+Acknowledgements
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2401.09101v2 [cs.RO] 02 Jul 2024
+PIN-SLAM: LiDAR SLAM Using a Point-Based Implicit Neural Representation for Achieving Global Map Consistency
+Yue Pan
+Xingguang Zhong
+Louis Wiesmann
+Thorbjörn Posewsky
+Jens Behley
+Cyrill Stachniss
+Abstract
+Accurate and robust localization and mapping are essential components for most autonomous robots.
+In this paper, we propose a SLAM system for building globally consistent maps, called PIN-SLAM, that is based on an elastic and compact point-based implicit neural map representation.
+Taking range measurements as input, our approach alternates between incremental learning of the local implicit signed distance field and the pose estimation using a correspondence-free, point-to-implicit model registration to the current local map.
+Our implicit map is based on sparse optimizable neural points, which are inherently elastic and deformable with the global pose adjustment when closing a loop. Loops are also detected using the neural point features.
+Extensive experiments validate that PIN-SLAM is robust to various environments and versatile to different range sensors such as LiDAR and RGB-D cameras.
+PIN-SLAM achieves pose estimation accuracy better or on par with the state-of-the-art LiDAR odometry or SLAM systems and outperforms the recent neural implicit SLAM approaches while maintaining a more consistent, and highly compact implicit map that can be reconstructed as accurate and complete meshes.
+Finally, thanks to the voxel hashing for efficient neural points indexing and the fast implicit map-based registration without closest point association, PIN-SLAM can run at the sensor frame rate on a moderate GPU.
+Index Terms:
+SLAM, mapping, localization, deep learning
+Fig. 1:
+We present PIN-SLAM, a novel LiDAR SLAM system using an elastic point-based implicit neural map representation.
+Depicted in the middle, we show a large-scale globally consistent neural point map built with our approach using about 20,000 LiDAR scans recorded with a car without using any information from a GNSS, IMU or wheel odometry.
+We can query the SDF value at an arbitrary position from the neural point map and reconstruct surface meshes.
+The point colors represent the neural point feature after online optimization.
+On the left, we show the consistent neural points (top) and mesh (bottom) of a region traversed by the car multiple times indicated by the dashed orange box.
+The colors of the neural points (top) represent timesteps when the point was added to the map.
+On the right, we show the high-fidelity mesh (bottom) of a building reconstructed from the neural point map (top) of the region indicated by a dashed blue box.
+0
+0
+footnotetext:
+Manuscript received: January 16, 2024; Revised: May 28, 2024; Accepted: June 26, 2024.
+0
+0
+footnotetext:
+All authors are with the University of Bonn, Germany. Cyrill Stachniss is additionally with the Department of Engineering Science at the University of Oxford, UK, and with the Lamarr Institute for Machine Learning and Artificial Intelligence, Germany.
+0
+0
+footnotetext:
+This work has partially been funded by the European Union under the grant agreements No 101070405 (DigiForest), and
+by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under Germany’s Excellence Strategy, EXC-2070 – 390732324 – PhenoRob, under STA 1051/5-1 within the FOR 5351 – 459376902 (AID4Crops).
+I
+Introduction
+Simultaneous localization and mapping (SLAM) based on range sensors, such as light detection and ranging (LiDAR) sensors or RGB-D cameras, is a fundamental building block for autonomous mobile robots
+[
+15
+,
+48
+,
+97
+,
+78
+]
+.
+Various map representations
+[
+12
+,
+4
+,
+76
+]
+and scan registration algorithms
+[
+5
+,
+64
+,
+52
+]
+have been proposed over the last decades for efficient and high-fidelity representations of the environment as well as robust and accurate localization of the robot within the mapped environment.
+The recent advance in neural implicit representation has shown several advantages over the classical explicit map representation widely used nowadays.
+Instead of explicitly storing properties in a grid map, one can train a neural network to fit the observations in a scene.
+This allows for querying properties such as signed distances
+[
+53
+]
+, occupancy probability
+[
+43
+]
+, colors
+[
+44
+]
+, intensities
+[
+22
+]
+, and semantics
+[
+99
+]
+at an arbitrary location within the scene implicitly using the neural network.
+As a memory-efficient continuous representation, these kinds of implicit neural maps support efficient rendering
+[
+47
+]
+, surface reconstruction
+[
+100
+]
+, collision avoidance
+[
+51
+]
+and path planning
+[
+91
+]
+.
+To enable the model to have a high representation capacity, current approaches often learn the neural implicit representation using optimizable local latent features instead of using a single globally shared neural network
+[
+71
+,
+51
+]
+.
+The local latent features can be structured by a regular 3D grid
+[
+47
+]
+, an axis-aligned tri-plane
+[
+55
+]
+with 2D grids, or a set of irregular points
+[
+89
+]
+.
+Consequently, several SLAM systems based on neural implicit representation have been proposed, mainly for RGB-D cameras operating indoor
+[
+71
+,
+101
+,
+92
+,
+24
+,
+65
+]
+but also for LiDAR sensors operating outdoor
+[
+11
+]
+.
+However, these SLAM approaches lack support for direct loop closure corrections and are not able to build globally consistent maps of larger scenes. This is mainly due to the usage of regular grid-based local feature embeddings, which are not elastic and resilient to loop corrections.
+In this paper, we investigate the problem of realizing a SLAM system using an implicit neural map representation that supports globally consistent mapping.
+We opt to use a neural point-based implicit representation, which has two main advantages over grid-based representations: the flexibility of spatial distribution and the elasticity for transformations.
+Recent work
+[
+65
+]
+only makes use of the first advantage for neural RGB-D SLAM at the cost of scalability and inefficient neighborhood querying.
+Instead, we exploit the second and more important advantage to build a globally consistent map that can be corrected while online mapping after closing a loop, which is essential for large-scale LiDAR-based SLAM.
+Our approach alternates between mapping, i.e.
+, online learning of the local implicit signed distance map given poses, and odometry, i.e.
+, tracking the next scan’s pose given the current local map, additionally with the ability to correct the drift and keep a globally consistent map after closing a detected loop.
+For the mapping part, we adapt the training data sampling strategy and loss function used in our previous work
+[
+100
+]
+but replace the octree-based multi-resolution feature grid with a set of neural feature points.
+The signed distance function (SDF) and additional properties like color or semantics at a query position are predicted by interpolating among the surrounding neural points.
+For each neural point, we concatenate its optimizable latent feature with the query position’s coordinates in the neural point’s coordinate system.
+This concatenated feature is then decoded by a globally shared multi-layer perceptron (MLP) as the prediction for that neural point.
+For efficient and scalable neighborhood querying for the interpolation, we use a voxel hashing data structure to index the neural points by keeping no more than one active neural point in each voxel.
+This enables our system to run at the sensor frame rate (10 Hz) regardless of the scale of the mapped scene.
+To tackle the problem of “catastrophic forgetting” in incremental learning, instead of using the less stable regularization-based strategy
+[
+100
+]
+, we use a local data pool replay and local map update strategy in a sliding window manner.
+For the odometry part, we extend our previous work LocNDF
+[
+86
+]
+to accomplish scan-to-implicit map registration efficiently without the effort of point correspondence association using a second-order optimization to estimate the ego-motion incrementally.
+We propose an additional robust kernel based on the regularity of the predicted SDF to further improve the registration accuracy and robustness.
+To correct the drift accumulated by the odometry, we use the optimized neural point local map for global loop closure detection and correction.
+Pose graph optimization (PGO) is conducted after a loop verification to correct the drift and the inherently elastic neural points are transformed along with the poses of their associated frames to form a globally consistent map, from which a consistent SDF and mesh can be generated.
+The main contribution of this paper is a novel neural SLAM system, called PIN-SLAM, based on a point-based implicit neural (PIN) map representation that supports building large-scale globally consistent maps online, as shown in Fig.
+1
+.
+To the best of our knowledge, PIN-SLAM is the first full-fledged implicit neural SLAM system including odometry, loop closure detection, and globally consistent implicit mapping.
+In sum, we make four key claims, which will be backed up in the experiments:
+(i) Our SLAM system achieves localization accuracy better or on par with state-of-the-art LiDAR odometry/SLAM approaches and is more accurate than recent implicit neural SLAM methods on various datasets using different range sensors.
+(ii) Our method can conduct large-scale globally consistent mapping with loop closure thanks to the elastic neural point representation.
+(iii) Our map representation is more compact than the previous counterparts and can be used to reconstruct accurate and complete meshes at an arbitrary resolution.
+(iv) Our correspondence-free scan-to-implicit map registration and the efficient neural point indexing by voxel hashing enable our algorithm to run at the sensor frame rate on a single NVIDIA A4000 GPU.
+The open-source implementation of our approach is available at:
+https://github.com/PRBonn/PIN_SLAM
+.
+II
+Related Work
+II-A
+LiDAR Odometry and SLAM
+SLAM using range sensors such as LiDAR sensors has been an active research topic for the last decades.
+A LiDAR SLAM system often consists of odometry, mapping and optionally the loop closure correction.
+At the core of such a system are the map representation and the point cloud registration algorithm.
+The earlier works on 2D LiDAR SLAM
+[
+15
+,
+29
+,
+18
+]
+adopt a probabilistic occupancy grid map and use 2D scan matching based on iterative closest point (ICP) algorithm
+[
+5
+]
+or particle filters
+[
+46
+,
+15
+]
+for ego-motion estimation.
+For 3D LiDAR odometry and mapping, similar to the feature-matching-based methods popularized in visual SLAM, the seminal work LOAM
+[
+97
+]
+proposes to extract sparse planar or edge feature points from the scan point cloud and registers them to the last frame or the feature point map using ICP.
+LOAM inspired multiple follow-up works
+[
+68
+,
+82
+,
+52
+,
+36
+,
+56
+,
+67
+]
+based on more sophisticated feature point extraction
+[
+68
+,
+82
+]
+, classification and registration optimization schemes
+[
+52
+,
+36
+]
+or the fusing with inertial measurements
+[
+56
+,
+67
+]
+, leading to faster, more accurate and more robust odometry estimation.
+Recently, CT-ICP
+[
+10
+]
+and KISS-ICP
+[
+78
+]
+achieved strong LiDAR odometry performance without feature point extraction.
+They register and append voxel-downsampled point cloud to a local point cloud map supporting efficient neighborhood search using either point-to-plane or point-to-point metrics.
+Combined with a motion model providing initial poses, these feature-free “direct” methods
+[
+31
+,
+10
+,
+13
+,
+78
+]
+are comparably robust in structure-less scenarios and can take advantage of denser observations for optimization.
+The same idea has been applied to LiDAR-inertial odometry
+[
+90
+,
+88
+]
+at a high operating frequency.
+Our method belongs to the “direct” algorithms but avoids the time-consuming and non-differentiable correspondence association procedure of ICP.
+Except for the point-based map used by aforementioned methods, some other works estimate the ego-motion by conducting scan registration to other explicit map representations such as 3D surfels
+[
+4
+,
+7
+]
+, triangle meshes
+[
+76
+,
+62
+]
+, voxelized Gaussian distributions
+[
+30
+,
+93
+]
+as well as the implicit map representations such as moving least square model
+[
+12
+]
+, Gaussian process
+[
+63
+]
+and grid-based implicit neural SDF
+[
+11
+]
+.
+In contrast, our method uses a point-based implicit neural SDF map representation, which combines the best of both worlds: it retains the flexibility and elasticity characteristic of point-based methods while offering continuity and compactness simultaneously thanks to the neural representation.
+There exists also learning-based LiDAR odometry methods
+[
+33
+,
+81
+,
+80
+]
+, which realize registration between adjacent frames using end-to-end pose supervision.
+However, they typically cannot generalize well to unseen test sets and do not make use of the map for odometry.
+Similar to recent work Nerf-LOAM
+[
+11
+]
+, our method exploits neural networks to fit the SDF online using the input point clouds, thus requiring no pre-training and generalizing well in various scenarios.
+Besides incremental pose estimation, loop closure detection and correction are necessary for building a globally consistent, long-term SLAM system.
+Various approaches have been proposed to first conduct LiDAR place recognition and then estimate the transformation between the queried and retrieved scan using geometry-based
+[
+27
+,
+26
+]
+or learning-based
+[
+75
+,
+42
+,
+41
+]
+scan-wise global descriptor matching as well as local feature matching and verification
+[
+40
+]
+.
+However, previous methods often rely on the raw point cloud from a sparse single scan for descriptor generation and matching.
+In contrast, our method makes use of the neural point features in the local maps for loop closure detection.
+The usage of the local map makes our method robust to occlusions and sensors with a narrow field of view.
+Besides, reusing the online-optimized neural point features can avoid the generalizability concern of offline-trained feature extractors and save additional computation for local feature extraction.
+II-B
+Implicit Neural Map Representation
+Over the past decades, explicit map representations have been widely used in the robotics community for localization
+[
+74
+]
+, planning, and exploration
+[
+69
+]
+.
+These methods explicitly represent the scene using point cloud
+[
+97
+]
+, surfels
+[
+4
+]
+, triangle meshes
+[
+76
+]
+, or voxel grids storing either the occupancy probabilities
+[
+15
+]
+or a truncated signed distance function (TSDF)
+[
+48
+]
+.
+Various approaches have been proposed to improve the scalability and efficiency of the map data structure
+[
+19
+,
+49
+,
+77
+]
+and to realize the incremental integration from sensor measurements
+[
+50
+]
+for the dense volumetric mapping.
+These explicit representations often discretize the scene with a fixed spatial resolution.
+Another line of work adopts a continuous implicit representation such as Gaussian processes
+[
+87
+]
+or reproducing kernel Hilbert maps
+[
+58
+]
+.
+However, these approaches currently do not scale well to 3D data.
+Recently, implicit neural representations have been proven effective in modeling radiance fields
+[
+44
+]
+and geometric (occupancy or distance) fields
+[
+43
+,
+53
+]
+using fairly simple neural networks.
+These representations have demonstrated notable success in various applications, including novel view synthesis, 3D surface reconstruction, and shape completion.
+Following the seminal works on neural radiance field (NeRF)
+[
+44
+]
+, DeepSDF
+[
+53
+]
+, and occupancy networks
+[
+43
+]
+, numerous works target improving the scalability of the implicit neural representation while boosting the time and memory efficiency.
+Instead of representing the whole scene with a single MLP, more recent methods exploit a hybrid representation by jointly optimizing explicitly stored local latent features and a shallow MLP.
+These works propose to store the optimizable local latent features in various data structures such as multi-resolution dense voxel grids
+[
+55
+]
+, sparse voxel hashing grids
+[
+47
+,
+35
+]
+, octree nodes
+[
+72
+]
+, permutohedral lattices
+[
+61
+]
+, axis-aligned tri-plane 2D grids
+[
+6
+]
+, or as an unordered point sets
+[
+89
+]
+.
+The advances in efficient training of scalable implicit neural representations open up an avenue to implicit neural mapping and SLAM systems.
+Compared to traditional methods, implicit neural map representations have several attractive properties such as more compact storage, better noise smoothing capabilities and stronger inpainting and hole-filling ability for sparse or occluded observations.
+In the realm of mapping and SLAM from a stream of RGB-D data, several works propose to use a single MLP
+[
+71
+,
+51
+,
+2
+]
+and a hybrid representation combining grid-based local latent features and a shallow MLP
+[
+21
+,
+101
+,
+92
+,
+83
+,
+24
+]
+to model the radiance or geometric field of the scene and simultaneously track the camera pose. These approaches have shown comparable tracking accuracy compared to the classic visual odometry methods and can generate a more complete and compact map, which can be reconstructed as a 3D mesh.
+Though with fewer works, a related trend can be seen in LiDAR mapping and localization research. IR-MCL
+[
+32
+]
+and LocNDF
+[
+86
+]
+propose to localize the robot within an implicit neural distance map built by laser scans.
+To scale up the implicit neural representation to large-scale outdoor LiDAR data, SHINE-Mapping
+[
+100
+]
+stores local features in octree-based sparse voxels.
+Towards a SLAM system, LONER
+[
+23
+]
+integrates the incremental neural mapping into a LiDAR odometry front-end using ICP.
+Recently, NeRF-LOAM
+[
+11
+]
+proposed an implicit neural LiDAR odometry and mapping system using an online optimizable octree-based feature grid.
+Besides grid-based representations, the point-based implicit neural representation stores latent features in a set of neural points.
+It has been applied to efficient NeRF fitting
+[
+89
+]
+, dynamic NeRF
+[
+1
+]
+, adaptive surface reconstruction
+[
+34
+]
+and RGB-D SLAM
+[
+65
+]
+.
+Though also using neural points, the recent work Point-SLAM
+[
+65
+]
+targets only indoor RGB-D SLAM and does not support loop closure and globally consistent mapping.
+Point-SLAM takes advantage of the flexibility of point-based representation for the adaptive scene encoding, i.e.
+, allocating more features to structures that require more details.
+We, instead, make use of the elasticity property of neural points for building a globally consistent map online by transforming the neural points on loop closures.
+The aforementioned neural implicit RGB-D and LiDAR SLAM systems still have two major limitations.
+First, most of them
+[
+71
+,
+101
+,
+65
+,
+11
+]
+cannot run at the sensor frame rate, limiting their applications for online robotics applications.
+This is mainly due to the map data structure, computationally demanding differentiable rendering-based optimization for mapping, or an inefficient gradient descent optimization for pose estimation.
+Second, the map representations of previous neural implicit SLAM approaches do not support loop closure correction, and thus cannot build globally consistent maps, especially in outdoor long-term robotics missions.
+The reason for this is the usage of the regular latent feature grids that are not elastic to pose corrections introduced by loop closures.
+Once a loop is corrected and the poses are updated, previous methods need to re-allocate the feature grids and re-train the entire map, which is computationally demanding and clearly prevents online applications.
+To solve the first challenge, we realize an efficient SLAM system by adopting direct point-wise SDF supervision in a local map during mapping and a second-order on-manifold optimization for odometry estimation.
+To deal with the second limitation, our approach exploits the elastic and deformable point-based implicit representation to avoid grids and thus the remapping after loop correction.
+II-C
+Global Consistency in SLAM
+Global consistency is a desired property for maps.
+The solutions to globally consistent mapping can be divided into remapping-based, submap-based, and point-based methods.
+The remapping-based method such as Bundle Fusion
+[
+8
+]
+accomplishes online globally consistent 3D reconstruction using on-the-fly surface re-integration in a bundle-adjustment manner at the cost of substantial computational efforts.
+The submap-based methods accumulate the observations as a submap and assume the submap is a locally-defined rigid body.
+The pseudo-global consistency is maintained by optimizing a graph linking submaps and their associated poses through submap-to-submap registrations.
+The submap can use different representations, such as feature points
+[
+52
+,
+37
+]
+and TSDF
+[
+59
+,
+84
+]
+.
+The usage of submaps decreases the number of nodes and edges in pose graph optimization, thus saving computational effort.
+However, these methods have issues of ambiguity in the overlapping region of the adjacent submaps and determining appropriate criteria for submap division to balance the rigidity and efficiency.
+The point-based methods represent the map as a fully deformable point set or surfels, each associated with a frame pose.
+Whelan et al.
+[
+85
+]
+proposes Elastic Fusion for globally consistent RGB-D SLAM using surfel map with deformation graph, which is further scaled for outdoor surfel-based LiDAR SLAM
+[
+4
+,
+7
+]
+.
+These methods can handle globally consistent mapping without the need for submap division.
+However, in contrast to volumetric mapping, point-based methods are less suitable for online 3D reconstruction and path planning. This is attributed to their sparsity and the absence of a direct representation of free or unknown space.
+Only a few recent works are trying to solve the loop closure correction and globally consistent mapping using implicit neural map representation without storing the raw observation data and conducting remapping after the pose update.
+IMT-Mapping
+[
+95
+]
+uses the
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+-equivalent grid-based feature for implicit mapping.
+When a loop is corrected, IMT-Mapping can directly get the updated grid features by interpolating the transformed
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+-equivalent features.
+Following the submap-based explicit mapping systems
+[
+59
+,
+52
+,
+84
+]
+, MIPS-Fusion
+[
+73
+]
+and NF-Atlas
+[
+94
+]
+employ an implicit submap with MLP or octree-based feature grid and adjust the submaps when a loop is corrected to keep the consistency.
+In contrast to previous methods, our point-based implicit neural map belongs to the point-based globally consistent mapping approach.
+It avoids the non-trivial submap division and overlapping disambiguation while mapping a continuous SDF that enables efficient 3D reconstruction.
+III
+Our Approach to Globally Consistent
+Implicit Neural SLAM
+Our approach PIN-SLAM primarily addresses large-scale LiDAR SLAM for global map consistency, with applicability to other range sensors such as RGB-D cameras.
+Fig. 2:
+Pipeline overview of PIN-SLAM. Starting from a point cloud
+𝒫
+\mathcal{P}
+scanned at timestep
+t
+t
+, (1) a point cloud for registration
+𝒫
+r
+\mathcal{P}_{r}
+and a point cloud for mapping
+𝒫
+m
+\mathcal{P}_{m}
+are voxel-downsampled. (2) We align
+𝒫
+r
+\mathcal{P}_{r}
+to the implicit SDF of current local map
+ℳ
+l
+\mathcal{M}_{l}
+to estimate the global pose of current frame
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+. (3)
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+is then used to transform
+𝒫
+m
+\mathcal{P}_{m}
+into the map coordinate system. With the transformed
+𝒫
+m
+\mathcal{P}_{m}
+, we update the point-based implicit neural (PIN) map
+ℳ
+\mathcal{M}
+and optimize the neural point features in the local map
+ℳ
+l
+\mathcal{M}_{l}
+by online incremental learning. (4) We generate polar context descriptor
+𝐔
+t
+\mathbf{U}_{t}
+using the current local map
+ℳ
+l
+\mathcal{M}_{l}
+and search for loop closures by comparing
+𝐔
+t
+\mathbf{U}_{t}
+to descriptors generated for previous frames. Once a loop between frame
+C
+t
+C_{t}
+and
+C
+k
+C_{k}
+is detected, we add the transformation
+T
+C
+k
+​
+C
+t
+{\mbox{{{T}}}}_{C_{k}C_{t}}
+as a loop edge of the pose graph and then (5) conduct the pose graph optimization. The position and orientation of the neural points in
+ℳ
+\mathcal{M}
+are transformed along with their associated frames after the pose graph optimization, leading to a globally consistent map. With the PIN map, we can query the SDF value at an arbitrary position during or after the SLAM task for path planning and mesh reconstruction.
+Notation.
+In the following, we denote the transformation of a point
+𝒑
+A
+{\mbox{\boldmath$p$}}_{A}
+in coordinate frame
+A
+A
+to a point
+𝒑
+B
+{\mbox{\boldmath$p$}}_{B}
+in coordinate frame
+B
+B
+by
+T
+B
+​
+A
+∈
+SE
+⁡
+(
+3
+)
+{\mbox{{{T}}}}_{BA}\in\mathrm{SE}(3)
+, such that
+𝒑
+B
+=
+T
+B
+​
+A
+​
+𝒑
+A
+{\mbox{\boldmath$p$}}_{B}={\mbox{{{T}}}}_{BA}{\mbox{\boldmath$p$}}_{A}
+.
+Note that we use the homogeneous coordinate conversion of points before and after the affine transformation, but will not include this operation explicitly in the following derivations.
+We let
+R
+B
+​
+A
+∈
+SO
+⁡
+(
+3
+)
+{\mbox{{{R\/}}}}_{BA}\in\mathrm{SO}(3)
+and
+𝒕
+B
+​
+A
+∈
+ℝ
+3
+{\mbox{\boldmath$t$}}_{BA}\in\mathbb{R}^{3}
+denote the corresponding rotational and translational part of transformation
+T
+B
+​
+A
+{\mbox{{{T}}}}_{BA}
+.
+We denote the sensor coordinate frame at timestep
+t
+t
+as
+C
+t
+C_{t}
+.
+Frame
+C
+t
+C_{t}
+is associated to the world coordinate frame
+W
+W
+by a pose
+T
+W
+​
+C
+t
+∈
+SE
+⁡
+(
+3
+)
+{\mbox{{{T}}}}_{WC_{t}}\in\mathrm{SE}(3)
+.
+We assume the transformation
+T
+W
+​
+C
+0
+{\mbox{{{T}}}}_{WC_{0}}
+from the first frame
+C
+0
+C_{0}
+to the world frame
+W
+W
+is a constant, as either the identity matrix or the extrinsic calibration matrix.
+We denote the position of frame
+C
+t
+C_{t}
+as
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+and the accumulated travel distance up to frame
+C
+t
+C_{t}
+as
+D
+⁡
+(
+t
+)
+D(t)
+, which is given by:
+D
+⁡
+(
+t
+)
+=
+∑
+n
+=
+1
+t
+‖
+𝒕
+C
+n
+−
+1
+​
+C
+n
+‖
+2
+.
+D(t)=\sum_{n=1}^{t}\left\|{\mbox{\boldmath$t$}}_{C_{n-1}C_{n}}\right\|_{2}.
+(1)
+Overview.
+Before the detailed explanation of our methodology, we provide a brief overview of PIN-SLAM’s pipeline.
+For each point cloud
+𝒫
+=
+{
+𝒑
+∈
+ℝ
+3
+}
+\mathcal{P}=\{{\mbox{\boldmath$p$}}\in\mathbb{R}^{3}\}
+measured at
+timestep
+t
+t
+, we simultaneously estimate the pose
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+of the sensor frame and update the point-based implicit neural map
+ℳ
+\mathcal{M}
+.
+For every timestep, as shown in Fig.
+2
+, PIN-SLAM performes the following steps:
+1.
+Preprocessing: We voxel-downsample the input point cloud
+𝒫
+\mathcal{P}
+into the point cloud for registration
+𝒫
+r
+\mathcal{P}_{r}
+and the point cloud for mapping
+𝒫
+m
+\mathcal{P}_{m}
+(Sec.
+III-B
+).
+2.
+Odometry: We estimate the global pose
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+by registering the point cloud
+𝒫
+r
+\mathcal{P}_{r}
+to the implicit SDF of the local map
+ℳ
+l
+\mathcal{M}_{l}
+.
+The odometry transformation
+T
+C
+t
+−
+1
+​
+C
+t
+{\mbox{{{T}}}}_{C_{t-1}C_{t}}
+is added as an edge in the pose graph
+𝒢
+\mathcal{G}
+(Sec.
+III-C
+).
+3.
+Mapping: We filter the dynamic points in
+𝒫
+m
+\mathcal{P}_{m}
+based on the
+map
+ℳ
+\mathcal{M}
+.
+Then we sample along the ray from the sensor to each point in
+𝒫
+m
+\mathcal{P}_{m}
+to get the training samples
+𝒟
+\mathcal{D}
+and transform them to the world frame using
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+.
+We use the close-to-surface samples
+𝒟
+s
+⊂
+𝒟
+\mathcal{D}_{s}\subset\mathcal{D}
+to initialize new neural points, append them to the map
+ℳ
+\mathcal{M}
+and reset the local map
+ℳ
+l
+\mathcal{M}_{l}
+centered at the current position
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+.
+We update the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+with the training samples
+𝒟
+\mathcal{D}
+of the current frame.
+Then we optimize the neural point features in the local map
+ℳ
+l
+\mathcal{M}_{l}
+using the samples in the pool
+𝒟
+p
+\mathcal{D}_{p}
+with direct SDF supervision by gradient descent. After that, we allocate the updated local map
+ℳ
+l
+\mathcal{M}_{l}
+back to the global map
+ℳ
+\mathcal{M}
+(Sec.
+III-D
+).
+4.
+Loop closure detection: We generate a local polar context descriptor
+𝐔
+t
+\mathbf{U}_{t}
+using the local map
+ℳ
+l
+\mathcal{M}_{l}
+.
+Then we search for a potential loop closure by comparing the feature distances between the descriptors of the current frame and candidate frames.
+Once a loop closure candidate between frame
+C
+t
+C_{t}
+and
+C
+k
+C_{k}
+is detected, we verify it by registering the point cloud
+𝒫
+r
+\mathcal{P}_{r}
+of the current frame to the local map
+ℳ
+l
+\mathcal{M}_{l}
+centered at the sensor position
+𝒕
+W
+​
+C
+k
+{\mbox{\boldmath$t$}}_{WC_{k}}
+of frame
+C
+k
+C_{k}
+.
+We add the loop transformation
+T
+C
+k
+​
+C
+t
+{\mbox{{{T}}}}_{C_{k}C_{t}}
+resulting from the registration as an edge in the pose graph
+𝒢
+\mathcal{G}
+if the registration succeeds (Sec.
+III-E
+).
+5.
+Pose graph optimization: Once a loop closure edge is added, we optimize the pose graph
+𝒢
+\mathcal{G}
+.
+The position and orientation of each neural point in the global map
+ℳ
+\mathcal{M}
+are transformed along with its associated frames after the optimization to keep the global consistency.
+We then transform the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+and reset the local map
+ℳ
+l
+\mathcal{M}_{l}
+accordingly after loop correction (Sec.
+III-F
+).
+For the first timestep, we initialize the map using only the first scan as done in the mapping step. During or after the SLAM, we can query the SDF value at an arbitrary position for mesh reconstruction via the marching cubes algorithm
+[
+39
+]
+.
+Next, we will explain the basics, data structure, and training process of the proposed PIN map representation (Sec.
+III-A
+) and then explain each step of the pipeline in more detail.
+III-A
+Neural Point-based Map Representation
+III-A
+1
+Map Representation
+We define the proposed point-based implicit neural map as a set of neural points:
+ℳ
+=
+{
+𝒎
+i
+=
+(
+𝒙
+i
+,
+𝒒
+i
+,
+𝒇
+i
+g
+,
+t
+i
+c
+,
+t
+i
+u
+,
+μ
+i
+)
+∣
+i
+=
+1
+,
+…
+,
+N
+}
+,
+\mathcal{M}=\{{\mbox{\boldmath$m$}}_{i}=\left({\mbox{\boldmath$x$}}_{i},{\mbox{\boldmath$q$}}_{i},{\mbox{\boldmath$f$}}_{i}^{g},t^{c}_{i},t^{u}_{i},\mu_{i}\right)\mid i=1,\ldots,N\},
+(2)
+where each neural point
+𝒎
+i
+{\mbox{\boldmath$m$}}_{i}
+is defined in the world frame
+W
+W
+by a position
+𝒙
+i
+∈
+ℝ
+3
+{\mbox{\boldmath$x$}}_{i}\in\mathbb{R}^{3}
+and a quaternion
+𝒒
+i
+∈
+ℝ
+4
+{\mbox{\boldmath$q$}}_{i}\in\mathbb{R}^{4}
+representing the orientation of its own coordinate frame.
+Each neural point stores the optimizable latent feature vectors
+𝒇
+i
+g
+∈
+ℝ
+F
+g
+{\mbox{\boldmath$f$}}_{i}^{g}\in\mathbb{R}^{F_{g}}
+representing the local geometry.
+In addition, we keep track of the creation timestep
+t
+i
+c
+t^{c}_{i}
+, the last update timestep
+t
+i
+u
+t^{u}_{i}
+and the stability
+μ
+i
+\mu_{i}
+for each neural point to determine whether a neural point is active or inactive, stable or unstable.
+We link each neural point
+𝒎
+i
+{\mbox{\boldmath$m$}}_{i}
+to the sensor pose
+T
+W
+​
+C
+t
+i
+m
+{\mbox{{{T}}}}_{WC_{t^{m}_{i}}}
+at the mean of the neural point’s creation and last timestep
+t
+i
+m
+=
+⌊
+(
+t
+i
+c
++
+t
+i
+u
+)
+/
+2
+⌋
+t^{m}_{i}=\lfloor(t^{c}_{i}+t^{u}_{i})/2\rfloor
+to directly manipulate the map by updating the sensor poses.
+As shown in Fig.
+3
+, similar to the auto-decoder architecture of DeepSDF
+[
+53
+]
+, we predict the SDF value
+s
+s
+at a query position
+𝒑
+p
+conditioned on
+K
+K
+nearby neural points.
+For each neural point
+𝒎
+j
+{\mbox{\boldmath$m$}}_{j}
+in the
+K
+K
+-neighborhood
+𝒩
+p
+\mathcal{N}_{p}
+of the query position
+𝒑
+p
+, we first concatenate the latent feature vector
+𝒇
+j
+g
+{\mbox{\boldmath$f$}}_{j}^{g}
+and the relative coordinate
+𝒅
+j
+{\mbox{\boldmath$d$}}_{j}
+. Here,
+𝒅
+j
+{\mbox{\boldmath$d$}}_{j}
+represents the query position in the coordinate system of the neural point
+𝒎
+j
+{\mbox{\boldmath$m$}}_{j}
+.
+Then we feed the concatenated vector to a globally shared geometric decoder
+D
+θ
+g
+D_{\theta}^{g}
+, a shallow MLP containing
+M
+mlp
+M_{\text{mlp}}
+hidden layers with
+N
+mlp
+N_{\text{mlp}}
+neurons, to predict the SDF value
+s
+j
+s_{j}
+as:
+s
+j
+=
+D
+θ
+g
+​
+(
+𝒇
+j
+g
+,
+𝒅
+j
+)
+,
+s_{j}=D_{\theta}^{g}({\mbox{\boldmath$f$}}_{j}^{g},{\mbox{\boldmath$d$}}_{j}),
+(3)
+where the relative coordinate
+𝒅
+j
+{\mbox{\boldmath$d$}}_{j}
+is given by:
+𝒅
+j
+=
+𝒒
+j
+​
+(
+𝒑
+−
+𝒙
+j
+)
+​
+𝒒
+j
+−
+1
+.
+{\mbox{\boldmath$d$}}_{j}={\mbox{\boldmath$q$}}_{j}({\mbox{\boldmath$p$}}-{\mbox{\boldmath$x$}}_{j}){\mbox{\boldmath$q$}}_{j}^{-1}.
+(4)
+As shown in Fig.
+3
+(b), the concatenation of relative coordinate
+𝒅
+j
+{\mbox{\boldmath$d$}}_{j}
+makes the prediction invariant to the local translation and rotation, thus enabling the elasticity of the map after loop closure correction, which will be further explained in Sec.
+III-F
+.
+The predicted SDF values
+s
+j
+s_{j}
+of the
+K
+K
+nearest neural points at the query position
+𝒑
+p
+are then interpolated as the final prediction
+s
+=
+S
+⁡
+(
+𝒑
+)
+s=S({\mbox{\boldmath$p$}})
+by inverse distance weighting, given by:
+S
+⁡
+(
+𝒑
+)
+=
+∑
+j
+∈
+𝒩
+p
+w
+j
+∑
+k
+∈
+𝒩
+p
+w
+k
+​
+s
+j
+,
+S({\mbox{\boldmath$p$}})=\sum_{j\in\mathcal{N}_{p}}\frac{w_{j}}{\sum_{k\in\mathcal{N}_{p}}w_{k}}s_{j},
+(5)
+where the weights
+w
+j
+w_{j}
+are defined as:
+w
+j
+=
+‖
+𝒑
+−
+𝒙
+j
+‖
+−
+2
+.
+w_{j}={\left\|{\mbox{\boldmath$p$}}-{\mbox{\boldmath$x$}}_{j}\right\|^{-2}}.
+(6)
+Likewise, we define the stability
+μ
+=
+H
+⁡
+(
+𝒑
+)
+\mu=H({\mbox{\boldmath$p$}})
+at the query position
+𝒑
+p
+as a distance-weighted mean of the stability
+μ
+j
+\mu_{j}
+of the
+K
+K
+nearby neural points by switching
+s
+j
+s_{j}
+with
+μ
+j
+\mu_{j}
+in Eq. (
+5
+).
+Intuitively, the final prediction can be regarded as a voting of the individual prediction from each neighboring neural point
+𝒎
+j
+{\mbox{\boldmath$m$}}_{j}
+or an ensemble of multiple locally defined DeepSDF-like auto-decoder models.
+In contrast with the relatively deep decoder used in DeepSDF
+[
+53
+]
+, which needed to be pre-trained to represent the object globally, we represent the local geometries mainly in the locally defined latent feature space of neural points and use a shallow decoder as a general interpreter to map from the feature space to SDF values.
+III-A
+2
+Map Data Structure
+For fast neural point indexing and neighborhood search, we maintain a voxel hashing data structure with a fixed voxel resolution
+v
+p
+v_{p}
+and a hash table size
+T
+T
+.
+This structure serves to organize the neural points, ensuring that each voxel contains no more than one active neural point.
+In line with prior work
+[
+47
+,
+78
+]
+, we use a spatial hashing function
+κ
+=
+h
+⁡
+(
+𝒑
+W
+)
+\kappa=h({\mbox{\boldmath$p$}}_{W})
+to map from a position
+𝒑
+W
+∈
+ℝ
+3
+{\mbox{\boldmath$p$}}_{W}\in\mathbb{R}^{3}
+to an entry
+κ
+∈
+ℤ
+\kappa\in\mathbb{Z}
+in the hash table.
+This entry stores either the index
+i
+i
+of a neural point
+𝒎
+i
+{\mbox{\boldmath$m$}}_{i}
+in the map
+ℳ
+\mathcal{M}
+or the default value
+−
+1
+-1
+, indicating that the entry is not yet occupied.
+In contrast to Point-SLAM
+[
+65
+]
+, for efficient proximity search during the SDF prediction at a query position
+𝒑
+p
+, we use the voxel structure to find the neural points in the voxel-defined neighborhood
+𝒩
+p
+v
+\mathcal{N}_{p}^{v}
+containing
+N
+n
+×
+N
+n
+×
+N
+n
+N_{n}\times N_{n}\times N_{n}
+voxels centered at the corresponding voxel of
+𝒑
+p
+with constant time access.
+We sort the distances and take the
+K
+K
+nearest neural points in
+𝒩
+p
+v
+\mathcal{N}_{p}^{v}
+to get the
+K
+K
+-neighborhood
+𝒩
+p
+\mathcal{N}_{p}
+for SDF prediction.
+The larger
+N
+n
+N_{n}
+is, the larger the receptive field would be while the computation time for neighborhood search would increase.
+If the number of neighboring neural points
+K
+n
+K_{n}
+is
+1
+≤
+K
+n
+<
+K
+1\leq K_{n}<K
+, we conduct SDF interpolation among the
+K
+n
+K_{n}
+points.
+III-A
+3
+Map Initialization and Update
+We initialize or update neural points at each timestep using the measured point cloud.
+For a point
+𝒑
+W
+{\mbox{\boldmath$p$}}_{W}
+in the world frame
+W
+W
+measured at timestep
+t
+t
+, we will initialize a new neural point
+𝒎
+k
+{\mbox{\boldmath$m$}}_{k}
+, append it to the map
+ℳ
+\mathcal{M}
+and set the hashing entry’s value as the new neural point’s index, i.e.
+,
+κ
+←
+k
+\kappa\leftarrow k
+only under the following three circumstances:
+1.
+The hashing entry is not yet occupied, i.e.
+,
+κ
+=
+−
+1
+\kappa=-1
+.
+2.
+There is a hash collision, i.e.
+, the position
+𝒙
+κ
+{\mbox{\boldmath$x$}}_{\kappa}
+of currently stored neural point
+𝒎
+κ
+{\mbox{\boldmath$m$}}_{\kappa}
+in the voxel of the added point
+𝒑
+W
+{\mbox{\boldmath$p$}}_{W}
+is far away from
+𝒑
+W
+{\mbox{\boldmath$p$}}_{W}
+due to hash collision.
+3.
+The stored neural point
+𝒎
+κ
+{\mbox{\boldmath$m$}}_{\kappa}
+is no longer active, i.e.
+,
+D
+⁡
+(
+t
+)
+−
+D
+⁡
+(
+t
+κ
+u
+)
+>
+d
+l
+D(t)-D(t^{u}_{\kappa})>d_{l}
+, meaning the travel distance from the last updated timestep
+t
+κ
+u
+t^{u}_{\kappa}
+of the neural point to the current timestep
+t
+t
+is larger than a travel distance threshold
+d
+l
+d_{l}
+. This is used to differentiate between the historical observation and the present observation at the same position in the world frame upon revisiting.
+Fig. 3:
+Diagram of SDF querying in our point-based implicit neural map simplified in 2D. (a) The point in gray is the query position
+𝒑
+p
+while the other points are the neighboring neural points. Each neural point predicts the SDF value
+s
+i
+s_{i}
+at the query position by feeding the neural point feature
+𝒇
+i
+g
+{\mbox{\boldmath$f$}}^{g}_{i}
+and the query point’s position
+𝒅
+i
+{\mbox{\boldmath$d$}}_{i}
+under the neural point’s coordinate system through a globally shared decoder
+D
+θ
+g
+D_{\theta}^{g}
+. Then the predictions are weighted as the final prediction
+s
+s
+according to the distances from the neural points to the query position. (b) The orientation of each neural point defines its local coordinate system, ensuring the relative coordinate
+𝒅
+i
+{\mbox{\boldmath$d$}}_{i}
+and thus the SDF querying invariant to rigid-body transformation.
+In such cases, we initialize a new neural point
+𝒎
+k
+{\mbox{\boldmath$m$}}_{k}
+to have a position
+𝒙
+=
+𝒑
+W
+{\mbox{\boldmath$x$}}={\mbox{\boldmath$p$}}_{W}
+, an identity quaternion
+𝒒
+=
+(
+1
+,
+0
+,
+0
+,
+0
+)
+{\mbox{\boldmath$q$}}=\left(1,0,0,0\right)
+, a zero feature vector
+𝒇
+g
+=
+𝟎
+{\mbox{\boldmath$f$}}^{g}={\mbox{\boldmath$0$}}
+, creation and last update timestep as
+t
+c
+=
+t
+u
+=
+t
+t^{c}=t^{u}=t
+, and the stability as
+μ
+=
+0
+\mu=0
+.
+In the latter two cases, the originally stored neural point is replaced by the new one and no longer indexed by the voxel hashing map.
+However, they are kept in the global neural point map for the sake of loop closure correction (cf.
+Sec.
+III-E
+) and globally consistent map adjustment (cf.
+Sec.
+III-F
+).
+III-A
+4
+Local Map
+Our method distinguishes between an active local map
+ℳ
+l
+\mathcal{M}_{l}
+and a global map
+ℳ
+\mathcal{M}
+. The registration described in Sec.
+III-C
+and Sec.
+III-E
+are performed using the local map
+ℳ
+l
+\mathcal{M}_{l}
+to avoid the alignment to the inconsistent historical observations caused by odometry drift.
+In previous works, a local map is often defined using either a spatial window
+[
+52
+,
+78
+]
+or a temporal window
+[
+85
+,
+4
+]
+.
+We propose to use both of them.
+In practice, the speed of the robot may vary a lot during the operation.
+For instance, the robot may stop at a position for a long time.
+Since the drift of the odometry is often proportional to the accumulated travel distance
+D
+⁡
+(
+t
+)
+D(t)
+instead of the time span, we propose to use a travel distance threshold instead of the timestep threshold
+[
+85
+,
+4
+]
+to determine the local temporal window.
+Consequently, we define a local map
+ℳ
+l
+\mathcal{M}_{l}
+centered at the sensor position
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+at timestep
+t
+t
+.
+This map includes all neural points within both the spatial window
+‖
+𝒙
+i
+−
+𝒕
+W
+​
+C
+t
+‖
+2
+<
+r
+l
+\left\|{\mbox{\boldmath$x$}_{i}}-{\mbox{\boldmath$t$}}_{WC_{t}}\right\|_{2}<r_{l}
+and the temporal window
+D
+⁡
+(
+t
+)
+−
+D
+⁡
+(
+t
+i
+c
+)
+<
+d
+l
+D(t)-D(t_{i}^{c})<d_{l}
+.
+Here,
+r
+l
+r_{l}
+represents the radius of the local spatial window, and
+d
+l
+d_{l}
+denotes the previously mentioned travel distance threshold.
+Next, we will explain how we incrementally optimize the neural point features in the local map
+ℳ
+l
+\mathcal{M}_{l}
+using a sliding window-like training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+.
+III-A
+5
+Map Training Samples
+At each timestep
+t
+t
+, we take samples along the rays from the voxel-downsampled egocentric scan
+𝒫
+m
+=
+{
+𝒑
+∈
+ℝ
+3
+}
+\mathcal{P}_{m}=\{{\mbox{\boldmath$p$}}\in\mathbb{R}^{3}\}
+to collect training data.
+On each ray
+𝒓
+=
+𝒑
+/
+‖
+𝒑
+‖
+2
+{\mbox{\boldmath$r$}}={\mbox{\boldmath$p$}}/\left\|{\mbox{\boldmath$p$}}\right\|_{2}
+from the sensor to the measured point
+𝒑
+p
+, we can represent a sampled point
+𝒖
+u
+in the sensor frame
+C
+t
+C_{t}
+uniquely with its depth
+d
+d
+along the ray, given by:
+𝒖
+=
+d
+​
+𝒓
+{\mbox{\boldmath$u$}}=d{\mbox{\boldmath$r$}}
+.
+We take the endpoint (
+d
+=
+‖
+𝒑
+‖
+2
+d=\left\|{\mbox{\boldmath$p$}}\right\|_{2}
+) and
+N
+s
+N_{s}
+points close to the surface with the depth sampled from a Gaussian distribution
+d
+s
+∼
+𝒩
+⁡
+(
+‖
+𝒑
+‖
+2
+,
+σ
+s
+2
+)
+d_{s}\sim\mathcal{N}\left(\left\|{\mbox{\boldmath$p$}}\right\|_{2},\sigma_{s}^{2}\right)
+with the endpoint as the mean and
+σ
+s
+\sigma_{s}
+as the standard deviation.
+Additionally, we sample
+N
+f
+N_{f}
+points uniformly in the free space in front of the surface with the depth
+d
+f
+∼
+U
+⁡
+(
+ζ
+min
+​
+‖
+𝒑
+‖
+2
+,
+‖
+𝒑
+‖
+2
+−
+2
+​
+σ
+s
+)
+d_{f}\sim U\left(\zeta_{\text{min}}\left\|{\mbox{\boldmath$p$}}\right\|_{2},\left\|{\mbox{\boldmath$p$}}\right\|_{2}-2\sigma_{s}\right)
+and
+N
+b
+N_{b}
+points in the truncated free space behind the surface with the depth
+d
+b
+∼
+U
+⁡
+(
+‖
+𝒑
+‖
+2
++
+2
+​
+σ
+s
+,
+‖
+𝒑
+‖
+2
++
+d
+b
+)
+d_{b}\sim U\left(\left\|{\mbox{\boldmath$p$}}\right\|_{2}+2\sigma_{s},\left\|{\mbox{\boldmath$p$}}\right\|_{2}+d_{b}\right)
+, where
+ζ
+min
+\zeta_{\text{min}}
+is the minimum sample depth ratio and
+d
+b
+d_{b}
+represents the maximum sample range behind surfaces.
+For each sample point
+𝒖
+u
+, we take the projective signed distance along the ray as its SDF target value
+s
+^
+=
+‖
+𝒑
+‖
+2
+−
+d
+\hat{s}=\left\|{\mbox{\boldmath$p$}}\right\|_{2}-d
+.
+Though the projective distance would always be an overestimation, it is computed quickly and is a good approximation when the sample point is close to the surface.
+We define the training samples
+𝒟
+\mathcal{D}
+at timestep
+t
+t
+as
+N
+t
+N_{t}
+sample positions and their target values from all the rays, given by:
+𝒟
+=
+{
+(
+𝒖
+j
+,
+s
+j
+^
+,
+t
+)
+∣
+j
+=
+1
+,
+…
+,
+N
+t
+}
+,
+\mathcal{D}=\left\{\left({\mbox{\boldmath$u$}}_{j},\hat{s_{j}},t\right)\mid j=1,\ldots,N_{t}\right\},
+(7)
+where
+N
+t
+=
+M
+t
+​
+(
+N
+s
++
+N
+f
++
+N
+b
++
+1
+)
+N_{t}=M_{t}(N_{s}+N_{f}+N_{b}+1)
+and
+M
+t
+M_{t}
+is the number of points (rays) in point cloud
+𝒫
+m
+\mathcal{P}_{m}
+.
+We associate the training samples with the corresponding sensor frame
+C
+t
+C_{t}
+by recording the timestep
+t
+t
+of each sample so that we can later transform each sample point into the world frame.
+To tackle the “catastrophic forgetting” problem in incremental mapping, we maintain a training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+by appending the samples
+𝒟
+\mathcal{D}
+from each timestep for replaying the historical samples, as shown in Fig.
+4
+(c).
+We filter
+𝒟
+p
+\mathcal{D}_{p}
+at each timestep
+t
+t
+by removing the samples lying outside a local sliding window with a radius
+r
+p
+r_{p}
+, centered at the current sensor position
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+, given by:
+‖
+𝒖
+W
+i
+−
+𝒕
+W
+​
+C
+t
+‖
+2
+>
+r
+p
+,
+\left\|{\mbox{\boldmath$u$}_{W}^{i}}-{\mbox{\boldmath$t$}}_{WC_{t}}\right\|_{2}>r_{p},
+(8)
+where
+𝒖
+W
+i
+=
+T
+W
+​
+C
+t
+i
+​
+𝒖
+i
+{\mbox{\boldmath$u$}_{W}^{i}}={\mbox{{{T}}}}_{WC_{t_{i}}}{\mbox{\boldmath$u$}_{i}}
+is the sample position in world frame and
+r
+p
+=
+r
+l
+−
+3
+2
+​
+N
+n
+​
+v
+p
+r_{p}=r_{l}-\frac{\sqrt{3}}{2}N_{n}v_{p}
+is set to enforce that the training samples would only affect the neural points in the local map, considering the local map radius
+r
+l
+r_{l}
+, neighborhood voxel counts
+N
+n
+N_{n}
+, and the voxel size
+v
+p
+v_{p}
+.
+Additionally, to deal with the case when the robot stops, if the number of samples in
+𝒟
+p
+\mathcal{D}_{p}
+exceeds
+N
+p
+N_{p}
+, we randomly keep
+N
+p
+N_{p}
+samples.
+Fig. 4:
+An example during the operation of PIN-SLAM at a timestep: (a) shows the point cloud for mapping
+𝒫
+m
+\mathcal{P}_{m}
+. A moving bus is highlighted in the green circle. (b) shows the sparser point cloud for registration
+𝒫
+r
+\mathcal{P}_{r}
+, colorized according to the point-wise registration weight from black to red. The points in blue are filtered, mainly lying at dynamic objects, rough vegetation, and newly observed regions. (c) shows points from the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+for map optimization, colorized according to their SDF target values from blue to red.
+III-A
+6
+Map Training Losses
+We want to train our neural points to predict SDF value on arbitrary locations and these neural point features need to be trained ideally during the incremental mapping process.
+During incremental mapping, we randomly sample from the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+in batch for training.
+For the training of the SDF, we use a similar loss function as our previous work
+[
+100
+]
+, which combines the binary cross entropy (BCE) loss and the Ekional regularization loss.
+At a sample position
+𝒖
+W
+i
+=
+T
+W
+​
+C
+t
+i
+​
+𝒖
+i
+{\mbox{\boldmath$u$}_{W}^{i}}={\mbox{{{T}}}}_{WC_{t_{i}}}{\mbox{\boldmath$u$}_{i}}
+in the world frame, we map both the SDF prediction
+s
+i
+=
+S
+⁡
+(
+𝒖
+W
+i
+)
+s_{i}=S({\mbox{\boldmath$u$}_{W}^{i}})
+from the nearby neural points and target value
+s
+^
+i
+\hat{s}_{i}
+to the range of
+[
+0
+,
+1
+]
+\left[0,1\right]
+by a scaled sigmoid function
+Φ
+s
+​
+(
+s
+)
+=
+1
+/
+(
+1
++
+e
+s
+/
+σ
+t
+)
+\Phi_{s}(s)=1/(1+e^{s/\sigma_{t}})
+as:
+o
+i
+=
+Φ
+s
+​
+(
+s
+i
+)
+,
+o
+^
+i
+=
+Φ
+s
+​
+(
+s
+^
+i
+)
+,
+o_{i}=\Phi_{s}(s_{i}),~~~\hat{o}_{i}=\Phi_{s}(\hat{s}_{i}),
+(9)
+and then the BCE loss is calculated for
+N
+N
+samples as:
+ℒ
+bce
+=
+1
+N
+​
+∑
+i
+=
+1
+N
+o
+^
+i
+​
+log
+⁡
+(
+o
+i
+)
++
+(
+1
+−
+o
+^
+i
+)
+​
+log
+⁡
+(
+1
+−
+o
+i
+)
+.
+\mathcal{L}_{\text{bce}}=\frac{1}{N}\sum_{i=1}^{N}\hat{o}_{i}\log(o_{i})+(1-\hat{o}_{i})\log(1-o_{i}).
+(10)
+The BCE loss enables fast convergence of the SDF
+[
+100
+]
+.
+It accomplishes the logistic regression of the projective SDF value and realizes the soft truncation of signed distance close to the surface.
+We can adjust the truncation smoothness using the scale factor
+σ
+t
+\sigma_{t}
+in the scaled sigmoid function
+Φ
+s
+\Phi_{s}
+.
+One necessary property of SDF is the Ekional equation
+[
+16
+]
+, i.e.
+,
+‖
+∇
+S
+​
+(
+𝒙
+)
+‖
+2
+=
+1
+\left\|\nabla S\left({\mbox{\boldmath$x$}}\right)\right\|_{2}=1
+.
+Therefore, we use the Ekional loss
+ℒ
+eik
+\mathcal{L}_{\text{eik}}
+to enforce the regularity and validity of the fitted SDF:
+ℒ
+eik
+=
+1
+N
+​
+∑
+i
+=
+1
+N
+(
+‖
+∇
+S
+​
+(
+𝒖
+W
+i
+)
+‖
+2
+−
+1
+)
+2
+.
+\mathcal{L}_{\text{eik}}=\frac{1}{N}\sum_{i=1}^{N}\left(\left\|\nabla S\left({\mbox{\boldmath$u$}}_{W}^{i}\right)\right\|_{2}-1\right)^{2}.
+(11)
+In line with Neuralangelo
+[
+35
+]
+, we calculate the numerical gradient by manually adding perturbations instead of using the analytical gradient based on automatic differentiation.
+This enables the backpropagation updates beyond the local hash grid that stores neural points, resulting in a smoother SDF gradient for the calculation of
+ℒ
+eik
+\mathcal{L}_{\text{eik}}
+.
+The gradient component at a position
+𝒙
+x
+on the
+x
+x
+axis is given by:
+∇
+x
+S
+​
+(
+𝒙
+)
+=
+S
+⁡
+(
+𝒙
++
+ϵ
+x
+)
+−
+S
+⁡
+(
+𝒙
+−
+ϵ
+x
+)
+2
+​
+ϵ
+,
+\nabla_{x}S({\mbox{\boldmath$x$}})=\frac{S({\mbox{\boldmath$x$}}+{\mbox{\boldmath$\epsilon$}_{x}})-S({\mbox{\boldmath$x$}}-{\mbox{\boldmath$\epsilon$}_{x}})}{2\epsilon},
+(12)
+where
+ϵ
+𝒙
+=
+(
+ϵ
+,
+0
+,
+0
+)
+⊤
+\boldsymbol{\epsilon_{x}}=(\epsilon,0,0)^{\top}
+is the perturbation vector on the
+x
+x
+axis and
+ϵ
+\epsilon
+is the perturbation step size used on every axis.
+The gradient on the
+y
+y
+and
+z
+z
+axis can be calculated likewise.
+The final loss is then formulated as a weighted sum of BCE and Ekional term, given by:
+ℒ
+=
+ℒ
+bce
++
+λ
+e
+​
+ℒ
+eik
+,
+\mathcal{L}=\mathcal{L}_{\text{bce}}+\lambda_{e}\mathcal{L}_{\text{eik}},
+(13)
+where
+λ
+e
+\lambda_{e}
+is the weight for Ekional loss.
+During training, we minimize the loss by optimizing latent features of the involved neural points in the local map.
+For each sample point
+𝒖
+i
+{\mbox{\boldmath$u$}}_{i}
+, we also update the last update timestep
+t
+j
+u
+t^{u}_{j}
+and stability
+μ
+j
+\mu_{j}
+of each neural point
+𝒎
+j
+{\mbox{\boldmath$m$}_{j}}
+in the neighborhood
+𝒩
+p
+\mathcal{N}_{p}
+of
+𝒖
+i
+{\mbox{\boldmath$u$}}_{i}
+, given by:
+t
+j
+u
+←
+max
+⁡
+(
+t
+j
+u
+,
+t
+i
+)
+,
+μ
+j
+←
+μ
+j
++
+w
+j
+∑
+j
+∈
+𝒩
+p
+w
+j
+,
+t^{u}_{j}\leftarrow\max(t^{u}_{j},t_{i}),~~~\mu_{j}\leftarrow\mu_{j}+\frac{w_{j}}{\sum_{j\in\mathcal{N}_{p}}w_{j}},
+(14)
+where
+t
+i
+t_{i}
+is the timestep of this training sample, and the
+weight
+w
+j
+w_{j}
+can be calculated as Eq. (
+6
+).
+Next, we will explain how we use the proposed map representation, namely the PIN map, to realize a LiDAR SLAM system towards globally consistent mapping.
+III-B
+Preprocessing
+For each egocentric point cloud
+𝒫
+\mathcal{P}
+measured at timestep
+t
+t
+, we voxel-downsample
+𝒫
+\mathcal{P}
+into the point cloud for mapping
+𝒫
+m
+\mathcal{P}_{m}
+with a smaller voxel size
+v
+m
+v_{m}
+, and the point cloud for registration
+𝒫
+r
+\mathcal{P}_{r}
+with a larger voxel size
+v
+r
+v_{r}
+. During the downsampling, we keep exactly one point, namely the one whose coordinate is the closest to the voxel center.
+Typically for LiDAR sensors, the point cloud of one sweep (frame) consists of the continuously scanned points measured across the acquisition time.
+Therefore, for each scan frame, we first need to revert the distortions of the point cloud caused by the sensor motion.
+In line with Vizzo et al.
+[
+78
+]
+, we use a constant velocity model for motion prediction.
+Based on this model, we first deskew the points
+𝒫
+r
+\mathcal{P}_{r}
+for registration before the odometry estimation by interpolating the motion prediction with the pointwise timestamp.
+We deskew
+𝒫
+m
+\mathcal{P}_{m}
+with the more accurate ego-motion from odometry afterward.
+III-C
+Odometry Estimation
+To achieve efficient and robust odometry, we propose a correspondence-free, scan-to-implicit map registration method based on second-order optimization under multiple weighting strategies, which is based on the approach proposed by Wiesmann et al.
+[
+86
+]
+targeting localization in known maps.
+Our goal is to align the source point cloud
+𝒫
+r
+\mathcal{P}_{r}
+at
+timestep
+t
+t
+to the neural SDF of the local PIN map
+ℳ
+l
+\mathcal{M}_{l}
+by finding the transformation
+T
+∗
+∈
+SE
+⁡
+(
+3
+)
+{\mbox{{{T}}}}^{*}\in\mathrm{SE}(3)
+minimizing the least square error of the SDF prediction at the transformed points, given by:
+T
+∗
+=
+argmin
+T
+​
+∑
+𝒑
+∈
+𝒫
+r
+S
+​
+(
+T
+𝒑
+)
+2
+,
+{\mbox{{{T}}}}^{*}=\underset{{\mbox{{{T}}}}}{\operatorname{argmin}}\sum_{{\mbox{\boldmath$p$}}\in\mathcal{P}_{r}}S\left({\mbox{{{T}}}}{\mbox{\boldmath$p$}}\right)^{2},
+(15)
+which can be solved by a Levenberg-Marquardt optimization taking the initial guess predicted by a constant velocity model.
+We denote the
+6
+6
+DOF transformation parameters as the Lie algerba
+𝝃
+=
+[
+𝒕
+,
+𝚯
+]
+=
+log
+⁡
+(
+T
+)
+{\mbox{\boldmath$\xi$}}=\left[{\mbox{\boldmath$t$}},{\mbox{\boldmath$\Theta$}}\right]=\log({\mbox{{{T}}}})
+, where
+𝒕
+t
+is the translation vector and
+𝚯
+=
+log
+⁡
+(
+R
+)
+{\mbox{\boldmath$\Theta$}}=\log({\mbox{{{R\/}}}})
+is the axis-angle representation of the rotation matrix
+R
+.
+The Jacobian of the transformed point
+𝒑
+i
+′
+=
+T
+𝒑
+i
+{\mbox{\boldmath$p$}}_{i}^{\prime}={\mbox{{{T}}}}{\mbox{\boldmath$p$}}_{i}
+with regards to
+𝝃
+\xi
+is given by:
+J
+i
+=
+[
+∂
+S
+⁡
+(
+𝒑
+i
+′
+)
+∂
+𝒕
+,
+∂
+S
+⁡
+(
+𝒑
+i
+′
+)
+∂
+𝚯
+]
+=
+[
+𝒈
+i
+𝖳
+,
+(
+𝒑
+i
+′
+×
+𝒈
+i
+)
+𝖳
+]
+,
+{\mbox{{{J\/}}}}_{i}=\left[\frac{\partial S\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)}{\partial{\mbox{\boldmath$t$}}},\frac{\partial S\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)}{\partial{\mbox{\boldmath$\Theta$}}}\right]=\left[{\mbox{\boldmath$g$}}_{i}^{\sf T},({\mbox{\boldmath$p$}}_{i}^{\prime}\times{\mbox{\boldmath$g$}}_{i})^{\sf T}\right],
+(16)
+where
+𝒈
+i
+=
+∇
+S
+​
+(
+𝒑
+i
+′
+)
+{\mbox{\boldmath$g$}}_{i}=\nabla S\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)
+is the distance gradient at
+𝒑
+i
+′
+{\mbox{\boldmath$p$}}_{i}^{\prime}
+, which can be queried from the implicit neural distance field of PIN map by automatic differentiation.
+In our experiments, we discovered that using this analytical gradient for odometry estimation enhances robustness compared to utilizing the smoother but less precise numerical gradient employed for the Ekional regularization in mapping, see Eq. (
+12
+).
+Intuitively, the registration can be solved by knowing in which direction, given by
+𝒈
+g
+and how much, given by
+S
+⁡
+(
+𝒑
+′
+)
+S({\mbox{\boldmath$p$}^{\prime}})
+, we have to go. This is conducted without knowing the explicit point-to-point correspondences.
+The
+de facto
+optimization target in previous neural implicit SLAM approaches
+[
+71
+,
+101
+,
+92
+,
+65
+]
+is the depth rendering loss, which can be seen as related to the point-to-point metric with projection-based data association.
+Our method optimizes the point-to-model SDF loss, which is similar to the point-to-plane metric in ICP with the closest surface-based data association.
+The latter method has a faster convergence rate and more robust optimization according to the study by Rusinkiewicz, and Levoy
+[
+64
+]
+.
+We then approximate the Hessian matrix
+H
+as
+H
+=
+J
+𝖳
+​
+P
+J
+{\mbox{{{H\/}}}}={\mbox{{{J\/}}}}^{\sf T}{\mbox{{{P\/}}}}{\mbox{{{J\/}}}}
+and calculate the gradient of the target function as
+𝒈
+=
+J
+𝖳
+​
+P
+𝒃
+{\mbox{\boldmath$g$}}={\mbox{{{J\/}}}}^{\sf T}{\mbox{{{P\/}}}}{\mbox{\boldmath$b$}}
+, where
+J
+∈
+ℝ
+N
+r
+×
+6
+{\mbox{{{J\/}}}}\in\mathbb{R}^{N_{r}\times 6}
+is the Jacobian,
+P
+∈
+ℝ
+N
+r
+×
+N
+r
+{\mbox{{{P\/}}}}\in\mathbb{R}^{N_{r}\times N_{r}}
+is the weight matrix, and
+𝒃
+∈
+ℝ
+N
+r
+{\mbox{\boldmath$b$}}\in\mathbb{R}^{N_{r}}
+is the residual vector.
+We filter points that have fewer than
+K
+K
+neural points in their
+N
+p
+v
+N_{p}^{v}
+neighborhood and set each row of
+J
+using the
+N
+r
+N_{r}
+remaining points as Eq. (
+16
+).
+For each iteration, the increment of the transformation parameters
+δ
+​
+𝝃
+\delta{\mbox{\boldmath$\xi$}}
+is given by:
+δ
+​
+𝝃
+=
+(
+H
++
+λ
+d
+​
+diag
+​
+(
+H
+)
+)
+−
+1
+​
+𝒈
+,
+\delta{\mbox{\boldmath$\xi$}}=\big({\mbox{{{H\/}}}}+\lambda_{d}\mathrm{diag}\left({\mbox{{{H\/}}}}\right)\big)^{-1}{\mbox{\boldmath$g$}},
+(17)
+where
+λ
+d
+\lambda_{d}
+is the damping parameter for Levenberg-Marquardt optimization.
+The termination criterion is determined by a threshold
+γ
+c
+\gamma_{c}
+for the applied correction
+δ
+​
+𝝃
+\delta{\mbox{\boldmath$\xi$}}
+and a maximum number of iterations
+τ
+c
+\tau_{c}
+.
+To robustify the optimization under noisy measurements and underfitted map, we apply the Geman-McClure (GM) robust kernel for both the SDF residual
+S
+⁡
+(
+𝒑
+i
+′
+)
+S({\mbox{\boldmath$p$}}_{i}^{\prime})
+and the SDF gradient anomaly
+ϵ
+i
+\epsilon_{i}
+to down-weight the potential measurement noise, dynamic objects, and underfitted details of the implicit map. The pointwise robust kernel weights are given by:
+w
+i
+r
+=
+\displaystyle w_{i}^{r}=
+(
+κ
+r
+κ
+r
+2
++
+S
+​
+(
+𝒑
+i
+′
+)
+2
+)
+2
+,
+\displaystyle\left(\frac{\kappa_{r}}{\kappa_{r}^{2}+S({\mbox{\boldmath$p$}}_{i}^{\prime})^{2}}\right)^{2},
+(18)
+w
+i
+g
+=
+\displaystyle w_{i}^{g}=
+(
+κ
+g
+κ
+g
+2
++
+ε
+i
+2
+)
+2
+,
+\displaystyle\left(\frac{\kappa_{g}}{\kappa_{g}^{2}+\varepsilon_{i}^{2}}\right)^{2},
+(19)
+where
+κ
+r
+\kappa_{r}
+and
+κ
+g
+\kappa_{g}
+are the scale parameters of the robust kernel. The gradient anomaly
+ε
+i
+\varepsilon_{i}
+is defined as the deviation of the distance gradient from the Ekional equation, given by:
+ε
+i
+=
+|
+‖
+∇
+S
+​
+(
+𝒑
+i
+′
+)
+‖
+2
+−
+1
+|
+.
+\varepsilon_{i}=\big|\left\|\nabla S\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)\right\|_{2}-1\big|.
+(20)
+To apply the robust kernel to the optimization, we scale each diagonal element of the weight matrix
+P
+with the point-wise robust kernel weights
+w
+i
+r
+​
+w
+i
+g
+w_{i}^{r}w_{i}^{g}
+.
+An example of the filtering and point-wise weight of
+𝒫
+r
+\mathcal{P}_{r}
+is shown in Fig.
+4
+(b).
+After convergence, we additionally calculate the Eigenvalues
+𝝀
+\lambda
+of the Hessian matrix
+H
+for a degeneracy check
+[
+96
+]
+.
+The registration will be regarded as a success if the average residual
+𝒃
+¯
+>
+b
+s
+\bar{{\mbox{\boldmath$b$}}}>b_{s}
+, the ratio of valid points
+α
+>
+α
+s
+\alpha>\alpha_{s}
+, and the minimum Eigenvalue
+min
+⁡
+(
+𝝀
+)
+>
+λ
+s
+\min({\mbox{\boldmath$\lambda$}})>\lambda_{s}
+for the last iteration, where
+b
+s
+b_{s}
+,
+α
+s
+\alpha_{s}
+, and
+λ
+s
+\lambda_{s}
+are the thresholds.
+If the optimization succeeds, i.e.
+, all checks are fulfilled, we take
+T
+W
+​
+C
+t
+=
+exp
+⁡
+(
+𝝃
+)
+{\mbox{{{T}}}}_{WC_{t}}=\exp({\mbox{\boldmath$\xi$}})
+as the estimated pose of the current frame
+C
+t
+C_{t}
+for mapping (Sec.
+III-D
+). Otherwise, we directly use the initial guess, i.e.
+, the constant velocity estimate, but skip the mapping step to avoid introducing wrong measurements.
+For a potential pose graph optimization, we add the odometry transformation
+T
+C
+t
+−
+1
+​
+C
+t
+{\mbox{{{T}}}}_{C_{t-1}C_{t}}
+as an odometry edge connecting pose node
+C
+t
+−
+1
+C_{t-1}
+and
+C
+t
+C_{t}
+in the pose graph
+𝒢
+\mathcal{G}
+.
+III-D
+Mapping and Local Bundle Adjustment
+With the sensor poses
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+estimated by the odometry at each timestep, we can update and optimize the PIN map
+ℳ
+\mathcal{M}
+using the point cloud for mapping
+𝒫
+m
+\mathcal{P}_{m}
+.
+Firstly, we filter the dynamic objects from
+𝒫
+m
+\mathcal{P}_{m}
+and use only the static part for mapping.
+Inspired by Dynablox
+[
+66
+]
+, we make use of the assumption that a measured point lying in the stable free space can be regarded as a dynamic point.
+Thereby, we filter points fulfilling
+(
+S
+⁡
+(
+𝒑
+W
+)
+>
+γ
+d
+)
+∧
+(
+H
+⁡
+(
+𝒑
+W
+)
+>
+γ
+μ
+)
+\big(S\left({\mbox{\boldmath$p$}}_{W}\right)>\gamma_{d}\big)\wedge\big(H\left({\mbox{\boldmath$p$}}_{W}\right)>\gamma_{\mu}\big)
+, where
+S
+⁡
+(
+𝒑
+W
+)
+S\left({\mbox{\boldmath$p$}}_{W}\right)
+and
+H
+⁡
+(
+𝒑
+W
+)
+H\left({\mbox{\boldmath$p$}}_{W}\right)
+are the SDF and stability prediction at the measured point
+𝒑
+W
+=
+T
+W
+​
+C
+t
+​
+𝒑
+{\mbox{\boldmath$p$}}_{W}={\mbox{{{T}}}}_{WC_{t}}{\mbox{\boldmath$p$}}
+in the world frame.
+γ
+d
+\gamma_{d}
+and
+γ
+μ
+\gamma_{\mu}
+are the free space distance and stability threshold, respectively.
+Only the static points remain for mapping.
+As we explained in Sec.
+III-A
+, we get training samples
+𝒟
+\mathcal{D}
+by sampling along the rays from the sensor to the static points in
+𝒫
+m
+\mathcal{P}_{m}
+.
+We initialize new neural points in the map
+ℳ
+\mathcal{M}
+using the close-to-surface sample points
+𝒟
+s
+\mathcal{D}_{s}
+transformed by current
+pose
+T
+W
+​
+C
+t
+{\mbox{{{T}}}}_{WC_{t}}
+.
+We then reset the local map
+ℳ
+l
+\mathcal{M}_{l}
+centered at the current position
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+, and append current training samples
+𝒟
+\mathcal{D}
+to the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+.
+Next, we conduct PIN map optimization by gradient descent using the training samples from
+𝒟
+p
+\mathcal{D}_{p}
+in batches.
+When the SLAM starts, we jointly optimize the neural point feature
+𝒇
+g
+{\mbox{\boldmath$f$}}^{g}
+in the local map
+ℳ
+l
+\mathcal{M}_{l}
+and the weights of the MLP decoder
+D
+θ
+g
+D_{\theta}^{g}
+for the first
+F
+mlp
+F_{\text{mlp}}
+timesteps.
+After
+F
+mlp
+F_{\text{mlp}}
+timesteps, we freeze
+D
+θ
+g
+D_{\theta}^{g}
+and optimize only the neural point features to avoid catastrophic forgetting due to the ever-changing decoder while incremental mapping.
+The odometry estimation relies on pairwise scan-to-map registration and always optimizes only the latest pose.
+It ignores the multi-view consistency of multiple scans in the local sliding window, thus pruning to rapidly accumulated drift.
+Inspired by the bundle adjustment (BA) technique widely employed in photogrammetry and computer vision, Liu et al.
+[
+38
+]
+introduce a LiDAR bundle adjustment algorithm.
+This algorithm aims to refine odometry by simultaneously optimizing the scene geometry and a collection of sensor poses.
+The target of this optimization is to minimize inconsistencies among explicit geometric features such as edges and planes.
+We propose an implicit local bundle adjustment approach making use of the implicit neural map without the tedious extraction of explicit geometric features.
+For every
+F
+ba
+F_{\text{ba}}
+timesteps, we jointly optimize the sensor poses at the past
+N
+ba
+N_{\text{ba}}
+timesteps, and the neural point features in the local map
+ℳ
+l
+\mathcal{M}_{l}
+, taking the current state as the initial guess.
+We optimize the L2 SDF regression loss by gradient descent using only the endpoint samples from the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+to achieve a more consistent local map and poses. The loss function is given by:
+L
+ba
+=
+∑
+τ
+∈
+𝒯
+ba
+∑
+𝒑
+i
+∈
+𝒫
+m
+τ
+S
+​
+(
+T
+W
+​
+C
+τ
+​
+𝒑
+i
+)
+2
+,
+L_{\text{ba}}=\sum_{\tau\in\mathcal{T}_{\text{ba}}}\sum_{{\mbox{\boldmath$p$}}_{i}\in\mathcal{P}_{m}^{\tau}}S\left({\mbox{{{T}}}}_{WC_{\tau}}{\mbox{\boldmath$p$}}_{i}\right)^{2},
+(21)
+where
+𝒯
+ba
+=
+{
+t
+−
+N
+ba
++
+1
+,
+…
+,
+t
+−
+1
+,
+t
+}
+\mathcal{T}_{\text{ba}}=\{t-N_{\text{ba}}+1,\ldots,t-1,t\}
+are the timesteps used for local bundle adjustment.
+t
+t
+is the current timestep, and
+𝒫
+m
+τ
+\mathcal{P}_{m}^{\tau}
+is the point cloud for mapping at timestep
+τ
+\tau
+.
+After the map optimization and local bundle adjustment, we assign the updated local map
+ℳ
+l
+\mathcal{M}_{l}
+back to the global map
+ℳ
+\mathcal{M}
+.
+III-E
+Loop Closure Detection
+Detecting loop closures is essential to correct the accumulated drift of the odometry for globally consistent mapping.
+Firstly, we use a distance-based criterion for identifying local loop closures.
+Specifically, we assess whether the positions
+𝒕
+t
+{\mbox{\boldmath$t$}}_{t}
+and
+𝒕
+t
+i
+{\mbox{\boldmath$t$}}_{t_{i}}
+of the current scan at
+C
+t
+C_{t}
+and a historical scan at
+C
+t
+i
+C_{t_{i}}
+(where
+t
+i
+<
+t
+t_{i}<t
+and
+D
+⁡
+(
+t
+)
+−
+D
+⁡
+(
+t
+i
+)
+>
+d
+l
+D(t)-D(t_{i})>d_{l}
+) meet the condition:
+‖
+𝒕
+t
+−
+𝒕
+t
+i
+‖
+2
+<
+d
+loop
+.
+\left\|{\mbox{\boldmath$t$}}_{t}-{\mbox{\boldmath$t$}}_{t_{i}}\right\|_{2}<d_{\text{loop}}.
+(22)
+If there is no local loop candidate, we search for global loop closures by comparing frame-wise descriptors.
+We propose a neural point feature enhanced local map descriptor for typical driving scenarios.
+This descriptor is used for global loop detection and provides a semi-metric localization as the initial guess for the relative loop transformation.
+To address the place recognition challenges arising from diverse scan patterns and occlusions caused by varied viewpoints and dynamic objects, we use the local map as the processing unit for loop detection, instead of relying on a single scan.
+Therefore, at each timestep
+t
+t
+, with a latency of
+F
+lat
+F_{\text{lat}}
+timesteps waiting for sufficient map training using the most recent observations, we generate a local context descriptor
+𝐔
+t
+\mathbf{U}_{t}
+using neural points in the local map
+ℳ
+l
+\mathcal{M}_{l}
+.
+Similar to Scan Context
+[
+27
+]
+, the neural points in the local map are mapped into discretized 2D polar-coordinate bins by a bird-eye-view projection with the ring resolution
+H
+r
+H_{r}
+and sector resolution
+H
+s
+H_{s}
+.
+Instead of encoding the maximum point height in each bin to create the descriptor
+[
+27
+]
+, we encode the average neural point features optimized by the self-supervised online mapping and keep a
+F
+g
+F_{g}
+dimensional vector in each bin, thus resulting in a descriptor
+𝐔
+t
+∈
+ℝ
+H
+r
+×
+H
+s
+×
+F
+g
+\mathbf{U}_{t}\in\mathbb{R}^{H_{r}\times H_{s}\times F_{g}}
+.
+We average the sector dimensions of
+𝐔
+t
+\mathbf{U}_{t}
+to get a retrieval key
+𝐑
+t
+∈
+ℝ
+H
+r
+×
+F
+g
+\mathbf{R}_{t}\in\mathbb{R}^{H_{r}\times F_{g}}
+as a rotation-invariant descriptor of the local map for fast global descriptor retrieval.
+We employ the mean of ring-wise feature cosine distance as the comparative metric and select the closest historical frame
+C
+k
+C_{k}
+as a loop candidate.
+Then the rough relative rotation between the local map centered at the current and candidate loop frame can be estimated by shifting along the sector dimension of
+𝐔
+t
+\mathbf{U}_{t}
+and taking the shift number
+n
+∗
+n^{*}
+with the minimum bin-wise feature cosine distance
+d
+c
+∗
+d_{c}^{*}
+, which is calculated as the mean of
+H
+r
+⋅
+H
+s
+H_{r}\cdot H_{s}
+bins.
+If
+d
+c
+∗
+<
+d
+mc
+d_{c}^{*}<d_{\text{mc}}
+, where
+d
+mc
+d_{\text{mc}}
+is the cosine distance threshold, we accept the loop candidate and use the relative rotation around
+z
+z
+-axis by
+2
+​
+n
+∗
+​
+π
+H
+s
+\frac{2n^{*}\pi}{H_{s}}
+as the rotation part of the semi-metric localization.
+Furthermore, to deal with the deficiency in translational invariance, we follow Scan Context++
+[
+26
+]
+to use a polar context augmentation to enable the loop with large relative translation at the revisit.
+Specifically, for each scan position
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+, we generate
+2
+​
+V
+a
+2V_{a}
+local map context descriptors at virtual positions
+𝜼
+t
+j
+{{\mbox{\boldmath$\eta$}}_{t}^{j}}
+shifted from
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$t$}}_{WC_{t}}
+by increments of equal length
+d
+v
+d_{v}
+along a direction perpendicular to the motion path
+δ
+​
+𝒕
+=
+𝒕
+W
+​
+C
+t
+−
+𝒕
+W
+​
+C
+t
+−
+1
+\delta{\mbox{\boldmath$t$}}={\mbox{\boldmath$t$}}_{WC_{t}}-{\mbox{\boldmath$t$}}_{WC_{t-1}}
+, results in virtual scan positions:
+𝜼
+t
+j
+=
+𝒕
+W
+​
+C
+t
++
+j
+​
+d
+v
+‖
+δ
+​
+𝒕
+‖
+2
+R
+z
+(
+90
+∘
+)
+δ
+𝒕
+,
+j
+=
+−
+V
+a
+,
+…
+,
+V
+a
+,
+{\mbox{\boldmath$\eta$}}_{t}^{j}={\mbox{\boldmath$t$}}_{WC_{t}}+\frac{jd_{v}}{\left\|\delta{\mbox{\boldmath$t$}}\right\|_{2}}{\mbox{{{R\/}}}}_{z}\left(90^{\circ}\right)\delta{\mbox{\boldmath$t$}},~~~j=-V_{a},\ldots,V_{a},
+(23)
+where
+R
+z
+​
+(
+90
+∘
+)
+{\mbox{{{R\/}}}}_{z}\left(90^{\circ}\right)
+denotes the rotation around
+z
+z
+-axis by
+90
+∘
+90^{\circ}
+.
+We use these descriptors to query the most similar historical descriptors.
+We use the one resulting in the minimum cosine distance and take
+𝜼
+t
+−
+𝒕
+W
+​
+C
+t
+{\mbox{\boldmath$\eta$}}_{t}-{\mbox{\boldmath$t$}}_{WC_{t}}
+as the translation part of semi-metric localization results.
+We refer to Kim et al.
+[
+26
+]
+for more details regarding retrieval and augmentation.
+When a candidate loop is detected, we register the current scan
+𝒫
+r
+\mathcal{P}_{r}
+to the local map
+ℳ
+l
+\mathcal{M}_{l}
+centered at the sensor position
+𝒕
+W
+​
+C
+k
+{\mbox{\boldmath$t$}}_{WC_{k}}
+of the loop frame
+C
+k
+C_{k}
+as described in Sec.
+III-C
+.
+For scan-to-map registration of local loops, we initialize the transformation with the identity matrix.
+For global loops, we use the results obtained from semi-metric localization as the initial guess for the transformation.
+If the registration succeeds, we take the transformation
+T
+C
+k
+​
+C
+t
+{\mbox{{{T}}}}_{C_{k}C_{t}}
+resulting from the registration as the loop closure edge connecting node
+C
+k
+C_{k}
+and
+C
+t
+C_{t}
+in the pose graph
+𝒢
+\mathcal{G}
+.
+Otherwise, the candidate loop will be rejected.
+III-F
+Globally Consistent Implicit Neural Map Adjustment
+Once a loop is detected and verified by scan-to-map registration, we conduct pose graph optimization taking the current poses as the initial guess and using constant information matrices.
+To avoid the almost redundant optimization which would take up significant time, we disable the loop detection for
+F
+loop
+F_{\text{loop}}
+timesteps after conducting a pose graph optimization.
+After performing pose graph optimization, the neural points in the global map
+ℳ
+\mathcal{M}
+will move along with their associated frames.
+We apply a transformation to both the position and orientation of each neural point, as detailed in Sec.
+III-A
+.
+The transformation is determined according to the associated sensor frame
+C
+t
+i
+m
+C_{t^{m}_{i}}
+of the neural point as the mean of its creation and last update timestep
+t
+i
+m
+=
+⌊
+(
+t
+i
+c
++
+t
+i
+u
+)
+/
+2
+⌋
+t^{m}_{i}=\lfloor(t^{c}_{i}+t^{u}_{i})/2\rfloor
+.
+We denote the pose difference of frame
+C
+t
+C_{t}
+before and after the pose graph optimization as
+δ
+​
+T
+t
+=
+T
+W
+​
+C
+t
+′
+−
+1
+​
+T
+W
+​
+C
+t
+\delta{\mbox{{{T}}}}_{t}={\mbox{{{T}}}}^{-1}_{WC_{t}^{\prime}}{\mbox{{{T}}}}_{WC_{t}}
+and the quaternion for the rotation part of
+δ
+​
+T
+t
+\delta{\mbox{{{T}}}}_{t}
+as
+δ
+​
+𝒒
+t
+\delta{\mbox{\boldmath$q$}}_{t}
+. We can update the position
+𝒙
+i
+{\mbox{\boldmath$x$}}_{i}
+and orientation
+𝒒
+i
+{\mbox{\boldmath$q$}}_{i}
+of the neural point as:
+𝒙
+i
+←
+δ
+​
+T
+t
+i
+m
+​
+𝒙
+i
+,
+𝒒
+i
+←
+δ
+​
+𝒒
+t
+i
+m
+​
+𝒒
+i
+.
+{\mbox{\boldmath$x$}}_{i}\leftarrow\delta{\mbox{{{T}}}}_{t^{m}_{i}}{\mbox{\boldmath$x$}}_{i},~~~{\mbox{\boldmath$q$}}_{i}\leftarrow\delta{\mbox{\boldmath$q$}}_{t^{m}_{i}}{\mbox{\boldmath$q$}}_{i}.
+(24)
+After transforming the neural points, we recreate the voxel hash map and reset the local map to ensure correct neural point indexing.
+If there are multiple neural points in one voxel, we keep the one whose stability
+μ
+\mu
+is higher to avoid redundant map memory consumption in the revisiting region.
+To enable incremental mapping after pose graph optimization, we also transform the samples in the training sample pool
+𝒟
+p
+\mathcal{D}_{p}
+according to the optimized poses of their associated frames.
+IV
+Extension to RGB-D or Metric-Semantic SLAM
+As a proof of concept, we show how we can extend our approach to RGB-D and metric-semantic SLAM by extending the environment model with color or semantic information.
+If the input point cloud contains point-wise RGB values or semantic classification probabilities predicted by any off-the-shelf segmentation models
+[
+45
+]
+, we can additionally predict the RGB value
+𝒄
+∈
+ℝ
+3
+{\mbox{\boldmath$c$}}\in\mathbb{R}^{3}
+and the
+L
+L
+-class semantic probability
+𝒗
+∈
+ℝ
+L
+{\mbox{\boldmath$v$}}\in\mathbb{R}^{L}
+at
+𝒑
+p
+by each nearby neural point
+𝒎
+j
+{\mbox{\boldmath$m$}}_{j}
+in the same way as the SDF value prediction:
+𝒄
+j
+=
+D
+θ
+c
+​
+(
+𝒇
+j
+c
+,
+𝒅
+j
+)
+,
+𝒗
+j
+=
+D
+θ
+s
+​
+(
+𝒇
+j
+s
+,
+𝒅
+j
+)
+,
+\displaystyle{\mbox{\boldmath$c$}}_{j}=D_{\theta}^{c}\left({\mbox{\boldmath$f$}}_{j}^{c},{\mbox{\boldmath$d$}}_{j}\right),~~~{\mbox{\boldmath$v$}}_{j}=D_{\theta}^{s}\left({\mbox{\boldmath$f$}}_{j}^{s},{\mbox{\boldmath$d$}}_{j}\right),
+(25)
+where
+D
+θ
+c
+D_{\theta}^{c}
+and
+D
+θ
+s
+D_{\theta}^{s}
+are the globally shared color and semantic decoder,
+𝒇
+j
+c
+{\mbox{\boldmath$f$}}_{j}^{c}
+and
+𝒇
+j
+s
+{\mbox{\boldmath$f$}}_{j}^{s}
+are the latent feature of neural point
+𝒎
+j
+{\mbox{\boldmath$m$}}_{j}
+assigned for color and semantics.
+We can interpolate the final RGB prediction
+𝒄
+=
+C
+⁡
+(
+𝒑
+)
+{\mbox{\boldmath$c$}}=C\left({\mbox{\boldmath$p$}}\right)
+and semantic prediction
+𝒗
+=
+V
+⁡
+(
+𝒑
+)
+{\mbox{\boldmath$v$}}=V\left({\mbox{\boldmath$p$}}\right)
+in the same way as Eq. (
+5
+).
+To train the color and semantic field, we set the color target values
+𝒄
+^
+j
+\hat{{\mbox{\boldmath$c$}}}_{j}
+and semantic pseudo labels
+𝒗
+^
+j
+\hat{{\mbox{\boldmath$v$}}}_{j}
+for the
+N
+s
++
+1
+N_{s}+1
+close-to-surface samples as the same value at the endpoint.
+We then add the L1 loss
+ℒ
+col
+\mathcal{L}_{\text{col}}
+for color regression with a weight
+λ
+c
+\lambda_{c}
+or the
+L
+L
+-class cross-entropy loss
+ℒ
+sem
+\mathcal{L}_{\text{sem}}
+for semantic segmentation with a weight
+λ
+s
+\lambda_{s}
+to Eq. (
+13
+) using the close-to-surface training samples:
+ℒ
+col
+\displaystyle\mathcal{L}_{\text{col}}
+=
+1
+N
+c
+​
+∑
+i
+=
+1
+N
+c
+‖
+𝒄
+^
+i
+−
+𝒄
+i
+‖
+1
+,
+\displaystyle=\frac{1}{N_{c}}\sum_{i=1}^{N_{c}}\left\|\hat{{\mbox{\boldmath$c$}}}_{i}-{\mbox{\boldmath$c$}}_{i}\right\|_{1},
+(26)
+ℒ
+sem
+\displaystyle\mathcal{L}_{\text{sem}}
+=
+−
+1
+N
+c
+∑
+i
+=
+1
+N
+c
+∑
+j
+=
+1
+L
+p
+j
+i
+log
+p
+^
+j
+i
+,
+\displaystyle=-\frac{1}{N_{c}}\sum_{i=1}^{N_{c}}\sum_{j=1}^{L}p^{j}_{i}\log\hat{p}^{j}_{i},
+(27)
+where
+𝒄
+^
+i
+\hat{{\mbox{\boldmath$c$}}}_{i}
+and
+𝒄
+i
+=
+C
+⁡
+(
+𝒖
+W
+i
+)
+{\mbox{\boldmath$c$}}_{i}=C({\mbox{\boldmath$u$}_{W}^{i}})
+are the color label and prediction while
+p
+i
+j
+p^{j}_{i}
+is the semantic prediction probability for class
+j
+j
+and
+p
+^
+i
+j
+\hat{p}^{j}_{i}
+is the one-hot probability for the semantic pseudo label.
+For odometry estimation explained in Sec.
+III-C
+, with the point-wise color available, we add the photometric term into the optimization with a weight of
+w
+c
+w_{c}
+to provide more constraints.
+In this case, we additionally minimize the photometric difference at the transformed position
+𝒑
+i
+′
+{\mbox{\boldmath$p$}}_{i}^{\prime}
+between the observed value
+𝒄
+i
+{\mbox{\boldmath$c$}}_{i}
+and the predicted value
+C
+⁡
+(
+𝒑
+i
+′
+)
+C\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)
+from the PIN map as:
+𝝃
+∗
+=
+argmin
+𝝃
+​
+∑
+𝒑
+i
+∈
+𝒫
+r
+S
+​
+(
+𝒑
+i
+′
+)
+2
++
+w
+c
+​
+‖
+C
+⁡
+(
+𝒑
+i
+′
+)
+−
+𝒄
+i
+‖
+2
+2
+.
+{\mbox{\boldmath$\xi$}}^{*}=\underset{{\mbox{\boldmath$\xi$}}}{\operatorname{argmin}}\sum_{{\mbox{\boldmath$p$}}_{i}\in\mathcal{P}_{r}}S\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)^{2}+w_{c}\left\|C\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)-{\mbox{\boldmath$c$}}_{i}\right\|_{2}^{2}.
+(28)
+The Jacobian for the photometric term
+J
+i
+c
+{\mbox{{{J\/}}}}_{i}^{c}
+can be calculated likewise the geometric term as Eq. (
+16
+), by replacing the SDF gradient
+𝒈
+g
+with the color gradient defined by
+∇
+C
+​
+(
+𝒑
+i
+′
+)
+\nabla C\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)
+:
+J
+i
+c
+=
+[
+∇
+C
+(
+𝒑
+i
+′
+)
+𝖳
+,
+(
+𝒑
+i
+′
+×
+∇
+C
+(
+𝒑
+i
+′
+)
+)
+𝖳
+]
+.
+{\mbox{{{J\/}}}}_{i}^{c}=\left[\nabla C\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)^{\sf T},\big({\mbox{\boldmath$p$}}_{i}^{\prime}\times\nabla C\left({\mbox{\boldmath$p$}}_{i}^{\prime}\right)\big)^{\sf T}\right].
+(29)
+We then append
+J
+i
+c
+{\mbox{{{J\/}}}}_{i}^{c}
+to Jacobian matrix
+J
+for the iterative optimization as Eq. (
+17
+).
+During or after the mapping, we can colorize the mesh reconstructed from the SDF by querying the color or semantic value at the position of the mesh vertices.
+V
+Experimental Evaluation
+The main focus of this work is a LiDAR SLAM system for building globally consistent maps using a point-based implicit neural map representation.
+We present our experiments to show the capabilities of our method. The results of our experiments also support our key claims, which are:
+(i) Our SLAM system achieves localization accuracy better or on par with state-of-the-art LiDAR odometry/SLAM approaches and is more accurate than recent implicit neural SLAM methods on various datasets using different range sensors.
+(ii) Our method can conduct large-scale globally consistent mapping with loop closure thanks to the elastic neural point representation.
+(iii) Our map representation is more compact than the previous counterparts and can be used to reconstruct accurate and complete meshes at an arbitrary resolution.
+(iv) Our correspondence-free scan-to-implicit map registration and the efficient neural point indexing by voxel hashing enable our algorithm to run at the sensor frame rate on a single NVIDIA A4000 GPU.
+V-A
+Experimental Setup
+V-A
+1
+Datasets
+We extensively test our method on various datasets summarized in Tab.
+I
+.
+For driving scenes, we test on KITTI, MulRAN and our self-collected dataset called IPB-car.
+KITTI odometry dataset
+[
+14
+]
+comprises 22 sequences of LiDAR scans acquired by a Velodyne HDL64 LiDAR mounted on a car driving through Karlsruhe, Germany.
+Reference poses are available on sequences
+00-10
+.
+MulRAN dataset
+[
+25
+]
+is collected using an Ouster OS1-64 LiDAR mounted on a car traversing the roads of Daejeon, South Korea.
+Note that for the MulRAN dataset, the LiDAR is blocked by the Radar sensor, resulting in a smaller FoV than KITTI.
+For KITTI and MulRAN, the poses measured by GNSS-INS are regarded as the reference for evaluation.
+We additionally collected another challenging robot car dataset in Bonn, Germany with an OS1-64 LiDAR in 2020 and an OS1-128 LiDAR in 2023.
+We generate the reference poses by fusing GNSS-INS, LiDAR odometry
+[
+78
+]
+, loop closure constraints, and scan-to-map constraints between OS1-128 and a global map obtained by a geo-referenced terrestrial laser scanner (TLS) in a factor graph.
+To further test our approach on handheld LiDARs which have a less constant motion profile, we adopt the Newer College and Hilti-21 dataset.
+Newer College dataset
+[
+57
+]
+contains two longer sequences acquired by a handheld OS1-64 LiDAR and a couple of shorter sequences collected by an OS0-128 LiDAR on the campus of Oxford University, UK.
+The reference poses are obtained by aligning each scan to the survey grade point cloud map measured by TLS.
+We also take the survey grade map as the reference model for mapping quality evaluation.
+The Hilti 2021 SLAM challenge dataset
+[
+17
+]
+comprises indoor sequences of offices, labs, and basements, as well as outdoor sequences of construction sites.
+These sequences were captured using a handheld OS0-64 LiDAR.
+The reference trajectories are measured by either a total station tracking system or a motion capture system.
+Aside from LiDAR datasets, we adopt the Replica synthetic RGB-D dataset
+[
+70
+]
+, which is a popular benchmark for recent neural RGB-D SLAM methods to show that our approach can also achieve precise pose estimation using RGB-D images.
+TABLE I:
+Characteristic of the datasets used for evaluation
+dataset
+sensor
+scenario
+# seqs.
+# frames
+KITTI
+[
+14
+]
+64-beam LiDAR
+outdoor, car
+22
+43k
+MulRAN
+[
+25
+]
+64-beam LiDAR
+outdoor, car
+9
+64k
+IPB-Car
+64/128-beam LiDAR
+outdoor, car
+4
+43k
+Newer College
+[
+57
+]
+64/128-beam LiDAR
+outdoor/indoor, handheld
+7
+53k
+Hilti-21
+[
+17
+]
+64-beam LiDAR
+outdoor/indoor, handheld
+6
+15k
+Replica
+[
+70
+]
+synthetic RGB-D
+indoor, handheld
+8
+16k
+V-A
+2
+Parameters and Implementation Details
+TABLE II:
+Hyperparameters of our approach
+type
+symbol
+value
+description
+PIN map
+v
+p
+v_{p}
+0.005
+​
+r
+max
+0.005r_{\text{max}}
+voxel hashing map resolution
+F
+g
+F_{g}
+8
+8
+dimensions of neural point latent features
+M
+mlp
+,
+N
+mlp
+M_{\text{mlp}},N_{\text{mlp}}
+2
+,
+64
+2,64
+MLP level and neuron count
+N
+n
+N_{n}
+5
+5
+neighborhood voxel count on each axis
+K
+K
+6
+6
+neighborhood neural point number
+σ
+t
+\sigma_{t}
+0.001
+​
+r
+max
+0.001r_{\text{max}}
+sigmoid function scale factor
+ϵ
+\epsilon
+0.002
+​
+r
+max
+0.002r_{\text{max}}
+perturbation step for numerical gradient
+λ
+e
+\lambda_{e}
+,
+λ
+c
+\lambda_{c}
+,
+λ
+s
+\lambda_{s}
+0.5
+,
+0.5
+,
+1.0
+0.5,0.5,1.0
+weight for Ekional, color, and semantic loss
+r
+l
+r_{l}
+1.05
+​
+r
+max
+1.05r_{\text{max}}
+radius of local map
+d
+l
+d_{l}
+4
+​
+r
+l
+4r_{l}
+travel distance threshold of local map
+γ
+d
+\gamma_{d}
+,
+γ
+μ
+\gamma_{\mu}
+0.008
+​
+r
+max
+,
+4.0
+0.008r_{\text{max}},4.0
+dynamic filtering threshold for SDF and stability
+sampling
+v
+m
+v_{m}
+0.001
+​
+r
+max
+0.001r_{\text{max}}
+downsample voxel size for mapping
+σ
+s
+\sigma_{s}
+0.003
+​
+r
+max
+0.003r_{\text{max}}
+close-to-surface sampling standard deviation
+ζ
+min
+\zeta_{\text{min}}
+0.3
+minimum sample depth ratio
+d
+b
+d_{b}
+4
+​
+σ
+s
+4\sigma_{s}
+maximum sample range behind the surface
+N
+s
+,
+N
+f
+,
+N
+b
+N_{s},N_{f},N_{b}
+4
+,
+2
+,
+1
+4,2,1
+surface, front, and behind free space sample count
+N
+p
+N_{p}
+2
+×
+10
+7
+2\times 10^{7}
+maximum sample count in training sample pool
+odometry
+v
+r
+v_{r}
+0.0075
+​
+r
+max
+0.0075r_{\text{max}}
+downsample voxel size for registration
+w
+c
+w_{c}
+0.01
+0.01
+photometric tracking weight
+κ
+r
+,
+κ
+g
+\kappa_{r},\kappa_{g}
+0.005
+​
+r
+max
+,
+0.1
+0.005r_{\text{max}},0.1
+GM kernel scale of residual and gradient anomaly
+BA
+F
+ba
+F_{\text{ba}}
+20
+20
+implicit bundle adjustment frequency
+N
+ba
+N_{\text{ba}}
+50
+50
+count of poses optimized during bundle adjustment
+loop
+F
+loop
+F_{\text{loop}}
+20
+20
+PGO frequency
+d
+loop
+d_{\text{loop}}
+0.025
+​
+r
+max
+0.025r_{\text{max}}
+distance threshold for local loop
+H
+r
+,
+H
+s
+H_{r},H_{s}
+20
+,
+60
+20,60
+ring and sector resolution of polar descriptor
+d
+mc
+d_{\text{mc}}
+0.3
+0.3
+cosine distance threshold for global loop
+V
+a
+V_{a}
+6
+6
+polar descriptor augmentation count
+d
+v
+d_{v}
+0.02
+​
+r
+max
+0.02r_{\text{max}}
+polar descriptor augmentation translation step
+We list the parameter setting of our approach in Tab.
+II
+.
+All the length-based parameters used in our method are set adaptively according to the maximum used measurement range
+r
+max
+r_{\text{max}}
+of the sensor.
+The maximum range is
+r
+max
+=
+80
+​
+m
+r_{\text{max}}=80\,$\mathrm{m}$
+for KITTI, MulRAN, and self-recorded IPB-Car datasets and
+r
+max
+=
+60
+​
+m
+r_{\text{max}}=60\,$\mathrm{m}$
+for Newer College, and Hilti-21 datasets.
+For RGB-D datasets, we have
+r
+max
+=
+8
+​
+m
+r_{\text{max}}=8\,$\mathrm{m}$
+.
+Our model is implemented mainly in PyTorch
+[
+54
+]
+.
+For the online training of PIN map, we use Adam optimizer
+[
+28
+]
+with a learning rate of
+0.01
+0.01
+and a batch size of
+16384
+16384
+for
+15
+15
+iterations.
+Note that we train for
+600
+600
+iterations at the first frame for the map initialization.
+To improve training efficiency, we only use 1/10
+th
+of all training samples to calculate the numerical gradient for the Ekional loss
+ℒ
+eik
+\mathcal{L}_{\text{eik}}
+.
+For local bundle adjustment, the poses are represented as Lie algebra tensors with PyPose
+[
+79
+]
+.
+We use a learning rate of
+0.01
+0.01
+for the neural point features,
+0.0001
+0.0001
+for the poses, and a batch size of
+16384
+16384
+for
+80
+80
+iterations.
+For pose graph optimization, we employ GTSAM
+[
+9
+]
+and optimize the pose graph using Levenberg-Marquardt optimization with a maximum of
+50
+50
+iterations.
+TABLE III:
+LiDAR odometry performance comparison on
+KITTI
+LiDAR dataset with motion compensated point cloud with the average relative translational drifting error (%). The numbers with † are the results of the training set for learning-based methods and are not included in the ranking. - indicates the number is not reported. We highlight the best results in
+bold
+and the second best in
+underscored
+. For the results of our method PIN-LO, we report the mean and standard deviation (in brackets) calculated from 10 runs with different random seeds.
+Method
+Type
+00
+01
+02
+03
+04
+05
+06
+07
+08
+09
+10
+Avg.
+11-21
+LeGO-LOAM
+[
+68
+]
+feature points
+2.17
+13.4
+2.17
+2.34
+1.27
+1.28
+1.06
+1.12
+1.99
+1.97
+2.21
+2.49
+-
+F-LOAM
+[
+82
+]
+feature points
+0.78
+1.43
+0.92
+0.86
+0.71
+0.57
+0.65
+0.63
+1.12
+0.77
+0.79
+0.84
+0.72
+MULLS
+[
+52
+]
+feature points
+0.56
+0.64
+0.55
+0.71
+0.41
+0.30
+0.30
+0.38
+0.78
+0.48
+0.59
+0.52
+0.65
+VG-ICP
+[
+31
+]
+dense points
+2.16
+2.38
+0.99
+0.67
+0.55
+0.45
+0.24
+0.99
+1.74
+0.95
+0.95
+1.10
+-
+CT-ICP
+[
+10
+]
+dense points
+0.49
+0.76
+0.52
+0.72
+0.39
+0.25
+0.27
+0.31
+0.81
+0.49
+0.48
+0.50
+0.59
+KISS-ICP
+[
+78
+]
+dense points
+0.52
+0.63
+0.51
+0.66
+0.36
+0.31
+0.26
+0.33
+0.82
+0.51
+0.56
+0.50
+0.61
+SuMa-LO
+[
+4
+]
+surfels
+0.73
+1.71
+1.06
+0.66
+0.38
+0.50
+0.42
+0.39
+1.02
+0.48
+0.71
+0.73
+1.39
+Litamin-LO
+[
+93
+]
+normal distribution
+0.78
+2.10
+0.95
+0.96
+1.05
+0.55
+0.55
+0.48
+1.01
+0.69
+0.80
+0.88
+-
+IMLS-SLAM
+[
+12
+]
+implicit model
+0.50
+0.82
+0.53
+0.68
+0.33
+0.32
+0.33
+0.33
+0.80
+0.55
+0.53
+0.52
+0.69
+Puma
+[
+76
+]
+mesh
+1.46
+3.38
+1.86
+1.60
+1.63
+1.20
+0.88
+0.72
+1.44
+1.51
+1.38
+1.55
+-
+SLAMesh
+[
+62
+]
+mesh
+0.77
+1.25
+0.77
+0.64
+0.50
+0.52
+0.53
+0.36
+0.87
+0.57
+0.65
+0.68
+-
+LONet
+[
+33
+]
+supervised
+1.47
+†
+1.36
+†
+1.52
+†
+1.03
+†
+0.51
+†
+1.04
+†
+0.71
+†
+1.70
+2.12
+1.37
+1.80
+1.33
+-
+PWCLONet
+[
+81
+]
+supervised
+0.78
+†
+0.67
+†
+0.86
+†
+0.76
+†
+0.37
+†
+0.45
+†
+0.27
+†
+0.60
+1.26
+0.79
+1.69
+0.77
+-
+ELONet
+[
+80
+]
+supervised
+0.83
+†
+0.55
+†
+0.71
+†
+0.49
+†
+0.22
+†
+0.34
+†
+0.36
+†
+0.46
+1.14
+0.78
+0.80
+0.61
+1.92
+Nerf-LOAM
+[
+11
+]
+neural implicit
+1.34
+2.07
+-
+2.22
+1.74
+1.40
+-
+1.00
+-
+1.63
+2.08
+1.69
+-
+PIN-LO
+neural implicit
+0.55
+0.68
+0.54
+0.76
+0.22
+0.30
+0.35
+0.34
+0.80
+0.54
+0.50
+0.51
+0.64
+(±0.02)
+(±0.13)
+(±0.02)
+(±0.02)
+(±0.02)
+(±0.01)
+(±0.01)
+(±0.02)
+(±0.02)
+(±0.06)
+(±0.05)
+(±0.02)
+-
+TABLE IV:
+SLAM performance comparison (ATE RMSE [m]) on
+KITTI
+LiDAR dataset with motion compensated point cloud.
+∗
+*
+indicates the sequence is with loops, Avg.* denotes the average metric on sequences with loops. We highlight the best results in
+bold
+and the second best in
+underscored
+.
+‡
+\ddagger
+indicates the method conducts offline pose graph optimization. For the results of our method PIN-LO and PIN-SLAM, we report the mean and standard deviation (in brackets) calculated from 10 runs with different random seeds.
+Method
+00
+*
+01
+02
+*
+03
+04
+05
+*
+06
+*
+07
+*
+08
+*
+09
+*
+10
+Avg.*
+Avg.
+SuMa
+[
+4
+]
+1.1
+14.6
+8.0
+1.0
+0.3
+0.7
+0.6
+1.1
+3.7
+1.2
+1.4
+2.3
+3.1
+MULLS
+[
+52
+]
+1.1
+1.9
+5.4
+0.7
+0.9
+1.0
+0.3
+0.4
+2.9
+2.1
+1.1
+1.9
+1.6
+Litamin2
+[
+93
+]
+1.3
+15.9
+3.2
+0.8
+0.7
+0.6
+0.8
+0.5
+2.1
+2.1
+1.0
+1.5
+2.4
+SC-LeGO-LOAM
+[
+68
+,
+27
+]
+2.3
+19.7
+5.3
+1.6
+0.4
+1.2
+1.0
+1.5
+5.9
+2.0
+1.7
+2.7
+5.3
+HLBA
+[
+37
+]
+‡
+0.8
+1.9
+5.1
+0.6
+0.8
+0.4
+0.2
+0.3
+2.7
+1.3
+1.1
+1.5
+1.4
+SC-F-LOAM
+[
+82
+,
+27
+]
+‡
+1.3
+4.7
+3.3
+0.7
+0.3
+1.2
+0.4
+0.5
+3.0
+1.3
+1.6
+1.6
+1.7
+SC-KISS-ICP
+[
+78
+,
+27
+]
+‡
+1.0
+3.7
+1.9
+0.4
+0.3
+0.3
+0.3
+0.3
+2.2
+1.0
+0.8
+1.0
+1.1
+PIN-LO
+5.6
+4.3
+9.3
+0.7
+0.1
+1.7
+0.5
+0.5
+3.0
+1.8
+0.8
+3.2
+2.6
+(±0.3)
+(±1.7)
+(±0.7)
+(±0.1)
+(±0.0)
+(±0.1)
+(±0.0)
+(±0.0)
+(±0.2)
+(±0.4)
+(±0.1)
+(±0.3)
+(±0.2)
+PIN-SLAM
+0.8
+4.3
+2.1
+0.7
+0.1
+0.3
+0.4
+0.3
+2.1
+1.2
+0.8
+1.0
+1.2
+(±0.1)
+(±1.7)
+(±0.4)
+(±0.1)
+(±0.0)
+(±0.0)
+(±0.0)
+(±0.0)
+(±0.4)
+(±0.1)
+(±0.1)
+(±0.1)
+(±0.2)
+Fig. 5:
+Comparison of (a) the locally consistent mesh with duplicated structures reconstructed by PIN LiDAR odometry, and (b) the globally consistent mesh reconstructed by PIN-SLAM built on KITTI sequence
+00
+after loop closure corrections. The estimated trajectories are overlaid on the map and colorized according to the timestamp. Details of two revisited regions are highlighted in the boxes.
+V-B
+Localization Accuracy Evaluation
+In this section, we compare the pose estimation performance of PIN-SLAM with state-of-the-art odometry/SLAM systems.
+V-B
+1
+LiDAR Odometry Evaluation on KITTI
+We first evaluate the pure odometry accuracy of our approach on the competitive KITTI odometry benchmark
+[
+14
+]
+.
+We denote the LiDAR odometry version of our approach as PIN-LO, which disables the loop closure detection correction module of PIN-SLAM.
+Since the LiDAR scans in KITTI odometry dataset are already deskewed, we disable the motion compensation for our method.
+We compare PIN LiDAR odometry against various LiDAR odometry systems using different map representations such as feature points
+[
+68
+,
+82
+,
+52
+]
+, denser voxel-downsampling points
+[
+31
+,
+10
+,
+78
+]
+, normal distribution transformation
+[
+93
+]
+, surfels
+[
+4
+]
+, IMLS model
+[
+12
+]
+, and triangle meshes
+[
+76
+,
+62
+]
+.
+Since our approach is based on online learning of a neural implicit map, we additionally compare our method against the learning-based LiDAR odometry systems, including those using supervised learning
+[
+33
+,
+81
+,
+80
+]
+and Nerf-LOAM
+[
+11
+]
+which also utilizes a neural implicit map.
+Note that those systems based on supervised learning are trained on sequences
+00-06
+and tested on sequences
+07-10
+while our method and Nerf-LOAM do not rely on any pre-training.
+We use the average relative translational error (ARTE)
+[
+14
+]
+as the metric for odometry drift evaluation.
+Due to the non-deterministic nature of online training in our method, the results may have slight variations with different random seeds.
+Therefore, we opt to report the mean and standard deviation of the metrics calculated from 10 different runs with varying random seeds on the KITTI dataset.
+This allows a fair comparison with other methods and provides a better understanding of the stochastic nature of PIN-SLAM.
+As shown in Tab.
+III
+, PIN LiDAR odometry outperforms all the learning-based methods and most of the non-learning-based methods.
+It attains an average translation error of
+0.51
+%
+0.51\%
+with a standard deviation of
+0.02
+%
+0.02\%
+, which is on par with the two open-source state-of-the-art LiDAR odometry KISS-ICP
+[
+78
+]
+and CT-ICP
+[
+10
+]
+using a voxel-downsampled point cloud map.
+TABLE V:
+SLAM performance comparison (ATE RMSE [m]) of our method vs. the state-of-the-art LiDAR odometry (above) and LiDAR SLAM methods (below) on
+MulRAN
+LiDAR dataset. All sequences are with loops. The best result is in
+bold
+and the second best is
+underscored
+.
+‡
+\ddagger
+indicates the method conducts offline pose graph optimization.
+Method
+KA1
+KA2
+KA3
+DC1
+DC2
+DC3
+RS1
+RS2
+RS3
+Avg.
+F-LOAM
+[
+82
+]
+49.16
+35.93
+38.36
+36.89
+26.72
+31.97
+91.85
+104.25
+119.79
+59.44
+KISS-ICP
+[
+78
+]
+20.81
+13.52
+14.85
+20.26
+12.79
+13.17
+14.35
+32.74
+75.14
+24.18
+SuMa
+[
+4
+]
+10.45
+9.33
+10.33
+13.00
+86.04
+12.03
+114.89
+818.74
+367.41
+160.25
+MULLS
+[
+52
+]
+19.72
+15.26
+6.93
+14.95
+11.31
+6.00
+41.25
+45.05
+44.18
+22.74
+SC-LeGO-LOAM
+[
+68
+,
+27
+]
+5.45
+5.49
+5.70
+6.95
+5.49
+6.29
+19.05
+16.04
+30.91
+11.26
+HLBA
+[
+37
+]
+‡
+3.36
+3.75
+3.53
+5.20
+3.22
+2.54
+8.92
+7.94
+10.26
+5.71
+SC-F-LOAM
+[
+82
+,
+27
+]
+‡
+4.74
+4.70
+4.32
+9.67
+5.57
+3.98
+17.72
+22.42
+24.07
+10.80
+SC-KISS-ICP
+[
+78
+,
+27
+]
+‡
+3.33
+2.80
+2.65
+6.41
+3.42
+2.13
+6.59
+9.45
+8.97
+5.08
+PIN-LO
+29.07
+24.74
+23.05
+22.07
+12.94
+23.42
+45.81
+54.41
+44.41
+31.10
+PIN-SLAM
+2.25
+2.86
+2.15
+5.25
+2.83
+2.65
+8.70
+7.94
+6.00
+4.51
+TABLE VI:
+SLAM performance comparison (ATE RMSE [m]) of the proposed method vs. the state-of-the-art LiDAR odometry (above) and LiDAR SLAM methods (below) on our self-collected
+IPB-Car
+LiDAR dataset.
+∗
+*
+means the sequence is with loops. The best result is in
+bold
+and the second best is
+underscored
+.
+Method
+2020-0
+*
+2020-1
+*
+2023-0
+2023-1
+*
+Avg.
+F-LOAM
+[
+82
+]
+11.75
+39.92
+92.48
+52.70
+49.21
+KISS-ICP
+[
+78
+]
+6.13
+15.66
+93.70
+22.91
+34.60
+SuMa
+[
+4
+]
+7.15
+117.91
+100.12
+57.66
+70.71
+MULLS
+[
+52
+]
+10.79
+47.07
+78.10
+68.63
+51.15
+PIN-LO
+5.70
+17.42
+87.59
+21.44
+33.04
+PIN-SLAM
+3.51
+6.12
+87.59
+19.27
+29.12
+TABLE VII:
+SLAM performance comparison (ATE RMSE [m]) of our method vs. the state-of-the-art LiDAR odometry (above) and LiDAR SLAM methods (below) on
+Newer College
+handheld LiDAR dataset. All sequences are with loops. The best result is
+bold
+and the second best is
+underscored
+. ✗ denotes failure. - indicates the number is not reported and unavailable using the open-source code.
+Method
+01
+02
+quad_e
+math_e
+ug_e
+cloister
+stairs
+Avg.
+F-LOAM
+[
+82
+]
+6.74
+✗
+0.40
+0.26
+0.09
+7.69
+✗
+3.04
+KISS-ICP
+[
+78
+]
+0.62
+1.88
+0.10
+0.07
+0.33
+0.30
+✗
+0.55
+SuMa
+[
+4
+]
+2.03
+3.65
+0.28
+0.16
+0.09
+0.20
+1.85
+1.18
+MULLS
+[
+52
+]
+2.51
+8.39
+0.12
+0.35
+0.86
+0.41
+✗
+2.11
+MD-SLAM
+[
+13
+]
+-
+1.74
+0.25
+-
+-
+0.36
+0.34
+-
+SC-LeGO-LOAM
+[
+68
+,
+27
+]
+-
+1.30
+0.09
+-
+-
+0.20
+3.20
+-
+PIN-LO
+2.08
+5.32
+0.09
+0.09
+0.07
+0.19
+0.07
+1.13
+PIN-SLAM
+0.43
+0.31
+0.09
+0.09
+0.07
+0.15
+0.06
+0.17
+TABLE VIII:
+SLAM performance comparison (ATE RMSE [m]) of the proposed method vs. the state-of-the-art methods on
+Hilti-21
+LiDAR dataset. Best result is
+bold
+and the second best is
+underscored
+.
+Method
+rpg
+lab
+base1
+base4
+cons2
+camp2
+Avg.
+F-LOAM
+[
+82
+]
+2.78
+0.18
+0.91
+0.29
+11.52
+8.95
+4.10
+KISS-ICP
+[
+78
+]
+0.22
+0.07
+0.32
+0.11
+0.84
+1.98
+0.58
+HDLGraph-SLAM
+[
+30
+]
+0.35
+0.05
+0.28
+0.37
+0.74
+0.35
+0.36
+PIN-SLAM
+0.21
+0.04
+0.30
+0.08
+0.41
+0.11
+0.19
+Our method demonstrates superior performance compared to Nerf-LOAM
+[
+11
+]
+, the sole baseline using also an implicit neural map representation.
+This achievement is attributed to our better SDF training in the close-to-surface free space and the more robust point-to-SDF registration using Levenberg-Marquardt optimization combined with robust kernels instead of the gradient descent used by Nerf-LOAM.
+Additionally, as shown in the last column of Tab.
+III
+, our method performs among the best LiDAR odometry/SLAM systems on the hidden sequences
+11-21
+of the KITTI odometry leaderboard and is the best-ranked learning-based method.
+V-B
+2
+LiDAR SLAM Evaluation
+We proceed to evaluate the full system of PIN-SLAM, including the loop closure correction module.
+We test PIN-SLAM quantitatively and compare it against state-of-the-art LiDAR SLAM/odometry approaches on four public datasets and one self-recorded dataset collected by different robot platforms in various scenarios.
+Instead of using the average relative translational error, we adopt the root mean square error (RMSE) of the absolute trajectory error (ATE)
+[
+98
+]
+with Umeyama trajectory alignment as the localization accuracy metric since it can better reflect the global consistency of the estimated pose.
+For comparison, we focus on methods that either disclose their achieved ATE RMSE on our utilized datasets in their papers or release open-sourced code that supports our utilized datasets.
+Firstly, on the KITTI sequence
+00-10
+, we compare our approach with four state-of-the-art LiDAR SLAM systems enabling loop closure correction, and HLBA
+[
+37
+]
+, a postprocessing method using LiDAR bundle adjustment with the pose initial guess of MULLS
+[
+52
+]
+.
+In line with previous work
+[
+93
+,
+37
+]
+, we report the accuracy at decimeter precision.
+As shown in Tab.
+IV
+, PIN-SLAM achieves the smallest average RMSE of
+1.0
+​
+m
+1.0\,$\mathrm{m}$
+on the sequences with loops and
+1.2
+​
+m
+1.2\,$\mathrm{m}$
+on all the eleven sequences with a standard deviation of
+0.2
+​
+m
+0.2\,$\mathrm{m}$
+calculated from 10 runs with different random seeds.
+Notably, PIN-SLAM even outperforms the post-processing approach
+[
+37
+]
+while PIN-SLAM can run online.
+In addition to SC-LeGO-LOAM, an open-source SLAM system combining LeGO-LOAM
+[
+68
+]
+with scan context
+[
+27
+]
+, we additionally implement SC-F-LOAM and SC-KISS-ICP, which perform offline pose graph optimization using the pose of more recent LiDAR odometry systems F-LOAM and KISS-ICP with the loop closures detected by scan context.
+We conduct a fine ICP registration between the query and retrieved point cloud to refine the loop transformation initial guess.
+PIN-SLAM outperforms SC-F-LOAM and achieves comparable localization accuracy to SC-KISS-ICP.
+Meanwhile, PIN-SLAM can maintain a continuous SDF map online for downstream tasks such as mesh reconstruction or path planning whereas the compared methods typically construct only a sparse point cloud map.
+We also report the result of PIN LiDAR odometry to show the significant improvement of PIN-SLAM on trajectory global consistency, with the RMSE decreasing from
+3.2
+​
+m
+3.2\,$\mathrm{m}$
+to
+1.0
+​
+m
+1.0\,$\mathrm{m}$
+on sequences with loop closures.
+As shown in Fig.
+5
+, PIN-SLAM manages to correct the drift of PIN LiDAR odometry and build a globally consistent map without duplicated structures.
+Next, we test PIN-SLAM on longer and more challenging driving scenes, i.e.
+, nine sequences of the MulRan dataset and four sequences of our self-recorded IPB-Car dataset.
+As shown in Tab.
+V
+and Tab.
+VIII
+, compared with the state-of-the-art LiDAR odometry, SLAM or offline optimized approaches, PIN-SLAM is able to correct the drift of PIN LiDAR odometry and achieves the best overall localization accuracy.
+To further test our method on other motion profiles, we run experiments on Newer College and Hilti-21 datasets, which are mainly collected by a handheld LiDAR in both indoor and outdoor environments.
+We evaluate PIN-SLAM against existing LiDAR odometry/SLAM systems supporting handheld LiDARs.
+As shown in Tab.
+VIII
+and Tab.
+VIII
+, PIN-SLAM demonstrates superior performance, yielding the smallest localization error on both datasets and surpassing the compared approaches by a large margin.
+For the Newer College dataset, half of the compared methods fail on the challenging stairs sequence while our approach achieves the smallest RMSE of 6 cm.
+Note that the sequences in Hilti-21 dataset are relatively short and the LiDAR is mainly moving in a confined area without explicit loops.
+Therefore we do not distinguish an odometry and a SLAM method on Hilti-21.
+TABLE IX:
+SLAM performance comparison (ATE RMSE [cm]) of the proposed method vs. the state-of-the-art methods on
+Replica
+RGB-D dataset. Best result is
+bold
+and second best is
+underscored
+.
+Method
+r0
+r1
+r2
+o0
+o1
+o2
+o3
+o4
+Avg.
+iMAP
+[
+71
+]
+3.12
+2.54
+2.31
+1.69
+1.03
+3.99
+4.05
+1.93
+2.58
+NICE-SLAM
+[
+101
+]
+1.69
+2.04
+1.55
+0.99
+0.90
+1.39
+3.97
+3.08
+1.95
+Vox-Fusion
+[
+92
+]
+0.40
+0.54
+0.54
+0.50
+0.46
+0.75
+0.50
+0.60
+0.54
+Co-SLAM
+[
+83
+]
+0.60
+1.13
+1.43
+0.55
+0.50
+0.46
+1.40
+0.77
+0.86
+ESLAM
+[
+24
+]
+0.71
+0.70
+0.52
+0.57
+0.55
+0.58
+0.72
+0.63
+0.63
+Point-SLAM
+[
+65
+]
+0.61
+0.41
+0.37
+0.38
+0.48
+0.54
+0.72
+0.63
+0.52
+PIN-SLAM
+0.27
+0.31
+0.13
+0.22
+0.30
+0.28
+0.16
+0.28
+0.24
+PIN-SLAM w/o BA
+0.41
+0.36
+0.25
+0.36
+0.33
+0.34
+0.38
+0.73
+0.40
+PIN-SLAM w/o color
+0.38
+0.40
+0.16
+0.39
+0.27
+0.30
+0.52
+0.40
+0.35
+Fig. 6:
+Qualitative results of PIN-SLAM on
+Room0
+sequence of
+Replica
+RGB-D dataset. We show the mesh colorized in the normal direction and the mesh colorized by RGB built by PIN-SLAM. The estimated trajectory is shown in red.
+V-B
+3
+RGB-D SLAM Evaluation
+We also conducted experiments to show that PIN-SLAM can also work well taking as input the RGB-D images.
+We compare the localization (camera pose tracking) accuracy of PIN-SLAM against six state-of-the-art neural implicit RGB-D SLAM approaches on all 8 sequences of the popular Replica dataset.
+Since the camera is moving in a single room that is always covered by the local map, we disable the loop closure detection and correction.
+As shown in Tab.
+IX
+, PIN-SLAM achieves the best camera tracking accuracy on average with an RMSE of only 2.4 mm.
+The superior performance demonstrates that, with precise depth measurements, our point-to-SDF registration achieves greater accuracy compared to the rendering-based camera tracking utilized in most of the neural implicit SLAM approaches under comparison.
+As an ablation study, we show that the localization RMSE of PIN-SLAM decreases by 40% and 31% by conducting local bundle adjustment and using the color information during camera tracking.
+Moreover, as shown in Fig.
+6
+, PIN-SLAM can reconstruct high-fidelity colorized mesh from the neural point map built by the RGB-D SLAM.
+V-B
+4
+Additional Challenging Scenarios
+We show qualitative results on various challenging scenarios such as a cave tunnel from Nebula dataset
+[
+60
+]
+as shown in Fig.
+7
+.
+PIN-SLAM manages to build a globally consistent map using the data collected by a quadruped robot moving in the cave.
+PIN-SLAM is also robust to highly dynamic scenes in ETH DOALS dataset
+[
+66
+]
+as shown in Fig.
+8
+.
+PIN-SLAM manages to filter the moving pedestrians and reconstruct a static mesh.
+Fig. 7:
+Qualitative results on the
+Nebula
+dataset collected by a Spot1 robot with a 32-beam LiDAR moving back-and-forth in the Valentine Cave. We show the estimated trajectory and mesh built by PIN-SLAM on the top. We show the mapping error compared to the survey-grade map measured by a terrestrial laser scanner on the bottom.
+Fig. 8:
+Qualitative results on the
+hauptgebaeude
+and
+station
+sequences of
+ETH DOALS
+dataset. We show the lidar scan overlaid on the static mesh built by PIN-SLAM.
+The dynamic points (in red) are filtered from a LiDAR scan (in gray) online using the PIN map.
+TABLE X:
+Loop closure detection recall at Top-1 of the proposed method vs. the state-of-the-art non-learning (above) and learning-based (below) methods on four sequences from
+KITTI
+dataset. The results of the compared methods are reported by BEVPlace
+[
+41
+]
+. The best result is in
+bold
+and the second best is
+underscored
+.
+Method
+00
+02
+05
+06
+Avg.
+Scan Context
+[
+27
+]
+89.7
+73.9
+77.0
+86.7
+81.8
+BVMatch
+[
+40
+]
+93.8
+78.2
+90.2
+93.8
+89.0
+PointNetVLAD
+[
+75
+]
+91.6
+62.3
+76.9
+77.8
+77.2
+OverlapTransformer
+[
+42
+]
+96.7
+80.1
+91.9
+95.6
+91.1
+BEVPlace
+[
+41
+]
+99.7
+98.1
+99.3
+100.0
+99.3
+Ours (local map context)
+96.0
+73.0
+98.3
+100.0
+91.8
+Ours (full)
+99.4
+78.4
+100.0
+100.0
+94.5
+TABLE XI:
+3D reconstruction quality of different methods on
+Quad
+and
+Math Institute
+sequence of the
+Newer College
+dataset
+[
+57
+]
+. The reference model is measured by terrestrial laser scanning with mm-level accuracy. We report completion, accuracy and Chamfer-L1 in cm as well as F-score in
+%
+\%
+calculated with a 20 cm error threshold. We highlight the best results in
+bold
+and the second best in
+underscored
+.
+- indicates the number is not reported and unavailable using the open-source code.
+Method
+Pose
+Quad
+Math Institute
+Map. Acc.
+↓
+\downarrow
+Map. Comp.
+↓
+\downarrow
+C-l1.
+↓
+\downarrow
+F-score
+↑
+\uparrow
+Map. Acc.
+↓
+\downarrow
+Map. Comp.
+↓
+\downarrow
+C-l1.
+↓
+\downarrow
+F-score
+↑
+\uparrow
+VDB-Fusion
+[
+77
+]
+KISS-ICP
+[
+78
+]
+14.03
+25.46
+19.75
+69.50
+15.21
+28.66
+21.94
+63.35
+SHINE
+[
+100
+]
+14.87
+20.02
+17.45
+68.85
+14.46
+34.03
+24.24
+64.38
+NKSR
+[
+20
+]
+15.67
+36.87
+26.27
+58.57
+15.11
+27.10
+21.11
+65.08
+Puma
+[
+76
+]
+Own Odometry
+15.30
+71.91
+43.60
+57.27
+15.81
+46.00
+30.91
+54.95
+SLAMesh
+[
+62
+]
+19.21
+48.83
+34.02
+45.24
+12.80
+23.50
+18.16
+75.17
+Nerf-LOAM
+[
+11
+]
+12.89
+22.21
+17.55
+74.37
+-
+-
+-
+-
+PIN-SLAM
+11.55
+15.25
+13.40
+82.08
+13.70
+21.91
+17.80
+75.49
+Fig. 9:
+Globally consistent mesh reconstructed by PIN-SLAM on
+Newer College
+dataset with multiple loops. The estimated trajectories are overlaid on the map and colorized according to the timestamp. Details of several revisited regions are highlighted in the dashed boxes.
+Fig. 10:
+Globally consistent mesh reconstructed by PIN-SLAM on
+KITTI
+dataset with multiple loops. The estimated trajectories are overlaid on the map and colorized according to the timestamp. Details of several revisited regions are highlighted in the dashed boxes.
+V-C
+Evaluation of the Loop Closure Detection Performance
+We follow BEVPlace
+[
+41
+]
+to evaluate loop closure detection performance on the KITTI dataset. We use the same partition of database and query frames as used in BEVPlace. We show the loop detection recall at Top-1 in Tab.
+X
+and compare our approach with several non-learning and learning-based methods. Even without any offline pre-training, our approach achieves the second-best average recall after BEVPlace, outperforming the other compared methods. We show that using the polar context descriptor of neural points in the local map can improve the loop detection recall over the original scan context
+[
+27
+]
+. Moreover, leveraging online optimized neural point features can enhance the distinctiveness of the context descriptor. Though our approach does not achieve the best performance in LiDAR place recognition, it proves to be adequate for a highly accurate SLAM system, without the need for pre-training or external map representations.
+V-D
+Evaluation of the Mapping Performance
+V-D
+1
+3D Reconstruction Quality
+In this section, we show the mapping quality of PIN-SLAM in terms of the 3D reconstruction quality of the resulting mesh in Tab.
+XI
+.
+The mesh is reconstructed from the SDF queried at the fixed-size grid using the marching cubes algorithm
+[
+39
+]
+.
+For the quantitative evaluation, we use the commonly used 3D reconstruction metrics
+[
+43
+]
+calculated between the reconstructed and reference 3D model, namely accuracy, completeness, Chamfer-L1 distance, and F-score.
+We select two scenes from the Newer College dataset
+[
+57
+]
+, namely
+Quad
+from the
+02_long
+sequence and
+Math Institute
+from the
+math_easy
+sequence.
+Both scenes have the survey-grade point cloud map measured by TLS available, which is taken as the reference model for evaluation.
+We compare PIN-SLAM against three state-of-the-art LiDAR SLAM approaches that can reconstruct dense 3D meshes, namely Puma
+[
+76
+]
+based on Poisson surface reconstruction, SLAMesh
+[
+62
+]
+utilizing Gaussian process reconstruction, and Nerf-LOAM
+[
+11
+]
+employing implicit neural representation like us.
+We additionally include three state-of-the-art “mapping with known poses” methods tailored for LiDAR data, namely VDB-Fusion
+[
+77
+]
+based on TSDF integration, SHINE-Mapping
+[
+100
+]
+based on implicit neural scene reconstruction, and the data-driven method NKSR
+[
+20
+]
+based on neural kernel field.
+We use the pose estimation of KISS-ICP
+[
+78
+]
+as the pose input to these three mapping methods.
+Note that KISS-ICP and PIN-SLAM achieve similar localization RMSE of about 10 cm in both scenes.
+We use the same voxel size of 20 cm for mesh reconstruction for the compared methods.
+Tab.
+XI
+lists the obtained results.
+As can be seen, PIN-SLAM achieves the best mapping quality in terms of completeness, Chamfer distance and F-score in both scenes, indicating that PIN-SLAM can achieve more accurate and more complete reconstruction of the environment than the compared methods.
+The superior performance of PIN-SLAM owes to the continuous implicit neural representation and the more consistent pose estimation.
+Fig. 11:
+Globally consistent mesh reconstructed by PIN-SLAM on
+MulRAN
+dataset with multiple loops. The estimated trajectories are overlaid on the map and colorized according to the timestamp. Details of several revisited regions are highlighted in the dashed boxes.
+Fig. 12:
+Qualitative results on the
+IPB-Car
+dataset. On the left, we show the globally consistent mesh reconstructed by PIN-SLAM. On the right, we show two examples of the colorized mesh reconstructed using our calibrated LiDAR-camera multi-sensor platform.
+V-D
+2
+Map Consistency
+Since the global localization accuracy can reflect the mapping consistency, we qualitatively depict the globally consistent mesh reconstructed from PIN map built by PIN-SLAM on Newer College in Fig.
+9
+, KITTI in Fig.
+10
+, MulRAN in Fig.
+11
+, and IPB-Car dataset in Fig.
+12
+.
+Several regions with multiple loop closures are highlighted.
+V-E
+Ablation studies
+In this subsection, we conduct ablation studies to validate our design choices.
+We use the average relative translational drifting error (ARTE) on KITTI dataset as the metrics and the same random seed to carry out the studies.
+We show ARTE obtained on KITTI sequences
+00-10
+with different design choices for mapping and odometry in Tab.
+XII
+and Tab.
+XIII
+, respectively.
+For the mapping losses, we find out that the BCE loss used by our method is more suitable for SDF training than L1 or L2 loss.
+Besides, Ekional loss is necessary for the odometry and a weight
+λ
+e
+\lambda_{e}
+of
+0.5
+0.5
+is preferable.
+To calculate the Ekional loss, using the numerical gradient rather than the analytical gradient leads to a smooth and regular SDF in the free space, thus improving localization accuracy.
+A perturbation step
+ϵ
+\epsilon
+of 8 cm for numerical gradient calculation is preferable.
+For odometry estimation, we verify that the usage of GM robust kernel for SDF residual and SDF gradient anomaly are both beneficial to localization accuracy.
+The odometry loses track when using the numerical gradient because it is often less accurate than the analytical one once the SDF has been fitted.
+Besides, as shown in Tab.
+XIV
+, we find out that a too-large or too-small neural point resolution
+v
+p
+v_{p}
+would lead to suboptimal odometry accuracy.
+Setting
+v
+p
+v_{p}
+as 0.4
+m
+\mathrm{m}
+, corresponding to our adaptive setting
+0.005
+​
+r
+max
+0.005r_{\text{max}}
+, leads to the smallest ARTE on all three tested sequences.
+TABLE XII:
+Ablation study: design choices of map training losses. ARTE represents the average relative translational drifting errors on KITTI sequence
+00-10
+. ✗ denotes failure.
+SDF loss
+Ekional loss
+λ
+e
+\lambda_{e}
+num. grad.
+ϵ
+\epsilon
+[
+m
+\mathrm{m}
+]
+ARTE [%]
+↓
+\downarrow
+BCE
+0.5
+✗
+-
+0.57
+BCE
+1.0
+✓
+0.08
+0.59
+BCE
+0.2
+✓
+0.08
+0.55
+BCE
+0.0
+-
+-
+✗
+L1
+0.5
+✓
+0.08
+1.15
+L2
+0.5
+✓
+0.08
+✗
+BCE
+0.5
+✓
+0.04
+0.54
+BCE
+0.5
+✓
+0.16
+1.48
+BCE
+0.5
+✓
+0.08
+0.50
+TABLE XIII:
+Ablation study: design choices of odometry estimation. ARTE represents the average relative translational drifting errors on KITTI sequence
+00-10
+. ✗ denotes failure.
+GM kernel
+w
+r
+w_{r}
+GM kernel
+w
+g
+w_{g}
+anl. grad.
+ARTE [%]
+↓
+\downarrow
+✗
+✗
+✓
+0.56
+✓
+✗
+✓
+0.52
+✗
+✓
+✓
+0.55
+✓
+✓
+✗
+✗
+✓
+✓
+✓
+0.50
+TABLE XIV:
+Ablation study: average relative translational drifting error [%] with regards to different neural point resolutions
+v
+p
+v_{p}
+.
+Sequence
+Neural point resolution
+v
+p
+v_{p}
+1.0
+m
+\mathrm{m}
+0.8
+m
+\mathrm{m}
+0.6
+m
+\mathrm{m}
+0.4
+m
+\mathrm{m}
+0.2
+m
+\mathrm{m}
+KITTI
+00
+0.98
+0.75
+0.85
+0.55
+1.06
+KITTI
+05
+0.36
+0.56
+0.45
+0.29
+0.50
+KITTI
+08
+0.96
+0.88
+0.85
+0.83
+1.05
+TABLE XV:
+Memory consumption in MB and the compression ratio with regards to the raw point cloud of different map representations.
+Representation
+KITTI
+00
+KITTI
+05
+KITTI
+08
+NCD
+02
+Raw point cloud
+13624.2
+8284.7
+12214.1
+26559.0
+Surfel map
+887.7
+512.6
+835.7
+79.0
+Mesh map
+2032.9
+1317.4
+1894.1
+1503.7
+VDB TSDF map
+748.1
+434.6
+958.6
+462.5
+SHINE map
+160.6
+114.2
+189.9
+117.1
+PIN-LO map
+137.3
+89.6
+162.4
+110.3
+PIN-SLAM map
+102.1 (0.7%)
+66.3 (0.8%)
+138.8 (1.1%)
+76.8 (0.3%)
+V-F
+Memory and Computational Resources
+V-F
+1
+Memory Requirement
+We report the map memory consumption of PIN-SLAM on four representative sequences from KITTI and Newer College dataset in Tab.
+XV
+.
+We compare the proposed point-based implicit neural (PIN) map with several common map representations: surfel map used by SuMa
+[
+4
+]
+, mesh map used by Puma
+[
+76
+]
+, VDB TSDF map used by VDB Fusion
+[
+77
+]
+, and the grid-based sparse hierarchical implicit neural (SHINE) map used by SHINE-Mapping
+[
+100
+]
+and Nerf-LOAM
+[
+11
+]
+.
+We also provide the raw point cloud memory consumption as a reference.
+For the VDB TSDF map, we use a voxel size of 20 cm.
+For SHINE map and PIN map, we use the same resolution of 40 cm for the local latent feature grid and neural points. With the continuous neural SDF queried from SHINE or PIN map, we can reconstruct the mesh with a voxel size of 20 cm with a similar quality as the mesh reconstructed from the discrete VDB TSDF map.
+Besides, for VDB TSDF map and SHINE map, we take the odometry estimation of KISS-ICP
+[
+78
+]
+as their pose.
+As shown in Tab.
+XV
+, our PIN map is the most compact representation among the compared methods with a compression ratio of about 0.7% on average.
+Compared to SHINE map, PIN map using the same resolution and feature dimensions is about 15% more memory efficient even with the additional storage of neural point coordinates and orientations.
+This is because PIN map does not have a hierarchical tree structure like SHINE map and the neural points are only allocated close to the surface.
+Notably, compared with PIN LiDAR odometry, the memory consumption of PIN map decreases by about 20% due to the loop correction and map update of PIN-SLAM.
+The elastic PIN map can deform with the corrected pose and eliminate duplicated neural points representing the same place.
+This is not possible for the grid-based VDB or SHINE map without the submap scheme or offline remapping.
+V-F
+2
+Computational Requirement
+In Tab.
+XVI
+, we report the average runtime of PIN-SLAM running on a single NVIDIA Quadro A4000 GPU over the whole 11 sequences of the KITTI dataset.
+We show the results of two versions of PIN-SLAM, the full version as used in the localization evaluation above and the light version which takes a fewer number of iterations during mapping and odometry.
+The light version of PIN-SLAM works 38% faster at the cost of a minor degradation (10%) of the localization accuracy.
+It can operate efficiently at approximately 11 Hz, aligning with the typical sensor frame rate.
+In Fig.
+13
+, we report the average processing time for each sub-module of PIN-SLAM (light).
+Odometry and map optimization are the two most time-consuming parts, each taking up about 40% of the total run time.
+When loops are detected and pose graph optimization is conducted, the run time per frame occasionally exceeds 200 ms (as the spikes in the figure).
+Notably, the processing time remains consistent as the frame count increases.
+In contrast, the only implicit neural LiDAR odometry baseline, Nerf-LOAM
+[
+11
+]
+takes more than 4 seconds per frame, which is 30
+×
+\times
+slower than PIN-SLAM.
+Moreover, we observe that Nerf-LOAM’s processing time increases drastically with an increasing number of scans.
+Fig. 13:
+Processing time for each sub-module of the light version of PIN-SLAM on KITTI sequence 00.
+TABLE XVI:
+Comparison of the average operation speed and the localization error on KITTI sequence 00-10 using a single NVIDIA A4000 GPU. ARTE represents the average relative translational error.
+Method
+Time per frame [s]
+↓
+\downarrow
+FPS [Hz]
+↑
+\uparrow
+ARTE [%]
+↓
+\downarrow
+PIN-SLAM (full)
+0.14
+7.1
+0.50
+PIN-SLAM (light)
+0.09
+11.3
+0.56
+Nerf-LOAM
+[
+11
+]
+4.43
+0.2
+1.69
+V-G
+Extension on Semantic Mapping
+As a proof of concept, we illustrate briefly that our approach is capable of conducting metric-semantic SLAM with global consistency.
+As shown in Fig.
+14
+, PIN-SLAM manages to build a metric-semantic map using the SemanticKITTI
+[
+3
+]
+dataset by integrating the semantic labels as described in Sec.
+IV
+.
+Note that we only need to add another shallow MLP for the semantic querying.
+Currently, the semantics do not play a role in odometry estimation and loop closure detection.
+Considering this is outside the scope of this work but a possible future extension.
+Fig. 14:
+An example of the metric-semantic map built by PIN-SLAM on KITTI sequence
+00
+using the semantic labels of SemanticKITTI.
+VI
+Conclusion
+In this paper, we presented PIN-SLAM, a novel LiDAR SLAM approach to perform globally consistent mapping using a point-based implicit neural map representation.
+Our approach alternates between the online incremental learning of the local implicit map and the odometry estimation using a correspondence-free point-to-implicit map registration.
+We exploit sparse neural points as local feature embeddings, which are inherently elastic and deformable throughout the global pose adjustment when correcting a loop closure.
+This enables us to effectively maintain the global consistency of both the neural points and the underlying implicit map.
+We implemented and evaluated our approach on various datasets, provided comparisons to other existing techniques and supported
+all claims made in this paper.
+Extensive experiments suggest PIN-SLAM achieves better or on-par localization accuracy than previous methods.
+Additionally, it builds a more consistent and compact implicit map, which can be reconstructed into more accurate and complete meshes.
+Besides, PIN-SLAM can run at the sensor frame rate using a moderate GPU.
+Limitations and Future Work.
+Future work may use additionally an IMU for a more robust, accurate and efficient SLAM system.
+Besides, we are currently using a fixed resolution of neural points.
+We can enhance the reconstruction quality by adaptively distributing and dynamically moving neural points throughout the scene like previous works
+[
+65
+,
+34
+]
+, and use a data structure such as i-Kdtree
+[
+90
+]
+enabling efficient neighbor search without using voxel structures.
+Another direction can be using semantic information to further enhance odometry estimation and loop closure detection.
+VII
+Acknowledgements
+We thank Ignacio Vizzo, Benedikt Mersch, Yibin Wu, Tiziano Guadagnino, Haofei Kuang for the fruitful discussions and Rodrigo Marcuzzi for the colorized point cloud.
+References
+[1]
+J. Abou-Chakra, F. Dayoub, and N. Sünderhauf.
+Particlenerf: A particle-based encoding for online neural radiance
+fields.
+In
+Proc. of the IEEE Winter Conf. on Applications of Computer
+Vision (WACV)
+, 2024.
+[2]
+D. Azinović, R. Martin-Brualla, D.B. Goldman, M. Nießner, and J. Thies.
+Neural RGB-D Surface Reconstruction.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2022.
+[3]
+J. Behley, M. Garbade, A. Milioto, J. Quenzel, S. Behnke, C. Stachniss, and
+J. Gall.
+SemanticKITTI: A Dataset for Semantic Scene Understanding of LiDAR
+Sequences.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2019.
+[4]
+J. Behley and C. Stachniss.
+Efficient Surfel-Based SLAM using 3D Laser Range Data in Urban
+Environments.
+In
+Proc. of Robotics: Science and Systems (RSS)
+, 2018.
+[5]
+P. Besl and N. McKay.
+A Method for Registration of 3D Shapes.
+IEEE Trans. on Pattern Analysis and Machine Intelligence
+(TPAMI)
+, 14(2):239–256, 1992.
+[6]
+A. Chen, Z. Xu, A. Geiger, J. Yu, and H. Su.
+Tensorf: Tensorial radiance fields.
+In
+Proc. of the Europ. Conf. on Computer Vision (ECCV)
+, 2022.
+[7]
+X. Chen, A. Milioto, E. Palazzolo, P. Giguère, J. Behley, and C. Stachniss.
+SuMa++: Efficient LiDAR-based Semantic SLAM.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2019.
+[8]
+A. Dai, M. Nießner, M. Zollhöfer, S. Izadi, and C. Theobalt.
+BundleFusion: Real-time Globally Consistent 3D Reconstruction using
+Online Surface Re-integration.
+ACM Trans. on Graphics (TOG)
+, 36(3):1–18, 2017.
+[9]
+F. Dellaert.
+Factor graphs and gtsam: A hands-on introduction.
+Georgia Institute of Technology, Tech. Rep
+, 2:4, 2012.
+[10]
+P. Dellenbach, J. Deschaud, B. Jacquet, and F. Goulette.
+CT-ICP Real-Time Elastic LiDAR Odometry with Loop Closure.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2022.
+[11]
+J. Deng, X. Chen, S. Xia, Z. Sun, G. Liu, W. Yu, and L. Pei.
+Nerf-loam: Neural implicit representation for large-scale incremental
+lidar odometry and mapping.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2023.
+[12]
+J. Deschaud.
+IMLS-SLAM: scan-to-model matching based on 3D data.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2018.
+[13]
+L. Di Giammarino, L. Brizi, T. Guadagnino, C. Stachniss, and G. Grisetti.
+Md-slam: Multi-cue direct slam.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2022.
+[14]
+A. Geiger, P. Lenz, and R. Urtasun.
+Are we ready for Autonomous Driving? The KITTI Vision Benchmark
+Suite.
+In
+Proc. of the IEEE Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2012.
+[15]
+G. Grisetti, C. Stachniss, and W. Burgard.
+Improved Techniques for Grid Mapping with Rao-Blackwellized Particle
+Filters.
+IEEE Trans. on Robotics (TRO)
+, 23(1):34–46, 2007.
+[16]
+A. Gropp, L. Yariv, N. Haim, M. Atzmon, and Y. Lipman.
+Implicit geometric regularization for learning shapes.
+In
+Proc. of the Intl. Conf. on Machine Learning (ICML)
+, 2020.
+[17]
+M. Helmberger, K. Morin, B. Berner, N. Kumar, G. Cioffi, and D. Scaramuzza.
+The hilti slam challenge dataset.
+IEEE Robotics and Automation Letters (RA-L)
+, 7(3):7518–7525,
+2022.
+[18]
+W. Hess, D. Kohler, H. Rapp, and D. Andor.
+Real-Time Loop Closure in 2D LIDAR SLAM.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2016.
+[19]
+A. Hornung, K. Wurm, M. Bennewitz, C. Stachniss, and W. Burgard.
+OctoMap: An Efficient Probabilistic 3D Mapping Framework Based on
+Octrees.
+Autonomous Robots
+, 34(3):189–206, 2013.
+[20]
+J. Huang, Z. Gojcic, M. Atzmon, O. Litany, S. Fidler, and F. Williams.
+Neural kernel surface reconstruction.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[21]
+J. Huang, S.S. Huang, H. Song, and S.M. Hu.
+Di-fusion: Online implicit 3d reconstruction with deep priors.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2021.
+[22]
+S. Huang, Z. Gojcic, Z. Wang, F. Williams, Y. Kasten, S. Fidler, K. Schindler,
+and O. Litany.
+Neural lidar fields for novel view synthesis.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2023.
+[23]
+S. Isaacson, P.C. Kung, M. Ramanagopal, R. Vasudevan, and K.A. Skinner.
+Loner: Lidar only neural representations for real-time slam.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(12):8042–8049,
+2023.
+[24]
+M.M. Johari, C. Carta, and F. Fleuret.
+ESLAM: Efficient dense slam system based on hybrid representation
+of signed distance fields.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[25]
+G. Kim, Y. Park, Y. Cho, J. Jeong, and A. Kim.
+Mulran: Multimodal range dataset for urban place recognition.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2020.
+[26]
+G. Kim, S. Choi, and A. Kim.
+Scan context++: Structural place recognition robust to rotation and
+lateral variations in urban environments.
+IEEE Trans. on Robotics (TRO)
+, 38(3):1856–1874, 2022.
+[27]
+G. Kim and A. Kim.
+Scan Context: Egocentric Spatial Descriptor for Place Recognition
+within 3D Point Cloud Map.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2018.
+[28]
+D. Kingma and J. Ba.
+Adam: A Method for Stochastic Optimization.
+In
+Proc. of the Int. Conf. on Learning Representations (ICLR)
+,
+2015.
+[29]
+S. Kohlbrecher, S.O. Von, J. Meyer, and U. Klingauf.
+A flexible and scalable slam system with full 3d motion estimation.
+In
+Proc. of the IEEE Intl. Sym. on Safety, Security, and Rescue
+Robotics (SSRR)
+, 2011.
+[30]
+K. Koide, J. Miura, and E. Menegatti.
+A portable three-dimensional lidar-based system for long-term and
+wide-area people behavior measurement.
+Intl. Journal of Advanced Robotic Systems
+, 16(2):1–20, 2019.
+[31]
+K. Koide, M. Yokozuka, S. Oishi, and A. Banno.
+Voxelized gicp for fast and accurate 3d point cloud registration.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2021.
+[32]
+H. Kuang, X. Chen, T. Guadagnino, N. Zimmerman, J. Behley, and C. Stachniss.
+IR-MCL: Implicit Representation-Based Online Global Localization.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(3):1627–1634,
+2023.
+[33]
+Q. Li, S. Chen, C. Wang, X. Li, C. Wen, M. Cheng, and J. Li.
+Lo-net: Deep real-time lidar odometry.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2019.
+[34]
+T. Li, X. Wen, Y.S. Liu, H. Su, and Z. Han.
+Learning deep implicit functions for 3d shapes with dynamic code
+clouds.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2022.
+[35]
+Z. Li, T. Müller, A. Evans, R.H. Taylor, M. Unberath, M.Y. Liu, and C.H. Lin.
+Neuralangelo: High-fidelity neural surface reconstruction.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[36]
+J. Lin and F. Zhang.
+Loam_livox A Robust LiDAR Odemetry and Mapping LOAM Package for
+Livox LiDAR.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2019.
+[37]
+X. Liu, Z. Liu, F. Kong, and F. Zhang.
+Large-scale lidar consistent mapping using hierarchical lidar bundle
+adjustment.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(3):1523–1530,
+2023.
+[38]
+Z. Liu, X. Liu, and F. Zhang.
+Efficient and consistent bundle adjustment on lidar point clouds.
+IEEE Trans. on Robotics (TRO)
+, 39(6):4366–4386, 2023.
+[39]
+W. Lorensen and H. Cline.
+Marching Cubes: a High Resolution 3D Surface Construction
+Algorithm.
+In
+Proc. of the Intl. Conf. on Computer Graphics and Interactive
+Techniques (SIGGRAPH)
+, 1987.
+[40]
+L. Luo, S.Y. Cao, B. Han, H.L. Shen, and J. Li.
+Bvmatch: Lidar-based place recognition using bird’s-eye view images.
+IEEE Robotics and Automation Letters (RA-L)
+, 6(3):6076–6083,
+2021.
+[41]
+L. Luo, S. Zheng, Y. Li, Y. Fan, B. Yu, S. Cao, and H.L. Shen.
+BEVPlace: Learning LiDAR-based place recognition using bird’s eye
+view images.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2023.
+[42]
+J. Ma, J. Zhang, J. Xu, R. Ai, W. Gu, and X. Chen.
+Overlaptransformer: An efficient and yaw-angle-invariant transformer
+network for lidar-based place recognition.
+IEEE Robotics and Automation Letters (RA-L)
+, 7(3):6958–6965,
+2022.
+[43]
+L. Mescheder, M. Oechsle, M. Niemeyer, S. Nowozin, and A. Geiger.
+Occupancy networks: Learning 3d reconstruction in function space.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2019.
+[44]
+B. Mildenhall, P. Srinivasan, M. Tancik, J. Barron, R. Ramamoorthi, and R. Ng.
+NeRF: Representing Scenes as Neural Radiance Fields for View
+Synthesis.
+In
+Proc. of the Europ. Conf. on Computer Vision (ECCV)
+, 2020.
+[45]
+A. Milioto, I. Vizzo, J. Behley, and C. Stachniss.
+RangeNet++: Fast and Accurate LiDAR Semantic Segmentation.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2019.
+[46]
+M. Montemerlo, S. Thrun, D. Koller, and B. Wegbreit.
+FastSLAM: A Factored Solution to the Simultaneous Localization and
+Mapping Problem.
+In
+Proc. of the Conf. on Advancements of Artificial Intelligence
+(AAAI)
+, 2002.
+[47]
+T. Müller, A. Evans, C. Schied, and A. Keller.
+Instant neural graphics primitives with a multiresolution hash
+encoding.
+ACM Trans. on Graphics
+, 41(4):102:1–102:15, 2022.
+[48]
+R.A. Newcombe, S. Izadi, O. Hilliges, D. Molyneaux, D. Kim, A.J. Davison,
+P. Kohli, J. Shotton, S. Hodges, and A. Fitzgibbon.
+KinectFusion: Real-Time Dense Surface Mapping and Tracking.
+In
+Proc. of the Intl. Symposium on Mixed and Augmented Reality
+(ISMAR)
+, 2011.
+[49]
+M. Nießner, M. Zollhöfer, S. Izadi, and M. Stamminger.
+Real-time 3d reconstruction at scale using voxel hashing.
+ACM Trans. on Graphics (TOG)
+, 32(6):1 – 11, 2013.
+[50]
+H. Oleynikova, Z. Taylor, M. Fehr, R. Siegwar, and J. Nieto.
+Voxblox: Incremental 3d euclidean signed distance fields for on-board
+mav planning.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2017.
+[51]
+J. Ortiz, A. Clegg, J. Dong, E. Sucar, D. Novotny, M. Zollhoefer, and
+M. Mukadam.
+isdf: Real-time neural signed distance fields for robot perception.
+In
+Proc. of Robotics: Science and Systems (RSS)
+, 2022.
+[52]
+Y. Pan, P. Xiao, Y. He, Z. Shao, and Z. Li.
+MULLS: Versatile LiDAR SLAM Via Multi-Metric Linear Least Square.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2021.
+[53]
+J.J. Park, P. Florence, J. Straub, R. Newcombe, and S. Lovegrove.
+DeepSDF: Learning Continuous Signed Distance Functions for Shape
+Representation.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2019.
+[54]
+A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, T. Killeen,
+Z. Lin, N. N. Gimelshein, L. Antiga, A. Desmaison, A. Kopf, E. Yang,
+Z. DeVito, M. Raison, A. Tejani, S. Chilamkurthy, B. Steiner, L. Fang,
+J. Bai, and S. Chintala.
+PyTorch: An Imperative Style, High-Performance Deep Learning
+Library.
+In
+Proc. of the Conf. on Neural Information Processing Systems
+(NeurIPS)
+, 2019.
+[55]
+S. Peng, M. Niemeyer, L. Mescheder, M. Pollefeys, and A. Geiger.
+Convolutional occupancy networks.
+In
+Proc. of the Europ. Conf. on Computer Vision (ECCV)
+, 2020.
+[56]
+C. Qin, H. Ye, C.E. Pranata, J. Han, S. Zhang, and M. Liu.
+Lins: A lidar-inertial state estimator for robust and efficient
+navigation.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2020.
+[57]
+M. Ramezani, Y. Wang, M. Camurri, D. Wisth, M. Mattamala, and
+M. Fallon.
+The newer college dataset: Handheld lidar, inertial and vision with
+ground truth.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2020.
+[58]
+F. Ramos and L. Ott.
+Hilbert maps: Scalable continuous occupancy mapping with stochastic
+gradient descent.
+Intl. Journal of Robotics Research (IJRR)
+, 35(14):1717–1730,
+2016.
+[59]
+V. Reijgwart, A. Millane, H. Oleynikova, R. Siegwart, C. Cadena, and J. Nieto.
+Voxgraph: Globally consistent, volumetric mapping using signed
+distance function submaps.
+IEEE Robotics and Automation Letters (RA-L)
+, 5(1):227–234,
+2019.
+[60]
+A. Reinke, M. Palieri, B. Morrell, Y. Chang, K. Ebadi, L. Carlone, and A.A.
+Agha-Mohammadi.
+Locus 2.0: Robust and computationally efficient lidar odometry for
+real-time 3d mapping.
+IEEE Robotics and Automation Letters (RA-L)
+, 7(4):9043–9050,
+2022.
+[61]
+R.A. Rosu and S. Behnke.
+Permutosdf: Fast multi-view reconstruction with implicit surfaces
+using permutohedral lattices.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[62]
+J. Ruan, B. Li, Y. Wang, and Y. Sun.
+Slamesh: Real-time lidar simultaneous localization and meshing.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2023.
+[63]
+J. Ruan, B. Li, Y. Wang, and Z. Fang.
+Gp-slam+: real-time 3d lidar slam based on improved regionalized
+gaussian process map reconstruction.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2020.
+[64]
+S. Rusinkiewicz and M. Levoy.
+Efficient variants of the ICP algorithm.
+In
+Proc. of Int. Conf. on 3-D Digital Imaging and Modeling
+,
+2001.
+[65]
+E. Sandström, Y. Li, L. Van Gool, and M. R. Oswald.
+Point-slam: Dense neural point cloud-based slam.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2023.
+[66]
+L. Schmid, O. Andersson, A. Sulser, P. Pfreundschuh, and R. Siegwart.
+Dynablox: Real-time detection of diverse dynamic objects in complex
+environments.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(10):6259 –
+6266, 2023.
+[67]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus.
+LIO-SAM: Tightly-coupled Lidar Inertial Odometry via Smoothing and
+Mapping.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2020.
+[68]
+T. Shan and B. Englot.
+LeGO-LOAM: Lightweight and Ground-Optimized Lidar Odometry and
+Mapping on Variable Terrain.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2018.
+[69]
+C. Stachniss, G. Grisetti, and W. Burgard.
+Information Gain-based Exploration Using Rao-Blackwellized Particle
+Filters.
+In
+Proc. of Robotics: Science and Systems (RSS)
+, 2005.
+[70]
+J. Straub, T. Whelan, L. Ma, Y. Chen, E. Wijmans, S. Green, J.J. Engel,
+R. Mur-Artal, C. Ren, S. Verma, et al.
+The replica dataset: A digital replica of indoor spaces.
+arXiv preprint
+, arXiv:1906.05797, 2019.
+[71]
+E. Sucar, S. Liu, J. Ortiz, and A.J. Davison.
+imap: Implicit mapping and positioning in real-time.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2021.
+[72]
+T. Takikawa, J. Litalien, K. Yin, K. Kreis, C. Loop, D. Nowrouzezahrai,
+A. Jacobson, M. McGuire, and S. Fidler.
+Neural geometric level of detail: Real-time rendering with implicit
+3d shapes.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2021.
+[73]
+Y. Tang, J. Zhang, Z. Yu, H. Wang, and K. Xu.
+Mips-fusion: Multi-implicit-submaps for scalable and robust online
+neural rgb-d reconstruction.
+ACM Transactions on Graphics
+, 42(6), 2023.
+[74]
+S. Thrun, D. Fox, W. Burgard, and F. Dellaert.
+Robust Monte Carlo Localization for Mobile Robots.
+Artificial Intelligence
+, 128(1-2), 2001.
+[75]
+A. Uy and G. Lee.
+PointNetVLAD: Deep point cloud based retrieval for large-scale place
+recognition.
+In
+Proc. of the IEEE Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2018.
+[76]
+I. Vizzo, X. Chen, N. Chebrolu, J. Behley, and C. Stachniss.
+Poisson Surface Reconstruction for LiDAR Odometry and Mapping.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2021.
+[77]
+I. Vizzo, T. Guadagnino, J. Behley, and C. Stachniss.
+VDBFusion: Flexible and Efficient TSDF Integration of Range Sensor
+Data.
+Sensors
+, 22(3):1296, 2022.
+[78]
+I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss.
+KISS-ICP: In Defense of Point-to-Point ICP – Simple, Accurate, and
+Robust Registration If Done the Right Way.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(2):1029–1036,
+2023.
+[79]
+C. Wang, D. Gao, K. Xu, J. Geng, Y. Hu, Y. Qiu, B. Li, F. Yang, B. Moon,
+A. Pandey, Aryan, J. Xu, T. Wu, H. He, D. Huang, Z. Ren, S. Zhao, T. Fu,
+P. Reddy, X. Lin, W. Wang, J. Shi, R. Talak, K. Cao, Y. Du, H. Wang, H. Yu,
+S. Wang, S. Chen, A. Kashyap, R. Bandaru, K. Dantu, J. Wu, L. Xie,
+L. Carlone, M. Hutter, and S. Scherer.
+PyPose: A library for robot learning with physics-based
+optimization.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[80]
+G. Wang, X. Wu, S. Jiang, Z. Liu, and H. Wang.
+Efficient 3d deep lidar odometry.
+IEEE Trans. on Pattern Analysis and Machine Intelligence
+(TPAMI)
+, 45(5):5749–5765, 2022.
+[81]
+G. Wang, X. Wu, Z. Liu, and H. Wang.
+PWCLO-Net: Deep LiDAR Odometry in 3D Point Clouds Using Hierarchical
+Embedding Mask Optimization.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2021.
+[82]
+H. Wang, C. Wang, C. Chen, and L. Xie.
+F-LOAM: Fast LiDAR Odometry and Mapping.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2021.
+[83]
+H. Wang, J. Wang, and L. Agapito.
+Co-slam: Joint coordinate and sparse parametric encodings for neural
+real-time slam.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2023.
+[84]
+Y. Wang, N. Funk, M. Ramezani, S. Papatheodorou, M. Popovic, M. Camurri,
+S. Leutenegger, and M. Fallon.
+Elastic and Efficient LiDAR Reconstruction for Large-Scale
+Exploration Tasks.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2021.
+[85]
+T. Whelan, S. Leutenegger, R.S. Moreno, B. Glocker, and A. Davison.
+ElasticFusion: Dense SLAM Without A Pose Graph.
+In
+Proc. of Robotics: Science and Systems (RSS)
+, 2015.
+[86]
+L. Wiesmann, T. Guadagnino, I. Vizzo, N. Zimmerman, Y. Pan, H. Kuang,
+J. Behley, and C. Stachniss.
+Locndf: Neural distance field mapping for robot localization.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(8):4999–5006,
+2023.
+[87]
+L. Wu, K.M.B. Lee, C. Le Gentil, and T. Vidal-Calleja.
+Log-gpis-mop: A unified representation for mapping, odometry, and
+planning.
+IEEE Trans. on Robotics (TRO)
+, 39(5):4078–4094, 2023.
+[88]
+Y. Wu, T. Guadagnino, L. Wiesmann, L. Klingbeil, C. Stachniss, and H. Kuhlmann.
+Lio-ekf: High frequency lidar-inertial odometry using extended kalman
+filters.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2024.
+[89]
+Q. Xu, Z. Xu, J. Philip, S. Bi, Z. Shu, K. Sunkavalli, and U. Neumann.
+Point-nerf: Point-based neural radiance fields.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2022.
+[90]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang.
+Fast-lio2: Fast direct lidar-inertial odometry.
+IEEE Trans. on Robotics (TRO)
+, 38(4):2053–2073, 2022.
+[91]
+Z. Yan, H. Yang, and H. Zha.
+Active neural mapping.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2023.
+[92]
+X. Yang, H. Li, H. Zhai, Y. Ming, Y. Liu, and G. Zhang.
+Vox-fusion: Dense tracking and mapping with voxel-based neural
+implicit representation.
+In
+Proc. of the Intl. Symposium on Mixed and Augmented Reality
+(ISMAR)
+, 2022.
+[93]
+M. Yokozuka, K. Koide, S. Oishi, and A. Banno.
+Litamin2: Ultra light lidar-based slam using geometric approximation
+applied with kl-divergence.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2021.
+[94]
+X. Yu, Y. Liu, S. Mao, S. Zhou, R. Xiong, Y. Liao, and Y. Wang.
+Nf-atlas: Multi-volume neural feature fields for large scale lidar
+mapping.
+IEEE Robotics and Automation Letters (RA-L)
+, 8(9):5870–5877,
+2023.
+[95]
+Y. Yuan and A. Nüchter.
+An algorithm for the se(3)-transformation on neural implicit maps for
+remapping functions.
+IEEE Robotics and Automation Letters (RA-L)
+, 7(3):7763–7770,
+2022.
+[96]
+J. Zhang, M. Kaess, and S. Singh.
+On Degeneracy of Optimization-Based State Estimation Problems.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2016.
+[97]
+J. Zhang and S. Singh.
+LOAM: Lidar Odometry and Mapping in Real-time.
+In
+Proc. of Robotics: Science and Systems (RSS)
+, 2014.
+[98]
+Z. Zhang and D. Scaramuzza.
+A tutorial on quantitative trajectory evaluation for
+visual(-inertial) odometry.
+In
+Proc. of the IEEE/RSJ Intl. Conf. on Intelligent Robots and
+Systems (IROS)
+, 2018.
+[99]
+S. Zhi, T. Laidlow, S. Leutenegger, and A. Davison.
+In-place scene labelling and understanding with implicit scene
+representation.
+In
+Proc. of the IEEE/CVF Intl. Conf. on Computer Vision (ICCV)
+,
+2021.
+[100]
+X. Zhong, Y. Pan, J. Behley, and C. Stachniss.
+SHINE-Mapping: Large-Scale 3D Mapping Using Sparse Hierarchical
+Implicit Neural Representations.
+In
+Proc. of the IEEE Intl. Conf. on Robotics & Automation
+(ICRA)
+, 2023.
+[101]
+Z. Zhu, S. Peng, V. Larsson, W. Xu, H. Bao, Z. Cui, M.R. Oswald, and
+M. Pollefeys.
+Nice-slam: Neural implicit scalable encoding for slam.
+In
+Proc. of the IEEE/CVF Conf. on Computer Vision and Pattern
+Recognition (CVPR)
+, 2022.
+Yue Pan
+is a Ph.D. student in Engineering at the Photogrammetry & Robotics Lab headed by Prof. Cyrill Stachniss at the University of Bonn, Germany. He obtained his B.Sc. degree in Geomatics Engineering from Wuhan University, China in 2019 and received his MSc degree in Geomatics Engineering from ETH Zurich, Switzerland in 2022. His research focuses on SLAM, 3D reconstruction and navigation.
+Xingguang Zhong
+is a Ph.D. student in Engineering at the Photogrammetry & Robotics Lab at the University of Bonn, Germany headed by Prof. Cyrill Stachniss. He obtained his B.Sc. degree in Mechanical Engineering in 2017 and his M.Sc. degree in Mechatronic Engineering in 2019 from Harbin Institute of Technology, China. His research interests include large-scale 3D reconstruction and autonomous navigation.
+Louis Wiesmann
+is a Ph.D. student at the Photogrammetry & Robotics Lab headed by Prof. Cyrill Stachniss at the University of Bonn, Germany. He obtained his B.Sc. degree in 2017 and his M.Sc. degree in 2019 in Geodetic Engineering from the University of Bonn. His research focuses on localization and mapping in large-scale environments.
+Thorbjörn Posewsky
+is a Ph.D. student in Engineering at the Photogrammetry & Robotics Lab headed by Prof. Cyrill Stachniss at the University of Bonn, Germany and additionally software engineer at MicroVision GmbH, Hamburg, Germany. He obtained his B. Sc. degree in computer science in 2012 and his M. Sc. also in computer science in 2015, both from the University of Paderborn, Germany. His research focuses on Mapping and SLAM.
+Jens Behley
+received his Dipl.-Inform. in computer science in 2009 and his Ph.D. in computer science in 2014, both from the Dept. of Computer Science at the University of Bonn, Germany. Since 2016, he is a postdoctoral researcher at the Photogrammetry & Robotics Lab at the University of Bonn, Germany. He finished his habilitation at the University of Bonn in 2023. His area of interest lies in the area of perception for autonomous vehicles, deep learning for semantic interpretation, and LiDAR-based SLAM.
+Cyrill Stachniss
+is a full professor at the University of Bonn, Germany, with the University of Oxford, UK, as well as with the Lamarr Institute for Machine Learning and AI, Germany. He is the Spokesperson of the DFG Cluster of Excellence PhenoRob at the University of Bonn. His research focuses on probabilistic techniques and learning approaches for mobile robotics, perception, and navigation. The main application areas of his research are agricultural robotics, service robotics, and self-driving cars.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

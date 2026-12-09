@@ -1,0 +1,62 @@
+{
+  "seq": "Beltway1",
+  "algo": "fastlio2",
+  "run_dir": "/workspace/work/paper-odyssey/runs/smoke_Beltway1_fastlio2",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 147,
+  "n_gt": 2301,
+  "coverage_pct": 6.4,
+  "dist_3d_m": 29.9,
+  "gt_z_span_m": 0.1,
+  "se3_ate_rmse_m": 0.018,
+  "se3_z_rmse_m": 0.012,
+  "yaw4dof_xy_rmse_m": 0.014,
+  "yaw4dof_z_rmse_m": 0.022,
+  "yaw4dof_z_max_m": 0.029,
+  "yaw4dof_z_end_err_m": 0.048,
+  "t0_z_rmse_m": 0.084,
+  "t0_z_end_err_m": 0.192,
+  "tilt_abs_rms_deg": 0.298,
+  "tilt_abs_end_deg": 0.359,
+  "tilt_drift_rms_deg": 0.038,
+  "tilt_drift_max_deg": 0.135,
+  "tilt_drift_end_deg": 0.13,
+  "roll_drift_end_deg": -0.088,
+  "pitch_drift_end_deg": 0.093,
+  "yaw_drift_end_deg": -0.154,
+  "reint_m300_3s_z_rmse_m": 0.555,
+  "reint_m300_3s_z_end_err_m": 1.523,
+  "state_info": {
+    "n_states": 144,
+    "g_col": 51,
+    "g_init": [
+      0.1415,
+      -0.2229,
+      -9.8054
+    ],
+    "g_end": [
+      0.1422,
+      -0.2201,
+      -9.8055
+    ],
+    "g_tilt_drift_end_deg": 0.017,
+    "g_tilt_drift_max_deg": 0.29,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0031,
+      -0.006,
+      0.0031
+    ],
+    "ba_max_norm": 0.0524,
+    "ba_end_norm": 0.0074,
+    "bg_end_deg_s": [
+      0.0134,
+      0.0643,
+      -0.0016
+    ]
+  }
+}

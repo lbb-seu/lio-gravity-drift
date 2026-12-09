@@ -1,0 +1,46 @@
+[
+  {
+    "args": [
+      "--rate",
+      "nan"
+    ],
+    "rejected": true,
+    "output": "usage: run.py [-h] [--profile {baseline,os0-near}] [--rate RATE] [--port PORT]\n              [--duration DURATION]\n              [{quad-easy,stairs,quad-medium,quad-hard}]\nrun.py: error: rate/duration must be positive\n"
+  },
+  {
+    "args": [
+      "--rate",
+      "inf"
+    ],
+    "rejected": true,
+    "output": "usage: run.py [-h] [--profile {baseline,os0-near}] [--rate RATE] [--port PORT]\n              [--duration DURATION]\n              [{quad-easy,stairs,quad-medium,quad-hard}]\nrun.py: error: rate/duration must be positive\n"
+  },
+  {
+    "args": [
+      "--duration",
+      "nan"
+    ],
+    "rejected": true,
+    "output": "usage: run.py [-h] [--profile {baseline,os0-near}] [--rate RATE] [--port PORT]\n              [--duration DURATION]\n              [{quad-easy,stairs,quad-medium,quad-hard}]\nrun.py: error: rate/duration must be positive\n"
+  },
+  {
+    "args": [
+      "--port",
+      "0"
+    ],
+    "rejected": true,
+    "output": "usage: run.py [-h] [--profile {baseline,os0-near}] [--rate RATE] [--port PORT]\n              [--duration DURATION]\n              [{quad-easy,stairs,quad-medium,quad-hard}]\nrun.py: error: port must be 1024..65535\n"
+  },
+  {
+    "args": [
+      "--port",
+      "38511"
+    ],
+    "rejected": true,
+    "output": "Pinned FAST-LIO2, ikd-Tree and Livox message source fingerprints verified\nTraceback (most recent call last):\n  File \"/workspace/scripts/fastlio2/run.py\", line 40, in <module>\n    else:raise RuntimeError('ROS master already running; refusing to mix experiments')\nRuntimeError: ROS master already running; refusing to mix experiments\n"
+  },
+  {
+    "extra_source_rejected": true,
+    "output": "Traceback (most recent call last):\n  File \"/workspace/scripts/fastlio2/bootstrap.py\", line 28, in <module>\n    if actual_files!=set(expected_files):raise RuntimeError('Unexpected or missing source files: '+repr(actual_files.symmetric_difference(expected_files)))\nRuntimeError: Unexpected or missing source files: {'FAST_LIO/unexpected-guard-source.cpp'}\n"
+  }
+]

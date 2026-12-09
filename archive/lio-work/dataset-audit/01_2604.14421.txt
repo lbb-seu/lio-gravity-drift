@@ -1,0 +1,4377 @@
+BIEVR-LIO: Robust LiDAR-Inertial Odometry through Bump-Image-Enhanced Voxel Maps
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Work
+II-A
+LiDAR-based Odometry
+II-B
+Map Representations
+II-C
+Point Sampling
+III
+Method
+III-A
+Bump-Image-Enhanced Voxel Representation
+III-A
+1
+Iterative Plane Estimation
+III-A
+2
+Bump Image Update
+III-A
+3
+Implementation
+III-B
+Map-Informed Point Sampling
+III-C
+Loosely-Coupled State Estimation
+III-C
+1
+IMU-Based State Prediction & Motion Compensation
+III-C
+2
+Registration
+III-C
+3
+Sliding-Window Inertial Optimization
+IV
+Experiments
+IV-A
+Odometry Results
+IV-A
+1
+Newer College Dataset
+IV-A
+2
+ENWIDE Dataset
+IV-A
+3
+GEODE Dataset
+IV-A
+4
+MARS-LVIG Dataset
+IV-A
+5
+GrandTour Dataset
+IV-B
+Ablation Study
+IV-C
+Runtime Analysis
+IV-D
+Elevation Mapping
+V
+Limitations
+VI
+Conclusion
+References
+VI-A
+Parameter Analysis
+VI-B
+Runtime Ablation
+VI-C
+Registration Residual Jacobian
+License: CC BY 4.0
+arXiv:2604.14421v2 [cs.RO] 02 Jul 2026
+BIEVR-LIO: Robust LiDAR-Inertial Odometry through Bump-Image-Enhanced Voxel Maps
+Thanks:
+This work was supported in part by the Swiss National Science Foundation (SNSF) NCCR DFab P3.
+Patrick Pfreundschuh
+1
+, Turcan Tuna
+2
+, Cedric Le Gentil
+3
+, Roland Siegwart
+1
+, Cesar Cadena
+2
+, Helen Oleynikova
+1,3
+Affiliation:
+1
+Autonomous Systems Lab, ETH Zürich, Switzerland,
+2
+Robotic Systems Lab, ETH Zürich, Switzerland,
+3
+Mobile Robotics Lab, ETH Zürich, Switzerland
+Affiliation:
+Abstract
+Reliable odometry is essential for mobile robots as they increasingly enter more challenging environments, which often contain little information to constrain point cloud registration, resulting in degraded LiDAR–Inertial Odometry (LIO) accuracy or even divergence.
+To address this, we present BIEVR-LIO, a novel approach designed specifically to exploit subtle variations in the available geometry for improved robustness.
+We propose a high-resolution map representation that stores surfaces as voxel-wise oriented height images. This representation can directly be used for registration without the calculation of intermediate geometric primitives while still supporting efficient updates.
+Since informative geometry is often sparsely distributed in the environment, we further propose a map-informed point sampling strategy to focus registration on geometrically informative regions, improving robustness in uninformative environments while reducing computational cost compared to global high-resolution sampling.
+Experiments across multiple sensors, platforms, and environments demonstrate state-of-the-art performance in well-constrained scenes and substantial improvements in challenging scenarios where baseline methods diverge. Additionally, we demonstrate that the fine-grained geometry captured by BIEVR-LIO can be used for downstream tasks such as elevation mapping for robot locomotion.
+I
+Introduction
+Ego-motion estimation is a fundamental building block of many mobile robotics applications. LiDAR–Inertial Odometry (LIO) has become one of the most widely adopted solutions due to its high accuracy and robustness in both indoor and outdoor environments
+[
+1
+,
+2
+]
+. With the advent of smaller and more affordable 3D LiDAR sensors, LIO systems are no longer confined to research platforms but are increasingly deployed in consumer products, such as robotic lawnmowers.
+Despite its success, the robustness of LIO degrades significantly in geometrically less informative environments, such as straight tunnels or large flat terrains, where the observed geometry does not sufficiently constrain point cloud registration. Several works have addressed this issue by detecting degeneracy
+[
+3
+,
+4
+]
+, but rely on auxiliary odometry from additional sensors, increasing system complexity. Recent methods attempt to mitigate degeneracy using LiDAR-inertial data alone
+[
+5
+,
+6
+]
+but only address short sections of degeneracy.
+Another line of research leverages LiDAR intensity as an additional cue for registration
+[
+7
+,
+8
+,
+9
+]
+. While such intensity-augmented methods achieve promising performance, they depend on dense LiDAR data and are therefore incompatible with sensors that employ sparse or irregular scan patterns.
+In this work, we approach robust LIO in geometrically sparse environments from a different perspective. We observe environments often considered uninformative are rarely degenerate in a strict sense, as real-world scenes typically contain subtle geometric variations that render the problem well-constrained in principle, as shown in
+Figure
+1
+. However, existing LIO systems fail to exploit this information because their map representations lack the resolution required to capture such fine-grained structure under real-time constraints.
+We introduce a novel Bump-Image-Enhanced Voxel Representation (BIEVR) designed to explicitly encode high-resolution geometric information for efficient registration. BIEVR represents local surface geometry within each voxel as a 2D height image. Specifically, we estimate a dominant plane per voxel, which serves as an image plane, and store per-pixel deviations of observed points from this plane (”bump-image”). This representation preserves details while enabling constant-time map lookups and efficient, direct scan-to-map registration.
+Fig. 1:
+BIEVR-LIO achieves robust odometry in a tunnel through registration against its high-resolution bump-image–enhanced voxel map. The colorized bump images illustrate geometric details of wall cutouts and the train bed.
+Although BIEVR enables high-resolution mapping, a map area can only contribute constraints to the registration if a nearby point is included in the sampled input point cloud. However, these subtle features can be missed due to downsampling of the input scan, which is often required to reduce computational cost.
+Selecting relevant points is difficult because LiDARs have limited spatial resolution, particularly at longer ranges, and geometric details can be too subtle to be detectable from the incoming scan alone. As a result, these details often emerge only after integrating multiple scans into the map.
+We therefore propose a map-aware sampling strategy that leverages the proposed representation. For each voxel, we compute a score derived from its height image, that reflects its potential to provide informative registration Jacobians. Given the initial pose estimate from IMU integration, we use a higher point-density in voxels with a high score. This approach focuses computation on informative areas, while using significantly fewer points than uniform high-density sampling.
+We evaluate our approach extensively across multiple LiDAR sensors and robotic platforms using a single, unified set of parameters, highlighting the broad applicability of the method. The results demonstrate that our method achieves exceptional robustness in severely uninformative environments where all compared baselines fail. It also delivers state-of-the-art performance in well-constrained scenarios at competitive runtime. Finally, beyond odometry, we demonstrate how BIEVR-LIO naturally supports downstream robotics tasks, by showing real-world experiments where the map is used for footstep planning on a legged robot.
+In summary, we propose two contributions to exploit the geometric details in LiDAR data:
+(1)
+a high-resolution voxel map in which each voxel stores an oriented bump image, and
+(2)
+a map-informed, dual-resolution point sampling scheme.
+We open-source our implementation at
+https://github.com/ethz-asl/bievr-lio
+.
+II
+Related Work
+II-A
+LiDAR-based Odometry
+One of the first widely used LiDAR odometry systems was LOAM
+[
+10
+]
+, which uses planar and edge features for registration. KISS-ICP
+[
+11
+]
+showed that strong performance is also achievable with a simple point-to-point ICP design. While those approaches register full scans, others treat the measurements as a point stream for continuous trajectory estimation
+[
+12
+,
+13
+,
+14
+,
+15
+]
+. IMUs enable motion compensation and provide a registration prior and are thus often fused with LiDAR. Typically, LIO systems follow a tightly-coupled fusion, using factor graphs
+[
+16
+,
+17
+,
+18
+]
+or filters
+[
+19
+,
+13
+,
+12
+,
+20
+]
+. Different from the preintegration
+[
+21
+]
+used in these systems, RKO-LIO
+[
+22
+]
+presents a simplified IMU model that is used to regularize registration. Contrary to existing work, the IMU does not influence the registration beyond the scan-undistortion and initialization in our loosely-coupled pipeline.
+A common challenge for LIO systems is geometric degeneracy, encountered in environments with little informative structure. Several degeneracy detection methods have been proposed
+[
+4
+,
+23
+,
+6
+]
+, however, they only handle short uninformative sections or require odometry from additional sensor sources. Other work addresses degeneracy by using LiDAR intensity as an additional source of constraints
+[
+9
+,
+7
+,
+8
+]
+. Despite impressive results, these rely on dense LiDARs and do not support irregular or sparse scans that are often found in cheaper sensors. We instead use a high-resolution voxel-image map that increases gradient observability, combined with a map-informed point sampling strategy to prevent degeneracy.
+II-B
+Map Representations
+The most direct map representation in LiDAR odometry is a point cloud map, commonly maintained using keyframes
+[
+24
+]
+, submaps
+[
+17
+]
+, or a globally accumulated map
+[
+19
+]
+, which can also be continuously optimized
+[
+16
+]
+. These maps are typically indexed using kd-tree structures, leading to
+𝒪
+⁡
+(
+log
+⁡
+N
+)
+\mathcal{O}(\log N)
+point-lookup complexity. This forces methods to downsample aggressively to stay real-time, losing detail. Faster-LIO
+[
+20
+]
+improved efficiency with
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+lookups in a hashed voxel map. However, unless point-to-point registration is used
+[
+11
+,
+22
+,
+25
+]
+, map points are not directly used in the registration objective. Instead, intermediate representations such as surface normals or covariances are estimated from local neighborhoods, which presents a computational bottleneck.
+To avoid repeated neighborhood queries, voxel-based methods directly track a normal
+[
+26
+]
+or covariance
+[
+27
+]
+per voxel. Closely related are surfel maps
+[
+28
+,
+29
+,
+30
+]
+, which represent the environment as oriented surface elements. Although efficient, such representations assume that geometry can be approximated by a plane or a Gaussian, which limits the level of detail.
+Other work directly uses distance fields for registration. D-LIO
+[
+31
+]
+proposes a discrete truncated distance field updated efficiently via a binary kernel, while 2Fast-2Lamaa
+[
+32
+]
+models a continuous distance field using Gaussian Processes, enabling smooth point-to-surface distance queries.
+Motivated by map compression, CURL-SLAM
+[
+33
+]
+represents the surface inside a voxel using spherical harmonics, reducing the memory footprint. Points are first projected onto an axis-aligned plane to generate a height image, which is then approximated by optimizing harmonic coefficients. Because harmonic fitting is computationally expensive, map updates are not performed at LiDAR frequency, and the resulting approximation is inherently smooth, suppressing subtle geometric cues that are valuable for registration. Registration is performed against resampled height images by minimizing the difference between the projected point height and the pixel value.
+Our approach builds on the same registration paradigm, but explicitly stores voxel-wise oriented height images at high resolution, which enables efficient map updates and constant-time pixel lookups without reconstruction or neighborhood queries. We do not assume an underlying geometric primitive and preserve sharp discontinuities, allowing subtle geometric gradients to be used for robust odometry.
+Fig. 2:
+Overview of the proposed BIEVR-LIO system. Lines indicate information flow before (
+⋯
+\cdots
+), during (- - -) and after (—) the state update.
+II-C
+Point Sampling
+Modern 3D LiDARs produce more points than can be registered in real-time, necessitating downsampling. A widely used strategy is fixed-size voxel grid filtering, where the number of sampled points depends on the scale of the environment, which can result in unstable registration in narrow environments. To address this, AdaLIO
+[
+34
+]
+adapts the voxel size to the environment extent.
+LOAM
+[
+10
+]
+instead samples specific edge and planar features.
+Since informative points are usually not evenly distributed in a scan, RMS
+[
+35
+]
+presents a sampling scheme that minimizes redundancy within the point cloud.
+These methods sample exclusively based on the current input scan. However, degeneracy is caused by a lack of informative Jacobians in the registration objective, which also depends on the map. Consequently, other approaches
+[
+4
+,
+36
+,
+37
+]
+sample based on the Hessian of the optimization problem. This requires building computationally expensive correspondences and residual terms, which then necessitates coarse downsampling before score computation, and in turn can remove crucial details. Our approach avoids the calculation of residual terms by defining a metric derived from the voxel-wise height images to approximate the potential to provide informative Jacobians, and selects more points in voxels with high potential.
+III
+Method
+We propose BIEVR-LIO, a system that exploits subtle geometric details while maintaining computational efficiency. At its core, it represents surfaces as voxel-wise oriented height images, enabling storage of fine-grained geometry with constant-time lookups and efficient updates. IMU integration is used for pointwise undistortion of the LiDAR scan, and provides an initial pose estimate for registration. Our system follows a loosely-coupled design in which the pose is estimated exclusively from scan-to-map registration, without any inertial residuals. We present a map-aware sampling strategy that uses a lightweight metric to increase point density in informative areas. Registration is then performed directly on the BIEVR representation by minimizing the height error between sampled input points and their corresponding voxel height images. After pose estimation, we optimize velocity, gravity, and IMU biases. Finally, we update the map using all scan points, made tractable by an efficient, parallelized process. We provide an overview of the system in
+Figure
+2
+.
+III-A
+Bump-Image-Enhanced Voxel Representation
+LIO systems often approximate surfaces as planes, which enables efficient registration constraints. In practice, however, choosing an appropriate spatial resolution for planar approximation is difficult, as large support regions suppress geometric detail, while small regions lead to unstable plane estimates.
+Instead of assuming that a plane fully explains the surface, we explicitly capture the local deviation from a dominant plane per voxel. This plane acts as the image plane of a height image, in which pixels store the fine-grained deviation orthogonal to the plane. By tracking the deviation from a well-defined plane, this representation preserves subtle geometric cues that are lost under coarse planar models, while avoiding the instability of estimating high-resolution 3D primitives directly from points.
+(a)
+Plane update
+(b)
+Projection
+(c)
+Registration
+Fig. 3:
+Map update and registration.
+(a)
+A dominant plane is iteratively updated. The image size is determined by projecting voxel corners onto this plane. Points are coloured based on plane distance.
+(b)
+Points are projected to pixels, and pixel values are updated based on height above the plane.
+(c)
+During registration, we minimize height residuals between pixel values and input points (gray). Arrows indicate the Jacobian components described in
+Equation
+14
+.
+III-A
+1
+Iterative Plane Estimation
+For the iterative plane estimation and normal update, we adopt the voxel-wise update strategy presented in iG-LIO
+[
+27
+]
+. Undistorted LiDAR points are transformed to the world frame using the pose estimate and grouped to voxels of
+0.5
+m
+0.5\text{\,}\mathrm{m}
+length via a spatial hash function. The individual voxels are then updated in parallel.
+For each voxel
+𝒱
+\mathcal{V}
+, we update the sum of points
+𝐬
+\mathbf{s}
+, the sum of outer products
+𝐂
+\mathbf{C}
+, and the number of points
+n
+n
+as
+𝐬
+←
+𝐬
++
+∑
+p
+i
+∈
+ν
+𝐩
+i
+,
+𝐂
+←
+𝐂
++
+∑
+p
+i
+∈
+ν
+𝐩
+i
+​
+𝐩
+i
+⊤
+,
+n
+←
+n
++
+n
+ν
+,
+\mathbf{s}\leftarrow\mathbf{s}+\sum_{p_{i}\in\nu}\mathbf{p}_{i},\quad\mathbf{C}\leftarrow\mathbf{C}+\sum_{p_{i}\in\nu}\mathbf{p}_{i}\mathbf{p}_{i}^{\top},\quad n\leftarrow n+n_{\nu},
+(1)
+where
+ν
+\nu
+is the set of points
+𝐩
+i
+\mathbf{p}_{i}
+falling into
+𝒱
+\mathcal{V}
+, and
+n
+ν
+=
+|
+ν
+|
+n_{\nu}=|\nu|
+is the number of points added to that voxel from the current scan.
+The centroid and covariance can then be extracted as:
+𝝁
+=
+𝐬
+n
+,
+𝚺
+=
+𝐂
+−
+𝐬
+​
+𝝁
+⊤
+n
++
+1
+.
+\boldsymbol{\mu}=\frac{\mathbf{s}}{n},\qquad\boldsymbol{\Sigma}=\frac{\mathbf{C}-\mathbf{s}\boldsymbol{\mu}^{\top}}{n+1}.
+(2)
+Based on eigenvalue decomposition of
+𝚺
+\boldsymbol{\Sigma}
+, we extract the voxel normal as the eigenvector with the smallest eigenvalue. We create a coordinate system with origin at
+𝝁
+\boldsymbol{\mu}
+and set the z-axis as the normal. We define the transform
+1
+1
+1
+Throughout this paper, we use the shorthand
+𝐩
+A
+=
+𝐓
+AB
+​
+𝐩
+B
+{}_{\mathrm{A}}\mathbf{p}=\mathbf{T}_{\mathrm{AB}}\,{}_{\mathrm{B}}\mathbf{p}
+to denote the homogeneous transformation
+[
+𝐩
+⊤
+A
+,
+1
+]
+⊤
+=
+𝐓
+AB
+​
+[
+𝐩
+⊤
+B
+,
+1
+]
+⊤
+[{}_{\mathrm{A}}\mathbf{p}^{\top},1]^{\top}=\mathbf{T}_{\mathrm{AB}}\,[{}_{\mathrm{B}}\mathbf{p}^{\top},1]^{\top}
+𝐓
+VG
+∈
+SE
+⁡
+(
+3
+)
+\mathbf{T}_{\mathrm{VG}}\in\rm{SE(3)}
+, with
+𝐑
+VG
+∈
+SO
+⁡
+(
+3
+)
+\mathbf{R}_{\rm{VG}}\in\rm{SO(3)}
+its rotational component, that maps points from the global world frame
+G
+\mathrm{G}
+to the voxel coordinate frame
+V
+\mathrm{V}
+.
+III-A
+2
+Bump Image Update
+Each voxel in the BIEVR map stores an image
+𝐈
+\mathbf{I}
+representing fine-grained surface deviations perpendicular to the local plane.
+We initialize a voxel once at least four points were accumulated in it. Upon initialization we determine the minimal required image size to represent the full volume of the voxel by projecting its eight corners onto the
+x
+x
+-
+y
+y
+plane of the voxel coordinate system, as shown in
+Figure
+3
+. The image width and height are computed as
+W
+=
+x
+max
+−
+x
+min
+r
+,
+H
+=
+y
+max
+−
+y
+min
+r
+,
+W=\frac{x_{\max}-x_{\min}}{r},\quad H=\frac{y_{\max}-y_{\min}}{r},
+(3)
+where
+r
+r
+is the chosen pixel resolution and
+x
+min
+x_{\min}
+,
+x
+max
+x_{\max}
+,
+y
+min
+y_{\min}
+,
+y
+max
+y_{\max}
+are the extrema of the projected corners.
+We define a height image coordinate system
+C
+\mathrm{C}
+with
+𝐑
+GC
+=
+𝐑
+GV
+\mathbf{R}_{\mathrm{GC}}=\mathbf{R}_{\mathrm{GV}}
+and origin at
+𝐩
+C
+G
+=
+𝐓
+GV
+​
+[
+x
+min
+,
+y
+min
+,
+0
+]
+⊤
+{}_{\mathrm{G}}\mathbf{p}_{\mathrm{C}}=\mathbf{T}_{\mathrm{GV}}[x_{\min},y_{\min},0]^{\top}
+.
+To calculate the height image values (
+Figure
+3
+), we project each input point in a voxel to its image coordinates:
+𝐩
+i
+C
+=
+𝐓
+CG
+​
+𝐩
+i
+G
+,
+u
+=
+[
+𝐩
+i
+C
+]
+x
+r
+,
+v
+=
+[
+𝐩
+i
+C
+]
+y
+r
+,
+z
+=
+[
+𝐩
+i
+C
+]
+z
+{}_{\mathrm{C}}\mathbf{p}_{i}=\mathbf{T}_{\mathrm{CG}}\,{}_{G}\mathbf{p}_{i},\quad u=\frac{[{}_{\mathrm{C}}\mathbf{p}_{i}]_{x}}{r},\quad v=\frac{[{}_{\mathrm{C}}\mathbf{p}_{i}]_{y}}{r},\quad z=[{}_{\mathrm{C}}\mathbf{p}_{i}]_{z}
+(4)
+where
+[
+𝐩
+i
+C
+]
+x
+[{}_{\mathrm{C}}\mathbf{p}_{i}]_{x}
+,
+[
+𝐩
+i
+C
+]
+y
+[{}_{\mathrm{C}}\mathbf{p}_{i}]_{y}
+,
+[
+𝐩
+i
+C
+]
+z
+[{}_{\mathrm{C}}\mathbf{p}_{i}]_{z}
+denote the individual coordinates of
+𝐩
+i
+C
+{}_{\mathrm{C}}\mathbf{p}_{i}
+.
+To accumulate information from multiple scans in the bump image
+𝐈
+\mathbf{I}
+, we update pixel values with a weighted averaging. As we use a small pixel size of
+0.05
+m
+0.05\text{\,}\mathrm{m}
+, it is inevitable that points occasionally fall into the nearby pixels. As orientation errors result in larger Euclidean error for points further away from the LiDAR, we regard points close to the LiDAR as more reliable and assign them a higher weight:
+𝐈
+⁡
+(
+u
+,
+v
+)
+←
+𝐖
+⁡
+(
+u
+,
+v
+)
+⋅
+𝐈
+⁡
+(
+u
+,
+v
+)
++
+w
+i
+⋅
+z
+i
+𝐖
+⁡
+(
+u
+,
+v
+)
++
+w
+i
+\displaystyle\mathbf{I}(u,v)\leftarrow\frac{\mathbf{W}(u,v)\cdot\mathbf{I}(u,v)+w_{i}\cdot z_{i}}{\mathbf{W}(u,v)+w_{i}}
+(5)
+𝐖
+⁡
+(
+u
+,
+v
+)
+←
+𝐖
+⁡
+(
+u
+,
+v
+)
++
+w
+i
+,
+w
+i
+=
+min
+⁡
+(
+0.5
+,
+‖
+𝐩
+i
+L
+‖
+−
+1
+)
+\displaystyle\mathbf{W}(u,v)\leftarrow\mathbf{W}(u,v)+w_{i},\quad w_{i}=\min(0.5,\|{}_{\mathrm{L}}\mathbf{p}_{i}\|^{-1})
+(6)
+where
+𝐖
+\mathbf{W}
+stores the pixel weights.
+After updating, we apply a Gaussian filter with 1 pixel radius to mitigate pixel noise.
+If the voxel normal changes by more than
+3
+∘
+3^{\circ}
+, we update the image coordinate system and recompute the image by reprojecting the previous image from the old coordinate frame
+C
+o
+\mathrm{C}_{o}
+to the new plane frame
+C
+n
+\mathrm{C}_{n}
+:
+𝐩
+C
+n
+=
+𝐓
+C
+n
+​
+C
+o
+​
+[
+u
+⋅
+r
+,
+v
+⋅
+r
+,
+𝐈
+o
+​
+(
+u
+,
+v
+)
+]
+⊤
+,
+{}_{\mathrm{C}_{n}}\mathbf{p}=\mathbf{T}_{\mathrm{C}_{n}\mathrm{C}_{o}}\big[u\cdot r,v\cdot r,\mathbf{I}_{o}(u,v)\big]^{\top},
+(7)
+𝐈
+n
+​
+(
+[
+𝐩
+i
+C
+n
+]
+x
+r
+,
+[
+𝐩
+i
+C
+n
+]
+y
+r
+)
+=
+[
+𝐩
+i
+C
+n
+]
+z
+\mathbf{I}_{n}\Big(\frac{[{}_{\mathrm{C}_{n}}\mathbf{p}_{i}]_{x}}{r},\frac{[{}_{\mathrm{C}_{n}}\mathbf{p}_{i}]_{y}}{r}\Big)=[{}_{\mathrm{C}_{n}}\mathbf{p}_{i}]_{z}
+(8)
+As this map update is computationally cheap, we are able to integrate the full undistorted input scan, which provides more information than downsampled points used in other works.
+III-A
+3
+Implementation
+We implement BIEVR-LIO in a hash-map, where voxels are indexed by their spatial location using Morton code
+[
+38
+]
+, which achieves
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+average-case lookup. Each voxel stores the transform
+𝐓
+CG
+\mathbf{T}_{\mathrm{CG}}
+, the height image
+𝐈
+\mathbf{I}
+, pixel weights
+𝐖
+\mathbf{W}
+, the sum of points
+𝐬
+\mathbf{s}
+, the sum of outer products
+𝐂
+\mathbf{C}
+, the number of included points
+n
+n
+and its Mean Image Distance (
+Section
+III-B
+). Voxels are efficiently updated in parallel.
+To enforce bounded memory, we maintain a Least Recently Used cache. If the number of stored voxels exceeds a configured capacity, the least recently updated voxels are evicted.
+III-B
+Map-Informed Point Sampling
+The fine-grained geometric detail captured in BIEVR can only contribute to registration if a corresponding input point is sampled in its vicinity. Uniformly sampling the input scan at high density, however, increases the registration’s computational cost and introduces noise from uninformative regions. To address this, we propose a map-aware, two-stage sampling strategy that prioritizes points in informative areas.
+We first quantify the potential of a voxel to provide useful gradients beyond its planar component. Conveniently, the height image itself is an indicator of non-planarity. Flat surfaces result in small deviations from the voxel plane, translating into small pixel distance, while non-planar surfaces cause large values. Thus, we use the Mean Image Distance, calculated over observed pixels, as an indicator value:
+MID
+=
+1
+|
+Ω
+obs
+|
+​
+∑
+(
+u
+,
+v
+)
+∈
+Ω
+obs
+‖
+𝐈
+⁡
+(
+u
+,
+v
+)
+‖
+,
+\text{MID}=\frac{1}{|\Omega_{\text{obs}}|}\sum_{(u,v)\in\Omega_{\text{obs}}}\|\mathbf{I}(u,v)\|,\vskip-2.84526pt
+(9)
+with
+Ω
+obs
+=
+{
+(
+u
+,
+v
+)
+:
+𝐖
+⁡
+(
+u
+,
+v
+)
+>
+0
+}
+\Omega_{\text{obs}}=\{(u,v):\mathbf{W}(u,v)>0\}
+.
+Voxels with larger Mean Image Distance contain richer geometric detail and are more likely to contribute informative Jacobians. This computationally efficient metric is updated during mapping, which avoids additional computation during the sampling procedure.
+The sampling proceeds in two stages. First, the undistorted point cloud is downsampled at a high resolution (
+0.1
+m
+0.1\text{\,}\mathrm{m}
+) and transformed into the world frame using the IMU-based initial pose estimate. For each downsampled point, we query its corresponding map voxel and select the 300 voxels with the highest Mean Image Distance to retain all points within them. Second, the points in the remaining voxels are further downsampled at a coarser resolution (
+0.5
+m
+0.5\text{\,}\mathrm{m}
+). The combination of high-resolution points from informative voxels and low-resolution points elsewhere (shown in
+Figure
+4
+) is then used for registration.
+Fig. 4:
+Point sampling in
+Shield1
+. Gray points show an accumulated point map. Based on the Mean Image Distance metric, dense points (orange) are sampled in salient regions such as tunnel entrance corners and the track bed, while sparse points (green) are sampled in less informative regions such as the ceiling and floor.
+III-C
+Loosely-Coupled State Estimation
+BIEVR-LIO estimates the robot state defined as
+𝐱
+≜
+[
+𝐑
+GI
+​
+𝐭
+GI
+G
+​
+𝐯
+I
+G
+​
+𝐛
+a
+​
+𝐛
+g
+​
+𝐠
+G
+]
+∈
+S
+​
+O
+​
+(
+3
+)
+×
+ℝ
+12
+×
+S
+2
+\mathbf{x}\triangleq[\mathbf{R}_{\mathrm{GI}}\;\,{}_{\mathrm{G}}\mathbf{t}_{\mathrm{GI}}\;\,{}_{\mathrm{G}}\mathbf{v}_{\mathrm{I}}\;\,\mathbf{b}_{a}\;\,\mathbf{b}_{g}\;\,{}_{\mathrm{G}}\mathbf{g}]\in SO(3)\times\mathbb{R}^{12}\times S^{2}
+where
+𝐑
+GI
+\mathbf{R}_{\mathrm{GI}}
+denotes the rotation from the IMU frame
+I
+\mathrm{I}
+to the global frame
+G
+\mathrm{G}
+,
+𝐭
+GI
+G
+{}_{\mathrm{G}}\mathbf{t}_{\mathrm{GI}}
+and
+𝐯
+I
+G
+{}_{\mathrm{G}}\mathbf{v}_{\mathrm{I}}
+are the IMU position and velocity expressed in the global frame,
+𝐛
+a
+\mathbf{b}_{a}
+and
+𝐛
+g
+\mathbf{b}_{g}
+represent the accelerometer and gyroscope biases, and
+𝐠
+G
+{}_{\mathrm{G}}\mathbf{g}
+is the gravity direction in the global frame.
+The majority of LIO systems follow a tightly-coupled formulation, motivated by findings
+[
+39
+]
+that IMU measurements can temporarily compensate for missing geometric constraints in short degenerate segments.
+However, tight coupling introduces a weighting between modalities, requiring tuning of sensor specific noise parameters. In extended low-structure regions, we observed that inertial residuals can dominate the optimization, potentially overwhelming subtle but informative registration cues. As our work specifically aims to exploit such geometric detail, we propose a loosely-coupled strategy that preserves the IMU’s benefits in motion compensation and registration initialization, while isolating the pose estimation from inertial residual influence.
+Specifically,
+𝐓
+GI
+\mathbf{T}_{\mathrm{GI}}
+is computed only from registration (
+Section
+III-C2
+), without any inertial residuals or covariances, and the remainder of the state is optimized separately (
+III-C3
+).
+III-C
+1
+IMU-Based State Prediction & Motion Compensation
+We adopt the piecewise linear continuous-time model of
+[
+40
+]
+to compute preintegrated rotation and translation increments
+[
+21
+]
+between the IMU timestamps
+t
+j
+t_{j}
+and
+t
+k
+t_{k}
+associated with two consecutive LiDAR scans,
+yielding
+Δ
+​
+𝐑
+j
+,
+k
+∈
+SO
+⁡
+(
+3
+)
+\Delta\mathbf{R}_{j,k}\in\mathrm{SO}(3)
+and
+Δ
+​
+𝐩
+j
+,
+k
+∈
+ℝ
+3
+\Delta\mathbf{p}_{j,k}\in\mathbb{R}^{3}
+. These increments are combined with the previous state to form
+𝐓
+I
+k
+​
+I
+j
+\mathbf{T}_{\mathrm{I}^{k}\mathrm{I}^{j}}
+, which is used to undistort a LiDAR points from
+t
+i
+t_{i}
+to the most recent timestamp
+t
+k
+t_{k}
+.
+During this step, points are also transformed to the IMU frame for downstream processing:
+𝐩
+i
+I
+k
+=
+𝐓
+I
+k
+​
+I
+i
+​
+𝐓
+I
+i
+​
+L
+i
+​
+𝐩
+i
+L
+i
+{}_{\mathrm{I}^{k}}\mathbf{p}_{i}=\mathbf{T}_{\mathrm{I}^{k}\mathrm{I}^{i}}\mathbf{T}_{\mathrm{I}^{i}\mathrm{L}^{i}}\,{}_{\mathrm{L}^{i}}\mathbf{p}_{i}
+,
+where
+𝐓
+I
+i
+​
+L
+i
+\mathbf{T}_{\mathrm{I}^{i}\mathrm{L}^{i}}
+denotes the calibration from the LiDAR frame to the IMU frame.
+The same increments are used to predict a registration prior
+𝐓
+GI
+k
+\mathbf{T}_{\mathrm{GI}^{k}}
+. Finally, they also define the inertial residuals in the optimization described in Sec.
+III-C
+.
+III-C
+2
+Registration
+We align the sampled point cloud directly to the map by minimizing the error between the projected heights of input points and the value of their respective pixel in the voxel height-map. This process is inspired by CURL-SLAM
+[
+33
+]
+and can be thought of as a photometric minimization in a virtual image, where the pixel values represent the height above the voxel image plane, as shown in
+Figure
+3
+.
+Each input point
+𝐩
+i
+I
+{}_{\mathrm{I}}\mathbf{p}_{i}
+is mapped to a voxel by hashing its coordinates based on the initial pose estimate. The residual is defined as:
+r
+i
+​
+(
+𝝃
+)
+=
+[
+𝐩
+i
+C
+]
+z
+​
+(
+𝝃
+)
+−
+𝐈
+⁡
+(
+u
+i
+​
+(
+𝝃
+)
+,
+v
+i
+​
+(
+𝝃
+)
+)
+𝐩
+i
+C
+​
+(
+𝝃
+)
+=
+𝐓
+CG
+​
+𝐓
+GI
+​
+Exp
+​
+(
+𝝃
+)
+​
+𝐩
+i
+I
+\begin{split}r_{i}(\boldsymbol{\xi})=[{}_{\mathrm{C}}\mathbf{p}_{i}]_{z}(\boldsymbol{\xi})-\mathbf{I}\big(u_{i}(\boldsymbol{\xi}),v_{i}(\boldsymbol{\xi})\big)\\
+{}_{\mathrm{C}}\mathbf{p}_{i}(\boldsymbol{\xi})=\mathbf{T}_{\mathrm{CG}}\mathbf{T}_{\mathrm{GI}}\mathrm{Exp}(\boldsymbol{\xi})\,{}_{\mathrm{I}}\mathbf{p}_{i}\end{split}\vskip-8.53581pt
+(10)
+where
+[
+𝐩
+i
+C
+]
+z
+[{}_{\mathrm{C}}\mathbf{p}_{i}]_{z}
+is the point height above the image plane,
+(
+u
+i
+,
+v
+i
+)
+(u_{i},v_{i})
+are the pixel coordinates in that voxel’s height image and
+Exp
+⁡
+(
+𝝃
+)
+\mathrm{Exp}(\boldsymbol{\xi})
+maps the pose increment
+𝝃
+∈
+𝔰
+​
+𝔢
+​
+(
+3
+)
+\boldsymbol{\xi}\in\mathfrak{se}(3)
+to a transformation
+𝐓
+∈
+S
+​
+E
+​
+(
+3
+)
+\mathbf{T}\in SE(3)
+. The image value
+𝐈
+⁡
+(
+u
+i
+,
+v
+i
+)
+\mathbf{I}(u_{i},v_{i})
+is determined by bilinear pixel interpolation among observed pixels. If a point projects to a region where all four surrounding pixels are unobserved, it is omitted.
+The Jacobian of the residual with respect to the pose perturbation
+𝝃
+\boldsymbol{\xi}
+can be divided into two components:
+∂
+r
+i
+∂
+𝝃
+=
+∂
+[
+𝐩
+i
+C
+]
+z
+∂
+𝝃
+⏟
+I
+−
+∂
+𝐈
+⁡
+(
+u
+i
+,
+v
+i
+)
+∂
+𝝃
+⏟
+II
+\frac{\partial r_{i}}{\partial\boldsymbol{\xi}}=\underbrace{\frac{\partial[{}_{\mathrm{C}}\mathbf{p}_{i}]_{z}}{\partial\boldsymbol{\xi}}}_{\textit{I}}-\underbrace{\frac{\partial\mathbf{I}(u_{i},v_{i})}{\partial\boldsymbol{\xi}}}_{\textit{II}}
+(11)
+We provide a full expansion of (
+14
+) in the supplementary material and want to highlight the geometric interpretation of the two Jacobian components. (I) can be understood as a normal-direction term, equivalent to classical point-to-plane error behavior, and describes how the residual changes as the point moves towards the image plane. Orthogonal to this, the second term (II) provides two Jacobian directions derived from the height image gradient, which describe the residual change from moving the point parallel to the plane, i.e., how the image value changes if the point projects to neighboring pixels. These two additional directions help to augment the optimization with information in directions that are unobservable under point-to-plane alignment, which increases robustness in uninformative regions, as shown in our experiments (
+Section
+IV-B
+).
+We solve the resulting non-linear least-squares problem using Levenberg-Marquardt minimization:
+𝝃
+∗
+=
+arg
+⁡
+min
+𝝃
+​
+∑
+i
+ρ
+⁡
+(
+‖
+r
+i
+​
+(
+𝝃
+)
+‖
+)
+,
+\boldsymbol{\xi}^{*}=\underset{\boldsymbol{\xi}}{\arg\min}\sum_{i}\rho\Big(\big\|r_{i}(\boldsymbol{\xi})\big\|\Big),\vskip-2.84526pt
+(12)
+where
+ρ
+⁡
+(
+⋅
+)
+\rho(\cdot)
+denotes the Huber loss function.
+III-C
+3
+Sliding-Window Inertial Optimization
+While poses are determined by LiDAR registration, we incorporate IMU measurements via a sliding-window optimization to enforce temporal inertial consistency using IMU residuals
+𝒓
+I
+​
+M
+​
+U
+\bm{\mathit{r}}_{\!IMU}
+as in
+[
+41
+]
+.
+Since gravity direction and IMU biases evolve slowly
+[
+42
+]
+, we estimate them as window-constant variables rather than per-timestep states.
+All poses within the
+10
+s
+10\text{\,}\mathrm{s}
+window are fixed and serve only as anchors, yielding the following optimization:
+[
+𝐯
+¯
+k
+−
+n
+,
+…
+,
+𝐯
+¯
+k
+]
+,
+𝐠
+¯
+,
+𝐛
+¯
+a
+,
+𝐛
+¯
+g
+=
+\displaystyle[\overline{\mathbf{v}}_{k-n},\dots,\overline{\mathbf{v}}_{k}],\overline{\mathbf{g}},\,\overline{\mathbf{b}}_{a},\overline{\mathbf{b}}_{g}=
+(13)
+arg
+⁡
+min
+​
+∑
+i
+=
+k
+−
+n
+k
+−
+1
+‖
+𝒓
+I
+​
+M
+​
+U
+​
+(
+𝐯
+i
+,
+𝐯
+i
++
+1
+,
+𝐠
+,
+𝐛
+a
+,
+𝐛
+g
+,
+𝐓
+GI
+i
+,
+𝐓
+GI
+i
++
+1
+⏟
+fixed
+)
+‖
+2
+\displaystyle\arg\min\!\!\!\!\sum_{i=k-n}^{k-1}\!\!\!\Big\|\bm{\mathit{r}}_{\!IMU}\!\Big(\!\mathbf{v}_{i},\!\mathbf{v}_{i+1},\mathbf{g},\mathbf{b}_{a},\!\mathbf{b}_{g},\underbrace{\mathbf{T}_{\mathrm{GI^{i}}},\!\mathbf{T}_{\mathrm{GI^{i+1}}}}_{\text{fixed}}\Big)\!\Big\|^{2}
+This preserves sensitivity to geometric details while estimating biases and avoiding covariance tuning, which improves robustness across sensor configurations and environments.
+IV
+Experiments
+TABLE I:
+Parameter Overview
+Parameter
+Symbol
+Value
+Voxel side length
+l
+l
+0.5
+m
+0.5\text{\,}\mathrm{m}
+Bump-Image resolution
+r
+r
+0.05
+m
+0.05\text{\,}\mathrm{m}
+Downsample resolution coarse / fine
+d
+c
+d_{c}
+/
+d
+f
+d_{f}
+0.5 /
+0.1
+m
+0.1\text{\,}\mathrm{m}
+# Fine-resolution voxels
+—
+300
+Huber Loss Delta
+δ
+\delta
+0.1
+m
+0.1\text{\,}\mathrm{m}
+IMU Optimization Window
+—
+10
+s
+10\text{\,}\mathrm{s}
+We evaluate our system against a broad set of state-of-the-art LiDAR–based odometry methods. Specifically, we compare against KISS-ICP
+[
+11
+]
+, GenZ-ICP
+[
+25
+]
+, Traj-LO
+[
+14
+]
+, FAST-LIO2
+[
+19
+]
+, DLIO
+[
+24
+]
+, iG-LIO
+[
+27
+]
+, RESPLE
+[
+12
+]
+and RKO-LIO
+[
+22
+]
+. Furthermore, for datasets providing high-resolution scans (
+Table
+II
+,
+III
+), we also include COIN-LIO
+[
+9
+]
+, which additionally uses LiDAR intensity information.
+For CURL-SLAM
+[
+33
+]
+, we only list the results (
+Table
+II
+) from the publication, as the code was not publicly available at the time of submission.
+To assess BIEVR-LIO’s generalization capabilities, we evaluate on multiple publicly available datasets spanning different platforms, LiDAR configurations, and environments. These datasets include geometrically rich scenes as well as challenging environments with limited structural information to analyze performance across a wide range of applications.
+We use the same parameters, listed in
+Table
+I
+, for all experiments, datasets, and sensors without any per-scene or per-dataset tuning, which underlines the robustness of our method.
+For the baseline methods, we use sensor-specific parameter configurations when available and, otherwise, rely on the publicly available default parameters for each approach.
+We evaluate the global trajectory accuracy using the Absolute Trajectory Error (ATE) and the relative error (RE) over trajectory segments of
+10
+m
+10\text{\,}\mathrm{m}
+as an estimate of the local drift. Since the evaluated datasets only contain position ground truth, we calculate the RE using the point distance metric
+2
+2
+2
+https://github.com/MichaelGrupp/evo
+. Trajectory alignment and evaluation are performed using evo
+2
+. Methods with relative error exceeding 20% are considered to have failed (
+×
+\times
+), and their ATE is not reported, as excessive drift prevents meaningful alignment to the ground truth.
+We conduct all experiments on an Intel i7-11800H CPU.
+TABLE II:
+Newer College Dataset Results
+{adjustbox}
+max width=
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+) / Relative Error RMSE (
+%
+)
+Method
+QuadHard
+Cloister
+Stairs
+Park
+KISS-ICP
+0.324
+0.324
+/
+1.9
+1.9
+0.297
+0.297
+/
+2.1
+2.1
+×
+\times
+/
+32.5
+32.5
+2.871
+2.871
+/
+1.1
+1.1
+GenZ-ICP
+×
+\times
+/
+28.0
+28.0
+0.137
+0.137
+/
+0.7
+0.7
+0.948
+0.948
+/
+7.2
+7.2
+0.718
+0.718
+/
+0.8
+0.8
+Traj-LO
+0.133
+0.133
+/
+1.0
+1.0
+0.151
+0.151
+/
+0.6
+0.6
+2.043
+2.043
+/
+9.3
+9.3
+0.503
+0.503
+/
+0.6
+0.6
+CURL-SLAM
+−
+-
+/
+−
+-
+0.212
+0.212
+/
+−
+-
+0.169
+0.169
+/
+−
+-
+0.271
+¯
+\underline{0.271}
+/
+−
+-
+FAST-LIO2
+0.049
+¯
+\underline{0.049}
+/
+0.3
+\mathbf{0.3}
+0.078
+¯
+\underline{0.078}
+/
+0.2
+¯
+\underline{0.2}
+×
+\times
+/
+3497.2
+3497.2
+0.31
+0.31
+/
+0.6
+0.6
+DLIO
+0.14
+0.14
+/
+1.0
+1.0
+0.162
+0.162
+/
+0.8
+0.8
+0.122
+0.122
+/
+1.0
+1.0
+0.335
+0.335
+/
+0.7
+0.7
+iG-LIO
+0.079
+0.079
+/
+0.5
+0.5
+×
+\times
+/
+88.5
+88.5
+×
+\times
+/
+81.4
+81.4
+0.201
+\mathbf{0.201}
+/
+0.5
+\mathbf{0.5}
+RESPLE
+0.06
+0.06
+/
+0.3
+\mathbf{0.3}
+0.104
+0.104
+/
+0.3
+0.3
+0.194
+0.194
+/
+2.2
+2.2
+0.994
+0.994
+/
+0.7
+0.7
+RKO-LIO
+1.111
+1.111
+/
+0.6
+0.6
+1.03
+1.03
+/
+2.4
+2.4
+4.477
+4.477
+/
+10.8
+10.8
+0.889
+0.889
+/
+0.6
+0.6
+COIN-LIO
+0.046
+\mathbf{0.046}
+/
+0.3
+0.3
+0.078
+¯
+\underline{0.078}
+/
+0.3
+0.3
+0.102
+¯
+\underline{0.102}
+/
+0.7
+¯
+\underline{0.7}
+0.287
+0.287
+/
+0.5
+¯
+\underline{0.5}
+BIEVR-LIO
+0.051
+0.051
+/
+0.3
+0.3
+0.053
+\mathbf{0.053}
+/
+0.2
+\mathbf{0.2}
+0.056
+\mathbf{0.056}
+/
+0.6
+\mathbf{0.6}
+0.798
+0.798
+/
+0.6
+0.6
+IV-A
+Odometry Results
+TABLE III:
+ENWIDE Dataset Results
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+) / Relative Error RMSE (
+%
+)
+Method
+IntersectionS
+IntersectionD
+RunwayS
+RunwayD
+FieldS
+FieldD
+KatzenseeS
+KatzenseeD
+FAST-LIO2
+12.473
+12.473
+/
+29.3
+29.3
+23.8
+23.8
+/
+28.1
+28.1
+×
+\times
+/
+53.6
+53.6
+×
+\times
+/
+59.8
+59.8
+0.163
+¯
+\underline{0.163}
+/
+0.6
+¯
+\underline{0.6}
+9.209
+9.209
+/
+16.1
+16.1
+1.122
+1.122
+/
+4.3
+4.3
+1.02
+1.02
+/
+2.4
+2.4
+DLIO
+0.177
+\mathbf{0.177}
+/
+0.7
+\mathbf{0.7}
+3.394
+3.394
+/
+15.6
+15.6
+×
+\times
+/
+48.6
+48.6
+×
+\times
+/
+41.2
+41.2
+0.17
+0.17
+/
+0.6
+0.6
+0.617
+0.617
+/
+3.5
+3.5
+0.188
+\mathbf{0.188}
+/
+0.5
+¯
+\underline{0.5}
+0.328
+¯
+\underline{0.328}
+/
+1.7
+1.7
+iG-LIO
+×
+\times
+/
+53.2
+53.2
+×
+\times
+/
+60.4
+60.4
+×
+\times
+/
+61.6
+61.6
+×
+\times
+/
+70.3
+70.3
+×
+\times
+/
+46.8
+46.8
+×
+\times
+/
+49.3
+49.3
+×
+\times
+/
+60.8
+60.8
+2.13
+2.13
+/
+14.2
+14.2
+RESPLE
+×
+\times
+/
+72.8
+72.8
+×
+\times
+/
+79.6
+79.6
+×
+\times
+/
+66.0
+66.0
+×
+\times
+/
+68.7
+68.7
+×
+\times
+/
+27.0
+27.0
+×
+\times
+/
+64.5
+64.5
+×
+\times
+/
+51.5
+51.5
+×
+\times
+/
+114.9
+114.9
+RKO-LIO
+×
+\times
+/
+33.0
+33.0
+×
+\times
+/
+38.5
+38.5
+×
+\times
+/
+43.4
+43.4
+×
+\times
+/
+48.0
+48.0
+×
+\times
+/
+50.2
+50.2
+×
+\times
+/
+36.1
+36.1
+×
+\times
+/
+19.1
+19.1
+×
+\times
+/
+48.7
+48.7
+COIN-LIO
+0.466
+0.466
+/
+1.2
+1.2
+1.912
+¯
+\underline{1.912}
+/
+1.7
+¯
+\underline{1.7}
+1.033
+¯
+\underline{1.033}
+/
+1.9
+\mathbf{1.9}
+2.437
+\mathbf{2.437}
+/
+3.0
+\mathbf{3.0}
+0.232
+0.232
+/
+0.8
+0.8
+0.581
+¯
+\underline{0.581}
+/
+1.8
+¯
+\underline{1.8}
+0.412
+0.412
+/
+1.0
+1.0
+0.592
+0.592
+/
+1.6
+¯
+\underline{1.6}
+BIEVR-LIO
+0.231
+¯
+\underline{0.231}
+/
+0.7
+\mathbf{0.7}
+0.404
+\mathbf{0.404}
+/
+0.8
+\mathbf{0.8}
+0.44
+\mathbf{0.44}
+/
+2.2
+¯
+\underline{2.2}
+4.35
+¯
+\underline{4.35}
+/
+10.8
+¯
+\underline{10.8}
+0.159
+\mathbf{0.159}
+/
+0.3
+\mathbf{0.3}
+0.174
+\mathbf{0.174}
+/
+0.8
+\mathbf{0.8}
+0.194
+¯
+\underline{0.194}
+/
+0.3
+\mathbf{0.3}
+0.243
+\mathbf{0.243}
+/
+0.6
+\mathbf{0.6}
+IV-A
+1
+Newer College Dataset
+We use the Newer College Dataset
+[
+43
+]
+to evaluate performance in geometrically informative environments and present the results in
+Table
+II
+. All sequences are captured using a handheld Ouster OS0-128 LiDAR with an integrated IMU. The
+Cloister
+,
+Park
+, and
+Quad-Hard
+sequences contain rich structural detail, while the
+Stair
+sequence is a narrow staircase with constrained geometry.
+Overall, LiDAR-only approaches show lower performance due to aggressive rotations and abrupt motions in the sequences. In contrast, BIEVR-LIO handles sudden motions robustly, as shown on the Quad-Hard sequence, which has particularly abrupt rotations. This demonstrates that our loosely-coupled design successfully exploits the advantages of IMU undistortion and registration priors.
+BIEVR-LIO achieves the lowest errors on the
+Cloister
+and
+Stairs
+sequences. While most methods struggle on the narrow
+Stairs
+, our approach effectively uses geometric details even in confined spaces.
+TABLE IV:
+GEODE Dataset Results
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+) / Relative Error RMSE (
+%
+)
+Method
+Offroad 4
+Offroad 5
+Shield 1
+Shield 4
+Shield 5
+Tunneling 1
+Tunneling 2
+GenZ-ICP
+×
+\times
+/
+38.6
+38.6
+×
+\times
+/
+23.9
+23.9
+×
+\times
+/
+44.2
+¯
+\underline{44.2}
+×
+\times
+/
+37.5
+¯
+\underline{37.5}
+×
+\times
+/
+47.9
+¯
+\underline{47.9}
+3.61
+3.61
+/
+13.5
+13.5
+2.775
+2.775
+/
+13.0
+13.0
+Traj-LO
+0.241
+0.241
+/
+5.7
+5.7
+×
+\times
+/
+33.9
+33.9
+×
+\times
+/
+524.4
+524.4
+×
+\times
+/
+406.8
+406.8
+×
+\times
+/
+173.2
+173.2
+0.339
+\mathbf{0.339}
+/
+1.9
+\mathbf{1.9}
+2.793
+2.793
+/
+19.3
+19.3
+FAST-LIO2
+0.138
+¯
+\underline{0.138}
+/
+1.0
+¯
+\underline{1.0}
+0.142
+¯
+\underline{0.142}
+/
+0.8
+¯
+\underline{0.8}
+×
+\times
+/
+93.0
+93.0
+×
+\times
+/
+78.8
+78.8
+×
+\times
+/
+88.3
+88.3
+0.339
+\mathbf{0.339}
+/
+2.0
+2.0
+0.576
+0.576
+/
+4.3
+4.3
+DLIO
+2.188
+2.188
+/
+13.1
+13.1
+13.507
+13.507
+/
+14.2
+14.2
+×
+\times
+/
+68.5
+68.5
+×
+\times
+/
+95.2
+95.2
+×
+\times
+/
+63.9
+63.9
+2.542
+2.542
+/
+9.9
+9.9
+×
+\times
+/
+59.0
+59.0
+iG-LIO
+1.648
+1.648
+/
+4.8
+4.8
+0.156
+0.156
+/
+0.8
+0.8
+×
+\times
+/
+66.3
+66.3
+×
+\times
+/
+66.1
+66.1
+×
+\times
+/
+396.4
+396.4
+0.345
+0.345
+/
+1.9
+¯
+\underline{1.9}
+×
+\times
+/
+35.5
+35.5
+RESPLE
+×
+\times
+/
+53.0
+53.0
+×
+\times
+/
+51.8
+51.8
+×
+\times
+/
+393.1
+393.1
+×
+\times
+/
+176.0
+176.0
+×
+\times
+/
+147.2
+147.2
+0.45
+0.45
+/
+4.8
+4.8
+0.28
+0.28
+/
+2.6
+¯
+\underline{2.6}
+RKO-LIO
+2.142
+2.142
+/
+5.1
+5.1
+0.204
+0.204
+/
+0.9
+0.9
+×
+\times
+/
+64.8
+64.8
+×
+\times
+/
+54.1
+54.1
+×
+\times
+/
+63.7
+63.7
+0.342
+0.342
+/
+2.1
+2.1
+0.23
+¯
+\underline{0.23}
+/
+2.8
+2.8
+BIEVR-LIO
+0.085
+\mathbf{0.085}
+/
+0.7
+\mathbf{0.7}
+0.116
+\mathbf{0.116}
+/
+0.7
+\mathbf{0.7}
+0.256
+\mathbf{0.256}
+/
+2.1
+\mathbf{2.1}
+0.275
+\mathbf{0.275}
+/
+2.4
+\mathbf{2.4}
+0.146
+\mathbf{0.146}
+/
+1.3
+\mathbf{1.3}
+0.34
+0.34
+/
+1.9
+¯
+\underline{1.9}
+0.096
+\mathbf{0.096}
+/
+1.2
+\mathbf{1.2}
+IV-A
+2
+ENWIDE Dataset
+The ENWIDE
+[
+9
+]
+dataset is used to evaluate performance in environments with weak geometric structure. It consists of handheld outdoor sequences using an Ouster OS0-128 with an integrated IMU with both smooth and highly dynamic motions.
+Fig. 5:
+Resulting point cloud maps.
+Top:
+Inside view of the
+Shield1
+sequence in
+Middle
+. The accumulated points clearly visualize the railbed and the cutouts in the tunnel wall.
+Middle:
+Despite the challenging geometry, the map displays no visible drift after the
+700
+m
+700\text{\,}\mathrm{m}
+trajectory.
+Bottom:
+After a loop around the
+RunwayS
+, the ground markings remain crisp, illustrating the pose accuracy.
+Due to the challenging geometry, KISS-ICP, GenZ-ICP, Traj-LO, RESPLE, and RKO-LIO diverged on all sequences and are not included in the results in
+Table
+III
+. Similarly, iG-LIO produced results only for the
+KatzenseeD
+sequence, while FAST-LIO2 performed well on
+FieldS
+but drifts elsewhere. DLIO achieves accurate results on the slower sequences but drifts or diverges in dynamic sequences and the extremely sparse
+Runway
+environment (
+Figure
+5
+).
+BIEVR-LIO is the single geometry-only method that remains stable in all sequences and achieves the lowest error metrics on most. This demonstrates that our high-resolution mapping and informed sampling effectively leverages subtle geometric cues in geometrically uninformative environments. Notably, despite not using additional intensity information, BIEVR-LIO achieves more accurate odometry than COIN-LIO on all sequences except
+RunwayD
+, in which the gyroscope is saturated for multiple consecutive frames, causing a rotational jump. Even then, the odometry remains consistent (RE).
+IV-A
+3
+GEODE Dataset
+The GEODE
+[
+44
+]
+dataset, summarized in
+Table
+IV
+, comprises both handheld indoor sequences (
+Shield
+,
+Tunneling
+) and UGV-based outdoor sequences (
+Offroad
+), all characterized by uninformative geometry captured on a Livox Avia LiDAR with an integrated IMU.
+KISS-ICP degenerates on all sequences and is omitted from the comparison. The
+Tunneling
+sequences, recorded in a mine, contain some informative structure from uneven tunnel walls and infrastructure, which most methods can exploit to achieve accurate odometry on
+Tunneling1
+.
+Tunneling2
+includes a short segment where the LiDAR faces directly towards the tunnel wall, causing several approaches to drift or diverge. BIEVR-LIO is able to use high-resolution irregularities of the stone surface and maintains accurate odometry, achieving the lowest ATE.
+Offroad
+sequences feature an open grass-field with limited geometric structure and pronounced sensor motion, resulting in poor performance for most methods as only FAST-LIO2 and BIEVR-LIO achieve accurate ATE in both sequences. The most challenging environment in our evaluation is
+Shield
+, which consists of a straight metro tunnel. Here, longitudinal constraints only arise from small-scale structures such as the train bed and cutouts in the walls. These features are too subtle for most methods to exploit. In contrast, BIEVR-LIO captures these fine-grained geometric details and maintains robust odometry over the
+700
+m
+700\text{\,}\mathrm{m}
+Shield1
+sequence (
+Figure
+5
+), even under fast rotational motion (
+Shield4
+) or when the sensor directly faces the tunnel wall (
+Shield5
+).
+IV-A
+4
+MARS-LVIG Dataset
+The MARS-LVIG dataset
+[
+45
+]
+consists of high-altitude UAV flights captured using a downward-facing Livox Avia with an integrated IMU. The sequences involve high velocities of up to
+6
+m
+/
+s
+6\text{\,}\mathrm{m}\mathrm{/}\mathrm{s}
+and cover distances of up to
+4.9
+km
+4.9\text{\,}\mathrm{km}
+. In
+Table
+V
+, we evaluate FAST-LIO2, iG-LIO, and BIEVR-LIO, as other methods failed during the take-off phase, where the LiDAR observes too few points for reliable state estimation.
+Despite its high-resolution map, BIEVR-LIO robustly handles these sequences, in which the LiDAR point clouds are sparse due to flight altitudes of approximately
+80
+m
+80\text{\,}\mathrm{m}
+. It achieves performance comparable to the baselines on the
+AMtown02
+and
+HKislandGNSS02
+sequences. In the
+FeaturelessGNSS02
+sequence, the UAV flies at low altitude over flat terrain, causing both iG-LIO and FAST-LIO2 to diverge. Owing to its fine-grained representation, BIEVR-LIO is still able to maintain stable odometry.
+TABLE V:
+MARS-LVIG Dataset Results
+{adjustbox}
+max width=
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+) / Relative Error RMSE (
+%
+)
+Method
+AMtown02
+HKislandGNSS02
+FeaturelessGNSS02
+FAST-LIO2
+3.471
+¯
+\underline{3.471}
+/
+1.3
+¯
+\underline{1.3}
+0.884
+0.884
+/
+1.4
+1.4
+×
+\times
+/
+32.1
+32.1
+iG-LIO
+2.155
+\mathbf{2.155}
+/
+1.7
+1.7
+0.2
+\mathbf{0.2}
+/
+0.4
+\mathbf{0.4}
+×
+\times
+/
+25.6
+¯
+\underline{25.6}
+BIEVR-LIO
+4.0
+4.0
+/
+1.2
+\mathbf{1.2}
+0.809
+¯
+\underline{0.809}
+/
+0.4
+¯
+\underline{0.4}
+4.93
+\mathbf{4.93}
+/
+12.9
+\mathbf{12.9}
+IV-A
+5
+GrandTour Dataset
+Finally, we evaluate the GrandTour
+[
+46
+]
+dataset, which features a quadruped platform in indoor and outdoor environments. The data exhibits slow yet shaky motion from legged locomotion and is captured using a Hesai XT32 LiDAR paired with a Honeywell HG4930 IMU. As this experiment is intended solely to demonstrate generalization to legged platforms and lower resolution LiDAR, we restrict the evaluation in
+Table
+VI
+to LiDAR–inertial approaches.
+On the
+LEICA-2
+and
+TRIM-1
+sequences, all methods achieve accurate odometry. In contrast, the confined sections present in
+ARC-4
+and
+LEE-1
+lead to drift or divergence for FAST-LIO2 and iG-LIO. BIEVR-LIO, however, remains accurate by exploiting fine-grained details, resulting in the most consistent performance across the sequences.
+TABLE VI:
+GrandTour Dataset Results
+{adjustbox}
+max width=
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+) / Relative Error RMSE (
+%
+)
+Method
+ARC-4
+LEE-1
+LEICA-2
+TRIM-1
+FAST-LIO2
+0.872
+0.872
+/
+2.6
+2.6
+2.949
+2.949
+/
+7.7
+7.7
+0.027
+¯
+\underline{0.027}
+/
+0.3
+0.3
+0.019
+\mathbf{0.019}
+/
+0.1
+\mathbf{0.1}
+DLIO
+0.052
+¯
+\underline{0.052}
+/
+0.6
+0.6
+0.059
+0.059
+/
+0.4
+0.4
+0.058
+0.058
+/
+0.7
+0.7
+0.053
+0.053
+/
+0.3
+0.3
+iG-LIO
+×
+\times
+/
+32.1
+32.1
+×
+\times
+/
+93.8
+93.8
+0.051
+0.051
+/
+0.3
+0.3
+0.023
+¯
+\underline{0.023}
+/
+0.2
+¯
+\underline{0.2}
+RESPLE
+0.067
+0.067
+/
+0.5
+\mathbf{0.5}
+0.107
+0.107
+/
+0.4
+0.4
+0.049
+0.049
+/
+0.4
+0.4
+0.038
+0.038
+/
+0.2
+0.2
+RKO-LIO
+0.582
+0.582
+/
+1.1
+1.1
+0.048
+¯
+\underline{0.048}
+/
+0.3
+¯
+\underline{0.3}
+0.032
+0.032
+/
+0.2
+¯
+\underline{0.2}
+0.031
+0.031
+/
+0.2
+0.2
+BIEVR-LIO
+0.051
+\mathbf{0.051}
+/
+0.6
+¯
+\underline{0.6}
+0.024
+\mathbf{0.024}
+/
+0.1
+\mathbf{0.1}
+0.015
+\mathbf{0.015}
+/
+0.1
+\mathbf{0.1}
+0.028
+0.028
+/
+0.2
+0.2
+IV-B
+Ablation Study
+In
+Table
+VIII
+, we present an ablation study to analyze the impact of our contributions. We perform representative experiments on the geometrically rich
+Cloister
+,
+FieldS
+with sparse structure, and the highly ambiguous
+Shield1
+sequence containing only subtle geometric constraints. To isolate the effect of the proposed BIEVR-Map representation, we compare three configurations: first, using point-to-plane alignment against the principal voxel planes (Plane
+|
+|
+×
+\times
+|
+|
+HR); second, also performing point-to-plane alignment, but using each BIEVR pixel as a high-resolution plane (Bump
+|
+|
+×
+\times
+|
+|
+HR), without the additional Jacobian direction. In this case, the registration ignores neighboring pixels, effectively treating each pixel as an infinite plane. The third configuration (Plane
+|
+|
+✓
+\checkmark
+|
+|
+HR), enables the additional Jacobian direction, allowing the registration to fully exploit the surface variations captured by our map.
+In the well-constrained
+Cloister
+environment, all configurations perform similarly, as the largely planar structure is well represented by both map formulations. In
+FieldS
+, the additional geometric detail provided by BIEVR leads to improved accuracy. In the most challenging
+Shield1
+sequence, however, the benefits of BIEVR can only be exploited when the additional Jacobian direction is used, highlighting the importance of our registration formulation.
+We further evaluate the proposed map-informed dual-resolution sampling (ID) and compare it against fixed high-resolution sampling (HR) as well as a random dual-resolution strategy (RD) using the same resolutions (
+0.1
+m
+0.1\text{\,}\mathrm{m}
+and
+0.5
+m
+0.5\text{\,}\mathrm{m}
+), but selecting high-resolution voxels at random rather than based on map structure.
+Across all sequences, RD performs worst, as high-resolution samples are often allocated to uninformative regions. Our proposed map-informed sampling consistently outperforms both baselines by focusing computation on informative areas, effectively improving the signal-to-noise ratio, while reducing the number of points used for registration by approximately a factor of four compared to HR sampling, resulting in lower runtime. A visual comparison of the runtime can be found in the appendix.
+TABLE VII:
+Ablation Results
+{adjustbox}
+max width=
+Map
+∂
+𝐈
+/
+∂
+𝝃
+\partial\mathbf{I}/\partial\boldsymbol{\xi}
+Sampling
+Shield1
+FieldS
+Cloister
+Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+)
+Plane
+×
+\times
+HR
+×
+\times
+0.192
+0.192
+0.051
+\mathbf{0.051}
+BIEVR
+×
+\times
+HR
+×
+\times
+0.17
+0.17
+0.058
+0.058
+BIEVR
+✓
+\checkmark
+HR
+0.401
+0.401
+0.163
+¯
+\underline{0.163}
+0.059
+0.059
+BIEVR
+✓
+\checkmark
+RD
+0.604
+0.604
+0.218
+0.218
+0.113
+0.113
+BIEVR
+✓
+\checkmark
+ID
+0.256
+\mathbf{0.256}
+0.159
+\mathbf{0.159}
+0.053
+¯
+\underline{0.053}
+Runtime per Frame (
+ms
+\mathrm{ms}
+) / Registration Points (#)
+BIEVR
+✓
+\checkmark
+HR
+15.7
+15.7
+/
+13907
+13907
+17.2
+17.2
+/
+20423
+20423
+29.8
+29.8
+/
+33320
+33320
+BIEVR
+✓
+\checkmark
+ID
+12.8
+12.8
+/
+5039
+5039
+12.3
+12.3
+/
+5187
+5187
+22.6
+22.6
+/
+7574
+7574
+IV-C
+Runtime Analysis
+Fig. 6:
+Runtime breakdown of BIEVR-LIO.
+As the runtime depends on the resolution of the LiDAR, as well as the surrounding environment, we report the average runtime per frame for four representative sequences. The
+Cloister
+and
+FieldS
+sequences were recorded using an Ouster OS-0 128-beam LiDAR, Shield1 was captured with a Livox Avia, and LEE-1 was recorded using a Hesai XT32.
+The highest runtime is observed for the
+Cloister
+sequence, which features large geometry due to tall surrounding buildings and is recorded with a high-resolution LiDAR. Despite being recorded with the same sensor, the runtime in
+FieldS
+is roughly half of that, caused by very few LiDAR returns in the direction of the sky in the mostly flat environment. The lowest runtime is achieved on
+LEE-1
+, which uses a lower-resolution 32-beam LiDAR.
+As shown in
+Figure
+6
+, most of the computation time across all sequences is spent in the combined state update, which consists of the inertial update and the registration step. The time spent on map updates and sampling scales with the number of observed voxels and the number of input points. Notably, the map update, and thus also the undistortion, is performed on all input points. The inertial update runtime remains approximately constant, as it depends only on the window length, which is fixed to
+10
+s
+10\text{\,}\mathrm{s}
+throughout our experiments.
+Fig. 7:
+Locomotion planning based on BIEVR-LIO. The robot successfully traverses the obstacle. The extracted elevation map is partially visualized.
+IV-D
+Elevation Mapping
+We demonstrate the practicality of BIEVR-LIO for downstream applications in real-world locomotion experiments with a quadruped robot. The robot’s locomotion policy usually relies on an elevation map generated from depth cameras to plan its footsteps. In our experiments, we instead use a Livox Mid-360 LiDAR mounted at the front of the robot. We run BIEVR-LIO on the robot’s onboard computer and export the map in the format expected by the locomotion policy within a 4
+×
+\times
+4
+m
+\text{\,}\mathrm{m}
+area around the robot. The generation and export of this elevation map takes approximately
+1
+ms
+1\text{\,}\mathrm{ms}
+.
+In the first experiment, visualized in
+Figure
+7
+, the robot traverses an obstacle of stacked pallets. The proposed map representation provides sufficient detail for the robot to correctly place its feet on the surfaces of varying height. In the second experiment, shown in the supplementary video, the robot climbs a staircase, accurately placing its feet on each step. These results indicate that BIEVR-LIO captures sufficient geometric detail for locomotion planning and can serve as an alternative to separately constructed elevation maps, requiring only minimal additional computation beyond the odometry pipeline.
+V
+Limitations
+While the fine-grained resolution of BIEVR-LIO enables the use of subtle geometric details for registration, it also introduces some limitations. Sufficient point density is required to populate pixels, as no infilling is applied and empty pixels cannot be used, which may reduce performance for very low-resolution LiDARs or at high sensor velocities. Additionally, a reasonably accurate initial pose is needed to compute meaningful pixel residuals. Both issues could be mitigated using multi-scale image pyramids.
+Our approach also does not exploit LiDAR intensity, making it less effective in strictly degenerate environments where geometry alone is insufficient, such as the
+Tunnel
+scenario in the ENWIDE dataset. Intensity-based methods like COIN-LIO can still operate reliably in these cases.
+While our approach reduces degeneracy, it does not explicitly detect it. As such, it could be naturally enhanced with existing degeneracy mitigation strategies as in
+[
+5
+]
+.
+Finally, the system does not detect or model dynamic objects, which limits performance for downstream tasks, as the elevation mapping presented in
+Section
+IV-D
+.
+VI
+Conclusion
+In this work, we presented BIEVR-LIO, a novel LIO framework built around a high-resolution yet efficient map representation that captures subtle geometric details using voxel-based height images. The proposed pipeline further introduces a map-informed point sampling strategy that focuses computation on informative regions, improving robustness while reducing runtime compared to a global high-resolution sampling. Experiments across multiple sensors, platforms, and environments demonstrate that our approach significantly improves performance in geometrically challenging scenarios, enabling accurate registration where existing methods fail and achieving state-of-the-art results in well-structured environments. Notably, all experiments were conducted using the same parameter set, highlighting the robustness and generalizability of the proposed method across diverse conditions.
+In addition, we show that the fine-grained geometry encoded in BIEVR-Map is well suited for elevation mapping, while remaining computationally efficient enough to operate in real-time. In future work, we plan to incorporate LiDAR intensity information to further extend the range of environments in which BIEVR-LIO can operate reliably.
+References
+[1]
+K. Ebadi, L. Bernreiter, H. Biggie, G. Catt, Y. Chang, A. Chatterjee, C. E. Denniston, S. Deschênes, K. Harlow, S. Khattak,
+et al.
+(2023)
+Present and future of slam in extreme environments: the darpa subt challenge
+.
+IEEE Transactions on Robotics
+40
+,
+pp. 936–959
+.
+Cited by:
+§I
+.
+[2]
+D. Lee, M. Jung, W. Yang, and A. Kim
+(2024)
+Lidar odometry survey: recent advancements and remaining challenges
+.
+Intelligent Service Robotics
+17
+(
+2
+),
+pp. 95–118
+.
+Cited by:
+§I
+.
+[3]
+J. Nubert, E. Walther, S. Khattak, and M. Hutter
+(2022)
+Learning-based localizability estimation for robust lidar localization
+.
+In
+2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+,
+pp. 17–24
+.
+Cited by:
+§I
+.
+[4]
+T. Tuna, J. Nubert, Y. Nava, S. Khattak, and M. Hutter
+(2023)
+X-icp: localizability-aware lidar registration for robust localization in extreme environments
+.
+IEEE Transactions on Robotics
+40
+,
+pp. 452–471
+.
+Cited by:
+§I
+,
+§II-A
+,
+§II-C
+.
+[5]
+J. Huang, Y. Zhang, Q. Xu, S. Wu, J. Liu, G. Wang, and W. Liu
+(2024)
+LA-lio: robust localizability-aware lidar-inertial odometry for challenging scenes
+.
+In
+2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+,
+pp. 10145–10152
+.
+Cited by:
+§I
+,
+§V
+.
+[6]
+E. M. Lee, K. C. Marsim, and H. Myung
+(2026)
+LODESTAR: degeneracy-aware lidar-inertial odometry with adaptive schmidt-kalman filter and data exploitation
+.
+IEEE Robotics and Automation Letters
+11
+(
+1
+),
+pp. 922–929
+.
+Cited by:
+§I
+,
+§II-A
+.
+[7]
+N. Khedekar and K. Alexis
+(2025)
+PG-lio: photometric-geometric fusion for robust lidar-inertial odometry
+.
+arXiv preprint arXiv:2506.18583
+.
+Cited by:
+§I
+,
+§II-A
+.
+[8]
+Y. Zhang, Y. Tian, W. Wang, G. Yang, Z. Li, F. Jing, and M. Tan
+(2023)
+RI-lio: reflectivity image assisted tightly-coupled lidar-inertial odometry
+.
+IEEE Robotics and Automation Letters
+8
+(
+3
+),
+pp. 1802–1809
+.
+Cited by:
+§I
+,
+§II-A
+.
+[9]
+P. Pfreundschuh, H. Oleynikova, C. Cadena, R. Siegwart, and O. Andersson
+(2024)
+Coin-lio: complementary intensity-augmented lidar inertial odometry
+.
+In
+2024 IEEE International Conference on Robotics and Automation (ICRA)
+,
+pp. 1730–1737
+.
+Cited by:
+§I
+,
+§II-A
+,
+§IV-A2
+,
+§IV
+.
+[10]
+J. Zhang S. Singh
+et al.
+(2014)
+LOAM: lidar odometry and mapping in real-time.
+.
+In
+Robotics: Science and Systems
+,
+Vol.
+2
+,
+pp. 1–9
+.
+Cited by:
+§II-A
+,
+§II-C
+.
+[11]
+I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss
+(2023)
+Kiss-icp: in defense of point-to-point icp–simple, accurate, and robust registration if done the right way
+.
+IEEE Robotics and Automation Letters
+8
+(
+2
+),
+pp. 1029–1036
+.
+Cited by:
+§II-A
+,
+§II-B
+,
+§IV
+.
+[12]
+Z. Cao, W. Talbot, and K. Li
+(2025)
+RESPLE: recursive spline estimation for lidar-based odometry
+.
+IEEE Robotics and Automation Letters
+10
+(
+10
+),
+pp. 10666–10673
+.
+Cited by:
+§II-A
+,
+§IV
+.
+[13]
+D. He, W. Xu, N. Chen, F. Kong, C. Yuan, and F. Zhang
+(2023)
+Point-lio: robust high-bandwidth light detection and ranging inertial odometry
+.
+Advanced Intelligent Systems
+5
+(
+7
+),
+pp. 2200459
+.
+Cited by:
+§II-A
+.
+[14]
+X. Zheng and J. Zhu
+(2024)
+Traj-lo: in defense of lidar-only odometry using an effective continuous-time trajectory
+.
+IEEE Robotics and Automation Letters
+9
+(
+2
+),
+pp. 1961–1968
+.
+Cited by:
+§II-A
+,
+§IV
+.
+[15]
+K. Burnett, A. P. Schoellig, and T. D. Barfoot
+(2024)
+Continuous-time radar-inertial and lidar-inertial odometry using a gaussian process motion prior
+.
+IEEE Transactions on Robotics
+.
+Cited by:
+§II-A
+.
+[16]
+K. Koide, M. Yokozuka, S. Oishi, and A. Banno
+(2024)
+GLIM: 3d range-inertial localization and mapping with gpu-accelerated scan matching factors
+.
+Robotics and Autonomous Systems
+179
+,
+pp. 104750
+.
+Cited by:
+§II-A
+,
+§II-B
+.
+[17]
+S. Zhao, H. Zhang, P. Wang, L. Nogueira, and S. Scherer
+(2021)
+Super odometry: imu-centric lidar-visual-inertial estimator for challenging environments
+.
+In
+2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+,
+pp. 8729–8736
+.
+Cited by:
+§II-A
+,
+§II-B
+.
+[18]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus
+(2020)
+Lio-sam: tightly-coupled lidar inertial odometry via smoothing and mapping
+.
+In
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+,
+pp. 5135–5142
+.
+Cited by:
+§II-A
+.
+[19]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang
+(2022)
+Fast-lio2: fast direct lidar-inertial odometry
+.
+IEEE Transactions on Robotics
+38
+(
+4
+),
+pp. 2053–2073
+.
+Cited by:
+§II-A
+,
+§II-B
+,
+§IV
+.
+[20]
+C. Bai, T. Xiao, Y. Chen, H. Wang, F. Zhang, and X. Gao
+(2022)
+Faster-lio: lightweight tightly coupled lidar-inertial odometry using parallel sparse incremental voxels
+.
+IEEE Robotics and Automation Letters
+7
+(
+2
+),
+pp. 4861–4868
+.
+Cited by:
+§II-A
+,
+§II-B
+.
+[21]
+C. Forster, L. Carlone, F. Dellaert, and D. Scaramuzza
+(2016)
+On-manifold preintegration for real-time visual–inertial odometry
+.
+IEEE Transactions on Robotics
+33
+(
+1
+),
+pp. 1–21
+.
+Cited by:
+§II-A
+,
+§III-C1
+.
+[22]
+M. V. R. Malladi, T. Guadagnino, L. Lobefaro, and C. Stachniss
+(2026)
+Robust approach for lidar-inertial odometry without sensor-specific modeling
+.
+IEEE Robotics and Automation Letters
+11
+(
+6
+),
+pp. 7420–7427
+.
+External Links:
+Document
+Cited by:
+§II-A
+,
+§II-B
+,
+§IV
+.
+[23]
+S. Zhao, H. Zhu, Y. Gao, B. Kim, Y. Qiu, A. M. Johnson, and S. Scherer
+(2025)
+SuperLoc: the key to robust lidar-inertial localization lies in predicting alignment risks superodometry. com/superloc
+.
+In
+2025 IEEE International Conference on Robotics and Automation (ICRA)
+,
+pp. 14080–14086
+.
+Cited by:
+§II-A
+.
+[24]
+K. Chen, R. Nemiroff, and B. T. Lopez
+(2023)
+Direct lidar-inertial odometry: lightweight lio with continuous-time motion correction
+.
+2023 IEEE International Conference on Robotics and Automation (ICRA)
+,
+pp. 3983–3989
+.
+Cited by:
+§II-B
+,
+§IV
+.
+[25]
+D. Lee, H. Lim, and S. Han
+(2025)
+GenZ-icp: generalizable and degeneracy-robust lidar odometry using an adaptive weighting
+.
+IEEE Robotics and Automation Letters
+10
+(
+1
+),
+pp. 152–159
+.
+Cited by:
+§II-B
+,
+§IV
+.
+[26]
+C. Yuan, W. Xu, X. Liu, X. Hong, and F. Zhang
+(2022)
+Efficient and probabilistic adaptive voxel mapping for accurate online lidar odometry
+.
+IEEE Robotics and Automation Letters
+7
+(
+3
+),
+pp. 8518–8525
+.
+Cited by:
+§II-B
+.
+[27]
+Z. Chen, Y. Xu, S. Yuan, and L. Xie
+(2024)
+Ig-lio: an incremental gicp-based tightly-coupled lidar-inertial odometry
+.
+IEEE Robotics and Automation Letters
+9
+(
+2
+),
+pp. 1883–1890
+.
+Cited by:
+§II-B
+,
+§III-A1
+,
+§IV
+.
+[28]
+J. Behley and C. Stachniss
+(2018)
+Efficient surfel-based slam using 3d laser range data in urban environments.
+.
+In
+Robotics: Science and Systems
+,
+Vol.
+2018
+,
+pp. 59
+.
+Cited by:
+§II-B
+.
+[29]
+J. Quenzel and S. Behnke
+(2025)
+LIO-mars: non-uniform continuous-time trajectories for real-time lidar-inertial-odometry
+.
+arXiv preprint arXiv:2511.13985
+.
+Cited by:
+§II-B
+.
+[30]
+T. Nguyen, D. Duberg, P. Jensfelt, S. Yuan, and L. Xie
+(2023)
+SLICT: multi-input multi-scale surfel-based lidar-inertial continuous-time odometry and mapping
+.
+IEEE Robotics and Automation Letters
+8
+(
+4
+),
+pp. 2102–2109
+.
+Cited by:
+§II-B
+.
+[31]
+L. Coto-Elena, J.E. Maese, L. Merino, and F. Caballero
+(2026)
+D-lio: 6dof direct lidar-inertial odometry based on simultaneous truncated distance field mapping
+.
+IEEE Robotics and Automation Letters
+11
+(
+1
+),
+pp. 169–176
+.
+Cited by:
+§II-B
+.
+[32]
+C. Le Gentil, R. Falque, D. Lisus, and T. D. Barfoot
+(2025)
+2FAST-2lamaa: large-scale lidar-inertial localization and mapping with continuous distance fields
+.
+arXiv preprint arXiv:2410.05433
+.
+Cited by:
+§II-B
+.
+[33]
+K. Zhang, S. Xu, Y. Ding, X. Kong, and S. Wang
+(2025)
+CURL-slam: continuous and compact lidar mapping
+.
+IEEE Transactions on Robotics
+.
+Cited by:
+§II-B
+,
+§III-C2
+,
+§IV
+.
+[34]
+H. Lim, D. Kim, B. Kim, and H. Myung
+(2023)
+AdaLIO: robust adaptive lidar-inertial odometry in degenerate indoor environments
+.
+In
+2023 20th International Conference on Ubiquitous Robots (UR)
+,
+pp. 48–53
+.
+Cited by:
+§II-C
+.
+[35]
+P. Petracek, K. Alexis, and M. Saska
+(2024)
+Rms: redundancy-minimizing point cloud sampling for real-time pose estimation
+.
+IEEE Robotics and Automation Letters
+9
+(
+6
+),
+pp. 5230–5237
+.
+Cited by:
+§II-C
+.
+[36]
+J. Jiao, Y. Zhu, H. Ye, H. Huang, P. Yun, L. Jiang, L. Wang, and M. Liu
+(2021)
+Greedy-based feature selection for efficient lidar slam
+.
+In
+2021 IEEE International Conference on Robotics and Automation (ICRA)
+,
+pp. 5222–5228
+.
+Cited by:
+§II-C
+.
+[37]
+W. Li, Y. Hu, Y. Han, and X. Li
+(2021)
+KFS-lio: key-feature selection for lightweight lidar inertial odometry
+.
+In
+2021 IEEE International Conference on Robotics and Automation (ICRA)
+,
+Vol.
+,
+pp. 5042–5048
+.
+Cited by:
+§II-C
+.
+[38]
+G. M. Morton
+(1966)
+A computer oriented geodetic data base and a new technique in file sequencing
+.
+International Business Machines Company
+.
+Cited by:
+§III-A3
+.
+[39]
+H. Ye, Y. Chen, and M. Liu
+(2019)
+Tightly coupled 3d lidar inertial odometry and mapping
+.
+In
+2019 IEEE International Conference on Robotics and Automation (ICRA)
+,
+pp. 3144–3150
+.
+Cited by:
+§III-C
+.
+[40]
+C. Le Gentil and T. Vidal-Calleja
+(2023)
+Continuous latent state preintegration for inertial-aided systems
+.
+The International Journal of Robotics Research
+42
+(
+10
+),
+pp. 874–900
+.
+Cited by:
+§III-C1
+.
+[41]
+T. Qin, P. Li, and S. Shen
+(2018)
+Vins-mono: a robust and versatile monocular visual-inertial state estimator
+.
+IEEE Transactions on Robotics
+34
+(
+4
+),
+pp. 1004–1020
+.
+Cited by:
+§III-C3
+.
+[42]
+N. El-Sheimy, H. Hou, and X. Niu
+(2008)
+Analysis and modeling of inertial sensors using allan variance
+.
+IEEE Transactions on Instrumentation and Measurement
+57
+(
+1
+),
+pp. 140–149
+.
+Cited by:
+§III-C3
+.
+[43]
+L. Zhang, M. Camurri, D. Wisth, and M. Fallon
+(2021)
+Multi-camera lidar inertial extension to the newer college dataset
+.
+arXiv preprint arXiv:2112.08854
+.
+Cited by:
+§IV-A1
+.
+[44]
+Z. Chen, Y. Qi, D. Feng, X. Zhuang, H. Chen, X. Hu, J. Wu, K. Peng, and P. Lu
+(2026)
+Heterogeneous lidar dataset for benchmarking robust localization in diverse degenerate scenarios
+.
+The International Journal of Robotics Research
+45
+(
+1
+),
+pp. 6–22
+.
+Cited by:
+§IV-A3
+.
+[45]
+H. Li, Y. Zou, N. Chen, J. Lin, X. Liu, W. Xu, C. Zheng, R. Li, D. He, F. Kong,
+et al.
+(2024)
+MARS-lvig dataset: a multi-sensor aerial robots slam dataset for lidar-visual-inertial-gnss fusion
+.
+The International Journal of Robotics Research
+43
+(
+8
+),
+pp. 1114–1127
+.
+Cited by:
+§IV-A4
+.
+[46]
+J. Frey, T. Tuna, L. F. T. Fu, C. Weibel, K. Patterson, B. Krummenacher, M. Müller, J. Nubert, M. Fallon, C. Cadena, and M. Hutter
+(2025)
+Boxi: Design Decisions in the Context of Algorithmic Performance for Robotics
+.
+In
+Robotics: Science and Systems
+,
+Los Angeles, United States
+.
+Cited by:
+§IV-A5
+.
+[47]
+J. Sola, J. Deray, and D. Atchuthan
+(2018)
+A micro lie theory for state estimation in robotics
+.
+arXiv preprint arXiv:1812.01537
+.
+Cited by:
+§VI-C
+.
+APPENDIX
+VI-A
+Parameter Analysis
+We provide experimental results on the influence of bump-image resolution
+r
+r
+and voxel length
+l
+l
+, for the proposed informed sampling (ID) and global high-resolution sampling (HR) at
+0.1
+m
+0.1\text{\,}\mathrm{m}
+in
+Table
+VIII
+. Note that
+l
+=
+1
+m
+l=$1\text{\,}\mathrm{m}$
+tracks coarser planes than
+l
+=
+0.5
+m
+l=$0.5\text{\,}\mathrm{m}$
+, but adds more points to the registration under ID. In the structure-rich
+Cloister
+, results are almost identical in all settings. In the more challenging
+FieldS
+, all settings achieve accurate odometry, with minor improvements at smaller
+r
+r
+. In the very challenging
+Shield1
+, informative geometry is limited to fine-grained details.
+r
+=
+0.15
+m
+r=$0.15\text{\,}\mathrm{m}$
+fails to capture them and diverges,
+0.1
+m
+0.1\text{\,}\mathrm{m}
+remains stable but with larger drift, and
+0.05
+m
+0.05\text{\,}\mathrm{m}
+achieves the best results. This supports our hypothesis that high resolution is critical to extract constraints from fine-grained structure. The experiments show that our method is reasonably robust to parameter changes.
+TABLE VIII:
+Parameter Analysis: Absolute Trajectory Error RMSE (
+m
+\text{\,}\mathrm{m}
+)
+{adjustbox}
+max width=
+r
+r
+l
+l
+Sampling
+Shield1
+FieldS
+Cloister
+0.05
+0.5
+ID / HR
+0.256
+¯
+\underline{0.256}
+/
+0.401
+0.401
+0.159
+\mathbf{0.159}
+/
+0.163
+0.163
+0.053
+0.053
+/
+0.059
+0.059
+0.05
+1.0
+ID / HR
+0.232
+\mathbf{0.232}
+/
+0.354
+0.354
+0.168
+0.168
+/
+0.163
+0.163
+0.055
+0.055
+/
+0.048
+¯
+\underline{0.048}
+0.10
+0.5
+ID / HR
+×
+\times
+/
+0.893
+0.893
+0.161
+¯
+\underline{0.161}
+/
+0.166
+0.166
+0.057
+0.057
+/
+0.057
+0.057
+0.10
+1.0
+ID / HR
+0.409
+0.409
+/
+0.815
+0.815
+0.164
+0.164
+/
+0.168
+0.168
+0.064
+0.064
+/
+0.047
+\mathbf{0.047}
+0.15
+0.5
+ID / HR
+×
+\times
+/
+×
+\times
+0.172
+0.172
+/
+0.167
+0.167
+0.066
+0.066
+/
+0.053
+0.053
+0.15
+1.0
+ID / HR
+×
+\times
+/
+×
+\times
+0.165
+0.165
+/
+0.174
+0.174
+0.092
+0.092
+/
+0.048
+0.048
+VI-B
+Runtime Ablation
+Fig. 8:
+Runtime comparison between the proposed Informed Dual-Resolution (ID) and High-Resolution (HR) sampling.
+We compare the runtime of our informed sampling (ID) against a global high-resolution sampling (HR) in
+Figure
+8
+. The runtime of the registration is significantly reduced by our map-informed sampling strategy. Although the two-stage sampling strategy requires slightly more time than simple high-resolution sampling, the reduced number of points used for registration leads to a lower overall runtime. This improvement is most pronounced in the
+Cloister
+sequence, which contains high-resolution point clouds. In contrast, the effect is only marginal in the
+LEE-1
+sequence, as the low-resolution point clouds rarely contain multiple points per voxel.
+VI-C
+Registration Residual Jacobian
+The residual Jacobian consists of two terms:
+∂
+r
+∂
+𝝃
+=
+∂
+[
+𝐩
+C
+]
+z
+∂
+𝝃
+⏟
+I
+−
+∂
+𝐈
+⁡
+(
+u
+,
+v
+)
+∂
+𝝃
+⏟
+II
+\frac{\partial r}{\partial\boldsymbol{\xi}}=\underbrace{\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{z}}{\partial\boldsymbol{\xi}}}_{\textit{I}}-\underbrace{\frac{\partial\mathbf{I}(u,v)}{\partial\boldsymbol{\xi}}}_{\textit{II}}
+(14)
+The first term (
+I
+) describes the Jacobian of the residual component of the point height:
+∂
+[
+𝐩
+C
+]
+z
+∂
+𝝃
+=
+∂
+[
+𝐩
+C
+]
+z
+∂
+𝐩
+C
+⋅
+∂
+𝐩
+C
+∂
+𝝃
+\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{z}}{\partial\boldsymbol{\xi}}=\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{z}}{\partial{}_{\mathrm{C}}\mathbf{p}}\cdot\frac{\partial{}_{\mathrm{C}}\mathbf{p}}{\partial\boldsymbol{\xi}}
+(15)
+The second term (
+II
+) describes the Jacobian of the residual component of the height image pixel value:
+∂
+𝐈
+⁡
+(
+u
+,
+v
+)
+∂
+𝝃
+=
+∂
+𝐈
+⁡
+(
+u
+,
+v
+)
+∂
+(
+u
+,
+v
+)
+⋅
+∂
+(
+u
+,
+v
+)
+∂
+[
+𝐩
+C
+]
+x
+​
+y
+⋅
+∂
+[
+𝐩
+C
+]
+x
+​
+y
+∂
+𝐩
+C
+⋅
+∂
+𝐩
+C
+∂
+𝝃
+\frac{\partial\mathbf{I}(u,v)}{\partial\boldsymbol{\xi}}=\frac{\partial\mathbf{I}(u,v)}{\partial(u,v)}\cdot\frac{\partial(u,v)}{\partial[{}_{\mathrm{C}}\mathbf{p}]_{xy}}\cdot\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{xy}}{\partial{}_{\mathrm{C}}\mathbf{p}}\cdot\frac{\partial{}_{\mathrm{C}}\mathbf{p}}{\partial\boldsymbol{\xi}}
+(16)
+The derivatives of the individual point components are:
+∂
+[
+𝐩
+C
+]
+x
+​
+y
+∂
+𝐩
+C
+=
+[
+1
+0
+0
+0
+1
+0
+]
+∂
+[
+𝐩
+C
+]
+z
+∂
+𝐩
+C
+=
+[
+0
+0
+1
+]
+\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{xy}}{\partial{}_{\mathrm{C}}\mathbf{p}}=\begin{bmatrix}1&0&0\\
+0&1&0\end{bmatrix}\quad\frac{\partial[{}_{\mathrm{C}}\mathbf{p}]_{z}}{\partial{}_{\mathrm{C}}\mathbf{p}}=[0\quad 0\quad 1]
+(17)
+The derivatives of the pixel position are defined as:
+∂
+(
+u
+,
+v
+)
+∂
+[
+𝐩
+C
+]
+x
+​
+y
+=
+[
+r
+−
+1
+0
+0
+r
+−
+1
+]
+\frac{\partial(u,v)}{\partial[{}_{\mathrm{C}}\mathbf{p}]_{xy}}=\begin{bmatrix}r^{-1}&0\\
+0&r^{-1}\end{bmatrix}
+(18)
+and
+∂
+𝐈
+⁡
+(
+u
+,
+v
+)
+∂
+(
+u
+,
+v
+)
+\frac{\partial\mathbf{I}(u,v)}{\partial(u,v)}
+is the image gradient from neighboring pixels.
+Finally, as stated in
+[
+47
+]
+, the
+S
+​
+E
+​
+(
+3
+)
+SE(3)
+Jacobian of the rigid motion action is:
+∂
+𝐩
+C
+∂
+𝝃
+=
+[
+𝐑
+CI
+∗
+−
+𝐑
+CI
+∗
+​
+[
+𝐩
+I
+]
+×
+]
+\frac{\partial{}_{\mathrm{C}}\mathbf{p}}{\partial\boldsymbol{\xi}}=\Big[\mathbf{R}_{\mathrm{CI}}^{*}\quad-\mathbf{R}_{\mathrm{CI}}^{*}[{}_{\mathrm{I}}\mathbf{p}]_{\times}\Big]
+(19)
+where
+𝐑
+CI
+∗
+\mathbf{R}_{\mathrm{CI}}^{*}
+is the rotational component of
+𝐓
+CI
+∗
+=
+𝐓
+CG
+​
+𝐓
+GI
+​
+Exp
+​
+(
+𝝃
+)
+\mathbf{T}_{\mathrm{CI}}^{*}=\mathbf{T}_{\mathrm{CG}}\,\mathbf{T}_{\mathrm{GI}}\,\mathrm{Exp(\boldsymbol{\xi})}
+and
+[
+𝐩
+]
+×
+[\mathbf{p}]_{\times}
+indicates the skew-symmetric matrix of a point.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

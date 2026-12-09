@@ -1,0 +1,47 @@
+{
+  "completed_at": "2026-11-08T14:27:49.699591+08:00",
+  "migration": {
+    "time": "2026-11-08T14:24:12.444468+08:00",
+    "removed_source": "/home/lbb/container_home/lio/datasets",
+    "no_symlink": true,
+    "files": 13,
+    "file_bytes": 37135668129,
+    "allocated_bytes_released": 37135736832,
+    "destination": "/mnt/sata/datasets"
+  },
+  "smoke_tests": {
+    "dlio": {
+      "run_dir": "/home/lbb/container_home/lio/results/dlio/20261108T142323+0800-quad-easy",
+      "poses": 119,
+      "duration_seconds": 15.0,
+      "state": "completed",
+      "map_saved": true
+    },
+    "fastlio2": {
+      "run_dir": "/home/lbb/container_home/lio/results/fastlio2/20261108T142347+0800-quad-easy-os0-near",
+      "poses": 147,
+      "duration_seconds": 15.0,
+      "state": "completed",
+      "map_saved": false
+    },
+    "bievr-lio": {
+      "run_dir": "/home/lbb/container_home/lio/results/bievr-lio/20261108T142554+0800-quad-easy",
+      "poses": 148,
+      "duration_seconds": 15.0,
+      "state": "completed",
+      "map_saved": false
+    }
+  },
+  "checks": {
+    "docs_build": "passed",
+    "bash_n_start": "passed",
+    "git_diff_check": "passed",
+    "python_compileall": "passed",
+    "existing_evaluation": "three algorithms passed in work copies",
+    "history_resolution": "both tools map old paths and read first cloud"
+  },
+  "limitations": [
+    "No full replay or full coverage rescan repeated; original experiments remain historical",
+    "No fstab/Compose changes, container rebuild, remote changes, commits or branch creation"
+  ]
+}

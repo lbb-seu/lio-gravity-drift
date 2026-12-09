@@ -1,0 +1,913 @@
+AdaLIO: Robust Adaptive LiDAR-Inertial Odometry in Degenerate Indoor Environments
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+1
+Introduction
+2
+Related Work
+2.1
+LiDAR (-Inertial) Odometry
+2.2
+LiDAR Feature Extraction
+2.3
+Sensor Fusion
+3
+AdaLIO: Robust LiDAR Inertial Odometry Leveraging Adaptive Parameter Setting
+3.1
+Problem Definition
+3.2
+System Overview
+3.3
+Adaptive Parameter Setting Strategy
+4
+Experimental Evaluation
+4.1
+Experimental Setup
+4.2
+Qualitative Performance Comparison In Degenerate Environments
+4.3
+Quantitative Performance Comparison
+5
+Conclusion
+References
+License: CC BY-NC-ND 4.0
+arXiv:2304.12577v1 [cs.RO] 25 Apr 2023
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+AdaLIO: Robust Adaptive LiDAR-Inertial Odometry in
+Degenerate Indoor Environments
+Hyungtae Lim
+1†
+Daebeom Kim
+1†
+Beomsoo Kim
+2
+and Hyun Myung
+1∗
+Senior Member, IEEE
+†
+†
+thanks:
+$ˆ*$Corresponding author: Hyun Myung
+†
+†
+thanks:
+$ˆ†$These authors contributed equally to this work
+Affiliation:
+Hyungtae Lim, Daebeom Kim, and Hyun Myung are with the School of Electrical Engineering, KAIST (Korea Advanced Institute of Science and Technology), Daejeon, 34141, Republic of Korea.
+{shapelim, ted97k, hmyung}@kaist.ac.kr
+Beomsoo Kim was with the School of Electrical Engineering, KAIST (Korea Advanced Institute of Science and Technology), Daejeon, 34141, Republic of Korea as a research intern.
+qjatn68@gmail.com
+This work was supported in part by Korea Evaluation Institute of Industrial Technology (KEIT) funded by the Korea Government (MOTIE) under Grant No.20018216, Development of mobile intelligence SW for autonomous navigation of legged robots in dynamic and atypical environments for real application. The students are supported by Korea Ministry of Land, Infrastructure and Transport (MOLIT) as “Innovative Talent Education Program for Smart City” and BK21 FOUR (Republic of Korea).
+Abstract
+In recent years, the demand for mapping construction sites or buildings using light detection and ranging (LiDAR) sensors has been increased to model environments for efficient site management.
+However, it is observed that sometimes LiDAR-based approaches diverge in narrow and confined environments, such as spiral stairs and corridors, caused by fixed parameters regardless of the changes in the environments.
+That is, the parameters of LiDAR (-inertial) odometry are mostly set for open space; thus, if the same parameters suitable for the open space are applied in a corridor-like scene, it results in divergence of odometry methods, which is referred to as
+degeneracy
+.
+To tackle this degeneracy problem, we propose a robust LiDAR inertial odometry called
+AdaLIO
+, which employs an adaptive parameter setting strategy. To this end, we first check the degeneracy by checking whether the surroundings are corridor-like environments.
+If so, the parameters relevant to voxelization and normal vector estimation are adaptively changed to increase the number of correspondences.
+As verified in a public dataset, our proposed method showed promising performance in narrow and cramped environments, avoiding the degeneracy problem.
+1
+Introduction
+In recent years, the demand for mapping construction sites or buildings has been increased to model environments
+[
+1
+,
+2
+,
+3
+,
+4
+,
+5
+]
+.
+This mapping presents the geometrical information for inspection robots
+[
+6
+]
+or surveyors
+[
+7
+]
+, which enables us to achieve robotic navigation or survey, respectively.
+Thus, mapping the construction sites or buildings allows efficient site management.
+Various sensors are used to model the surroundings
+[
+8
+,
+9
+,
+10
+,
+11
+,
+12
+]
+. Among them, light detection and ranging (LiDAR) sensors are widely utilized
+[
+1
+]
+because LiDAR sensors can acquire centimeter-wise accuracy measurements based on laser scans
+[
+13
+,
+14
+]
+. Even though some sensors show better performance than LiDAR sensors in bad weather condition
+[
+15
+]
+, mapping of construction sites or buildings is usually conducted in indoor environments or when it does not snow or rain. Therefore, the accurate mapping characteristics of the LiDAR sensors are still valid in construction sites.
+To achieve precise mapping of surroundings, pose estimation is necessary. In general, this pose estimation can be classified into two sub-groups: one is LiDAR odometry
+[
+14
+]
+, which estimates the pose of consecutive frames, and the other is registration, which estimates the relative pose between two point clouds. In LiDAR odometry, correspondence estimation between previous and current scan data is usually performed by nearest neighbor search
+[
+16
+]
+.
+These correspondences describe the inter-spatial geometrical relationship between the previously observed measurements and current measurement. Therefore, the quality of data association between the consecutive frames directly affects mapping precision
+[
+2
+,
+16
+]
+.
+(a)
+Faster-LIO
+[
+17
+]
+(b)
+AdaLIO (Ours)
+Figure 1
+:
+Performance comparison of (a) Faster-LIO
+[
+17
+]
+and (b) our proposed LiDAR-inertial odometry, called
+AdaLIO
+, on
+Exp11
+of the HILTI-Oxford dataset
+[
+1
+]
+. By exploiting an adaptive parameter setting strategy depending on whether the surroundings are corridor-like environments or not, our AdaLIO can robustly estimate ego-motion in a narrow environment (best viewed in color).
+However, it is observed that sometimes LiDAR-based approaches diverge in narrow and cramped environments, such as spiral stairs and corridors, caused by fixed parameters regardless of the changes in the environments, as shown in Fig.
+1
+(a).
+That is, the parameters of LiDAR (-inertial) odometry are mostly set for open space; thus, if the same parameters that are suitable for the open space are applied in a corridor-like scene, it results in divergence of odometry methods.
+For instance, the voxel size of voxelization is empirically set to range between 0.2 m and 0.5 m to for efficient representation of scan data by abstracting some points in the same voxel into a single point, which makes the number of points become too few in these narrow scenes.
+Consequently, the number and quality of the correspondence become degraded.
+In this paper, we call this phenomenon
+degeneracy
+.
+Therefore, a robust LiDAR (-inertial) odometry method is required to achieve precise indoor mapping.
+To tackle this degeneracy problem, we propose a robust LiDAR inertial odometry called
+AdaLIO
+, which employs an adaptive parameter setting strategy. To this end, we first check the degeneracy by checking whether the surroundings are corridor-like environments.
+Then, if the surroundings are highly likely to be narrow and cramped scenes, the adaptive parameter setting strategy is applied to let the number of correspondences increase. By doing so, our proposed method can avoid divergence in the narrow and closed scenes (Fig.
+1
+(b)).
+In summary, the contribution of this paper is threefold:
+•
+We propose a degenerate-environment-robust LIO to prevent divergence in cramped environments by avoiding degeneracy.
+•
+To this end, the adaptive parameter setting strategy, which adaptively adjusts some parameters regarding voxelization and correspondence estimation, is proposed to preserve the number of correspondences, making our approach robust against these narrow scenes.
+•
+In qualitative evaluation, our AdaLIO showed promising performance compared with a state-of-the-art method
+[
+17
+]
+in the narrow and cramped environments.
+2
+Related Work
+2.1
+LiDAR (-Inertial) Odometry
+There are two main categories in LiDAR (-inertial) odometry fields: one is indirect methods, which extract features from the point cloud and the other is direct methods, which use the entire point cloud for estimating poses after voxelization.
+Zhang
+et al
+.
+[
+2
+]
+proposed LOAM, a real-time method for odometry and mapping, which extracts edge and planar features.
+Shan
+et al
+.
+[
+18
+]
+proposed a lightweight and ground-optimized lidar odometry and mapping method, LeGO-LOAM, which exploits ground information to make the pose estimation more robust and efficient.
+In cases of the direct methods, Xu
+et al
+.
+[
+19
+]
+proposed a fast and robust LiDAR-inertial odometry, Fast-LIO, which is based on a tightly-coupled iterated extended Kalman filter. Vizzo
+et al
+.
+[
+16
+]
+proposed an accurate and robust odometry estimation based on point-to-point ICP with a robust kernel.
+Hinduja
+et al
+.
+[
+20
+]
+proposed the degeneracy-aware point-to-plane ICP algorithm by optimizing the parameters through well-constrained directional space when the degeneracy is detected.
+2.2
+LiDAR Feature Extraction
+There are some efforts to solve the geometric degeneracy problem only with the information obtained by a LiDAR sensor. Li
+et al
+.
+[
+21
+]
+proposed an intensity-augmented LiDAR-inertial SLAM in degenerated environments by additionally extracting planar points and intensity edge points.
+Du
+et al
+.
+[
+22
+]
+proposed a novel LiDAR intensity image-based SLAM method for robustly extracting features from intensity images and prune unnecessary features.
+Jiao
+et al
+.
+[
+23
+]
+proposed a novel adaptive feature selection method to be robust against degenerate environments.
+2.3
+Sensor Fusion
+Recently, LiDAR sensors have been commonly fused with additional sensors to solve the degeneracy problem. Shan
+et al
+.
+[
+24
+]
+proposed tightly-coupled LiDAR-visual-inertial odometry via smoothing and mapping, called LVI-SAM. LVI-SAM utilizes visual features and initial guesses obtained using cameras and IMU to make the ego-motion estimation robust in feature-less and texture-less environments.
+Some researchers have proposed fusion methods leveraging an ultra-wideband (UWB) sensor because the range measurements from the UWB sensors are less affected by influences of the degeneracy.
+For this reason, Zhen
+et al
+.
+[
+25
+]
+proposed a novel localizability estimation method and Zhou
+et al
+.
+[
+26
+]
+showed the feasibility of a LiDAR sensor and UWB fusion algorithm, aiming for SLAM with anti-degeneration capability.
+Figure 2
+:
+System overview of our robust adaptive LiDAR inertial odometry, called
+AdaLIO
+.
+3
+AdaLIO: Robust LiDAR Inertial Odometry Leveraging Adaptive Parameter Setting
+In this paper, we propose a novel adaptive LiDAR-Inertial odometry method that adaptively adjusts internal parameters by checking degeneracy. That is, if the degeneracy is detected, our proposed method increases the number of correspondences by changing parameters relevant to the data association.
+3.1
+Problem Definition
+We present a problem definition to tackle the divergence of odometry in a degenerate environment, which is shown in Fig.
+1
+(a).
+We observe that the divergence occurs once the number of correspondences of Faster-LIO is drastically decreased due to the parameters that are mostly suitable for open space.
+Furthermore, the voxelization in the narrow scenes also degrades an imbalance of the distribution of normal vectors.
+That is, normal vector estimation in a submap is followed by this voxelization for calculating point-to-plane residuals between the submap and current scan at time step
+t
+t
+.
+However, in degenerate environments, normal vectors are extracted only from the partial walls and located close together.
+Therefore, we tackle this problem in the following two steps. First, we check whether the surrounding is likely to be degenerate scenes. If so, the parameters relevant to the voxelization and normal vector estimation are set to increase the number of correspondences. More details are explained in the following paragraphs.
+3.2
+System Overview
+System overview is shown in Fig.
+2
+.
+Our method is based on Faster-LIO
+[
+17
+]
+, which uses an iterated error state Kalman filter on the 3D manifold to estimate the relative pose based on forward and backward propagation. To estimate correspondences and set residuals between the submap and current scan, Faster-LIO utilizes the nearest neighbor search and point-to-plane distance, respectively.
+Our approach contains motion distortion compensation through the forward and backward propagation steps by using IMU data. Then, the relative pose is estimated through scan-to-map registration and then a global voxel map is updated.
+The red dashed block in Fig.
+2
+indicates our proposed approach. By checking whether the observed surroundings are narrow scenes, the adaptive parameter strategy is applied to adaptively set the parameters.
+3.3
+Adaptive Parameter Setting Strategy
+To be more concrete, we change parameters relevant to normal vector estimation, which are used for calculating point-to-plane distances, and voxelization. We describe how adjusting those parameters can solve the degeneracy.
+First, fixed voxel size for voxelization regardless of the changes in the environments is likely to abstract the current scan too much. Voxelization represents some points in the same voxel into a single point, so the number of points becomes fewer in these narrow scenes than in open space. This is because the difference in the measured volume is quite large. To tackle this problem, if the number of voxel-sampled cloud points is smaller than in the general case and most occupied voxels are close to the origin of the sensor frame, adaptive voxelization is applied. Through this approach, voxelization is conducted with a smaller voxel size, increasing the number of voxelized cloud points.
+Second, to forcibly preserve the number of measurements, the parameters for estimating normal vector and setting the point-to-plane distance are also adaptively adjusted. In a degenerate environment, the distribution of normal vectors is also imbalanced
+[
+27
+,
+28
+]
+. To resolve that issue, the parameters relevant to this procedure are changed depending on the surroundings. Thus, the range of the search radius and the absolute residual margin of the estimated plane are set as smaller values.
+The search radius denotes the distance to find the nearest points of a given query point from the current scan. The residual margin denotes the margin for checking whether the estimated normal vector is reliable. These parameters are interrelated, so if the search radius is set to be a smaller value, then the residual margin should also be set as a smaller value to get the valid and reliable normal vector and point-to-plane distance
+[
+29
+]
+,
+[
+30
+]
+.
+Note that a smaller residual margin means that the normal vector is checked more conservatively to reject potential outlier correspondences caused by the smaller search radius.
+This adaptive setting is simple, yet allows better matching of correspondences and finally prevents divergence of odometry (see Section
+4.2
+and Section
+4.3
+).
+4
+Experimental Evaluation
+The main focus of this work is a degenerate-environment-robust LIO approach against narrow and cramped environments by leveraging the adaptive parameter setting strategy. We present our experiments to show the robustness of our method.
+4.1
+Experimental Setup
+To perform our analysis, we exploit the HILTI-Oxford dataset
+[
+1
+]
+, which is also utilized in the HILTI-Oxford SLAM Challenge 2022
+1
+1
+1
+https://hilti-challenge.com
+. Originally, the dataset consists of more than ten sequences, but most of their ground truth poses are not provided because these sequences are originally for the challenge. For this reason, we only use
+Exp01
+,
+Exp02
+,
+Exp03
+,
+Exp04
+,
+Exp05
+, and
+Exp06
+, whose ground poses are available as a validation dataset. In addition, we employ
+Exp11
+for qualitative comparison because
+Exp11
+includes very narrow spiral stairs.
+For quantitative evaluation, the HILTI-Oxford dataset provides millimeter-level marker poses for each sequence, but these marker poses are not full trajectories. Thus, if the distance between a marker pose and the closest pose from the estimated trajectory satisfies
+≤
+\leq
+1 cm,
+≤
+\leq
+10 cm, or
+≤
+\leq
+100 cm, we score that case as 10, 6, or 3, respectively. See Zhang
+et al
+.
+[
+1
+]
+for more details on these metrics.
+Our parameters for adaptive parameter setting strategy are summarized in Table
+1
+.
+Table 1
+:
+Parameter settings of our proposed adaptive parameter setting strategy (unit: m).
+Parameters
+In general cases
+In degeneracy cases
+Voxelization size
+0.2
+0.1
+Search radius
+3.0
+2.0
+Residual margin of the plane
+0.05
+0.025
+Figure 3
+:
+(T-B): Qualitative comparison of Faster-LIO
+[
+17
+]
+and our proposed method. The red and green frame indicate that an algorithm diverges and successfully estimate the relative pose, respectively
+(a)
+(b)
+Figure 4
+:
+(a) Visualized result of mapping in
+Exp11
+in HILTI-Oxford dataset and (b) visualized map overlay on Google Maps (best viewed in color).
+4.2
+Qualitative Performance Comparison In Degenerate Environments
+First, we qualitatively compared our proposed algorithm with Faster-LIO in terms of robustness in
+Exp11
+. As shown in Fig.
+3
+, when descending a narrow and tight spiral staircase, Faster-LIO failed to estimate pose. This is because Faster-LIO uses a fixed voxel size, resulting in a drastic decrease in the number of correspondences between the previously accumulated submap and the current point cloud. For this reason, Faster-LIO failed to pass through the narrow spiral staircase and thus diverged.
+In contrast, our proposed algorithm successfully estimated poses even though a surveyor descends the spiral staircase. By adaptively adjusting the parameters, our AdaLIO detected the narrow staircase and forcibly increased the number of correspondences. Therefore, AdaLIO could prevent divergence.
+4.3
+Quantitative Performance Comparison
+Additionally, we conduct a quantitative evaluation of two algorithms. As shown in Table
+2
+, our approach achieved a higher total score. This is because the adaptive parameter setting strategy in our AdaLIO enables to estimate the pose more accurately, preventing divergence even in cases where Faster-LIO fails to estimate the pose due to the divergence.
+Because our proposed method is also based on Faster-LIO, there was no significant performance difference in
+Exp02
+and
+Exp04
+, which do not contain narrow space.
+However, a significant difference was observed in
+Exp3
+, as shown in Fig.
+5
+. In
+Exp3
+, there was a section where a surveyor descended a narrow staircase and moved towards an underground parking lot. Under that circumstance, while Faster-LIO diverged when descending the narrow staircase (Fig.
+5
+(a)), our proposed algorithm robustly estimated the pose without divergence (Fig.
+5
+(b)). Therefore, our proposed algorithm obtained a significantly higher score compared to Faster-LIO.
+In conclusion, all the experimental results support our claims that our proposed algorithm successfully prevents divergence by exploiting the adaptive parameter setting strategy.
+Table 2
+:
+Reported scores of Faster-LIO
+[
+17
+]
+and our AdaLIO in validation set of the HILTI SLAM Challenge 2022.
+×
+\times
+indicates the trajectory of the algorithm diverges.
+Seq.
+Method
+≤
+\leq
+1cm
+≤
+\leq
+10 cm
+≤
+\leq
+100 cm
+Score
+Exp01
+Faster-LIO
+[
+17
+]
+0
+8
+5
+63
+AdaLIO (Ours)
+0
+9
+4
+66
+Exp02
+Faster-LIO
+[
+17
+]
+0
+12
+10
+102
+AdaLIO (Ours)
+0
+12
+10
+102
+Exp03
+Faster-LIO
+[
+17
+]
+×
+\times
+×
+\times
+×
+\times
+×
+\times
+AdaLIO (Ours)
+0
+10
+7
+81
+Exp04
+Faster-LIO
+[
+17
+]
+0
+6
+1
+39
+AdaLIO (Ours)
+0
+6
+1
+39
+Exp05
+Faster-LIO
+[
+17
+]
+0
+4
+2
+30
+AdaLIO (Ours)
+0
+5
+1
+33
+Exp06
+Faster-LIO
+[
+17
+]
+0
+3
+4
+30
+AdaLIO (Ours)
+0
+4
+3
+33
+Total
+Faster-LIO
+[
+17
+]
+0
+33
+22
+264
+AdaLIO (Ours)
+0
+46
+26
+354
+(a)
+Faster-LIO
+[
+17
+]
+(b)
+AdaLIO (Ours)
+Figure 5
+:
+Qualitative comparison of Faster-LIO
+[
+17
+]
+and our proposed method in
+Exp03
+.
+5
+Conclusion
+In this study, we presented a novel approach to LiDAR inertial odometry called
+AdaLIO
+.
+Our proposed adaptive parameter setting strategy in AdaLIO prevents degeneracy in a narrow and confined environment by changing parameters relevant to the data association.
+We implemented and evaluated our approach on the HILTI-Oxford dataset. And we provided comparisons to other existing techniques, supporting all claims made in this paper.
+In future works, we plan to propose a degeneracy-robust SLAM framework and test our proposed method in various robot platforms.
+References
+[1]
+L. Zhang, M. Helmberger, L. F. T. Fu, D. Wisth, M. Camurri, D. Scaramuzza, and
+M. Fallon, “HILTI-Oxford dataset: A millimeter-accurate benchmark for
+simultaneous localization and mapping,”
+IEEE Robot. Automat. Lett.
+,
+vol. 8, no. 1, pp. 408–415, 2022.
+[2]
+J. Zhang and S. Singh, “LOAM: LiDAR odometry and mapping in real-time.” in
+Robot. Sci. Syst.
+, vol. 2, no. 9, 2014, pp. 1–9.
+[3]
+H. Lim, S. Hwang, S. Shin, and H. Myung, “Normal distributions transform is
+enough: Real-time 3D scan matching for pose correction of mobile robot
+under large odometry uncertainties,” in
+Proc. Int. Conf. Control,
+Automat. Syst.
+, 2020, pp. 1155–1161.
+[4]
+H. Lim, S. Hwang, and H. Myung, “ERASOR: Egocentric ratio of pseudo
+occupancy-based dynamic object removal for static 3D point cloud map
+building,”
+IEEE Robot. Automat. Lett.
+, vol. 6, no. 2, pp.
+2272–2279, 2021.
+[5]
+Z. Ren, L. Wang, and L. Bi, “Robust GICP-based 3D LiDAR SLAM for underground
+mining environment,”
+Sensors
+, vol. 19, no. 13, pp. 2915–2933, 2019.
+[6]
+S. Jung, D. Choi, S. Song, and H. Myung, “Bridge inspection using unmanned
+aerial vehicle based on HG-SLAM: Hierarchical graph-based SLAM,”
+Remote Sens.
+, vol. 12, no. 18, pp. 3022–3041, 2020.
+[7]
+C. Sung, S. Jeon, H. Lim, and H. Myung, “What if there was no revisit?
+Large-scale graph-based SLAM with traffic sign detection in an HD map using
+LiDAR inertial odometry,”
+Intell. Serv. Robot.
+, vol. 15, no. 2, pp.
+161–170, 2022.
+[8]
+S. Song, H. Lim, A. J. Lee, and H. Myung, “DynaVINS: A visual-inertial SLAM
+for dynamic environments,”
+IEEE Robot. Automat. Lett.
+, vol. 7,
+no. 4, pp. 11 523–11 530, 2022.
+[9]
+Y. Kim, B. Yu, E. M. Lee, J.-H. Kim, H.-W. Park, and H. Myung, “STEP: State
+estimator for legged robots using a preintegrated foot velocity factor,”
+IEEE Robot. Automat. Lett.
+, vol. 7, no. 2, pp. 4456–4463, 2022.
+[10]
+D. Noh, C. Sung, T. Uhm, W. Lee, H. Lim, J. Choi, K. Lee, D. Hong, D. Um,
+I. Chung,
+et al.
+, “X-MAS: Extremely large-scale multi-modal sensor
+dataset for outdoor surveillance in real environments,”
+IEEE Robot.
+Automat. Lett.
+, vol. 8, no. 2, pp. 1093–1100, 2023.
+[11]
+S. Hu, Y. Kim, H. Lim, A. J. Lee, and H. Myung, “eCDT: Event clustering for
+simultaneous feature detection and tracking,” in
+Proc. IEEE/RSJ Int.
+Conf. Intell. Robot. Syst.
+, 2022, pp. 3808–3815.
+[12]
+A. J. Lee, Y. Cho, Y.-S. Shin, A. Kim, and H. Myung, “ViViD++: Vision for
+visibility dataset,”
+IEEE Robot. Automat. Lett.
+, vol. 7, no. 3, pp.
+6282–6289, 2022.
+[13]
+H. Lim, M. Oh, and H. Myung, “Patchwork: Concentric zone-based region-wise
+ground segmentation with ground likelihood estimation using a 3D LiDAR
+sensor,”
+IEEE Robot. Automat. Lett.
+, vol. 6, no. 4, pp. 6458–6465,
+2021.
+[14]
+D.-U. Seo, H. Lim, S. Lee, and H. Myung, “PaGO-LOAM: Robust ground-optimized
+LiDAR odometry,” in
+Proc. Int. Conf. Ubiquti. Robot.
+, 2022, pp.
+1–7.
+[15]
+K. Burnett, A. P. Schoellig, and T. D. Barfoot, “Do we need to compensate for
+motion distortion and doppler effects in spinning radar navigation?”
+IEEE Robot. Automat. Lett.
+, vol. 6, no. 2, pp. 771–778, 2021.
+[16]
+I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss,
+“KISS-ICP: In defense of point-to-point ICP – Simple, accurate, and robust
+registration if done the right way,”
+IEEE Robot. Automat. Lett.
+,
+2023, DOI: 10.1109/LRA.2023.3236571.
+[17]
+C. Bai, T. Xiao, Y. Chen, H. Wang, F. Zhang, and X. Gao, “Faster-LIO:
+Lightweight tightly coupled LiDAR-inertial odometry using parallel sparse
+incremental voxels,”
+IEEE Robot. Automat. Lett.
+, vol. 7, no. 2, pp.
+4861–4868, 2022.
+[18]
+T. Shan and B. Englot, “LeGO-LOAM: Lightweight and ground-optimized LiDAR
+odometry and mapping on variable terrain,” in
+Proc. IEEE/RSJ Int.
+Conf. Intell. Robot. Syst.
+, 2018, pp. 4758–4765.
+[19]
+W. Xu and F. Zhang, “Fast-LIO: A fast, robust LiDAR-inertial odometry package
+by tightly-coupled iterated kalman filter,”
+IEEE Robot. Automat.
+Lett.
+, vol. 6, no. 2, pp. 3317–3324, 2021.
+[20]
+A. Hinduja, B.-J. Ho, and M. Kaess, “Degeneracy-aware factors with
+applications to underwater SLAM,” in
+Proc. IEEE/RSJ Int. Conf.
+Intell. Robot. Syst.
+, 2019, pp. 1293–1299.
+[21]
+H. Li, B. Tian, H. Shen, and J. Lu, “An intensity-augmented LiDAR-inertial
+SLAM for solid-state LiDARs in degenerated environments,”
+IEEE Trans.
+Instrum. Meas.
+, vol. 71, pp. 1–10, 2022.
+[22]
+W. Du and G. Beltrame, “Real-time simultaneous localization and mapping with
+LiDAR intensity,”
+arXiv preprint arXiv:2301.09257
+, 2023.
+[23]
+J. Jiao, Y. Zhu, H. Ye, H. Huang, P. Yun, L. Jiang, L. Wang, and M. Liu,
+“Greedy-based feature selection for efficient LiDAR SLAM,” in
+Proc.
+IEEE Int. Conf. Robot. Automat.
+, 2021, pp. 5222–5228.
+[24]
+T. Shan, B. Englot, C. Ratti, and D. Rus, “LVI-SAM: Tightly-coupled
+LiDAR-visual-inertial odometry via smoothing and mapping,” in
+Proc.
+IEEE Int. Conf. Robot. Automat.
+, 2021, pp. 5692–5698.
+[25]
+W. Zhen and S. Scherer, “Estimating the localizability in tunnel-like
+environments using LiDAR and UWB,” in
+Proc. IEEE Int. Conf. Robot.
+Automat.
+, 2019, pp. 4903–4908.
+[26]
+H. Zhou, Z. Yao, and M. Lu, “LiDAR/UWB fusion based SLAM with
+anti-degeneration capability,”
+IEEE Trans. Veh. Technol.
+, vol. 70,
+no. 1, pp. 820–830, 2021.
+[27]
+C. Park, S. Kim, P. Moghadam, C. Fookes, and S. Sridharan, “Probabilistic
+surfel fusion for dense LiDAR mapping,” in
+Proc. IEEE Int. Conf.
+Comput. Vis.
+, 2017, pp. 2418–2426.
+[28]
+J. Kang and N. L. Doh, “Full-DOF calibration of a rotating 2-D LiDAR with a
+simple plane measurement,”
+IEEE Trans. Robot.
+, vol. 32, no. 5, pp.
+1245–1263, 2016.
+[29]
+J. Wang, R. Schaffert, A. Borsdorf, B. Heigl, X. Huang, J. Hornegger, and
+A. Maier, “Dynamic 2-D/3-D rigid registration framework using
+point-to-plane correspondence model,”
+IEEE Trans. Med. Imaging.
+,
+vol. 36, no. 9, pp. 1939–1954, 2017.
+[30]
+R. Schaffert, J. Wang, P. Fischer, A. Maier, and A. Borsdorf, “Robust
+multi-view 2-D/3-D registration using point-to-plane correspondence
+model,”
+IEEE Trans. Med. Imaging.
+, vol. 39, no. 1, pp. 161–174,
+2019.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

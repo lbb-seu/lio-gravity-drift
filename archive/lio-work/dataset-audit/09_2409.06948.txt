@@ -1,0 +1,3802 @@
+Equivariant Filter for Tightly Coupled LiDAR-Inertial Odometry*
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+Introduction
+II
+Related Works
+II-A
+LiDAR-Inertial Odometry
+II-B
+Kalman Filtering for Navigation Applications
+III
+Mathematical Preliminaries and Notation
+III-A
+Smooth Manifolds and Lie Theory
+III-B
+Group Action, Useful Maps and Notation Explanation
+IV
+System Overview
+IV-A
+System Definition
+IV-B
+Equivariant Symmetry of the System
+IV-C
+Lifted System
+V
+Equivariant Filter
+V-A
+Error Dynamics
+V-B
+Measurement Model
+V-C
+Gravity Constraints on Manifolds
+𝕊
+2
+\mathbb{S}^{2}
+VI
+Experiments
+VI-A
+Public Datasets
+VI-B
+Private Datasets
+VII
+Conclusion
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2409.06948v2 [cs.RO] 04 Mar 2025
+Equivariant Filter for Tightly Coupled LiDAR-Inertial Odometry*
+Thanks:
+1
+Anbo Tao, Chunxi Xia, and Xingxing Li are with the School of
+Geodesy and Geomatics, Wuhan University, China.
+{tao_ab,xiachunxi}@whu.edu.cn, xxli@sgg.whu.edu.cn
+Thanks:
+2
+Yarong Luo and Chi Guo are with
+the GNSS Research Center, Wuhan University, China.
+{yarongluo,guochi}@whu.edu.cn
+Thanks:
+*This work is supported in part by
+the National Natural Science Foundation of China under
+Grant 42404025,
+the China Postdoctoral Science Foundation
+under Grant Number(2023TQ0248)
+and the National Key Research and Development
+Program of China under Grant 2021YFB2501102 and 2023YFB3907100
+(Corresponding author: Yarong Luo).
+Anbo Tao
+1
+,
+Yarong Luo
+2
+,
+Chunxi Xia
+1
+,
+Chi Guo
+2
+, and
+Xingxing Li
+1
+Abstract
+Pose estimation is a crucial problem in simultaneous localization and mapping (SLAM).
+However, developing a robust
+and consistent state estimator remains a significant challenge, as the
+traditional extended Kalman filter (EKF) struggles to handle the model
+nonlinearity, especially for inertial measurement unit (IMU) and
+light detection and ranging (LiDAR). To provide a consistent and efficient
+solution of pose estimation, we propose Eq-LIO, a
+robust state estimator for tightly coupled LIO systems based on an
+equivariant filter (EqF). Compared with the invariant
+Kalman filter based on the
+SE
+2
+⁡
+(
+3
+)
+\SE_{2}(3)
+group structure, the EqF uses the symmetry
+of the semi-direct product group to couple the system state including IMU bias,
+navigation state, and LiDAR extrinsic calibration state, thereby suppressing
+linearization error and improving the behavior of the estimator
+in the event of unexpected state changes. The proposed Eq-LIO owns natural
+consistency and higher robustness, which is theoretically proven with
+mathematical derivation and experimentally verified through a series of tests on
+both public and private datasets.
+Index Terms:
+LiDAR-inertial odometry, Equivariant filter.
+I
+Introduction
+In recent years, light detection and ranging (LiDAR) sensors have gained widespread use in
+simultaneous localization and mapping (SLAM) due to their ability to
+capture precise depth information. However, LiDAR is vulnerable to
+distortion caused by rapid movements. In contrast, inertial
+measurement units (IMUs) can provide motion data at high sampling rates
+regardless of external environmental conditions.
+IMU and LiDAR exhibit complementary characteristics, integrating
+these sensors can significantly enhance the continuity and accuracy of
+the output
+[
+1
+,
+2
+,
+3
+]
+.
+As a result, LiDAR-inertial odometry (LIO) has been widely used in
+industry. Among various approaches, filter-based methods
+are well-suited for low-cost platforms with limited
+computing resources, as they can efficiently handle large volumes
+of real-time measurements while maintaining lower computational demands.
+Among filter-based methods, the extended Kalman filter (EKF) achieves
+high efficiency, albeit with some loss of accuracy. This trade-off
+makes it a classic data fusion method, as seen in applications like
+[
+4
+]
+and others.
+However, researchers have identified that EKF may yield
+inconsistent estimates, where the computed covariance deviates from the
+true covariance
+[
+5
+]
+.
+To alleviate the inconsistency problem, Barrau
+and Bonnabel proposed the invariant extended Kalman filter (IEKF) by analyzing the system’s group affine properties
+[
+6
+]
+.
+Later, Shi et al.
+[
+7
+]
+applied the imperfect-IEKF for fusing
+IMU and LiDAR measurements to reduce estimation error, but the IMU bias will
+destroy the symmetry of the system.
+Mahony et al. proposed a modern method known as equivariant filtering (EqF)
+[
+8
+,
+9
+]
+, which naturally enhances consistency and
+robustness with lower computational overhead by incorporating
+different system symmetries and fixed linearization points.
+In light of these advantages, our work fully leverages EqF.
+In this article, we introduce Eq-LIO, a fast and reliable tightly coupled LIO
+framework based on the EqF state estimator. Our approach leverages the
+semi-direct product group to incorporate symmetries, including bias
+and extrinsic parameters, into the LIO framework. Additionally, we optimize
+the gravity constraint on the manifold
+𝕊
+2
+\mathbb{S}^{2}
+.
+The error dynamics of the EqF ensures that it always performs
+linearization operations at a fixed origin, which is the
+key to improving system consistency and reducing linearization errors.
+Finally, we validate the performance of Eq-LIO in both standard and challenging scenarios.
+The main contributions of our work are as follows:
+1.
+We introduce Eq-LIO, a tightly coupled LIO system based on
+the EqF state estimator, with LiDAR and IMU self-calibration
+capabilities and gravity constraints on
+𝕊
+2
+\mathbb{S}^{2}
+.
+To the best of our knowledge, this is the first LIO system to utilize an
+equivariant filter.
+2.
+We perform extensive benchmark testing across diverse datasets,
+demonstrating that the proposed framework delivers superior accuracy,
+robustness, and consistency without increasing computational demands.
+To support community development, our source code is available online:
+https://github.com/Eliaul/Eq-LIO
+.
+II
+Related Works
+In this section, we focus on the most related works on LIO and Kalman filtering.
+II-A
+LiDAR-Inertial Odometry
+LIO methods can be broadly categorized into two approaches:
+loosely coupled methods and tightly coupled methods. Loosely coupled methods typically
+process measurements from the IMU and LiDAR independently before
+fusing the results. For instance, the LOAM algorithm proposed in
+[
+10
+]
+utilized the pose estimated from IMU data as an initial
+guess for LiDAR scan registration. In
+[
+11
+]
+, an adaptive EKF
+was employed to fuse IMU measurements with poses estimated by LiDAR SLAM,
+enhancing the accuracy of pose estimation. The direct LiDAR odometry method
+introduced in
+[
+12
+]
+enabled real-time, high-speed, and
+high-precision processing of dense point clouds.
+While loosely coupled methods offer high computational
+efficiency, their limited ability to effectively fuse sensor
+data may lead to unreliable results in the later stages of
+the fusion process.
+The tightly coupled methods directly fuse LiDAR point cloud
+data with IMU measurements to obtain an optimal state estimation,
+which can be divided into two primary categories: optimization-based methods
+and filter-based methods. For optimization-based methods, Ye et al.
+[
+1
+]
+introduced
+the LIOM framework, which applied sliding window optimization to LIO.
+Similarly, LIO-SAM
+[
+2
+]
+employed smoothing and mapping
+techniques to achieve sensor fusion and global optimization.
+In filter-based methods, LINS
+[
+3
+]
+utilized a robo-centric iterative Kalman filter for
+tightly coupled pose optimization.
+FAST-LIO
+[
+13
+]
+utilized a world-centric iterative Kalman filtering
+for state estimation, incorporating a novel Kalman gain formula to
+enhance computational efficiency. FAST-LIO2
+[
+14
+]
+further improved
+system efficiency and robustness by using direct point cloud
+registration and an ikd-tree structure.
+II-B
+Kalman Filtering for Navigation Applications
+Since the introduction of the classic extended Kalman filter (EKF),
+it has become a widely used tool in filter-based SLAM algorithms.
+However, the traditional EKF-based LIO algorithm is susceptible to overconfidence
+issues due to spurious information gain in unobservable directions.
+To address the
+inconsistency issues inherent in EKF, Barrau and Bonnabel proposed the
+invariant extended Kalman filter (IEKF)
+[
+6
+]
+, demonstrating
+that a consistent filtering algorithm can be developed on group affine systems.
+This method assumes that the IMU is bias-free, which could not be
+ignored in practical applications.
+Despite this limitation,
+many researchers
+[
+15
+]
+,
+[
+16
+]
+continue
+to use this imperfect IEKF framework in the design of SLAM algorithms.
+They defined the IMU bias on
+ℝ
+6
+\mathbb{R}^{6}
+, which destroys
+the group affine property of the system.
+Recently, SuIn-LIO
+[
+17
+]
+was proposed, combining an
+IEKF with an efficient surfel-based map to achieve
+high-precision LIO.
+Shi et al.
+[
+7
+]
+applied the IEKF to the
+robo-centric and world-centric based LIO and demonstrated
+that the world-centric method achieves a higher level of accuracy.
+Unlike IEKF, which parameterizes the state using Lie groups, Mahony et al.
+developed an equivariant filtering (EqF) framework
+[
+8
+]
+,
+[
+18
+]
+that generalizes
+the state space from Lie groups to homogeneous spaces.
+Additionally, EqF does not require constant
+changes to the linearization point, which naturally ensures system consistency.
+Subsequently, Fornasier et al. applied EqF to an inertial navigation system
+[
+19
+]
+,
+which accounts for bias, and demonstrated that various filters,
+including the EKF, can be incorporated within the EqF framework
+[
+20
+]
+.
+Recently, Fornasier et al.
+[
+21
+]
+introduced an equivariant
+filter design for vision-assisted INS systems. This new design has
+been demonstrated to outperform state-of-the-art methods in both
+robustness and transient behavior.
+III
+Mathematical Preliminaries and Notation
+III-A
+Smooth Manifolds and Lie Theory
+Let
+ℳ
+\mathcal{M}
+be a smooth manifold, we use
+T
+ξ
+​
+ℳ
+T_{\xi}\mathcal{M}
+to denote the tangent space
+of
+ℳ
+\mathcal{M}
+at point
+ξ
+∈
+ℳ
+\xi\in\mathcal{M}
+and
+T
+​
+ℳ
+T\mathcal{M}
+to denote the tangent bundle. The notion
+𝔛
+⁡
+(
+ℳ
+)
+\mathfrak{X}(\mathcal{M})
+denotes the set of smooth vector field on
+ℳ
+\mathcal{M}
+, where each element of
+𝔛
+⁡
+(
+ℳ
+)
+\mathfrak{X}(\mathcal{M})
+assigns
+a tangent vector in
+T
+ξ
+​
+ℳ
+T_{\xi}\mathcal{M}
+to each point
+ξ
+∈
+ℳ
+\xi\in\mathcal{M}
+. A Lie group
+G
+G
+is a smooth manifold with a
+group structure, and group multiplication and inversion operations are smooth as mappings between manifolds.
+For any elements
+X
+,
+Y
+∈
+G
+X,Y\in G
+, the group multiplication is denoted by
+X
+​
+Y
+XY
+, the inverse of
+X
+X
+is denoted by
+X
+−
+1
+X^{-1}
+, the identity is denoted by
+I
+I
+. The tangent space of
+G
+G
+at
+I
+I
+is called
+the Lie algebra of
+G
+G
+, denoted by
+𝔤
+\mathfrak{g}
+, that is,
+𝔤
+=
+T
+I
+​
+G
+\mathfrak{g}=T_{I}G
+. The Lie algebra
+𝔤
+\mathfrak{g}
+is a
+vector space with dimension equal to
+n
+=
+dim
+G
+n=\dim G
+. So we have an isomorphism from
+𝔤
+\mathfrak{g}
+to
+ℝ
+n
+\mathbb{R}^{n}
+, which we denote
+(
+⋅
+)
+∨
+:
+𝔤
+→
+ℝ
+n
+(\cdot)^{\vee}:\mathfrak{g}\to\mathbb{R}^{n}
+, and the inverse of
+(
+⋅
+)
+∨
+(\cdot)^{\vee}
+is
+(
+⋅
+)
+∧
+:
+ℝ
+n
+→
+𝔤
+(\cdot)^{\wedge}:\mathbb{R}^{n}\to\mathfrak{g}
+.
+In this work,
+we focus only on the Lie group of matrices, i.e.,
+G
+G
+is a subgroup of the general linear
+group
+GL
+n
+⁡
+(
+ℝ
+)
+\GL_{n}(\mathbb{R})
+.
+Fixing a point
+X
+∈
+G
+X\in G
+, there are two important mappings
+L
+X
+:
+G
+→
+G
+L_{X}:G\to G
+and
+R
+X
+:
+G
+→
+G
+R_{X}:G\to G
+, which are called left translation and right translation respectively:
+L
+X
+​
+(
+Y
+)
+=
+X
+​
+Y
+,
+R
+X
+​
+(
+Y
+)
+=
+Y
+​
+X
+.
+L_{X}(Y)=XY,\quad R_{X}(Y)=YX.
+Given an element
+X
+∈
+G
+X\in G
+, consider the conjugate action
+Y
+↦
+X
+​
+Y
+​
+X
+−
+1
+Y\mapsto XYX^{-1}
+on
+the Lie group. The differential of this action at the identity
+I
+I
+is
+Ad
+X
+:
+𝔤
+→
+𝔤
+,
+Ad
+X
+⁡
+(
+𝒖
+)
+=
+(
+d
+​
+L
+X
+)
+∘
+(
+d
+​
+R
+X
+−
+1
+)
+​
+(
+𝒖
+)
+,
+\Ad_{X}:\mathfrak{g}\to\mathfrak{g},\quad\Ad_{X}(\boldsymbol{u})=(dL_{X})\circ(dR_{X^{-1}})(\boldsymbol{u}),
+for every
+𝒖
+∈
+𝔤
+\boldsymbol{u}\in\mathfrak{g}
+. This map
+Ad
+X
+\Ad_{X}
+is called a (big) Adjoint map.
+Since we have an isomorphism
+(
+⋅
+)
+∨
+:
+𝔤
+→
+ℝ
+n
+(\cdot)^{\vee}:\mathfrak{g}\to\mathbb{R}^{n}
+,
+Ad
+X
+∨
+:=
+(
+⋅
+)
+∨
+∘
+Ad
+X
+∘
+(
+⋅
+)
+∧
+\Ad_{X}^{\vee}:=(\cdot)^{\vee}\circ\Ad_{X}\circ(\cdot)^{\wedge}
+,
+as a linear map
+ℝ
+n
+→
+ℝ
+n
+\mathbb{R}^{n}\to\mathbb{R}^{n}
+, can be viewed as a matrix.
+For any
+u
+∈
+𝔤
+u\in\mathfrak{g}
+, the (little) adjoint map is defined by
+ad
+u
+:
+𝔤
+→
+𝔤
+,
+ad
+u
+⁡
+(
+v
+)
+=
+[
+u
+,
+v
+]
+,
+\ad_{u}:\mathfrak{g}\to\mathfrak{g},\quad\ad_{u}(v)=[u,v],
+where
+[
+u
+,
+v
+]
+[u,v]
+is the Lie bracket.
+III-B
+Group Action, Useful Maps and Notation Explanation
+Assuming
+G
+G
+is a Lie group and
+ℳ
+\mathcal{M}
+is a smooth manifold, we consider the Lie group action
+ϕ
+:
+G
+×
+ℳ
+→
+ℳ
+\phi:G\times\mathcal{M}\to\mathcal{M}
+.
+Fixing an element
+X
+∈
+G
+X\in G
+, we write
+ϕ
+X
+:
+ℳ
+→
+ℳ
+\phi_{X}:\mathcal{M}\to\mathcal{M}
+to represent
+ϕ
+X
+​
+(
+ξ
+)
+:=
+ϕ
+⁡
+(
+X
+,
+ξ
+)
+.
+\phi_{X}(\xi):=\phi(X,\xi).
+Fix an element
+ξ
+∈
+ℳ
+\xi\in\mathcal{M}
+, we write
+ϕ
+(
+ξ
+)
+:
+G
+→
+ℳ
+\phi^{(\xi)}:G\to\mathcal{M}
+to represent
+ϕ
+(
+ξ
+)
+​
+(
+X
+)
+:=
+ϕ
+⁡
+(
+X
+,
+ξ
+)
+.
+\phi^{(\xi)}(X):=\phi(X,\xi).
+For all
+𝑿
+=
+(
+𝑪
+,
+𝒂
+,
+𝒃
+)
+∈
+SE
+2
+⁡
+(
+3
+)
+=
+SO
+⁡
+(
+3
+)
+⋉
+(
+ℝ
+3
+⊕
+ℝ
+3
+)
+\boldsymbol{X}=(\boldsymbol{C},\boldsymbol{a},\boldsymbol{b})\in\SE_{2}(3)=\SO(3)\ltimes(\mathbb{R}^{3}\oplus\mathbb{R}^{3})
+,
+define
+Γ
+\Gamma
+to extract the rotation and the position part of
+𝑿
+\boldsymbol{X}
+:
+Γ
+:
+SE
+2
+⁡
+(
+3
+)
+→
+SE
+⁡
+(
+3
+)
+,
+Γ
+⁡
+(
+𝑿
+)
+=
+(
+𝑪
+,
+𝒃
+)
+.
+\Gamma:\SE_{2}(3)\to\SE(3),\quad\Gamma(\boldsymbol{X})=(\boldsymbol{C},\boldsymbol{b}).
+In this article, the use of bold and non-bold letters for
+the same character represents two different meanings.
+Bold letters are generally used to denote matrices,
+while non-bold letters are typically used to represent elements
+in groups or manifolds. The proofs of this paper are all
+available in the supplementary material
+[
+22
+]
+.
+IV
+System Overview
+Fig. 1:
+Overview of Eq-LIO.
+The equivariant filtering state estimator is employed in the
+odometry module, with the measurement model constructed through
+scan-to-map matching.
+The red box in the figure highlights the main content of this paper.
+For detailed information, please refer to Section
+IV
+and
+V
+.
+The pipeline of the proposed Eq-LIO is illustrated in Fig.
+1
+.
+The raw point cloud is first de-skewed using IMU predicted pose
+[
+14
+]
+.
+Next, a world-centric equivariant
+filter state estimator is constructed for the odometry module,
+utilizing the scan-to-map matching method to establish correspondence
+between the LiDAR scan and the global map. Finally, the output
+from the state estimator is used to update the global map.
+IV-A
+System Definition
+The IMU coordinate system at the origin is used as the reference coordinate system,
+which we call the world coordinate system and is represented by
+w
+w
+.
+We use
+b
+b
+to represent the body coordinate system.
+The system model of LIO is as follows.
+𝑪
+˙
+b
+w
+\displaystyle\dot{\boldsymbol{C}}_{b}^{w}
+=
+𝑪
+b
+w
+​
+(
+𝝎
+−
+𝒃
+g
+)
+∧
+,
+\displaystyle=\boldsymbol{C}_{b}^{w}(\boldsymbol{\omega}-\boldsymbol{b}_{g})^{\wedge},
+(1)
+𝒗
+˙
+w
+​
+b
+w
+\displaystyle\dot{\boldsymbol{v}}_{wb}^{w}
+=
+𝑪
+b
+w
+​
+(
+𝒂
+−
+𝒃
+a
+)
++
+𝒈
+w
+,
+\displaystyle=\boldsymbol{C}_{b}^{w}(\boldsymbol{a}-\boldsymbol{b}_{a})+\boldsymbol{g}^{w},
+𝒓
+˙
+w
+​
+b
+w
+\displaystyle\dot{\boldsymbol{r}}_{wb}^{w}
+=
+𝒗
+w
+​
+b
+w
+,
+\displaystyle=\boldsymbol{v}_{wb}^{w},
+𝒃
+˙
+g
+\displaystyle\qquad\dot{\boldsymbol{b}}_{g}
+=
+𝟎
+3
+×
+1
+,
+𝒃
+˙
+a
+=
+𝟎
+3
+×
+1
+,
+\displaystyle=\boldsymbol{0}_{3\times 1},\quad\dot{\boldsymbol{b}}_{a}=\boldsymbol{0}_{3\times 1},
+𝑪
+˙
+b
+\displaystyle\dot{\boldsymbol{C}}^{b}
+=
+𝑶
+3
+×
+3
+,
+𝒍
+˙
+b
+=
+𝟎
+3
+×
+1
+,
+\displaystyle=\boldsymbol{O}_{3\times 3},\quad\dot{\boldsymbol{l}}^{b}=\boldsymbol{0}_{3\times 1},
+where
+𝑪
+b
+w
+\boldsymbol{C}_{b}^{w}
+,
+𝒗
+w
+​
+b
+w
+\boldsymbol{v}_{wb}^{w}
+,
+𝒓
+w
+​
+b
+w
+\boldsymbol{r}_{wb}^{w}
+represents the attitude, velocity and position
+of the IMU,
+𝒃
+g
+\boldsymbol{b}_{g}
+and
+𝒃
+a
+\boldsymbol{b}_{a}
+represent the gyroscope bias and
+accelerometer bias, respectively, and
+𝑪
+b
+\boldsymbol{C}^{b}
+and
+𝒍
+b
+\boldsymbol{l}^{b}
+represent
+the attitude and position of the LiDAR relative to the IMU,
+𝒈
+w
+\boldsymbol{g}^{w}
+represents the gravity vector,
+𝝎
+\boldsymbol{\omega}
+and
+𝒂
+\boldsymbol{a}
+represent the
+angular velocity and specific force measured by the IMU.
+We introduce a virtual “velocity bias”
+𝒃
+μ
+\boldsymbol{b}_{\mu}
+and virtual inputs
+𝝁
+,
+𝝉
+c
+,
+𝝉
+g
+,
+𝝉
+a
+,
+𝝉
+μ
+,
+𝝉
+l
+\boldsymbol{\mu},\boldsymbol{\tau}_{c},\boldsymbol{\tau}_{g},\boldsymbol{\tau}_{a},\boldsymbol{\tau}_{\mu},\boldsymbol{\tau}_{l}
+to exploit the geometric properties of
+the system, the equation (
+1
+) expands to
+[
+19
+]
+:
+𝑪
+˙
+b
+w
+\displaystyle\dot{\boldsymbol{C}}_{b}^{w}
+=
+𝑪
+b
+w
+​
+(
+𝝎
+−
+𝒃
+g
+)
+∧
+,
+\displaystyle=\boldsymbol{C}_{b}^{w}(\boldsymbol{\omega}-\boldsymbol{b}_{g})^{\wedge},
+𝒃
+˙
+g
+\displaystyle\qquad\dot{\boldsymbol{b}}_{g}
+=
+𝝉
+g
+,
+\displaystyle=\boldsymbol{\tau}_{g},
+(2)
+𝒗
+˙
+w
+​
+b
+w
+\displaystyle\dot{\boldsymbol{v}}_{wb}^{w}
+=
+𝑪
+b
+w
+​
+(
+𝒂
+−
+𝒃
+a
+)
++
+𝒈
+w
+,
+\displaystyle=\boldsymbol{C}_{b}^{w}(\boldsymbol{a}-\boldsymbol{b}_{a})+\boldsymbol{g}^{w},
+𝒃
+˙
+a
+\displaystyle\dot{\boldsymbol{b}}_{a}
+=
+𝝉
+a
+,
+\displaystyle=\boldsymbol{\tau}_{a},
+𝒓
+˙
+w
+​
+b
+w
+\displaystyle\dot{\boldsymbol{r}}_{wb}^{w}
+=
+𝑪
+b
+w
+​
+(
+𝝁
+−
+𝒃
+μ
+)
++
+𝒗
+w
+​
+b
+w
+,
+\displaystyle=\boldsymbol{C}_{b}^{w}(\boldsymbol{\mu}-\boldsymbol{b}_{\mu})+\boldsymbol{v}_{wb}^{w},
+𝒃
+˙
+μ
+\displaystyle\dot{\boldsymbol{b}}_{\mu}
+=
+𝝉
+μ
+,
+\displaystyle=\boldsymbol{\tau}_{\mu},
+𝑪
+˙
+b
+\displaystyle\dot{\boldsymbol{C}}^{b}
+=
+𝑪
+b
+​
+𝝉
+c
+∧
+,
+\displaystyle=\boldsymbol{C}^{b}\boldsymbol{\tau}_{c}^{\wedge},
+𝒍
+˙
+b
+\displaystyle\dot{\boldsymbol{l}}^{b}
+=
+𝝉
+l
+.
+\displaystyle=\boldsymbol{\tau}_{l}.
+The system state is modeled as
+ξ
+=
+(
+𝑻
+,
+𝒃
+∧
+,
+𝑲
+)
+∈
+ℳ
+\xi=(\boldsymbol{T},\boldsymbol{b}^{\wedge},\boldsymbol{K})\in\mathcal{M}
+,
+with navigation state
+𝑻
+=
+(
+𝑪
+b
+w
+,
+𝒗
+w
+​
+b
+w
+,
+𝒓
+w
+​
+b
+w
+)
+∈
+SE
+2
+⁡
+(
+3
+)
+\boldsymbol{T}=(\boldsymbol{C}_{b}^{w},\boldsymbol{v}_{wb}^{w},\boldsymbol{r}_{wb}^{w})\in\SE_{2}(3)
+,
+bias
+𝒃
+=
+(
+𝒃
+g
+,
+𝒃
+a
+,
+𝒃
+μ
+)
+∈
+ℝ
+9
+\boldsymbol{b}=(\boldsymbol{b}_{g},\boldsymbol{b}_{a},\boldsymbol{b}_{\mu})\in\mathbb{R}^{9}
+and
+extrinsic parameters
+𝑲
+=
+(
+𝑪
+b
+,
+𝒍
+b
+)
+∈
+SE
+⁡
+(
+3
+)
+\boldsymbol{K}=(\boldsymbol{C}^{b},\boldsymbol{l}^{b})\in\SE(3)
+of LiDAR and IMU.
+Let
+𝒖
+=
+(
+𝒘
+∧
+,
+𝒈
+∧
+,
+𝝉
+∧
+,
+𝝉
+k
+∧
+)
+∈
+(
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+)
+3
+×
+𝔰
+​
+𝔢
+​
+(
+3
+)
+\boldsymbol{u}=(\boldsymbol{w}^{\wedge},\boldsymbol{g}^{\wedge},\boldsymbol{\tau}^{\wedge},\boldsymbol{\tau}_{k}^{\wedge})\in(\mathfrak{se}_{2}(3))^{3}\times\mathfrak{se}(3)
+be the system inputs, where
+𝒈
+∧
+=
+(
+𝟎
+∧
+,
+𝒈
+w
+,
+𝟎
+)
+∈
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+\boldsymbol{g}^{\wedge}=(\boldsymbol{0}^{\wedge},\boldsymbol{g}^{w},\boldsymbol{0})\in\mathfrak{se}_{2}(3)
+,
+𝝉
+∧
+=
+(
+𝝉
+g
+∧
+,
+𝝉
+a
+,
+𝝉
+u
+)
+∈
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+\boldsymbol{\tau}^{\wedge}=(\boldsymbol{\tau}_{g}^{\wedge},\boldsymbol{\tau}_{a},\boldsymbol{\tau}_{u})\in\mathfrak{se}_{2}(3)
+,
+𝝉
+k
+∧
+=
+(
+𝝉
+c
+∧
+,
+𝝉
+l
+)
+∈
+𝔰
+​
+𝔢
+​
+(
+3
+)
+\boldsymbol{\tau}_{k}^{\wedge}=(\boldsymbol{\tau}_{c}^{\wedge},\boldsymbol{\tau}_{l})\in\mathfrak{se}(3)
+and
+𝒘
+=
+(
+𝝎
+,
+𝒂
+,
+𝝁
+)
+\boldsymbol{w}=(\boldsymbol{\omega},\boldsymbol{a},\boldsymbol{\mu})
+be the IMU measurements.
+In general, the system state evolves on the manifold
+ℳ
+=
+SE
+2
+⁡
+(
+3
+)
+×
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+×
+SE
+⁡
+(
+3
+)
+\mathcal{M}=\SE_{2}(3)\times\mathfrak{se}_{2}(3)\times\SE(3)
+,
+and the system inputs are in the input space
+L
+=
+(
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+)
+3
+×
+𝔰
+​
+𝔢
+​
+(
+3
+)
+L=(\mathfrak{se}_{2}(3))^{3}\times\mathfrak{se}(3)
+.
+In this notation, the system model (
+2
+) can be rewritten as
+𝑻
+˙
+\displaystyle\dot{\boldsymbol{T}}
+=
+f
+1
+0
+​
+(
+𝑻
+)
+​
+𝑻
++
+𝑻
+⁡
+(
+𝒘
+∧
+−
+𝒃
+∧
+)
++
+𝒈
+∧
+​
+𝑻
+,
+\displaystyle=f_{1}^{0}(\boldsymbol{T})\boldsymbol{T}+\boldsymbol{T}(\boldsymbol{w}^{\wedge}-\boldsymbol{b}^{\wedge})+\boldsymbol{g}^{\wedge}\boldsymbol{T},
+(3)
+𝒃
+˙
+\displaystyle\dot{\boldsymbol{b}}
+=
+𝝉
+,
+\displaystyle=\boldsymbol{\tau},
+𝑲
+˙
+\displaystyle\dot{\boldsymbol{K}}
+=
+𝑲
+​
+𝝉
+k
+∧
+,
+\displaystyle=\boldsymbol{K}\boldsymbol{\tau}_{k}^{\wedge},
+where
+f
+1
+0
+:
+SE
+2
+⁡
+(
+3
+)
+→
+T
+​
+SE
+2
+⁡
+(
+3
+)
+f_{1}^{0}:\SE_{2}(3)\to T\SE_{2}(3)
+defined by
+𝑿
+=
+(
+𝑪
+,
+𝒗
+,
+𝒓
+)
+↦
+(
+𝑶
+,
+𝟎
+,
+𝒗
+)
+∈
+T
+𝑿
+​
+SE
+2
+⁡
+(
+3
+)
+\boldsymbol{X}=(\boldsymbol{C},\boldsymbol{v},\boldsymbol{r})\mapsto(\boldsymbol{O},\boldsymbol{0},\boldsymbol{v})\in T_{\boldsymbol{X}}\SE_{2}(3)
+is a vector field on
+SE
+2
+⁡
+(
+3
+)
+\SE_{2}(3)
+.
+We can write (
+3
+) in a more compact form:
+ξ
+˙
+\displaystyle\dot{\xi}
+=
+f
+0
+​
+(
+ξ
+)
++
+f
+𝒖
+​
+(
+ξ
+)
+\displaystyle=f^{0}(\xi)+f_{\boldsymbol{u}}(\xi)
+(4)
+=
+f
+0
+​
+(
+ξ
+)
++
+(
+𝑻
+​
+(
+𝒘
+−
+𝒃
+)
+∧
++
+𝒈
+∧
+​
+𝑻
+,
+𝝉
+∧
+,
+𝑲
+​
+𝝉
+k
+∧
+)
+,
+\displaystyle=f^{0}(\xi)+\bigl(\boldsymbol{T}(\boldsymbol{w}-\boldsymbol{b})^{\wedge}+\boldsymbol{g}^{\wedge}\boldsymbol{T},\boldsymbol{\tau}^{\wedge},\boldsymbol{K}\boldsymbol{\tau}_{k}^{\wedge}\bigr),
+where
+f
+0
+:
+ℳ
+→
+T
+​
+ℳ
+f^{0}:\mathcal{M}\to T\mathcal{M}
+defined by
+ξ
+↦
+(
+f
+1
+0
+​
+(
+𝑻
+)
+,
+𝑶
+,
+𝑶
+)
+∈
+T
+ξ
+​
+ℳ
+\xi\mapsto(f_{1}^{0}(\boldsymbol{T}),\boldsymbol{O},\boldsymbol{O})\in T_{\xi}\mathcal{M}
+is a vector field on
+ℳ
+\mathcal{M}
+.
+IV-B
+Equivariant Symmetry of the System
+The symmetry of the system arises from the key semidirect product group
+G
+=
+(
+SE
+2
+⁡
+(
+3
+)
+⋉
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+)
+×
+SE
+⁡
+(
+3
+)
+G=\bigl(\SE_{2}(3)\ltimes\mathfrak{se}_{2}(3)\bigr)\times\SE(3)
+,
+which is first introduced by
+[
+19
+]
+.
+Let
+X
+=
+(
+A
+,
+a
+∧
+,
+B
+)
+∈
+G
+X=(A,a^{\wedge},B)\in G
+,
+γ
+=
+(
+γ
+1
+∧
+,
+γ
+2
+∧
+,
+γ
+3
+∧
+,
+γ
+4
+∧
+)
+∈
+L
+\gamma=(\gamma_{1}^{\wedge},\gamma_{2}^{\wedge},\gamma_{3}^{\wedge},\gamma_{4}^{\wedge})\in L
+.
+IV.1
+Define
+ϕ
+:
+G
+×
+ℳ
+→
+ℳ
+\phi:G\times\mathcal{M}\to\mathcal{M}
+as
+ϕ
+⁡
+(
+X
+,
+ξ
+)
+=
+(
+𝑻
+​
+A
+,
+Ad
+A
+−
+1
+⁡
+(
+𝒃
+∧
+−
+a
+∧
+)
+,
+Γ
+​
+(
+A
+)
+−
+1
+​
+𝑲
+​
+B
+)
+,
+\phi(X,\xi)=(\boldsymbol{T}A,\Ad_{A^{-1}}(\boldsymbol{b}^{\wedge}-a^{\wedge}),\Gamma(A)^{-1}\boldsymbol{K}B),
+(5)
+where
+Ad
+A
+−
+1
+:
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+→
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+\Ad_{A^{-1}}:\mathfrak{se}_{2}(3)\to\mathfrak{se}_{2}(3)
+represents the isomorphism induced by
+conjugation
+Y
+↦
+A
+−
+1
+​
+Y
+​
+A
+Y\mapsto A^{-1}YA
+on
+SE
+2
+⁡
+(
+3
+)
+\SE_{2}(3)
+.
+Then
+ϕ
+\phi
+is a transitive and free right group action of
+G
+G
+on
+ℳ
+\mathcal{M}
+[
+23
+]
+.
+IV.2
+Define
+ψ
+:
+G
+×
+L
+→
+L
+\psi:G\times L\to L
+as
+ψ
+(
+X
+,
+γ
+)
+=
+(
+Ad
+A
+−
+1
+(
+γ
+1
+∧
+−
+a
+∧
+)
++
+f
+1
+0
+(
+A
+−
+1
+)
+,
+OPEN
+γ
+2
+∧
+,
+Ad
+A
+−
+1
+⁡
+γ
+3
+∧
+,
+Ad
+B
+−
+1
+⁡
+γ
+4
+∧
+)
+,
+\psi(X,\gamma)=\bigl(\Ad_{A^{-1}}(\gamma_{1}^{\wedge}-a^{\wedge})+f_{1}^{0}(A^{-1}),\\
+\gamma_{2}^{\wedge},\Ad_{A^{-1}}\gamma_{3}^{\wedge},\Ad_{B^{-1}}\gamma_{4}^{\wedge}\bigr),
+(6)
+then
+ψ
+\psi
+is a right group action of
+G
+G
+on
+L
+L
+.
+IV.3
+System (
+4
+) is equivariant with respect to group action in
+IV.1
+and
+IV.2
+, that is,
+f
+0
+​
+(
+ξ
+)
++
+f
+ψ
+X
+​
+(
+γ
+)
+​
+(
+ξ
+)
+=
+d
+​
+ϕ
+X
+​
+(
+f
+0
+​
+(
+ϕ
+X
+−
+1
+​
+(
+ξ
+)
+)
++
+f
+γ
+​
+(
+ϕ
+X
+−
+1
+​
+(
+ξ
+)
+)
+)
+f^{0}(\xi)+f_{\psi_{X}(\gamma)}(\xi)=d\phi_{X}\bigl(f^{0}(\phi_{X^{-1}}(\xi))+f_{\gamma}(\phi_{X^{-1}}(\xi))\bigr)
+for every
+X
+∈
+G
+,
+ξ
+∈
+ℳ
+X\in G,\xi\in\mathcal{M}
+and
+γ
+∈
+L
+\gamma\in L
+.
+IV-C
+Lifted System
+Equivariant filtering requires a lift
+Λ
+:
+ℳ
+×
+L
+→
+𝔤
+\Lambda:\mathcal{M}\times L\to\mathfrak{g}
+to transfer the system differential equations
+to the Lie group
+G
+G
+. The lift
+Λ
+\Lambda
+requires
+d
+​
+ϕ
+(
+ξ
+)
+∘
+Λ
+⁡
+(
+ξ
+,
+γ
+)
+=
+f
+γ
+​
+(
+ξ
+)
+,
+d\phi^{(\xi)}\circ\Lambda(\xi,\gamma)=f_{\gamma}(\xi),
+where
+ξ
+∈
+ℳ
+\xi\in\mathcal{M}
+and
+γ
+∈
+L
+\gamma\in L
+.
+If the group action
+ϕ
+\phi
+is transitive,
+then such a lift always exists.
+IV.4
+Define
+Λ
+1
+:
+ℳ
+×
+L
+→
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+\Lambda_{1}:\mathcal{M}\times L\to\mathfrak{se}_{2}(3)
+as
+Λ
+1
+​
+(
+ξ
+,
+γ
+)
+=
+γ
+1
+∧
+−
+𝒃
+∧
++
+Ad
+𝑻
+−
+1
+⁡
+γ
+2
+∧
++
+𝑻
+−
+1
+​
+f
+1
+0
+​
+(
+𝑻
+)
+,
+\Lambda_{1}(\xi,\gamma)=\gamma_{1}^{\wedge}-\boldsymbol{b}^{\wedge}+\Ad_{\boldsymbol{T}^{-1}}\gamma_{2}^{\wedge}+\boldsymbol{T}^{-1}f_{1}^{0}(\boldsymbol{T}),
+Λ
+2
+:
+ℳ
+×
+L
+→
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+\Lambda_{2}:\mathcal{M}\times L\to\mathfrak{se}_{2}(3)
+as
+Λ
+2
+​
+(
+ξ
+,
+γ
+)
+=
+ad
+𝒃
+∧
+⁡
+(
+Λ
+1
+​
+(
+ξ
+,
+γ
+)
+)
+−
+γ
+3
+∧
+,
+\Lambda_{2}(\xi,\gamma)=\ad_{\boldsymbol{b}^{\wedge}}(\Lambda_{1}(\xi,\gamma))-\gamma_{3}^{\wedge},
+Λ
+3
+:
+ℳ
+×
+L
+→
+𝔰
+​
+𝔢
+​
+(
+3
+)
+\Lambda_{3}:\mathcal{M}\times L\to\mathfrak{se}(3)
+as
+Λ
+3
+​
+(
+ξ
+,
+γ
+)
+=
+Ad
+𝑲
+−
+1
+⁡
+[
+Γ
+⁡
+(
+Λ
+1
+​
+(
+ξ
+,
+γ
+)
+)
+]
++
+γ
+4
+∧
+,
+\Lambda_{3}(\xi,\gamma)=\Ad_{\boldsymbol{K}^{-1}}\bigl[\Gamma(\Lambda_{1}(\xi,\gamma))\bigr]+\gamma_{4}^{\wedge},
+then
+Λ
+:
+ℳ
+×
+L
+→
+𝔤
+=
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+⊕
+𝔰
+​
+𝔢
+2
+​
+(
+3
+)
+⊕
+𝔰
+​
+𝔢
+​
+(
+3
+)
+\Lambda:\mathcal{M}\times L\to\mathfrak{g}=\mathfrak{se}_{2}(3)\oplus\mathfrak{se}_{2}(3)\oplus\mathfrak{se}(3)
+Λ
+⁡
+(
+ξ
+,
+γ
+)
+=
+(
+Λ
+1
+​
+(
+ξ
+,
+γ
+)
+,
+Λ
+2
+​
+(
+ξ
+,
+γ
+)
+,
+Λ
+3
+​
+(
+ξ
+,
+γ
+)
+)
+\Lambda(\xi,\gamma)=(\Lambda_{1}(\xi,\gamma),\Lambda_{2}(\xi,\gamma),\Lambda_{3}(\xi,\gamma))
+(7)
+is an equivariant lift
+[
+19
+]
+.
+Let
+X
+∈
+G
+X\in G
+be the state on the Lie group, and
+ξ
+0
+∈
+ℳ
+\xi^{0}\in\mathcal{M}
+be the original state.
+If the group action
+ϕ
+\phi
+is free, then the lift
+Λ
+\Lambda
+leads to
+a system on Lie group
+G
+G
+:
+X
+˙
+=
+d
+​
+L
+X
+∘
+Λ
+⁡
+(
+ϕ
+(
+ξ
+0
+)
+​
+(
+X
+)
+,
+γ
+)
+.
+\dot{X}=dL_{X}\circ\Lambda(\phi^{(\xi^{0})}(X),\gamma).
+(8)
+This transformation moves the estimation problem from the manifold to the Lie group,
+allowing the error to be defined via multiplication on the Lie group.
+If the estimated error covariance reflects the true
+distribution of the errors, then the estimator is said to
+be consistent.
+The consistency of the system can be proven using the group
+action
+ϕ
+\phi
+in equation (
+5
+) and the lift
+Λ
+\Lambda
+in
+equation (
+7
+)
+[
+24
+,
+25
+]
+.
+V
+Equivariant Filter
+V-A
+Error Dynamics
+Fix the origin state
+ξ
+0
+=
+(
+𝑰
+5
+×
+5
+,
+𝑶
+9
+×
+9
+,
+𝑰
+4
+×
+4
+)
+\xi^{0}=\bigl(\boldsymbol{I}_{5\times 5},\boldsymbol{O}_{9\times 9},\boldsymbol{I}_{4\times 4}\bigr)
+.
+For current state
+ξ
+∈
+ℳ
+\xi\in\mathcal{M}
+, define
+e
+=
+ϕ
+X
+^
+−
+1
+​
+(
+ξ
+)
+=
+ϕ
+X
+​
+X
+^
+−
+1
+​
+(
+ξ
+0
+)
+=
+ϕ
+E
+​
+(
+ξ
+0
+)
+∈
+ℳ
+e=\phi_{\hat{X}^{-1}}(\xi)=\phi_{X\hat{X}^{-1}}(\xi^{0})=\phi_{E}(\xi^{0})\in\mathcal{M}
+to represent the error on
+ℳ
+\mathcal{M}
+,
+where
+E
+=
+X
+​
+X
+^
+−
+1
+E=X\hat{X}^{-1}
+is right invariant error on
+G
+G
+[
+26
+]
+.
+Choose a local coordinate map
+φ
+:
+U
+→
+ℝ
+9
+⊕
+ℝ
+9
+⊕
+ℝ
+6
+\varphi:U\to\mathbb{R}^{9}\oplus\mathbb{R}^{9}\oplus\mathbb{R}^{6}
+at the origin
+ξ
+0
+\xi^{0}
+,
+φ
+\varphi
+can be taken as
+φ
+⁡
+(
+e
+)
+=
+log
+G
+∘
+(
+ϕ
+(
+ξ
+0
+)
+)
+−
+1
+​
+(
+e
+)
+.
+\varphi(e)=\log_{G}\circ\bigl(\phi^{(\xi^{0})}\bigr)^{-1}(e).
+Let
+ε
+=
+φ
+⁡
+(
+e
+)
+∈
+ℝ
+24
+\varepsilon=\varphi(e)\in\mathbb{R}^{24}
+.
+The linear error
+ε
+\varepsilon
+satisfies
+ε
+˙
+\displaystyle\dot{\varepsilon}
+≈
+𝑭
+​
+ε
++
+𝑩
+​
+𝒏
+,
+\displaystyle\approx\boldsymbol{F}\varepsilon+\boldsymbol{B}\boldsymbol{n},
+𝑭
+\displaystyle\boldsymbol{F}
+=
+(
+d
+​
+φ
+)
+ξ
+(
+0
+)
+∘
+(
+d
+​
+ϕ
+(
+ξ
+0
+)
+)
+I
+∘
+(
+d
+​
+Λ
+𝒖
+)
+ξ
+0
+∘
+(
+d
+​
+φ
+−
+1
+)
+𝟎
+,
+\displaystyle=(d\varphi)_{\xi^{(0)}}\circ\bigl(d\phi^{(\xi^{0})}\bigr)_{I}\circ\bigl(d\Lambda_{\boldsymbol{u}}\bigr)_{\xi^{0}}\circ\bigl(d\varphi^{-1}\bigr)_{\boldsymbol{0}},
+where
+𝒏
+\boldsymbol{n}
+denotes the Gaussian noise. The state matrix
+𝑭
+\boldsymbol{F}
+is
+𝑭
+=
+[
+𝑭
+T
+𝑰
+9
+×
+9
+𝑶
+9
+×
+6
+𝑶
+9
+×
+9
+𝑭
+b
+𝑶
+9
+×
+6
+𝑭
+K
+​
+T
+𝑭
+K
+​
+b
+𝑭
+K
+]
+∈
+ℝ
+24
+×
+24
+,
+\boldsymbol{F}=\begin{bmatrix}\boldsymbol{F}_{T}&\boldsymbol{I}_{9\times 9}&\boldsymbol{O}_{9\times 6}\\
+\boldsymbol{O}_{9\times 9}&\boldsymbol{F}_{b}&\boldsymbol{O}_{9\times 6}\\
+\boldsymbol{F}_{KT}&\boldsymbol{F}_{Kb}&\boldsymbol{F}_{K}\end{bmatrix}\in\mathbb{R}^{24\times 24},
+(9)
+where
+𝑭
+T
+\displaystyle\boldsymbol{F}_{T}
+=
+[
+𝒈
+w
+∧
+𝑰
+3
+×
+3
+]
+,
+𝑭
+b
+=
+ad
+Λ
+1
+​
+(
+ξ
+0
+,
+𝒖
+0
+)
+∨
+∈
+ℝ
+9
+×
+9
+,
+\displaystyle=\begin{bmatrix}\\
+{\boldsymbol{g}^{w}}^{\wedge}&\\
+&\boldsymbol{I}_{3\times 3}&\end{bmatrix},\boldsymbol{F}_{b}=\ad_{\Lambda_{1}(\xi^{0},\boldsymbol{u}^{0})}^{\vee}\in\mathbb{R}^{9\times 9},
+𝑭
+K
+​
+b
+\displaystyle\boldsymbol{F}_{Kb}
+=
+[
+𝑰
+3
+×
+3
+𝑶
+3
+×
+3
+𝑶
+3
+×
+3
+𝑶
+3
+×
+3
+𝑶
+3
+×
+3
+𝑰
+3
+×
+3
+]
+∈
+ℝ
+6
+×
+9
+,
+\displaystyle=\begin{bmatrix}\boldsymbol{I}_{3\times 3}&\boldsymbol{O}_{3\times 3}&\boldsymbol{O}_{3\times 3}\\
+\boldsymbol{O}_{3\times 3}&\boldsymbol{O}_{3\times 3}&\boldsymbol{I}_{3\times 3}\end{bmatrix}\in\mathbb{R}^{6\times 9},
+𝑭
+K
+​
+T
+\displaystyle\boldsymbol{F}_{KT}
+=
+(
+𝑰
+6
+×
+6
+−
+ad
+Γ
+⁡
+(
+Λ
+1
+​
+(
+ξ
+0
+,
+𝒖
+0
+)
+)
+∨
+)
+​
+[
+𝑰
+3
+×
+3
+]
+∈
+ℝ
+6
+×
+9
+,
+\displaystyle=\bigl(\boldsymbol{I}_{6\times 6}-\ad_{\Gamma(\Lambda_{1}(\xi^{0},\boldsymbol{u}^{0}))}^{\vee}\bigr)\begin{bmatrix}\\
+&\boldsymbol{I}_{3\times 3}&\end{bmatrix}\in\mathbb{R}^{6\times 9},
+𝑭
+K
+\displaystyle\boldsymbol{F}_{K}
+=
+ad
+Γ
+⁡
+(
+Λ
+⁡
+(
+ξ
+0
+,
+𝒖
+0
+)
+)
+∨
+∈
+ℝ
+6
+×
+6
+.
+\displaystyle=\ad_{\Gamma(\Lambda(\xi^{0},\boldsymbol{u}^{0}))}^{\vee}\in\mathbb{R}^{6\times 6}.
+The letters with hat in them represent the estimated value of that state
+and
+𝑰
+\boldsymbol{I}
+represents the identity matrix.
+The derivations of the state matrix
+𝑭
+\boldsymbol{F}
+and the input matrix
+𝑩
+\boldsymbol{B}
+are privided in the supplementary material
+[
+22
+]
+.
+V-B
+Measurement Model
+Nearest plane
+𝒒
+j
+\boldsymbol{q}_{j}
+𝒑
+j
+w
+\boldsymbol{p}_{j}^{w}
+𝒖
+j
+\boldsymbol{u}_{j}
+: Point in map
+: Point in scan
+Fig. 2:
+The measurement model.
+At a certain moment, the LiDAR acquires
+m
+m
+sampling points
+{
+𝒑
+j
+}
+j
+=
+1
+m
+\{\boldsymbol{p}_{j}\}_{j=1}^{m}
+.
+Each point
+𝒑
+j
+\boldsymbol{p}_{j}
+transformed into the word coordinate system is denoted
+as
+𝒑
+j
+w
+:=
+(
+𝑲
+​
+Γ
+​
+(
+𝑻
+)
+)
+∗
+𝒑
+j
+\boldsymbol{p}_{j}^{w}:=(\boldsymbol{K}\Gamma(\boldsymbol{T}))*\boldsymbol{p}_{j}
+, where
+∗
+*
+represents
+a group action of
+SE
+⁡
+(
+3
+)
+\SE(3)
+on
+ℝ
+3
+\mathbb{R}^{3}
+:
+(
+A
+,
+a
+)
+∗
+x
+:=
+A
+​
+x
++
+a
+(A,a)*x:=Ax+a
+.
+Search for the five points closest to
+𝒑
+j
+w
+\boldsymbol{p}_{j}^{w}
+and fit a plane,
+then
+𝒑
+j
+w
+\boldsymbol{p}_{j}^{w}
+should be in this plane (Fig.
+2
+).
+Therefore, the system output
+h
+j
+:
+ℳ
+→
+ℝ
+h_{j}:\mathcal{M}\to\mathbb{R}
+can be configured as
+[
+14
+]
+h
+j
+​
+(
+ξ
+)
+=
+𝒏
+j
+⊤
+​
+(
+𝒑
+j
+w
+−
+𝒒
+j
+)
+,
+h_{j}(\xi)=\boldsymbol{n}_{j}^{\top}\bigl(\boldsymbol{p}_{j}^{w}-\boldsymbol{q}_{j}\bigr),
+where
+𝒏
+j
+\boldsymbol{n}_{j}
+is the normal vector of the plane and
+𝒒
+j
+\boldsymbol{q}_{j}
+is an arbitrary point in the plane.
+According to
+[
+8
+]
+, the linearized measurement equation is
+𝒛
+j
+=
+𝑯
+j
+​
+ε
+,
+𝑯
+j
+=
+(
+d
+​
+h
+j
+)
+ξ
+^
+∘
+(
+d
+​
+ϕ
+X
+^
+)
+ξ
+0
+∘
+(
+d
+​
+φ
+−
+1
+)
+𝟎
+.
+\boldsymbol{z}_{j}=\boldsymbol{H}_{j}\varepsilon,\ \boldsymbol{H}_{j}=(dh_{j})_{\hat{\xi}}\circ(d\phi_{\hat{X}})_{\xi^{0}}\circ(d\varphi^{-1})_{\boldsymbol{0}}.
+The closed-form of the matrix
+𝑯
+j
+\boldsymbol{H}_{j}
+is
+𝑯
+j
+=
+[
+𝑶
+1
+×
+9
+𝑶
+1
+×
+9
+𝑯
+j
+,
+K
+]
+∈
+ℝ
+1
+×
+24
+,
+\boldsymbol{H}_{j}=\begin{bmatrix}\boldsymbol{O}_{1\times 9}&\boldsymbol{O}_{1\times 9}&\boldsymbol{H}_{j,K}\end{bmatrix}\in\mathbb{R}^{1\times 24},
+where
+𝑯
+j
+,
+K
+=
+[
+−
+𝒖
+j
+⊤
+​
+(
+B
+^
+∗
+𝒑
+j
+w
+)
+∧
+𝒖
+j
+⊤
+]
+∈
+ℝ
+1
+×
+6
+.
+\boldsymbol{H}_{j,K}=\begin{bmatrix}-\boldsymbol{u}_{j}^{\top}\bigl(\hat{B}*\boldsymbol{p}_{j}^{w}\bigr)^{\wedge}&\boldsymbol{u}_{j}^{\top}\end{bmatrix}\in\mathbb{R}^{1\times 6}.
+V-C
+Gravity Constraints on Manifolds
+𝕊
+2
+\mathbb{S}^{2}
+𝒈
+k
+\boldsymbol{g}_{k}
+𝒈
+k
++
+1
+\boldsymbol{g}_{k+1}
+θ
+\theta
+Tangent space
+‖
+𝒙
+‖
+=
+θ
+\left\|\boldsymbol{x}\right\|=\theta
+𝑩
+𝒈
+k
+​
+𝒙
+\boldsymbol{B}_{\boldsymbol{g}_{k}}\boldsymbol{x}
+𝕊
+2
+\mathbb{S}^{2}
+Fig. 3:
+Illustration of the error state on
+𝕊
+2
+\mathbb{S}^{2}
+.
+The neighborhood at
+𝒈
+k
+∈
+𝕊
+2
+\boldsymbol{g}_{k}\in\mathbb{S}^{2}
+is homeomorphic to
+ℝ
+2
+\mathbb{R}^{2}
+.
+𝒙
+\boldsymbol{x}
+is a minimal parameterization of the error between
+𝒈
+k
++
+1
+\boldsymbol{g}_{k+1}
+with
+𝒈
+k
+\boldsymbol{g}_{k}
+.
+In order to maintain the minimal parameterization of gravity,
+we consider gravity to be a vector with constant magnitude and direction on the sphere
+𝕊
+2
+\mathbb{S}^{2}
+[
+27
+]
+.
+Since
+𝕊
+2
+\mathbb{S}^{2}
+is a two-dimensional manifold, we use a two-dimensional vector in the tangent space
+T
+𝒈
+​
+𝕊
+2
+≃
+ℝ
+2
+T_{\boldsymbol{g}}\mathbb{S}^{2}\simeq\mathbb{R}^{2}
+as the error state for optimization,
+which uses the fewest degrees of freedom to estimate gravity.
+Define the direction vector of gravity as
+𝒈
+=
+(
+x
+,
+y
+,
+z
+)
+⊤
+∈
+𝕊
+2
+\boldsymbol{g}=(x,y,z)^{\top}\in\mathbb{S}^{2}
+and
+‖
+𝒈
+‖
+=
+1
+\left\|\boldsymbol{g}\right\|=1
+. Consider the linear map
+[
+28
+,
+27
+]
+𝑩
+𝒈
+:
+ℝ
+2
+→
+ℝ
+3
+𝑩
+𝒈
+=
+[
+1
+−
+x
+2
+1
++
+z
+−
+x
+​
+y
+1
++
+z
+−
+x
+​
+y
+1
++
+z
+1
+−
+y
+2
+1
++
+z
+−
+x
+−
+y
+]
+.
+\boldsymbol{B}_{\boldsymbol{g}}:\mathbb{R}^{2}\to\mathbb{R}^{3}\quad\boldsymbol{B}_{\boldsymbol{g}}=\begin{bmatrix}1-\frac{x^{2}}{1+z}&-\frac{xy}{1+z}\\[2.84526pt]
+-\frac{xy}{1+z}&1-\frac{y^{2}}{1+z}\\
+-x&-y\end{bmatrix}.
+(10)
+B
+𝒈
+B_{\boldsymbol{g}}
+is an isometry operator, that is,
+‖
+𝑩
+𝒈
+​
+𝒙
+‖
+=
+‖
+𝒙
+‖
+\left\|\boldsymbol{B}_{\boldsymbol{g}}\boldsymbol{x}\right\|=\left\|\boldsymbol{x}\right\|
+for all
+𝒙
+∈
+ℝ
+2
+\boldsymbol{x}\in\mathbb{R}^{2}
+.
+Through
+𝑩
+𝒈
+\boldsymbol{B}_{\boldsymbol{g}}
+, we can convert the vector in the tangent space
+T
+𝒈
+​
+𝕊
+2
+≃
+ℝ
+2
+T_{\boldsymbol{g}}\mathbb{S}^{2}\simeq\mathbb{R}^{2}
+into a rotation vector,
+thereby updating the gravity.
+The pseudoinverse of the matrix
+𝑩
+𝒈
+\boldsymbol{B}_{\boldsymbol{g}}
+is
+𝑩
+𝒈
+⊤
+\boldsymbol{B}_{\boldsymbol{g}}^{\top}
+.
+Denote the direction of gravity at time
+k
+k
+by
+𝒈
+k
+∈
+𝕊
+2
+\boldsymbol{g}_{k}\in\mathbb{S}^{2}
+and the error state
+of the optimal estimate by
+𝒙
+∈
+ℝ
+2
+\boldsymbol{x}\in\mathbb{R}^{2}
+.
+As shown in Fig.
+3
+, we take
+𝒈
+k
++
+1
+=
+exp
+⁡
+(
+𝑩
+𝒈
+k
+​
+𝒙
+)
+​
+𝒈
+k
+∈
+𝕊
+2
+.
+\boldsymbol{g}_{k+1}=\exp(\boldsymbol{B}_{\boldsymbol{g}_{k}}\boldsymbol{x})\boldsymbol{g}_{k}\in\mathbb{S}^{2}.
+Conversely, for the two gravity directions
+𝒈
+k
+\boldsymbol{g}_{k}
+and
+𝒈
+k
++
+1
+\boldsymbol{g}_{k+1}
+,
+the error is defined as
+ε
+g
+=
+arccos
+⁡
+(
+𝒈
+k
+⋅
+𝒈
+k
++
+1
+)
+​
+𝑩
+𝒈
+k
+⊤
+​
+(
+𝒈
+k
+×
+𝒈
+k
++
+1
+)
+,
+\varepsilon_{g}=\arccos(\boldsymbol{g}_{k}\cdot\boldsymbol{g}_{k+1})\boldsymbol{B}_{\boldsymbol{g}_{k}}^{\top}(\boldsymbol{g}_{k}\times\boldsymbol{g}_{k+1}),
+(11)
+where
+𝒈
+k
+⋅
+𝒈
+k
++
+1
+\boldsymbol{g}_{k}\cdot\boldsymbol{g}_{k+1}
+represents the dot product of the vectors.
+VI
+Experiments
+In this section, we conduct a series of experiments to
+evaluate the accuracy and robustness of Eq-LIO.
+In all experiments, we compare Eq-LIO with the IEKF-based LIO
+algorithm and the EKF-based FAST-LIO2 algorithm.
+Furthermore, for fairness, all algorithms use the same
+tuning parameters in the experiments. The transformation
+of the parameters between EKF and EqF is provided in the
+supplementary material
+[
+22
+]
+.
+VI-A
+Public Datasets
+1) Public LiLi-OM Dataset:
+Given LiLi-OM dataset
+[
+29
+]
+has no precise ground truth, we use
+the start-end distance as an indicator to roughly estimate accuracy
+of LIO. It is worth noting that the reference value is calculated by
+GNSS positioning results.
+The distance error for the LiLi-OM dataset is presented in Table
+I
+.
+The results show that the proposed Eq-LIO achieves the best accuracy
+on the three sequences, whereas the accuracy of FAST-LIO2 and IEKF
+on the
+Schloss-2
+dataset decreases significantly.
+In addition, Fig.
+4
+shows
+the time series of the three-axis gyroscope bias in the
+Schloss-1
+dataset. Interestingly,
+the proposed Eq-LIO exhibits the ability of the filter to converge
+quickly.
+TABLE I:
+Distance Errors on the LiLi-OM Dataset
+Error(m)
+FAST-LIO2
+IEKF
+Eq-LIO
+Schloss-1
+0.60
+0.57
+0.53
+Schloss-2
+11.50
+8.75
+7.07
+Campus-1
+0.97
+0.78
+0.46
+Fig. 4:
+The estimated three-axis gyroscope bias sequence in the
+Schloss-1
+dataset.
+2) Public R3LIVE Dataset:
+In the
+R3LIVE
+[
+30
+]
+dataset, we use datasets with closed
+trajectories so that we can evaluate the end-to-end error.
+The end-to-end error results we obtained are shown in Table
+II
+.
+In most scenarios, Eq-LIO delivers superior results. However,
+in certain cases, such as the sequence
+hkust_campus_01
+,
+the scan-to-map matching strategy used by FAST-LIO2 improves
+loop accuracy but also introduces the risk of matching
+errors, which will cause large jumps in the trajectory,
+as illustrated in Fig.
+5
+,
+while Eq-LIO does not have this problem.
+The speed curve is used here
+because it is easier to observe such jumps.
+TABLE II:
+End-to-End Errors on the R3LIVE Dataset
+Error(m)
+FAST-LIO2
+IEKF
+Eq-LIO
+hku_campus_00
+0.17
+0.07
+0.06
+hkust_campus_00
+3.10
+3.59
+2.26
+hkust_campus_01
+0.13
+1.51
+0.19
+hkust_campus_02
+0.04
+0.03
+0.09
+degenerate_00
+8.25
+6.23
+6.02
+Fig. 5:
+Time series plot of the estimated velocities of the three axes in the
+hkust_canpus_01
+dataset.
+Fig. 6:
+Estimated attitude sequences in the indoor experiment.
+VI-B
+Private Datasets
+1) Indoor Experiment:
+Robustness is a crucial characteristic of filter-based LiDAR-inertial odometry,
+referring to the system’s ability to withstand adverse external disturbances
+such as imperfect tuning parameters, degenerate motion scenes,
+or sustained intense movement.
+To induce significant changes in both rotation and velocity, the data
+collectors held the sensor in their hands and ran irregularly indoors,
+generating large and unpredictable movements. The data were
+collected using a Livox Avia LiDAR and its built-in MEMS IMU, with
+sampling frequencies of 10 Hz for LiDAR and 100 Hz for the IMU.
+Fig.
+6
+illustrates the attitude estimation during the experiment,
+revealing dramatic changes in a short period, making it
+ideal for examining the robustness of the proposed system.
+The results, depicted in Fig.
+7
+, demonstrate
+that Eq-LIO produces the clearest mapping result and handles
+wall corners more effectively than IEKF.
+The mapping results of EKF-based FAST-LIO2 exhibit significant drift,
+while Eq-LIO shows less distortion on the walls, with the upper right
+corner of the map appearing clearer.
+This suggests that when handling highly
+nonlinear motion scenarios, the model based on Eq-LIO
+exhibits a superior linearization effect, making it
+more resilient to significant parameter errors and
+demonstrating enhanced robustness.
+(a)
+Eq-LIO
+(b)
+IEKF
+(c)
+FAST-LIO2
+Fig. 7:
+Mapping results of LIO in the indoor high-speed environment based on three different filtering algorithms.
+The mapping results of FAST-LIO2 for this data set are not available. The red lines depict the wall of the EqF and IEKF mapping results, which can reflect the degree of deformation of the wall.
+2) Outdoor Experiment:
+To verify the performance of Eq-LIO in actual urban complex scenes,
+we collected data from real urban highway scenes. The dataset
+was collected on roads in Wuhan and includes
+challenging scenarios such as long straight lines and large arc U-turns.
+The presence of many moving vehicles further complicates achieving robust navigation.
+The hardware platform for data collection is as follows:
+a GNSS receiver (Septentrio PolaRx5), GNSS
+antenna (Trimble Zephyr Model2), a MEMS IMU (ADIS-16470), a tactical IMU (StarNeto XW-GI7660), and a mechanical
+LiDAR (Velodyne VLP-32) were rigidly fixed on
+an iron plate with roughly pre-calibrated extrinsic parameters.
+We used the MEMS IMU for testing and the tactical IMU with RTK/INS to generate reference ground truth.
+Fig. 8:
+Trajectories estimated by three filter-based LIO algorithms in the outdoor experiment.
+TABLE III:
+Planar Distance Errors at the End of the Trajectory in the Outdoor Experiment.
+E(m)
+N(m)
+Plane(m)
+FAST-LIO2
+14.309
+51.725
+53.668
+IEKF
+25.079
+60.302
+65.309
+Eq-LIO
+13.899
+25.124
+28.713
+As shown in Fig.
+8
+, all algorithms exhibit some
+errors due to the long trajectory and the presence of
+numerous moving objects. However, at both the U-turn and the end of
+the trajectory, the proposed Eq-LIO demonstrates superior performance,
+accurately estimating the scale of trajectory.
+Table
+III
+shows the planar distance errors
+of different algorithms at the final moment. The trajectory
+length is approximately 5132 meters, with Eq-LIO exhibiting
+the smallest drift in both the east and north directions.
+The vehicle primarily traveled along the north-south axis,
+resulting in more significant inconsistency in the northward
+direction. The results indicate that Eq-LIO produces
+smaller errors under erroneous observations compared to
+IEKF and EKF, demonstrating superior consistency in the northward direction.
+VII
+Conclusion
+This article presents Eq-LIO.
+To address the inconsistency and
+linearization point issues of traditional filtering algorithms,
+this work develops an equivariant filter for LIO systems,
+derives a new error definition based on the symmetry of the
+semi-direct product group, and incorporates gravity constraints.
+The algorithm achieves improved
+accuracy and robustness without increasing computational resources.
+Experiments on various public and private datasets
+show that, compared to existing methods, Eq-LIO can achieve higher accuracy and more importantly,
+robustness to challenging motion scenes at comparable speeds.
+In future, the gravity state is supposed to be enbraced into the
+equivariant system.
+References
+[1]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d LiDAR inertial odometry and mapping,” in
+2019 International Conference on Robotics and Automation (ICRA)
+. IEEE, 2019, pp. 3144–3150.
+[2]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus, “LIO-SAM: Tightly-coupled LiDAR inertial odometry via smoothing and mapping,” in
+2020 IEEE/RSJ international conference on intelligent robots and systems (IROS)
+. IEEE, 2020, pp. 5135–5142.
+[3]
+C. Qin, H. Ye, C. E. Pranata, J. Han, S. Zhang, and M. Liu, “LINS: A LiDAR-inertial state estimator for robust and efficient navigation,” in
+2020 IEEE international conference on robotics and automation (ICRA)
+. IEEE, 2020, pp. 8899–8906.
+[4]
+F. Aghili and C.-Y. Su, “Robust relative navigation by integration of ICP and adaptive Kalman filter using laser scanner and IMU,”
+IEEE/ASME Transactions on Mechatronics
+, vol. 21, no. 4, pp. 2015–2026, 2016.
+[5]
+S. Huang and G. Dissanayake, “Convergence and consistency analysis for extended Kalman filter based SLAM,”
+IEEE Transactions on robotics
+, vol. 23, no. 5, pp. 1036–1049, 2007.
+[6]
+A. Barrau and S. Bonnabel, “The invariant extended Kalman filter as a stable observer,”
+IEEE Transactions on Automatic Control
+, vol. 62, no. 4, pp. 1797–1812, 2016.
+[7]
+P. Shi, Z. Zhu, S. Sun, X. Zhao, and M. Tan, “Invariant extended Kalman filtering for tightly coupled LiDAR-inertial odometry and mapping,”
+IEEE/ASME Transactions on Mechatronics
+, vol. 28, no. 4, pp. 2213–2224, 2023.
+[8]
+P. van Goor, T. Hamel, and R. Mahony, “Equivariant filter (EqF),”
+IEEE Transactions on Automatic Control
+, vol. 68, no. 6, pp. 3501–3512, 2022.
+[9]
+P. van Goor and R. Mahony, “EqVIO: An equivariant filter for visual-inertial odometry,”
+IEEE Transactions on Robotics
+, vol. 39, no. 5, pp. 3567–3585, 2023.
+[10]
+J. Zhang, S. Singh
+et al.
+, “LOAM: LiDAR odometry and mapping in real-time.” in
+Robotics: Science and systems
+, vol. 2, no. 9. Berkeley, CA, 2014, pp. 1–9.
+[11]
+S. Hening, C. A. Ippolito, K. S. Krishnakumar, V. Stepanyan, and M. Teodorescu, “3D LiDAR SLAM integration with GPS/INS for UAVs in urban GPS-degraded environments,” in
+AIAA Information Systems-AIAA Infotech@ Aerospace
+, 2017, p. 0448.
+[12]
+K. Chen, B. T. Lopez, A.-a. Agha-mohammadi, and A. Mehta, “Direct LIDAR odometry: Fast localization with dense point clouds,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 2, pp. 2000–2007, 2022.
+[13]
+W. Xu and F. Zhang, “FAST-LIO: A fast, robust LiDAR-inertial odometry package by tightly-coupled iterated Kalman filter,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 2, pp. 3317–3324, 2021.
+[14]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “FAST-LIO2: Fast direct LiDRA-inertial odometry,”
+IEEE Transactions on Robotics
+, vol. 38, no. 4, pp. 2053–2073, 2022.
+[15]
+R. Hartley, M. Ghaffari, R. M. Eustice, and J. W. Grizzle, “Contact-aided invariant extended Kalman filtering for robot state estimation,”
+The International Journal of Robotics Research
+, vol. 39, no. 4, pp. 402–430, 2020.
+[16]
+C. Liu, C. Jiang, and H. Wang, “InGVIO: A consistent invariant filter for fast and high-accuracy GNSS-visual-inertial odometry,”
+IEEE Robotics and Automation Letters
+, vol. 8, no. 3, pp. 1850–1857, 2023.
+[17]
+H. Zhang, R. Xiao, J. Li, C. Yan, and H. Tang, “A high-precision LiDAR-inertial odometry via invariant extended Kalman filtering and efficient surfel mapping,”
+IEEE Transactions on Instrumentation and Measurement
+, 2024.
+[18]
+R. Mahony, T. Hamel, and J. Trumpf, “Equivariant systems theory and observer design,”
+arXiv preprint arXiv:2006.08276
+, 2020.
+[19]
+A. Fornasier, Y. Ng, R. Mahony, and S. Weiss, “Equivariant filter design for inertial navigation systems with input measurement biases,” in
+2022 International Conference on Robotics and Automation (ICRA)
+. IEEE, 2022, pp. 4333–4339.
+[20]
+A. Fornasier, Y. Ge, P. van Goor, R. Mahony, and S. Weiss, “Equivariant symmetries for inertial navigation systems,”
+arXiv preprint arXiv:2309.03765
+, 2023.
+[21]
+A. Fornasier, P. van Goor, E. Allak, R. Mahony, and S. Weiss, “MSCEqF: A multi state constraint equivariant filter for vision-aided inertial navigation,”
+IEEE Robotics and Automation Letters
+, vol. 9, no. 1, pp. 731–738, 2023.
+[22]
+T. Anbo, L. Yarong
+et al.
+, “Supplementary material for “equivariant filter for tightly coupled lidar-inertial odometry”,” 2025.
+[23]
+A. Fornasier, Y. Ng, C. Brommer, C. Böhm, R. Mahony, and S. Weiss, “Overcoming bias: Equivariant filter design for biased attitude estimation with online calibration,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 4, pp. 12 118–12 125, 2022.
+[24]
+P. van Goor and R. Mahony, “An equivariant filter for visual inertial odometry,” in
+2021 IEEE International Conference on Robotics and Automation (ICRA)
+. IEEE, 2021, pp. 14 432–14 438.
+[25]
+K. Wu, T. Zhang, D. Su, S. Huang, and G. Dissanayake, “An invariant-ekf VINS algorithm for improving consistency,” in
+2017 IEEE/RSJ international conference on intelligent robots and systems (IROS)
+. IEEE, 2017, pp. 1578–1585.
+[26]
+R. Mahony, P. Van Goor, and T. Hamel, “Observer design for nonlinear systems with equivariance,”
+Annual Review of Control, Robotics, and Autonomous Systems
+, vol. 5, no. 1, pp. 221–252, 2022.
+[27]
+D. He, W. Xu, and F. Zhang, “Symbolic representation and toolkit development of iterated error-state extended Kalman filters on manifolds,”
+IEEE Transactions on Industrial Electronics
+, vol. 70, no. 12, pp. 12 533–12 544, 2023.
+[28]
+C. Hertzberg, R. Wagner, U. Frese, and L. Schröder, “Integrating generic sensor fusion algorithms with sound state representations through encapsulation of manifolds,”
+Information Fusion
+, vol. 14, no. 1, pp. 57–77, 2013.
+[29]
+K. Li, M. Li, and U. D. Hanebeck, “Towards high-performance solid-state-LiDAR-inertial odometry and mapping,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 3, pp. 5167–5174, 2021.
+[30]
+J. Lin and F. Zhang, “R3LIVE: A robust, real-time, rgb-colored, LiDAR-inertial-visual tightly-coupled state estimation and mapping package,” in
+2022 International Conference on Robotics and Automation (ICRA)
+, 2022, pp. 10 672–10 678.
+See pages - of
+supp.pdf
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

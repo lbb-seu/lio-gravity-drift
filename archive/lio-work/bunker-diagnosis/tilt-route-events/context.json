@@ -1,0 +1,488 @@
+{
+  "cases": {
+    "G": {
+      "rows": 9042,
+      "valid_rows": 9042,
+      "run": "20261112T030622+0800-G-fastlio2-20260720_151037"
+    },
+    "A": {
+      "rows": 9042,
+      "valid_rows": 9042,
+      "run": "20261112T043121+0800-corrected-A-fastlio2-20260720_151037"
+    },
+    "AG": {
+      "rows": 9042,
+      "valid_rows": 9042,
+      "run": "20261112T044638+0800-corrected-AG-fastlio2-20260720_151037"
+    }
+  },
+  "matching_context": [
+    {
+      "case": "G",
+      "kind": "hotspot",
+      "distance_m": [
+        6000.0,
+        6200.0
+      ],
+      "n": 258,
+      "effective_matches": {
+        "p10": 1513.8,
+        "median": 2185.0,
+        "p90": 3139.1
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.032248086708911786,
+        "median": 0.04121553472817225,
+        "p90": 0.05676306478063307
+      },
+      "post_minus_pre_position_norm_median_m": 0.014923142601525646
+    },
+    {
+      "case": "G",
+      "kind": "control",
+      "distance_m": [
+        6800.0,
+        7000.0
+      ],
+      "n": 232,
+      "effective_matches": {
+        "p10": 1665.3000000000002,
+        "median": 1853.0,
+        "p90": 2013.5
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.042071898160890506,
+        "median": 0.0517570453797104,
+        "p90": 0.0560878096133627
+      },
+      "post_minus_pre_position_norm_median_m": 0.020789061668182406
+    },
+    {
+      "case": "G",
+      "kind": "hotspot",
+      "distance_m": [
+        5400.0,
+        5600.0
+      ],
+      "n": 298,
+      "effective_matches": {
+        "p10": 1658.4,
+        "median": 2263.0,
+        "p90": 2970.3
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.027657377639449296,
+        "median": 0.03265926838014523,
+        "p90": 0.03678559108115453
+      },
+      "post_minus_pre_position_norm_median_m": 0.02326516844981011
+    },
+    {
+      "case": "G",
+      "kind": "control",
+      "distance_m": [
+        7400.0,
+        7600.0
+      ],
+      "n": 235,
+      "effective_matches": {
+        "p10": 1206.4,
+        "median": 1823.0,
+        "p90": 2346.6
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.03448733099673042,
+        "median": 0.044030157002535736,
+        "p90": 0.048048656009942785
+      },
+      "post_minus_pre_position_norm_median_m": 0.009948496070077814
+    },
+    {
+      "case": "G",
+      "kind": "hotspot",
+      "distance_m": [
+        1600.0,
+        1800.0
+      ],
+      "n": 195,
+      "effective_matches": {
+        "p10": 1412.8000000000002,
+        "median": 1681.0,
+        "p90": 2122.0
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.04155825245021022,
+        "median": 0.04509705138669102,
+        "p90": 0.048007618496789306
+      },
+      "post_minus_pre_position_norm_median_m": 0.01491467826906464
+    },
+    {
+      "case": "G",
+      "kind": "control",
+      "distance_m": [
+        2000.0,
+        2200.0
+      ],
+      "n": 192,
+      "effective_matches": {
+        "p10": 1112.1,
+        "median": 1471.0,
+        "p90": 1644.5
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.0437270941213267,
+        "median": 0.04804566864708554,
+        "p90": 0.055568143693838945
+      },
+      "post_minus_pre_position_norm_median_m": 0.015164475225023734
+    },
+    {
+      "case": "A",
+      "kind": "hotspot",
+      "distance_m": [
+        6000.0,
+        6200.0
+      ],
+      "n": 258,
+      "effective_matches": {
+        "p10": 1541.7,
+        "median": 2171.0,
+        "p90": 3130.9
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.0330299649012448,
+        "median": 0.0417466516607234,
+        "p90": 0.05295692068454399
+      },
+      "post_minus_pre_position_norm_median_m": 0.04908206229481702
+    },
+    {
+      "case": "A",
+      "kind": "control",
+      "distance_m": [
+        6800.0,
+        7000.0
+      ],
+      "n": 232,
+      "effective_matches": {
+        "p10": 1645.3000000000002,
+        "median": 1829.0,
+        "p90": 1992.6000000000001
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.04262687568292514,
+        "median": 0.05213383664330866,
+        "p90": 0.056707168754802785
+      },
+      "post_minus_pre_position_norm_median_m": 0.03247714170393573
+    },
+    {
+      "case": "A",
+      "kind": "hotspot",
+      "distance_m": [
+        5400.0,
+        5600.0
+      ],
+      "n": 298,
+      "effective_matches": {
+        "p10": 1628.4,
+        "median": 2253.0,
+        "p90": 2952.1000000000004
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.029079761339133082,
+        "median": 0.033198412775531885,
+        "p90": 0.037395033801081334
+      },
+      "post_minus_pre_position_norm_median_m": 0.04205868484059891
+    },
+    {
+      "case": "A",
+      "kind": "control",
+      "distance_m": [
+        7400.0,
+        7600.0
+      ],
+      "n": 235,
+      "effective_matches": {
+        "p10": 1211.0,
+        "median": 1812.0,
+        "p90": 2332.4
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.035625758550602564,
+        "median": 0.044695317244329374,
+        "p90": 0.048994328022153553
+      },
+      "post_minus_pre_position_norm_median_m": 0.027860228590815703
+    },
+    {
+      "case": "A",
+      "kind": "hotspot",
+      "distance_m": [
+        1600.0,
+        1800.0
+      ],
+      "n": 195,
+      "effective_matches": {
+        "p10": 1423.0,
+        "median": 1688.0,
+        "p90": 2112.8
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.04208996563959061,
+        "median": 0.04532089997976272,
+        "p90": 0.04857728495085383
+      },
+      "post_minus_pre_position_norm_median_m": 0.015559425289969779
+    },
+    {
+      "case": "A",
+      "kind": "control",
+      "distance_m": [
+        2000.0,
+        2200.0
+      ],
+      "n": 192,
+      "effective_matches": {
+        "p10": 1106.0,
+        "median": 1433.5,
+        "p90": 1652.9
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.04419581805850789,
+        "median": 0.048823965266562894,
+        "p90": 0.054824650089304594
+      },
+      "post_minus_pre_position_norm_median_m": 0.02173326369691364
+    },
+    {
+      "case": "AG",
+      "kind": "hotspot",
+      "distance_m": [
+        6000.0,
+        6200.0
+      ],
+      "n": 258,
+      "effective_matches": {
+        "p10": 1567.0,
+        "median": 2138.5,
+        "p90": 3123.9
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.033374526013767294,
+        "median": 0.041343920425116906,
+        "p90": 0.05409164918284366
+      },
+      "post_minus_pre_position_norm_median_m": 0.04835015464780136
+    },
+    {
+      "case": "AG",
+      "kind": "control",
+      "distance_m": [
+        6800.0,
+        7000.0
+      ],
+      "n": 232,
+      "effective_matches": {
+        "p10": 1652.7,
+        "median": 1838.0,
+        "p90": 1982.8999999999999
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.04244359728318113,
+        "median": 0.051633455306339476,
+        "p90": 0.05640704102749607
+      },
+      "post_minus_pre_position_norm_median_m": 0.03318393059151872
+    },
+    {
+      "case": "AG",
+      "kind": "hotspot",
+      "distance_m": [
+        5400.0,
+        5600.0
+      ],
+      "n": 298,
+      "effective_matches": {
+        "p10": 1639.1,
+        "median": 2256.5,
+        "p90": 2958.8999999999996
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.02894503191046895,
+        "median": 0.03350506066013005,
+        "p90": 0.03728187775449846
+      },
+      "post_minus_pre_position_norm_median_m": 0.04129741481941881
+    },
+    {
+      "case": "AG",
+      "kind": "control",
+      "distance_m": [
+        7400.0,
+        7600.0
+      ],
+      "n": 235,
+      "effective_matches": {
+        "p10": 1191.4,
+        "median": 1788.0,
+        "p90": 2331.6
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.035908979235515476,
+        "median": 0.04464002898907593,
+        "p90": 0.04900970585232753
+      },
+      "post_minus_pre_position_norm_median_m": 0.026677320632007638
+    },
+    {
+      "case": "AG",
+      "kind": "hotspot",
+      "distance_m": [
+        1600.0,
+        1800.0
+      ],
+      "n": 195,
+      "effective_matches": {
+        "p10": 1402.0,
+        "median": 1684.0,
+        "p90": 2129.8
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.041523470389208374,
+        "median": 0.045222385465780356,
+        "p90": 0.048601460717179135
+      },
+      "post_minus_pre_position_norm_median_m": 0.014420459354739254
+    },
+    {
+      "case": "AG",
+      "kind": "control",
+      "distance_m": [
+        2000.0,
+        2200.0
+      ],
+      "n": 192,
+      "effective_matches": {
+        "p10": 1104.5,
+        "median": 1443.5,
+        "p90": 1636.6
+      },
+      "last_linearization_mean_abs_residual_m": {
+        "p10": 0.043829720259309354,
+        "median": 0.048591810410058264,
+        "p90": 0.056154947194860354
+      },
+      "post_minus_pre_position_norm_median_m": 0.020934817261371638
+    }
+  ],
+  "camera_samples": [
+    {
+      "file": "camera-1-hotspot-6100m.png",
+      "kind": "hotspot",
+      "distance_center_m": 6100.0,
+      "target_unix": 1784535646.8125186,
+      "image_header_unix": 1784535646.8004136,
+      "header_minus_target_s": -0.012104988098144531,
+      "record_unix": 1784535646.9591074,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "5a2e9fc9ac3d619d3a6d2709124a2981a73bc06be90996f6aeac2e925ac098d7",
+      "png_sha256": "502f048e793522280c91bc412c7f35678b827db5ecb3f1021e9c83f3d03a0a94"
+    },
+    {
+      "file": "camera-2-control-6900m.png",
+      "kind": "control",
+      "distance_center_m": 6900.0,
+      "target_unix": 1784535744.5991228,
+      "image_header_unix": 1784535744.6004038,
+      "header_minus_target_s": 0.0012810230255126953,
+      "record_unix": 1784535744.7557833,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "c6bf4236ac61d468134cccbe1f70d62bb6b48d4858d32dc09fc65d5b1bd9273b",
+      "png_sha256": "0a4fe343c89ec83eef1171b547aca82581bc4f449c912481520eff48e5c61316"
+    },
+    {
+      "file": "camera-3-hotspot-5500m.png",
+      "kind": "hotspot",
+      "distance_center_m": 5500.0,
+      "target_unix": 1784535574.3537092,
+      "image_header_unix": 1784535574.4002476,
+      "header_minus_target_s": 0.046538352966308594,
+      "record_unix": 1784535574.5571384,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "e6e866b977cc83581deca9ee6c8d08f5446beb2b9dd0f695f74e74301cceaea4",
+      "png_sha256": "58cd311cb60ed580575f09bcb62e78658fe08d46f5ea0b1a6a36f05d3bc88e68"
+    },
+    {
+      "file": "camera-4-control-7500m.png",
+      "kind": "control",
+      "distance_center_m": 7500.0,
+      "target_unix": 1784535821.592087,
+      "image_header_unix": 1784535821.6004598,
+      "header_minus_target_s": 0.008372783660888672,
+      "record_unix": 1784535821.7600513,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "13df70737bfd74933b5966f51501c155c165f6dd26edd1818d49114001abc3e4",
+      "png_sha256": "49c13e0083438cf84c89625cce9f7adcf2efbd39fb3e807b9e639c744d668e7c"
+    },
+    {
+      "file": "camera-5-hotspot-1700m.png",
+      "kind": "hotspot",
+      "distance_center_m": 1700.0,
+      "target_unix": 1784535214.7920024,
+      "image_header_unix": 1784535214.8003643,
+      "header_minus_target_s": 0.00836181640625,
+      "record_unix": 1784535214.9657695,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "89455c47fb44114581b7400c6a93217e20f25e7da19231cd548987b37087d018",
+      "png_sha256": "540308694bb7864aeaea6a2b9c62e10f75e995354b598fd99a147a097e5901dd"
+    },
+    {
+      "file": "camera-6-control-2100m.png",
+      "kind": "control",
+      "distance_center_m": 2100.0,
+      "target_unix": 1784535251.2602537,
+      "image_header_unix": 1784535251.3002262,
+      "header_minus_target_s": 0.039972543716430664,
+      "record_unix": 1784535251.461588,
+      "encoding": "bgr8",
+      "width": 1920,
+      "height": 1080,
+      "step": 5760,
+      "raw_payload_sha256": "ee7f61ab8b75e79c3813bd1f4729032714be9e19dcf6b7b5004c8485f8b55c3e",
+      "png_sha256": "90a5d5e91e0a2905830993bc32302fe85b0a7a21e37ed0d5e543c0714bcbed29"
+    }
+  ],
+  "sources_sha256": {
+    "work/bunker-diagnosis/tilt-route-events/selected-windows.json": "49e2e2d04febdd8f75bdf0d11bff1eafd8a66e8dbf28eee8c269ea876a57ebe2",
+    "algorithms/fastlio2-covariance/config/log-schema.json": "cfc1b41065dd19aada09090956edbfe234a3a5ef5c189d09d89b736b90aff824",
+    "results/fastlio2-covariance/20261112T030622+0800-G-fastlio2-20260720_151037/states.csv": "fb28b53b298a4c07c2d41cc1141bfcdede6c644968dd8159d531493db6feaff3",
+    "results/fastlio2-covariance/20261112T043121+0800-corrected-A-fastlio2-20260720_151037/states.csv": "b7ea23d41dfbd3b66fe4e2fb6c887b388416040e1b0318d4c12692fd98b35235",
+    "results/fastlio2-covariance/20261112T044638+0800-corrected-AG-fastlio2-20260720_151037/states.csv": "c2c590234047f4ba985fd1e6f97cf6868d98de4a100dbc41029ee18ee0ef155c"
+  },
+  "bag_identity": {
+    "path": "/mnt/nvme/Bunker/20260720_151037.bag",
+    "size": 89620773802,
+    "mtime_ns": 1784561143000000000,
+    "unchanged": true
+  },
+  "camera_reads": "six indexed +/-0.35s windows, nearest header; no full scan",
+  "note": "last IEKF linearization callback; not posterior residual, independent parameter cases not original baseline; positive callbacks and matches validity, no original invalid A/AG six-column logs used"
+}

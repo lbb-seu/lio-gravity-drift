@@ -1,0 +1,3152 @@
+LMBAO: A Landmark Map for Bundle Adjustment Odometry in LiDAR SLAM
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+INTRODUCTION
+II
+RELATED WORK
+III
+A Percise Landmark Map
+III-A
+Motion Compensation and Prediction
+III-B
+Landmarks Construction with Feature Points
+III-C
+Landmark Deletion from Map
+IV
+Bundle Adjustment Odometry with Marginalization
+IV-A
+Construction of Residuals and Optimization Function
+IV-B
+Sliding Window and Marginalization
+V
+LiDAR Mapping
+VI
+EXPERIMENTS
+VI-A
+Evaluation on Public Datasets
+VI-B
+Evaluation of BA Odometry on Campus Datasets
+VI-C
+Evaluation of Runtime
+VII
+CONCLUSIONS
+References
+License: CC BY 4.0
+arXiv:2209.08810v1 [cs.CV] 19 Sep 2022
+LMBAO: A Landmark Map for Bundle Adjustment Odometry in LiDAR SLAM
+Letian Zhang
+Affiliation:
+Letian Zhang, Jinping Wang, Lu Jie, Nanjie Chen and Xiaojun Tan are with the School of Intelligent Systems Engineering, Sun Yat-sen University, Guangzhou 510006, China (e-mail: zhanglt33@mail2.sysu.edu.cn; wangjp29@mail2.sysu.edu.cn; jielu@mail2.sysu.edu.cn; chennj6@mail2.sysu.edu.cn; tanxj@mail.sysu.edu.cn).
+Jinping Wang
+Affiliation:
+Letian Zhang, Jinping Wang, Lu Jie, Nanjie Chen and Xiaojun Tan are with the School of Intelligent Systems Engineering, Sun Yat-sen University, Guangzhou 510006, China (e-mail: zhanglt33@mail2.sysu.edu.cn; wangjp29@mail2.sysu.edu.cn; jielu@mail2.sysu.edu.cn; chennj6@mail2.sysu.edu.cn; tanxj@mail.sysu.edu.cn).
+Lu Jie
+Affiliation:
+Letian Zhang, Jinping Wang, Lu Jie, Nanjie Chen and Xiaojun Tan are with the School of Intelligent Systems Engineering, Sun Yat-sen University, Guangzhou 510006, China (e-mail: zhanglt33@mail2.sysu.edu.cn; wangjp29@mail2.sysu.edu.cn; jielu@mail2.sysu.edu.cn; chennj6@mail2.sysu.edu.cn; tanxj@mail.sysu.edu.cn).
+Nanjie Chen
+Affiliation:
+Letian Zhang, Jinping Wang, Lu Jie, Nanjie Chen and Xiaojun Tan are with the School of Intelligent Systems Engineering, Sun Yat-sen University, Guangzhou 510006, China (e-mail: zhanglt33@mail2.sysu.edu.cn; wangjp29@mail2.sysu.edu.cn; jielu@mail2.sysu.edu.cn; chennj6@mail2.sysu.edu.cn; tanxj@mail.sysu.edu.cn).
+Xiaojun Tan
+Affiliation:
+Letian Zhang, Jinping Wang, Lu Jie, Nanjie Chen and Xiaojun Tan are with the School of Intelligent Systems Engineering, Sun Yat-sen University, Guangzhou 510006, China (e-mail: zhanglt33@mail2.sysu.edu.cn; wangjp29@mail2.sysu.edu.cn; jielu@mail2.sysu.edu.cn; chennj6@mail2.sysu.edu.cn; tanxj@mail.sysu.edu.cn).
+Zhifei Duan
+†
+†
+thanks:
+*This work was supported by the Key-Research and Development Prgoram of Guangdong Province under Grand (2020B0909030005 and 2020B090921003). (Corresponding author: Xiaojun Tan.)
+Affiliation:
+Zhifei Duan is with the Automotive Technology Center, XPeng Inc., Guangzhou 510640, China (e-mail: duanzf@xiaopeng.com).
+Abstract
+LiDAR odometry is one of the essential parts of LiDAR simultaneous localization and mapping (SLAM). However, existing LiDAR odometry tends to match a new scan simply iteratively with previous fixed-pose scans, gradually accumulating errors. Furthermore, as an effective joint optimization mechanism, bundle adjustment (BA) cannot be directly introduced into real-time odometry due to the intensive computation of large-scale global landmarks.
+Therefore, this letter designs a new strategy named a landmark map for bundle adjustment odometry (LMBAO) in LiDAR SLAM to solve these problems. First, BA-based odometry is further developed with an active landmark maintenance strategy for a more accurate local registration and avoiding cumulative errors. Specifically, this paper keeps entire stable landmarks on the map instead of just their feature points in the sliding window and deletes the landmarks according to their active grade. Next, the sliding window length is reduced, and marginalization is performed to retain the scans outside the window but corresponding to active landmarks on the map, greatly simplifying the computation and improving the real-time properties.
+In addition, experiments on three challenging datasets show that our algorithm achieves real-time performance in outdoor driving and outperforms state-of-the-art LiDAR SLAM algorithms, including Lego-LOAM and VLOM.
+I
+INTRODUCTION
+Simultaneous localization and mapping (SLAM) is one of the most fundamental problems in robotic applications, especially autonomous navigation.
+With Visual-based and LiDAR-based sensing, great efforts have been made to achieve highly accurate real-time localization.
+LiDAR is known as a reliable, illumination-insensitive sensor that can detect the fine details of an environment in a large area. Therefore, this letter focuses on an implementation method for LiDAR SLAM in outdoor driving.
+The classic LiDAR SLAM framework
+[
+1
+,
+2
+,
+3
+,
+4
+,
+5
+,
+6
+,
+7
+,
+8
+]
+registers LiDAR scans incrementally and estimates only the pose of the current frame each time. In fact, the current frame can also improve the estimates of the historical frames, which in turn improves the estimate of the current frame. The introduction of bundle adjustment (BA), which jointly optimizes the pose of multiple frames, avoids error accumulation, and effectively lowers the drift in LiDAR SLAM
+[
+9
+,
+10
+,
+11
+]
+.
+To provide enough information for optimization, the length of the BA sliding window of map refinement is generally large (set to 20 in
+[
+9
+]
+). However, when BA is used for odometry, the computational cost is extremely limited due to the high real-time requirements, which means that the length of the sliding window is restricted (set to 8 in
+[
+11
+]
+). Thus, only information from recent frames is available in the map, and previous constraints from earlier frames cannot be used. The insufficient constraints for BA have implications for the applicability to odometry. Large errors occur when driving with obvious pose changes or encountering large obstacles.
+Fig. 1:
+Our work proposes a BA odometry using active landmark map maintenance including landmark association and landmark deletion. We feed BA with landmarks from all scans and optimize only the pose of the scans inside the sliding window (in the green box).
+An overview of our system is shown in Fig.
+1
+.
+Our work further develops the BA odometry for LiDAR SLAM by using an active landmark maintenance strategy to separate the map from the sliding window (whose length is fixed at 4 in LMBAO). The map is divided into a sliding window part involved in the joint optimization of pose and velocity, and a marginal part outside the window providing sufficient prior constraints.
+The main contributions of our work can be summarized as follows:
+•
+We propose a strategy for maintaining local landmark maps that is independent of the sliding window and aims to add selected prior constraints to the map.
+With an extremely limited capacity, the local landmark map is suitable for BA odometry to avoid cumulative errors.
+•
+We develop an observation count to control the lifetime of landmarks and a center drift to discard unstable landmarks, successfully avoiding interference from unanticipated occlusion and dynamic objects.
+•
+To speed up the computation, we reduce the number of scans to be optimized in the sliding window and perform marginalization in combination with our landmark map to fully exploit prior constraints. By using an incremental covariance matrix, marginalization retains the scans related to active landmarks but outside the window.
+Experimental results show that our algorithm achieves real-time performance and outperforms state-of-the-art LiDAR SLAM algorithms, including Lego-LOAM and VLOM.
+II
+RELATED WORK
+The essential task of LiDAR SLAM is matching scans. Iterative closest points (ICP)
+[
+1
+]
+is a classical method for determining the correlation transformation of two raw point clouds by directly matching all points through laborious computation. Several ICP variants
+[
+2
+,
+3
+,
+4
+]
+have been proposed to increase efficiency. In
+[
+3
+]
+, generalized-ICP (GICP) attempts to match local planar patches from both scans and integrates point-to-plane distances to ICP.
+Feature-based matching methods effectively reduce computational costs by matching only feature points extracted from raw point clouds. In the pioneering LOAM work
+[
+7
+]
+, planes and edges are extracted based on local smoothness analysis and matched with features from a previous scan, enabling real-time scan-to-scan registration. In parallel, a lower frequency algorithm registers the scan on the map to refine its pose.
+Lego-LOAM
+[
+8
+]
+adds ground segmentation to improve the accuracy of feature extraction of LOAM
+[
+7
+]
+. VLOM
+[
+11
+]
+introduces spherical projection
+[
+12
+,
+13
+]
+to obtain the spatial structure of point clouds, and extracts feature points from spherical images in a novel way, achieving accurate correlation of lines and planes.
+Some deep-learning based approaches
+[
+14
+,
+15
+]
+are also used to extract 3D features from sparse point clouds.
+Sliding Window:
+A sliding window is introduced in the odometry to register the new scan on a local map rather than just on the previous scan.
+Forgoing the global map used in the mapping step
+[
+7
+]
+, LIO-SAM
+[
+16
+]
+implements a sliding window to create a local feature map, that allows real-time registration of a new keyframe to a set of prior subkeyframes.
+Similarly, Ye
+et al.
+build a local map using a sliding window instead of a single scan
+[
+17
+]
+, so that the points are dense enough to accurately estimate the relative scan pose.
+LIC-Fusion2.0
+[
+18
+]
+tracks planars across multiple scans within a sliding window by comparing the point-plane distance and parallelity of normal vectors, which improves the robustness of their scan-to-scan matching model
+[
+19
+]
+. However, it is only verified indoors
+[
+18
+]
+.
+Although a sliding window is used to store the local prior constraints, the above methods
+[
+16
+,
+17
+,
+18
+]
+only use it to compute the relative pose of the new frame. Due to computational complexity, these algorithms do not fully utilize the stored concurrent constraints to optimize all frame poses within the window.
+Our framework optimizes scans using the BA algorithm with a size-limited and constraint-sufficient landmark map to improve efficiency.
+Local Optimization with Bundle Adjustment:
+Following the visual SLAM
+[
+20
+]
+, a local BA is performed over a sliding window of LiDAR scans to effectively reduce drift. Zheng
+et al.
+developed a theoretical formulation of LiDAR BA that includes the first and second order derivatives of the cost function
+[
+9
+]
+, enabling accelerated optimization with the Levenberg-Marquardt (LM) method
+[
+21
+]
+. BALM
+[
+9
+]
+integrated a local BA in
+[
+7
+]
+as a back-end to refine the incrementally generated map. Although
+[
+7
+]
+used a voxel map and marginalization
+[
+22
+]
+, the complexity of the calculations limited its application to high-speed outdoor driving.
+π
+\pi
+-LSAM
+[
+10
+]
+proposes a local-global plane association method to estimate the relative transformation of the new scan in the front-end odometry, and introduces the plane adjustment (PA)
+[
+23
+]
+into back-end scan-to-map matching.
+In subsequent work
+[
+24
+]
+, Zhou
+et al.
+simplify the relative pose estimation process in odometry and add the integrated cost matrix (ICM) to the local PA process in the back-end to make use of the prior plane constraints. However,
+[
+24
+]
+focuses on indoor application scenarios and only considers the incremental process, where the size of the map and the accumulated historical information are limited, making it difficult to migrate to outdoor areas. Unfortunately, both
+[
+10
+]
+and
+[
+24
+]
+do not make use of edge features.
+Global Feature Map in Local BA:
+The use of BA described above is still limited to the mapping step, which requires a separate, previously performed scan-to-scan estimation step as odometry.
+Instead of performing scan-to-scan alignment, VLOM
+[
+11
+]
+creatively predicts the pose of a new frame immediately from the previous frame with a constant motion model. Feature points extracted within the frame can be directly associated with global features, and used in local BA to optimize velocities and poses.
+To achieve high real-time odometry performance, the size of its global feature map, which is entirely involved in the local BA, is extremely limited. Unfortunately, similar to BALM
+[
+9
+]
+and
+π
+\pi
+-LSAM
+[
+10
+]
+, VLOM maintains its global feature map simply depending on the sliding window. This coarse maintenance method without filters results in very limited prior constraints available in the map.
+For this reason, we improve the map maintenance strategy in
+[
+11
+]
+to fully exploit the prior constraints and introduce an appropriate marginalization mechanism on the sliding window to reduce the computational cost.
+III
+A Percise Landmark Map
+III-A
+Motion Compensation and Prediction
+We define the
+k
+k
+th LiDAR scan as
+S
+k
+S_{k}
+and its acquisition time within
+[
+t
+k
+,
+t
+k
++
+1
+)
+\left[t_{k},t_{k+1}\right)
+.
+t
+k
+t_{k}
+is equal to
+t
+k
+0
+t_{k}^{0}
+, the timestamp of the first point in
+S
+k
+S_{k}
+and
+t
+k
++
+1
+t_{k+1}
+is the start time of
+S
+k
++
+1
+S_{k+1}
+. The pose in the coordinate system of the current scan
+{
+𝐂
+𝐤
+}
+\left\{\mathbf{C_{k}}\right\}
+is regarded as
+P
+k
+C
+{}^{C}\!{P}_{k}
+, which is equal to
+p
+0
+k
+C
+{}^{C}\!{p}_{k}^{0}
+, the position of the first point in
+S
+k
+S_{k}
+.
+We transform
+S
+k
+S_{k}
+from
+{
+𝐂
+𝐤
+}
+\left\{\mathbf{C_{k}}\right\}
+to the world coordinate system
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+with the transformation
+T
+k
+∈
+S
+​
+E
+​
+(
+3
+)
+T_{k}\!\in\!SE(3)
+.
+Fig. 2:
+The BA odometry process. Using the continuous motion model, feature points are compensated and predicted to construct landmarks. Each landmark stored in the map contains all points and forms a residual that participates in the local BA optimization. Marginalization is used to speed up the calculation.
+Motion Compensation:
+To compensate for the distortion of the LiDAR ego-motion, we assume that the LiDAR is constantly rotating at angular velocity
+ω
+∈
+ℝ
+3
+\omega\!\in\mathbb{R}^{3}
+, and moving at a linear velocity
+v
+∈
+ℝ
+3
+v\!\in\!\mathbb{R}^{3}
+, as
+[
+11
+]
+. Both
+ω
+\omega
+and
+v
+v
+are defined in the current scan coordinate system. We use a rotation vector to represent
+ω
+\omega
+. The skew matrix of
+ω
+\omega
+is defined as
+[
+ω
+]
+×
+∈
+s
+​
+o
+​
+(
+3
+)
+[\omega]_{\times}\!\in\!so(3)
+. Then the exponential map
+e
+​
+x
+​
+p
+:
+s
+​
+o
+​
+(
+3
+)
+→
+S
+​
+O
+​
+(
+3
+)
+exp:so(3)\!\rightarrow\!SO(3)
+has the following form:
+e
+​
+x
+​
+p
+​
+(
+ω
+)
+=
+I
++
+s
+​
+i
+​
+n
+​
+(
+‖
+ω
+‖
+)
+‖
+ω
+‖
+​
+[
+ω
+]
+×
++
+1
+−
+c
+​
+o
+​
+s
+​
+(
+‖
+ω
+‖
+)
+‖
+ω
+‖
+2
+​
+[
+ω
+]
+×
+2
+.
+exp(\omega)=\textbf{I}+\frac{sin(\|\omega\|)}{\|\omega\|}{[\omega]_{\times}}+\frac{1-cos(\|\omega\|)}{\|\omega\|^{2}}{[\omega]_{\times}^{2}}\ .
+(1)
+For any point
+i
+i
+in scan
+S
+k
+S_{k}
+, the recorded time is
+t
+k
+i
+t_{k}^{i}
+, and its pose in raw point cloud
+{
+𝐂
+𝐤
+}
+\left\{\mathbf{C_{k}}\right\}
+is
+p
+i
+k
+C
+{}^{C}p_{k}^{i}
+. The pose after motion compensation is
+p
+~
+i
+k
+C
+{}^{C}\tilde{p}_{k}^{i}
+as (
+2
+).
+C
+p
+~
+k
+i
+=
+e
+x
+p
+(
+(
+t
+k
+i
+−
+t
+k
+)
+ω
+k
+)
+C
+p
+k
+i
++
+(
+t
+k
+i
+−
+t
+k
+)
+v
+k
+.
+^{C}\!\tilde{p}_{k}^{i}=exp(({t_{k}^{i}}-t_{k})\omega_{k})\ ^{C}\!p_{k}^{i}+({t_{k}^{i}}-t_{k})v_{k}\ .
+(2)
+The transformation
+T
+k
+T_{k}
+of
+S
+k
+S_{k}
+is represented by rotation matrix
+R
+and translation vector
+t
+, which are defined in the world coordinate system
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+. For point
+i
+i
+, the world position with motion compensation
+p
+k
+i
+~
+W
+{}^{W}\!\tilde{p_{k}^{i}}
+is
+W
+p
+~
+k
+i
+=
+T
+k
+C
+p
+~
+k
+i
+.
+^{W}\!\tilde{p}_{k}^{i}=T_{k}\ ^{C}\!\tilde{p}_{k}^{i}\ .
+(3)
+Pose Prediction of New Scan:
+Since
+t
+k
++
+1
+t_{k+1}
+is the starting time of
+S
+k
++
+1
+S_{k+1}
+, we can predict the pose of next scan
+P
+~
+k
++
+1
+C
+{}^{C}\!\tilde{P}_{k+1}
+relative to
+P
+k
+C
+{}^{C}\!{P}_{k}
+according to (
+2
+). Furthermore, the transformation matrix
+T
+~
+k
++
+1
+\tilde{T}_{k+1}
+of
+S
+k
++
+1
+S_{k+1}
+as well as
+v
+k
++
+1
+{v}_{k+1}
+and
+ω
+k
++
+1
+{\omega}_{k+1}
+can be predicted solely on the basis of
+S
+k
+S_{k}
+and the continuous model
+{
+T
+~
+k
++
+1
+=
+T
+k
+​
+[
+e
+​
+x
+​
+p
+​
+(
+(
+t
+k
++
+1
+−
+t
+k
+)
+​
+ω
+k
+)
+(
+t
+k
++
+1
+−
+t
+k
+)
+​
+v
+k
+0
+1
+]
+v
+~
+k
++
+1
+=
+e
+​
+x
+​
+p
+​
+(
+−
+(
+t
+k
++
+1
+−
+t
+k
+)
+​
+ω
+k
+)
+​
+v
+k
+.
+ω
+~
+k
++
+1
+=
+e
+​
+x
+​
+p
+​
+(
+−
+(
+t
+k
++
+1
+−
+t
+k
+)
+​
+ω
+k
+)
+​
+ω
+k
+\left\{\begin{aligned} \tilde{T}_{k+1}&=T_{k}\!\left[\!\begin{array}[]{cc}exp(({t_{k+1}}-t_{k})\omega_{k})&({t_{k+1}}-t_{k})v_{k}\\
+0&1\end{array}\!\right]\\
+\tilde{v}_{k+1}&=exp(-(t_{k+1}-t_{k})\omega_{k})v_{k}\ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ \ .\\
+\tilde{\omega}_{k+1}&=exp(-(t_{k+1}-t_{k})\omega_{k})\omega_{k}\end{aligned}\right.
+(4)
+With state variable
+x
+~
+k
++
+1
+=
+{
+T
+~
+k
++
+1
+,
+v
+~
+k
++
+1
+,
+ω
+~
+k
++
+1
+}
+\tilde{x}_{k+1}=\left\{\tilde{T}_{k+1},\tilde{v}_{k+1},\tilde{\omega}_{k+1}\right\}
+, (
+2
+) is applied again to compensate the points of
+S
+k
++
+1
+S_{k+1}
+in
+{
+𝐂
+𝐤
++
+𝟏
+}
+\left\{\mathbf{C_{k+1}}\right\}
+. Therefore, the distortion can be directly eliminated in the subsequent pose optimization steps. Using
+T
+~
+k
++
+1
+\tilde{T}_{k+1}
+, the compensated feature points of
+S
+k
++
+1
+S_{k+1}
+can be accurately associated with points of previous scans in
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+, as shown in Fig.
+2
+.
+III-B
+Landmarks Construction with Feature Points
+The process of extracting feature points and constructing landmarks is similar to the method used in VLOM
+[
+11
+]
+. Once a new scan arrives, feature points are first extracted from this single scan.
+Then these feature points are associated across multiple scans to construct global landmarks that are stored and maintained in maps.
+Feature Point Extraction from a Single Scan:
+For each point
+i
+i
+of the
+S
+k
+S_{k}
+obtained from rotary LiDAR, we remove the distortion using (
+2
+), so
+p
+~
+i
+k
+C
+=
+[
+x
+,
+y
+,
+z
+]
+{}^{C}\!\tilde{p}_{k}^{i}=[x,y,z]
+. The spherical projection coordinate
+[
+u
+,
+v
+]
+T
+[u,v]^{T}
+is projected as
+[
+u
+v
+]
+=
+[
+α
+⁡
+(
+t
+k
+i
+−
+t
+k
+)
+r
+]
+,
+\left[\begin{array}[]{c}u\\
+v\end{array}\right]=\left[\begin{array}[]{c}\alpha(t_{k}^{i}-t_{k})\\
+r\end{array}\right]\ ,
+(5)
+where
+r
+=
+x
+2
++
+y
+2
++
+z
+2
+r=\sqrt{x^{2}+y^{2}+z^{2}}
+is the distance from point
+i
+i
+to the origin and
+α
+\alpha
+is a preset parameter according to the specific laser resolution.
+Then a spherical 2D image is obtained.
+The smoothness score of a point is calculated using the neighborhood of each point in the spherical image. Based on the smoothness score, feature points that may be located on one plane/edge are selected. Then the selected feature points are clustered by the breadth first search procedure and marked with the feature ID of the cluster to which they belong
+The details can be found in
+[
+11
+]
+.
+Landmark Association Across Multiple Scans:
+We use the newly extracted feature points with their feature ID to construct global landmarks. Landmark
+L
+L
+is a spherical region with feature points and is represented by center
+c
+L
+c_{L}
+and radius
+r
+r
+. Landmarks have their own category that identifies them as edges or planes.
+When the new scan
+S
+k
++
+1
+S_{k+1}
+arrives, a pose prediction and motion compensation are described in Section III-A.
+All landmarks in the map are also projected into
+{
+𝐂
+𝐤
++
+𝟏
+}
+\left\{\mathbf{C_{k+1}}\right\}
+with the predicted
+T
+~
+k
++
+1
+\tilde{T}_{k+1}
+to accurately associate these feature points.
+The core idea of feature association is that a feature point in a new scan approaching a landmark is considered an observation point of the landmark and added to the landmark. Landmarks in the map continuously collect points from different scans, which is called landmark tracking. To avoid redundancy, new landmarks are created only from feature points that are not tracked by existing landmarks.
+When tracking and creating landmarks, we save the feature points using the position from the raw point cloud, not the position after compensation.
+III-C
+Landmark Deletion from Map
+To reduce the computational burden, we simultaneously delete landmarks to limit the number of points in the map.
+Unlike
+[
+9
+]
+and
+[
+11
+]
+, which rely on the sliding window,
+the feature points of one scan are deleted when it slides out of the window.
+We adopt a more active map maintenance strategy that uses landmark active degree to distinguish landmarks and fully preserves feature points from active landmarks.
+The landmark active degree consists of three parts: the observation count
+O
+L
+O_{L}
+, the drift of the center point
+c
+L
+c_{L}
+in optimization and the feature points number
+N
+L
+N^{L}
+.
+Observation Count
+O
+L
+O_{L}
+:
+When a new landmark is created, the observation count
+O
+O
+is initialized to a fixed value (4 in this letter). Whenever a new scan arrives and the landmark successfully tracks the feature points in that scan, the count is increased by one; otherwise, the count is decreased by one. When
+O
+L
+O_{L}
+decreases to 0, the landmark is deleted from the map. Even if the landmark still has feature points that participate in the sliding window optimization, they will be deleted directly. In this way, landmarks that can be continuously tracked are not immediately discarded by the sliding window when they encounter unexpected obstructions, so they can always participate in the optimization.
+Drift of Landmark Center
+c
+L
+c_{L}
+:
+When creating a landmark, the center point
+c
+L
+c_{L}
+is computed using the position of its feature points in
+{
+𝐂
+𝐤
++
+𝟏
+}
+\left\{\mathbf{C_{k+1}}\right\}
+and its global projection is saved as
+c
+L
+0
+c_{L}^{0}
+using the predicted
+T
+~
+k
++
+1
+\tilde{T}_{k+1}
+. The pose
+P
+k
++
+1
+W
+{{}^{W}\!{P}_{k+1}}
+of this scan
+S
+k
++
+1
+{S}_{k+1}
+is constantly updated as it participates in sliding window optimization. When the scan
+S
+k
++
+1
+S_{k+1}
+optimizes the new pose
+W
+P
+k
++
+1
+′
+{{}^{W}\!{P}_{k+1}}^{{}^{\prime}}
+in the sliding window, the global projection of
+c
+L
+c_{L}
+is recomputed as
+c
+L
+′
+c_{L}^{{}^{\prime}}
+. The drift of
+c
+L
+c_{L}
+is given by the distance between
+c
+L
+0
+c_{L}^{0}
+and
+c
+L
+′
+c_{L}^{{}^{\prime}}
+. If the drift exceeds
+3
+​
+r
+3r
+, the feature points tracked by the landmark in the next scan are far from the feature points captured when the landmark was created. Then, the landmark will be deleted as it is an unstable landmark with large drift.
+Feature points number
+N
+L
+N^{L}
+:
+To reduce the influence of dynamic objects, which are usually small in size, we treat some small plane landmarks as unstable landmarks whose feature points are still below the threshold (
+N
+L
+<
+86
+N^{L}<86
+) even after continuously tracking multiple scans, and remove them directly from the map.
+These three measures above effectively reduce the interference from random obstacles and the existence time of unstable landmarks.
+IV
+Bundle Adjustment Odometry with Marginalization
+IV-A
+Construction of Residuals and Optimization Function
+Landmark Observation Residual:
+Each landmark contributes an observation residual to the BA optimization - a global pose optimization of the LiDAR scan in
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+.
+Since the landmark stores the points from the raw point cloud of scans and the pose of each scan is constantly updated during the optimization process, these points must be reprojected into
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+.
+Motion compensation is also performed each time before reprojection as in Section III-A.
+In the world coordinate system
+{
+𝐖
+}
+\left\{\mathbf{W}\right\}
+, the covariance matrix
+C
+​
+o
+​
+v
+{Cov}
+of all points of landmark L is
+{
+p
+¯
+L
+W
+=
+1
+N
+L
+​
+∑
+k
+=
+1
+K
+∑
+j
+=
+1
+N
+k
+L
+p
+~
+j
+k
+W
+C
+​
+o
+​
+v
+=
+1
+N
+L
+​
+∑
+k
+=
+1
+K
+∑
+j
+=
+1
+N
+k
+L
+(
+p
+~
+j
+k
+W
+−
+p
+¯
+L
+W
+)
+​
+(
+p
+~
+j
+k
+W
+−
+p
+¯
+L
+W
+)
+T
+.
+\left\{\begin{aligned} {{}^{W}\!\bar{p}_{L}}&=\dfrac{1}{N^{L}}\sum_{k=1}^{K}\sum_{j=1}^{N_{k}^{L}}{{}^{W}\!\tilde{p}_{k}}^{j}\\
+Cov&=\dfrac{1}{N^{L}}\sum_{k=1}^{K}\sum_{j=1}^{N_{k}^{L}}({{}^{W}\!\tilde{p}_{k}}^{j}-{{}^{W}\!\bar{p}_{L}}){({{}^{W}\!\tilde{p}_{k}}^{j}-{{}^{W}\!\bar{p}_{L}})}^{T}\end{aligned}\right..
+(6)
+For plane landmarks, we construct the loss function
+ε
+π
+\varepsilon_{\pi}
+corresponding to the distance of all feature points from the plane, as follows:
+ε
+π
+2
+=
+∑
+k
+=
+1
+N
+L
+∥
+n
+π
+T
+(
+W
+p
+k
+−
+p
+π
+W
+)
+∥
+2
+2
+.
+\varepsilon_{\pi}^{2}=\sum_{k=1}^{N^{L}}{\|{n_{\pi}^{T}(^{W}\!p_{k}-{{}^{W}\!p_{\pi}})}\|}_{2}^{2}\ .
+(7)
+In the above equation, the planar parameters (normal vector
+n
+π
+n_{\pi}
+, planar point
+p
+π
+W
+{}^{W}\!p_{\pi}
+) must jointly participate in the optimization. To further simplify the equation, the optimal planar parameters are calculated in advance and eliminated before optimization.
+BALM proved that in the optimal plane, the final loss is equivalent to the solution of the minimal eigenvalue of the point set. Therefore, (
+7
+) of planar loss can be simplified to
+ε
+π
+=
+λ
+1
+​
+(
+C
+​
+o
+​
+v
+)
+,
+\varepsilon_{\pi}=\sqrt{\lambda_{1}(Cov)}\ ,
+(8)
+where
+λ
+i
+​
+(
+C
+​
+o
+​
+v
+)
+\lambda_{i}(Cov)
+represents the
+i
+t
+​
+h
+i_{th}
+smallest eigenvalue of matrix
+C
+​
+o
+​
+v
+Cov
+.
+Similarly, for edge landmarks, the loss function
+ε
+e
+\varepsilon_{e}
+is constructed based on the point-line distance
+ε
+e
+2
+=
+∑
+k
+=
+1
+N
+L
+∥
+(
+I
+−
+n
+e
+n
+e
+T
+)
+(
+W
+p
+k
+−
+p
+e
+W
+)
+∥
+2
+2
+.
+\varepsilon_{e}^{2}=\sum_{k=1}^{N^{L}}{\|{(I-n_{e}{n_{e}}^{T})(^{W}\!p_{k}-{{}^{W}\!p_{e}})\|}_{2}^{2}}\ .
+(9)
+With reference to BALM, the final edge loss function can be simplified to
+ε
+e
+=
+λ
+2
+​
+(
+C
+​
+o
+​
+v
+)
++
+λ
+3
+​
+(
+C
+​
+o
+​
+v
+)
+.
+\varepsilon_{e}=\sqrt{\lambda_{2}(Cov)+\lambda_{3}(Cov)}\ .
+(10)
+Continuous Factor Residual:
+The continuous motion model requires a certain smoothness of LiDAR motion, which is satisfied in most cases. However, the linear velocity and angular velocity that need to be optimized are added to each scan and usually cause divergence. To better constrain the motion state, we add a continuous factor with respect to the preintegration factor IMU, whose residuals are defined as follows:
+r
+s
+​
+(
+x
+k
+,
+x
+k
++
+1
+)
+=
+[
+R
+k
+​
+(
+t
+k
++
+1
+−
+t
+k
+)
+​
+v
+k
++
+p
+k
+−
+p
+k
+log
+⁡
+(
+exp
+⁡
+(
+(
+s
+k
++
+1
+−
+s
+k
+)
+​
+ω
+k
+)
+​
+R
+k
+/
+R
+k
++
+1
+)
+R
+k
+​
+ω
+k
+−
+R
+k
++
+1
+​
+ω
+k
++
+1
+]
+.
+\!r_{s}(x_{k},x_{k+1}\!)\!=\!\left[\begin{aligned} &R_{k}(t_{k+1}-t_{k})v_{k}+p_{k}-p_{k}\\
+&\log(\exp((s_{k+1}\!-\!s_{k})\omega_{k})R_{k}/R_{k+1})\\
+&R_{k}\omega_{k}-R_{k+1}\omega_{k+1}\end{aligned}\right]\!.
+(11)
+Optimization Function:
+Global landmarks are the result of the association of feature points across multiple scans, so the position and survival time of each landmark are different. To standardize the format, each landmark is assumed to contain a total of
+N
+L
+N^{L}
+points from all
+K
+K
+historical scans, and the number of points tracked by the scan
+S
+k
+S_{k}
+is
+N
+k
+L
+N_{k}^{L}
+. If there are no feature points in the landmark that belongs to this scan,
+N
+k
+L
+=
+0
+N_{k}^{L}=0
+. Thus, if we use the feature points in the landmarks in the map to optimize the scan pose, we need the state vectors of all historical scans.
+Let
+χ
+=
+{
+x
+1
+,
+x
+2
+,
+x
+3
+,
+…
+,
+x
+K
+}
+\mathbb{\chi}\!=\!\left\{x_{1},x_{2},x_{3},...,x_{K}\right\}\!
+represent the set of state vectors of all historical scans, and
+𝕄
+π
+\mathbb{M}_{\pi}
+and
+𝕄
+e
+\mathbb{M}_{e}
+represent the set of all planar landmarks and all edge landmarks in the current map, respectively. The final optimization problem can be expressed as the sum of landmark observation residuals and smoothing residuals
+arg
+⁡
+min
+χ
+⁡
+∑
+e
+∈
+𝕄
+e
+ρ
+⁡
+(
+‖
+r
+L
+e
+​
+(
+χ
+)
+‖
+2
+)
++
+∑
+π
+∈
+𝕄
+π
+ρ
+⁡
+(
+‖
+r
+L
+π
+​
+(
+χ
+)
+‖
+2
+)
+\mathop{\arg\min}\limits_{\chi}\sum_{e\in{\mathbb{M}_{e}}}\rho({\|r_{L}^{e}(\chi)\|}^{2})+\sum_{\pi\in{\mathbb{M}_{\pi}}}\rho({\|r_{L}^{\pi}(\chi)\|}^{2})
++
+∑
+k
+=
+1
+K
+−
+1
+∥
+r
+s
+(
+x
+k
+,
+x
+k
++
+1
+)
+∥
+2
+,
++\sum_{k=1}^{K-1}\|{r_{s}(x_{k},x_{k+1})\|}^{2}\ ,
+(12)
+where Huber loss
+ρ
+\rho
+is defined as follows:
+ρ
+(
+s
+)
+=
+{
+s
+,
+s
+<=
+1
+2
+​
+s
+−
+1
+,
+s
+>
+1
+.
+\rho(s)=\left\{\begin{aligned} &s,&s<=1\\
+&2\sqrt{s}-1,&s>1\end{aligned}\right.\!.
+(13)
+For each landmark observation residual
+r
+L
+π
+r_{L}^{\pi}
+or
+r
+L
+e
+r_{L}^{e}
+,
+the calculation process can be divided into two parts: calculation of covariance matrix
+C
+​
+o
+​
+v
+Cov
+and eigenvalue decomposition. The calculation of
+C
+​
+o
+​
+v
+Cov
+depends on all feature points of the landmark, which includes the pose of all historical scans. When the optimization formula is used directly, it is the bundle adjustment of all scans, and the pose of all scans is optimized in each iteration. Although our new map maintenance strategy can limit the number of landmarks in the map, the cost of the optimization formula increases over time and eventually becomes unacceptable.
+Following the visual SLAM
+[
+20
+]
+, this letter uses the sliding window mechanism to limit the number of historical scans to be optimized. The landmark information is fully stored in the residuals by the marginalization strategy, which provides a good prior for the subsequent optimization.
+IV-B
+Sliding Window and Marginalization
+The key problem to be solved by the marginalization is the calculation of the landmark observation residuals when a scan slides out of the window. Suppose the size of the current sliding window is
+n
+n
+. By decomposing the
+C
+​
+o
+​
+v
+Cov
+computational process, this letter rewrites (
+6
+) to describe the sliding window mechanism and marginalization strategy as follows:
+C
+​
+o
+​
+v
+=
+1
+N
+L
+​
+∑
+k
+=
+1
+K
+∑
+j
+=
+1
+N
+k
+L
+W
+p
+~
+k
+j
+(
+W
+p
+~
+k
+j
+)
+T
+⏟
+O
+~
+k
+−
+1
+N
+L
+​
+(
+∑
+k
+=
+1
+K
+∑
+j
+=
+1
+N
+k
+L
+p
+~
+j
+k
+W
+⏟
+S
+~
+k
+)
+​
+(
+∑
+k
+=
+1
+K
+OPEN
+∑
+j
+=
+1
+N
+k
+L
+p
+~
+j
+k
+W
+)
+T
+⏟
+S
+~
+k
+CLOSE
+=
+1
+N
+L
+​
+∑
+k
+=
+1
+K
+O
+~
+k
+−
+1
+N
+L
+​
+(
+∑
+k
+=
+1
+K
+S
+~
+k
+)
+​
+(
+∑
+k
+=
+1
+K
+S
+~
+k
+)
+T
+=
+1
+N
+L
+​
+(
+∑
+k
+=
+1
+K
+−
+n
+O
+~
+k
+⏟
+O
+m
+​
+a
+​
+r
+​
+g
++
+∑
+k
+=
+K
+−
+n
++
+1
+K
+O
+~
+k
+⏟
+O
+~
+w
+​
+i
+​
+n
+)
+−
+1
+(
+N
+L
+)
+2
+​
+(
+∑
+k
+=
+1
+K
+−
+n
+S
+~
+k
+⏟
+S
+m
+​
+a
+​
+r
+​
+g
+CLOSE
+OPEN
++
+∑
+k
+=
+K
+−
+n
++
+1
+K
+S
+~
+k
+⏟
+S
+~
+w
+​
+i
+​
+n
+)
+​
+(
+∑
+k
+=
+1
+K
+−
+n
+S
+~
+k
+⏟
+S
+m
+​
+a
+​
+r
+​
+g
++
+∑
+k
+=
+K
+−
+n
++
+1
+K
+S
+~
+k
+⏟
+S
+~
+w
+​
+i
+​
+n
+)
+T
+.
+\begin{split}Cov\!&=\!{\small\dfrac{1}{N^{L}}}\!\sum_{k=1}^{K}\!\underbrace{\!\sum_{j=1}^{N_{k}^{L}}\!{{}^{W}\!\tilde{p}_{k}^{j}}{(^{W}\!\tilde{p}_{k}^{j})\!^{T}}}_{\tilde{O}_{k}}\!-\!{\small\dfrac{1}{N^{L}}}(\!\sum_{k=1}^{K}\!\underbrace{\!\sum_{j=1}^{N_{k}^{L}}\!{{}^{W}\!\tilde{p}_{k}^{j}}\!}_{\tilde{S}_{k}})(\sum_{k=1}^{K}\!\underbrace{\!\sum_{j=1}^{N_{k}^{L}}\!{{}^{W}\!\tilde{p}_{k}^{j}}\!)\!^{T}}_{\tilde{S}_{k}}\\
+&=\dfrac{1}{N^{L}}\sum_{k=1}^{K}{\tilde{O}_{k}}-\dfrac{1}{N^{L}}(\sum_{k=1}^{K}{\tilde{S}_{k}})(\sum_{k=1}^{K}{\tilde{S}_{k}})^{T}\\
+&=\dfrac{1}{N^{L}}(\underbrace{\sum_{k=1}^{K-n}{\tilde{O}_{k}}}_{{O}_{marg}}+\underbrace{\sum_{k=K-n+1}^{K}{\tilde{O}_{k}}}_{\tilde{O}_{win}})-\dfrac{1}{(N^{L})^{2}}(\underbrace{\sum_{k=1}^{K-n}{\tilde{S}_{k}}}_{{S}_{marg}}\\
+&+\underbrace{\sum_{k=K-n+1}^{K}{\tilde{S}_{k}}}_{\tilde{S}_{win}})(\underbrace{\sum_{k=1}^{K-n}{\tilde{S}_{k}}}_{{S}_{marg}}+\underbrace{\sum_{k=K-n+1}^{K}{\tilde{S}_{k}}}_{\tilde{S}_{win}})^{T}\ .\end{split}
+(14)
+In (
+14
+), we divide the calculation of
+C
+​
+o
+​
+v
+Cov
+into the marginal part
+O
+m
+​
+a
+​
+r
+​
+g
+{O}_{marg}
+,
+S
+m
+​
+a
+​
+r
+​
+g
+{S}_{marg}
+and the sliding window part
+O
+~
+w
+​
+i
+​
+n
+,
+S
+~
+w
+​
+i
+​
+n
+\tilde{O}_{win},\tilde{S}_{win}
+:
+C
+​
+o
+​
+v
+=
+1
+N
+L
+​
+(
+O
+m
+​
+a
+​
+r
+​
+g
++
+O
+~
+w
+​
+i
+​
+n
+)
+−
+1
+(
+N
+L
+)
+2
+(
+S
+m
+​
+a
+​
+r
+​
+g
++
+S
+~
+w
+​
+i
+​
+n
+)
+​
+(
+S
+m
+​
+a
+​
+r
+​
+g
++
+S
+~
+w
+​
+i
+​
+n
+)
+T
+.
+\begin{split}&Cov=\dfrac{1}{N^{L}}({O}_{marg}+\tilde{O}_{win})-\\
+\dfrac{1}{(N^{L})^{2}}&({S}_{marg}+\tilde{S}_{win})({S}_{marg}+\tilde{S}_{win})^{T}\end{split}\ .
+(15)
+In the sliding window mechanism, only the state variables of the scans in the sliding window
+χ
+w
+​
+i
+​
+n
+\chi_{win}
+need to be optimized, while the poses of the scans outside the sliding window
+χ
+m
+​
+a
+​
+r
+​
+g
+\chi_{marg}
+is fixed. That is, the state variable
+x
+m
+​
+a
+​
+r
+​
+g
+=
+{
+T
+m
+​
+a
+​
+r
+​
+g
+,
+v
+m
+​
+a
+​
+r
+​
+g
+,
+ω
+m
+​
+a
+​
+r
+​
+g
+}
+x_{marg}=\left\{{T_{marg},v_{marg},\omega_{marg}}\right\}
+of the marginalized scan is fixed in the subsequent optimization process. Using the transformation (
+3
+), the positions of all points in
+χ
+m
+​
+a
+​
+r
+​
+g
+\chi_{marg}
+under the world coordinates are also determined.
+According to the (
+14
+), once
+χ
+m
+​
+a
+​
+r
+​
+g
+\chi_{marg}
+is fixed,
+O
+m
+​
+a
+​
+r
+​
+g
+{O}_{marg}
+and
+S
+m
+​
+a
+​
+r
+​
+g
+{S}_{marg}
+are also fixed. Thus
+O
+m
+​
+a
+​
+r
+​
+g
+{O}_{marg}
+and
+S
+m
+​
+a
+​
+r
+​
+g
+{S}_{marg}
+can be calculated in advance before optimization and fixed in each iterative optimization process.
+The changes in
+O
+m
+​
+a
+​
+r
+​
+g
+{O}_{marg}
+and
+S
+m
+​
+a
+​
+r
+​
+g
+{S}_{marg}
+at each iteration correspond only to the scan sliding out of the window.
+They can be accumulated, so it is not necessary to compute from the origin.
+When the next scan
+S
+K
++
+1
+S_{K+1}
+enters the window, we can calculate
+O
+m
+​
+a
+​
+r
+​
+g
+K
++
+1
+{O_{marg}^{K+1}}
+and
+S
+m
+​
+a
+​
+r
+​
+g
+K
++
+1
+{S_{marg}^{K+1}}
+before optimization as in (
+16
+), depending on the pose of
+S
+K
+−
+n
++
+1
+S_{K-n+1}
+which just slides out.
+{
+O
+m
+​
+a
+​
+r
+​
+g
+K
++
+1
+=
+O
+m
+​
+a
+​
+r
+​
+g
+K
++
+O
+~
+K
+−
+n
++
+1
+S
+m
+​
+a
+​
+r
+​
+g
+K
++
+1
+=
+S
+m
+​
+a
+​
+r
+​
+g
+K
++
+S
+~
+K
+−
+n
++
+1
+.
+\left\{\begin{aligned} {O_{marg}^{K+1}}={O}_{marg}^{K}+\tilde{O}_{K-n+1}\\
+{S_{marg}^{K+1}}={S}_{marg}^{K}+\tilde{S}_{K-n+1}\end{aligned}\ .\right.
+(16)
+O
+~
+w
+​
+i
+​
+n
+\tilde{O}_{win}
+and
+S
+~
+w
+​
+i
+​
+n
+\tilde{S}_{win}
+contain all scans in the sliding window, and the results must be recalculated at each iteration. When a new scan
+S
+K
++
+1
+S_{K+1}
+is added to the sliding window, its initial state vector
+x
+K
++
+1
+x_{K+1}
+is predicted using (
+4
+) from the continuous motion model corresponding to
+x
+K
+x_{K}
+of the previous scan. Then, optimization continues using the optimized pose. Until the scan slides out of the window, the last optimized pose is the fixed pose.
+With such a sliding window and a marginalization mechanism, the number of scans that need to be optimized each time is greatly reduced. Let
+χ
+=
+{
+χ
+m
+​
+a
+​
+r
+​
+g
+,
+χ
+w
+​
+i
+​
+n
+}
+\chi\!=\!\left\{\chi_{marg},\chi_{win}\right\}
+,
+χ
+w
+​
+i
+​
+n
+=
+{
+x
+K
+−
+n
++
+1
+,
+…
+,
+x
+K
+}
+\chi_{win}=\left\{x_{K-n+1},...,x_{K}\right\}
+. The final optimization equation can be rewritten as
+arg
+⁡
+min
+χ
+w
+​
+i
+​
+n
+⁡
+∑
+e
+∈
+𝕄
+e
+ρ
+⁡
+(
+‖
+r
+L
+e
+​
+(
+χ
+w
+​
+i
+​
+n
+)
+‖
+2
+)
++
+∑
+π
+∈
+𝕄
+π
+ρ
+​
+‖
+r
+L
+π
+​
+(
+χ
+w
+​
+i
+​
+n
+)
+‖
+2
+\mathop{\arg\min}\limits_{\chi_{win}}\sum_{e\in{\mathbb{M}_{e}}}\rho({\|{r_{L}^{e}}(\chi_{win})\|}^{2})+\sum_{\pi\in{\mathbb{M}_{\pi}}}\rho{\|{r_{L}^{\pi}}(\chi_{win})\|}^{2}
++
+∑
+k
+=
+1
+K
+−
+1
+∥
+r
+s
+(
+x
+k
+,
+x
+k
++
+1
+)
+∥
+2
+.
++\sum_{k=1}^{K-1}\|{r_{s}(x_{k},x_{k+1})\|}^{2}\ .
+(17)
+Finally, the L-M method is used to solve (
+IV-B
+). In each iteration, the Jacobi matrix of each residual is computed and used to obtain the estimate of the state vector of each scan by using the Ceres Slover library
+[
+25
+]
+.
+TABLE I:
+RMSE of the Mapping APE
+(
+m
+)
+(m)
+on the Public Datasets
+Dataset
+Utbm1
+Utbm2
+Utbm3
+Utbm4
+Utbm5
+Utbm6
+Uluk1
+Uluk2
+Uluk3
+Uluk4
+Uluk5
+Length(km)
+5.207
+5.113
+5.000
+5.036
+6.502
+5.140
+0.556
+0.741
+0.235
+0.612
+0.552
+Lego-LOAM
+155.6
+22.54
+14.71
+15.40
+26.87
+12.90
+3.106
+3.606
+3.943
+2.619
+3.440
+VLOM
+22.51
+23.96
+23.30
+21.60
+24.33
+19.05
+2.811
+2.921
+3.589
+2.482
+3.111
+Ours
+14.09
+12.60
+4.244
+6.963
+7.796
+12.49
+2.605
+2.463
+3.027
+2.434
+2.760
+V
+LiDAR Mapping
+Based on the mapping part of Lego-LOAM
+[
+8
+]
+, we developed a mapping algorithm that fully exploits the prior information stored in the odometry step. To improve the pose transformation, we match the landmarks
+{
+L
+p
+t
+,
+L
+e
+t
+}
+\left\{L_{p}^{t},L_{e}^{t}\right\}
+updated from the new frame with the surrounding point cloud map
+S
+t
+S^{t}
+. Then, the L-M method is used again to obtain the final pose.
+In our method, the features extracted in a single image are no longer stored directly, but the landmarks are updated based on the features. Landmarks that have not yet been updated are stored in the environment map
+M
+t
+M^{t}
+as a priori information. This means that
+M
+t
+M^{t}
+has stored all previous landmarks, so
+M
+t
+=
+{
+{
+L
+p
+1
+,
+L
+e
+1
+}
+,
+…
+,
+{
+L
+p
+t
+,
+L
+e
+t
+}
+}
+M^{t}=\left\{\left\{L_{p}^{1},L_{e}^{1}\right\},...,\left\{L_{p}^{t},L_{e}^{t}\right\}\right\}
+. Each landmark set is associated with the odometry pose of the frame, that is, the odometry pose of the frame is used to compensate for the distortion of the points in the landmark set by the continuous motion model.
+The method of creating the global environment map
+S
+t
+S^{t}
+from
+M
+t
+M^{t}
+can refer to
+[
+8
+]
+, including two methods. One is local map matching. The other is updating the pose estimated by using the factor map pose optimization framework.
+VI
+EXPERIMENTS
+We conducted a series of experiments to verify the effectiveness of the proposed framework. The experiments were run with the Robot Operating System (ROS) on a laptop equipped with an AMD Ryzen7 5800H CPU and 16 GB RAM. We compare our algorithm with state-of-the-art LiDAR SLAM algorithms, including Lego-LOAM
+[
+8
+]
+and VLOM
+[
+11
+]
+. Then, we perform the ablation experiments to validate the improvement of LMBAO in odometry. Finally, we give the running time of our algorithm. In the following experiments, we run all compared algorithms 5 times on each dataset. The root mean square error (RMSE) of the absolute translational error (ATE)
+[
+26
+]
+is used as the evaluation index.
+(a)
+Utbm2
+(b)
+Utbm3
+(c)
+Utbm4
+(d)
+Utbm5
+Fig. 3:
+Trajectory comparison on the UTBM dataset.
+VI-A
+Evaluation on Public Datasets
+In this letter, 11 sequences are selected from two public datasets to evaluate the accuracy of our algorithm. These sequences were collected from a test vehicle using mechanical LiDAR and get well GPS data were obtained as ground truth.
+The UTBM dataset
+[
+27
+]
+was collected in Montpellier, France. Most of these long sequence trajectories are similar, but the acquisition time and environmental conditions are different. The short sequences of the ULHK dataset
+[
+28
+]
+were collected during rush hour on an urban street in Hong Kong filled with moving objects such as cars and people.
+Since our system does not include loopclosure detection, Lego-LOAM loopclosure detection has been manually disabled while all other modules are enabled for a fair comparison. We present the RMSE of the mapping ATE in Table
+I
+. Compared to other methods, our method achieves the best performance on all 11 sequences. In sequences 1-5 of the UTBM dataset, the error of our method is only half that of the other two methods. On the ULHK dataset, the sequence length is relatively short, so our accuracy has improved, but the extent is not particularly obvious.
+In Fig.
+3
+we show the trajectories of the UTBM dataset sequences 2,3,4,and 5, including cloudy days, nights, snow and other conditions. The start and end points of the Utbm trajectories are shown enlarged. The end point of the red trajectory obtained by our algorithm almost coincides with the starting point and the whole process is closer to the ground truth.
+VI-B
+Evaluation of BA Odometry on Campus Datasets
+To validate the improvement of LMBAO in odometry, we performed ablation experiments on landmark map maintenance and marginalization using own campus dataset.
+Own Campus Dataset:
+Three squences were collected on the eastern campus of Sun Yat-sen University at an average driving speed of 25 km/h and were named the library loop, river loop, and college loop. The sensor platform is shown in Fig.
+4
+, and consists of an Ouster-64 LiDAR and a high-precision Newton-M2 navigation device to obtain the ground truth. The Newton-M2, in combination with a differential GNSS, can achieve an accuracy of 2 cm for position and an error of approximately
+0.1
+​
+°
+0.1\degree
+for attitude.
+As a simple sequence, the college loop is seen near buildings with obvious features. The library loop surrounds the entire teaching area with many trees, including through open streets, making it a relatively difficult sequence. In the middle, the river loop goes around the river, with the riverbank on one side and buildings on the other, as shown in Fig.
+5
+.
+Variant LMBAO-LM:
+We develope a VLOM variant where only marginalization is added to the sliding window without our landmark map maintenance, named LMBAO-LM. The length of the sliding window is fixed at 4, as in LMBAO, and the last 8 scans outside the window are marginalized to contain a similar number of landmarks as in LMBAO.
+Accuracy Results:
+We evaluate the odometry modules of Lego-LOAM, VLOM, LMBAO-LM and LMBAO on 3 campus sequences. The RMSEs of odometry ATE are shown in Table
+II
+.
+The results of these three sequences from LMBAO all exceed the results from other three methods. Compared to VLOM, LMBAO-LM has more previous landmarks due to marginalization, which improves accuracy and significantly increases computational efficiency (in Table III).
+At the same computational efficiency, LMBAO has significantly higher accuracy than LMBAO-LM due to the map maintenance strategy, which selects accurate and sufficient constraints for BA odometry from all prior landmark.
+Fig. 4:
+The sensor suite used in this letter.
+Fig. 5:
+The point cloud map of river loop created by our method.
+TABLE II:
+RMSE of the Odometry APE
+(
+m
+)
+(m)
+on the Campus Datasets
+Dataset
+library
+river
+college
+Length(km)
+2.928
+1.019
+0.664
+LegoLOAM-odom
+92.331
+14.254
+6.4216
+VLOM-odom
+25.873
+3.500
+1.0086
+LMBAO-LM-odom
+21.661
+3.437
+0.9610
+Ours-odom
+13.098
+3.199
+0.857
+(a)
+Odometry trajectory comparison
+(b)
+The top view at intersection A.
+(c)
+Landmark map of VLOM. (8 scans inside window.)
+(d)
+Landmark map of LMBAO-LM. (4 scans inside window, 8 scans ouside the window.)
+(e)
+Landmark map of our LMBAO. (4 scans inside window and some seleced priors outside window.)
+Fig. 6:
+The odometry trajectory and landmark map of the library loop. In landmark map, planes and lines inside sliding widow are colored yellow and lightblue, and the marginal part outside are colored purple and green.
+Analysis on Intersection A:
+The odometry trajectories of the library loop shown in Fig.
+6
+(a), it is clear that the trajectories of Lego-LOAM and VLOM are significantly offset after passing the small intersection A, while LMBAO matches well with the ground truth.
+The landmark map created by of VLOM in Fig.
+6
+(c) is controlled by the sliding window and has few global feature - landmarks.
+Fig.
+6
+(d) of LMBAO-LM has more landmarks as marginal part but its prior constraints are still insufficient. In contrast, the landmark map generated by our LMBAO in
+6
+(e) preserves finer structural details of the environment, such as the light pole at the corner and the ground at the intersection. This demonstrates the effectiveness of our map maintenance and marginalization strategy when passing feature ambiguous areas, improving the robustness of BA odometry.
+TABLE III:
+Computational Time
+(
+m
+​
+s
+)
+(ms)
+of Odometry
+Dataset
+Utbm5
+Ulhk2
+Campus-library
+VLOM
+58.898
+±
+\pm
+6.064
+37.095
+±
+\pm
+3.793
+42.011
+±
+\pm
+4.661
+LMBAO-LM
+40.149
+±
+\pm
+5.987
+31.350
+±
+\pm
+3.008
+41.382
+±
+\pm
+4.370
+Ours
+36.312
+±
+\pm
+5.485
+29.647
+±
+\pm
+4.437
+41.539
+±
+\pm
+4.518
+VI-C
+Evaluation of Runtime
+To verify the real-time performance of the algorithm, we calculate the average runtime of the three modules processing a LiDAR frame in our LMBAO. The runtime performance of odometry is analysed using the longest sequence in the three datasets and the results are shown in Table
+III
+. The feature extraction step is similar to VLOM, its runtime is almost 40 ms. The mapping step is taken from Lego- LOAM, and its runtime is 50 ms, the same as the original. The propagation of the three modules in our whole pipeline is less than 100 ms, so we are able to run the LiDAR at a frequency of 10 Hz in real time.
+Table
+III
+shows that the time requirement of LMBAO-LM is shorter than that of VLOM. Then, with the same number of landmarks as LMBAO-LM, LMBAO has the same computational cost, so their odometry runtimes are similar. Using marginalization to keep landmarks outside the sliding window and reducing the length of the sliding window greatly improve computational efficiency.
+VII
+CONCLUSIONS
+In this letter, we present a BA LiDAR odometry with active landmark map maintenance (LMBAO) that includes landmark association and landmark deletion.
+We first describe the construction of the landmark map for BA, which is separated from the sliding window to fully exploit the prior constraints.
+Then we performed the marginalization in combination with the landmark map in BA odometry, which greatly simplifies the computation by the covariance matrix.
+Compared to other SLAM pipelines, errors in our pipeline are eliminated as early as possible, favoring subsequent optimization and even feature extraction, which works with our odometry in the same thread.
+Furthermore, experiments on outdoor driving datasets demonstrate that LMBAO improves the robustness of BA odometry. In the comparison of state-of-the-art LiDAR SLAM algorithms, including Lego-LOAM and VLOM, LMBAO achieves better performance in terms of accuracy and efficiency.
+References
+[1]
+P. J. Besl and N. D. McKay, “Method for registration of 3-d shapes,” in
+Sensor fusion IV: control paradigms and data structures
+, vol.
+1611. Spie, 1992, pp. 586–606.
+[2]
+S. Rusinkiewicz and M. Levoy, “Efficient variants of the icp algorithm,” in
+Proceedings third international conference on 3-D digital imaging and
+modeling
+. IEEE, 2001, pp. 145–152.
+[3]
+A. Segal, D. Haehnel, and S. Thrun, “Generalized-icp.” in
+Robotics:
+science and systems
+, vol. 2, no. 4. Seattle, WA, 2009, p. 435.
+[4]
+F. Pomerleau, F. Colas, R. Siegwart
+et al.
+, “A review of point cloud
+registration algorithms for mobile robotics,”
+Foundations and
+Trends® in Robotics
+, vol. 4, no. 1, pp. 1–104, 2015.
+[5]
+S. Hong, H. Ko, and J. Kim, “Vicp: Velocity updating iterative closest point
+algorithm,” in
+2010 IEEE International Conference on Robotics and
+Automation
+. IEEE, 2010, pp.
+1893–1898.
+[6]
+P. Geneva, K. Eckenhoff, Y. Yang, and G. Huang, “Lips: Lidar-inertial 3d plane
+slam,” in
+2018 IEEE/RSJ International Conference on Intelligent Robots
+and Systems (IROS)
+. IEEE, 2018, pp.
+123–130.
+[7]
+J. Zhang and S. Singh, “Loam: Lidar odometry and mapping in real-time.” in
+Robotics: Science and Systems
+, vol. 2, no. 9. Berkeley, CA, 2014, pp. 1–9.
+[8]
+T. Shan and B. Englot, “Lego-loam: Lightweight and ground-optimized lidar
+odometry and mapping on variable terrain,” in
+2018 IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2018, pp. 4758–4765.
+[9]
+Z. Liu and F. Zhang, “Balm: Bundle adjustment for lidar mapping,”
+IEEE
+Robotics and Automation Letters
+, vol. 6, no. 2, pp. 3184–3191, 2021.
+[10]
+L. Zhou, S. Wang, and M. Kaess, “
+π
+\pi
+-lsam: Lidar smoothing and mapping with
+planes,” in
+2021 IEEE International Conference on Robotics and
+Automation (ICRA)
+. IEEE, 2021, pp.
+5751–5757.
+[11]
+L. Jie, Z. Jin, J. Wang, L. Zhang, and X. Tan, “A slam system with direct
+velocity estimation for mechanical and solid-state lidars,”
+Remote
+Sensing
+, vol. 14, no. 7, p. 1741, 2022.
+[12]
+J. Behley and C. Stachniss, “Efficient surfel-based slam using 3d laser range
+data in urban environments.” in
+Robotics: Science and Systems
+, vol.
+2018, 2018, p. 59.
+[13]
+A. Milioto, I. Vizzo, J. Behley, and C. Stachniss, “Rangenet++: Fast and
+accurate lidar semantic segmentation,” in
+2019 IEEE/RSJ international
+conference on intelligent robots and systems (IROS)
+. IEEE, 2019, pp. 4213–4220.
+[14]
+P. Guerrero, Y. Kleiman, M. Ovsjanikov, and N. J. Mitra, “Pcpnet learning
+local shape properties from raw point clouds,” in
+Computer Graphics
+Forum
+, vol. 37, no. 2. Wiley Online
+Library, 2018, pp. 75–85.
+[15]
+J. Wang, J. Li, Y. Shi, J. Lai, and X. Tan, “Am3net: Adaptive
+mutual-learning-based multimodal data fusion network,”
+IEEE
+Transactions on Circuits and Systems for Video Technology
+, vol. 32, no. 8,
+pp. 5411–5426, 2022.
+[16]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus, “Lio-sam:
+Tightly-coupled lidar inertial odometry via smoothing and mapping,” in
+2020 IEEE/RSJ international conference on intelligent robots and
+systems (IROS)
+. IEEE, 2020, pp.
+5135–5142.
+[17]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d lidar inertial odometry and
+mapping,” in
+2019 International Conference on Robotics and Automation
+(ICRA)
+. IEEE, 2019, pp. 3144–3150.
+[18]
+X. Zuo, Y. Yang, P. Geneva, J. Lv, Y. Liu, G. Huang, and M. Pollefeys,
+“Lic-fusion 2.0: Lidar-inertial-camera odometry with sliding-window
+plane-feature tracking,” in
+2020 IEEE/RSJ International Conference on
+Intelligent Robots and Systems (IROS)
+. IEEE, 2020, pp. 5112–5119.
+[19]
+X. Zuo, P. Geneva, W. Lee, Y. Liu, and G. Huang, “Lic-fusion:
+Lidar-inertial-camera odometry,” in
+2019 IEEE/RSJ International
+Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2019, pp. 5848–5854.
+[20]
+R. Mur-Artal, J. M. M. Montiel, and J. D. Tardos, “Orb-slam: A versatile and
+accurate monocular slam system,”
+IEEE Transactions on Robotics
+,
+vol. 31, no. 5, pp. 1147–1163, 2015.
+[21]
+J. J. Moré, “The levenberg-marquardt algorithm: implementation and
+theory,” in
+Numerical analysis
+. Springer, 1978, pp. 105–116.
+[22]
+J. Lin and F. Zhang, “A fast, complete, point cloud based loop closure for
+lidar odometry and mapping,”
+arXiv preprint arXiv:1909.11811
+, 2019.
+[23]
+L. Zhou, D. Koppel, H. Ju, F. Steinbruecker, and M. Kaess, “An efficient
+planar bundle adjustment algorithm,” in
+2020 IEEE International
+Symposium on Mixed and Augmented Reality (ISMAR)
+. IEEE, 2020, pp. 136–145.
+[24]
+L. Zhou, D. Koppel, and M. Kaess, “Lidar slam with plane adjustment for indoor
+environment,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 4,
+pp. 7073–7080, 2021.
+[25]
+S. Agarwal, K. Mierle, and T. C. S. Team, “Ceres Solver,” 3 2022. [Online].
+Available: https://github.com/ceres-solver/ceres-solver
+[26]
+Z. Zhang and D. Scaramuzza, “A tutorial on quantitative trajectory evaluation
+for visual (-inertial) odometry,” in
+2018 IEEE/RSJ International
+Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2018, pp. 7244–7251.
+[27]
+Z. Yan, L. Sun, T. Krajník, and Y. Ruichek, “Eu long-term dataset with
+multiple sensors for autonomous driving,” in
+2020 IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2020, pp. 10 697–10 704.
+[28]
+W. Wen, Y. Zhou, G. Zhang, S. Fahandezh-Saadi, X. Bai, W. Zhan, M. Tomizuka,
+and L.-T. Hsu, “Urbanloco: A full sensor suite dataset for mapping and
+localization in urban scenes,” in
+2020 IEEE International Conference
+on Robotics and Automation (ICRA)
+. IEEE, 2020, pp. 2310–2316.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

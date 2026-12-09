@@ -1,0 +1,26 @@
+{
+  "analysis_recompute": {
+    "exit_code": 0,
+    "log": "run.log",
+    "assertions": "known bias cancellation, SO3 log/exp, noncommuting composition, quaternion precision, finite arrays, monotonic timestamps, counts, scan mapping, integration dt coverage, source hash unchanged"
+  },
+  "py_compile": {
+    "exit_code": 0,
+    "log": "pycompile.log"
+  },
+  "bash_n_start": {
+    "exit_code": 0,
+    "log": "bash-n.log"
+  },
+  "git_diff_check": {
+    "exit_code": 0,
+    "log": "git-diff-check.log"
+  },
+  "docs_build": {
+    "exit_code": 0,
+    "log": "docs-build.log"
+  },
+  "algorithm_tests": "Not applicable: independent offline numerical analysis only; no source/config/estimator behavior change",
+  "constraints": "No bag, estimator invocation, source/results/config writes or parameter tuning",
+  "unverified": "Actual original run receipt of every bag IMU message cannot be independently proved. Reconstruction assumes cached header order and no dropped IMU inputs; continuous published scans do not prove receipt."
+}

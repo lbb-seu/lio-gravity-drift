@@ -1,0 +1,13233 @@
+LIO-MARS: Non-uniform Continuous-time Trajectoriesfor Real-time LiDAR-Inertial-Odometry
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+Introduction
+II
+Related Work
+III
+Method
+III-A
+Non-Uniform Continuous-time Trajectory
+III-B
+Sliding Registration Window
+III-C
+Registration
+III-D
+Optimization
+III-E
+Marginalization
+III-F
+Initialization
+III-G
+Inertial Spline Constraints
+III-H
+Relative Motion Constraints
+III-I
+Unscented Transform for Motion Compensation
+III-J
+Keyframe Generation and Reuse
+III-K
+Implementation
+IV
+Evaluation
+IV-A
+Newer College Dataset
+IV-B
+Multi-Campus Dataset
+IV-C
+DRZ Living Lab
+IV-D
+Ablation
+IV-D
+1
+Relative Motion Constraints
+IV-E
+Motion Compensation
+IV-F
+Influence of Symmetry
+IV-G
+Further Qualitative Examples
+V
+Summary
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2511.13985v1 [cs.RO] 17 Nov 2025
+ATE
+absolute trajectory error
+AVX
+advanced vector extensions
+CT-ICP
+Continuous-Time
+ICP
+deque
+double-ended queue
+DoF
+degrees of freedom
+DLO
+direct LiDAR odometry
+DLIO
+direct LiDAR-inertial odometry
+KF
+Kalman filter
+EKF
+extended
+KF
+(
+KF
+)
+EM
+expectation maximization
+EWMA
+exponentially weighted moving average
+FMA
+Fused Multiply-Add
+FoV
+field-of-view
+ICP
+iterative closest point
+GICP
+generalized
+ICP
+GMM
+Gaussian mixture model
+GN
+Gauss-Newton
+GP
+Gaussian process
+GNSS
+global navigation satellite system
+IMU
+inertial measurement unit
+IEKF
+iterated error-state Kalman filter
+IoU
+intersection over union
+KLD
+Kullback-Leibler divergence
+LM
+Levenberg-Marquardt
+LO
+LiDAR odometry
+LIO
+LiDAR-inertial odometry
+LIO-MARS
+LiDAR-inertial odometry with MARS maps
+LIC
+LiDAR-inertial-camera odometry
+LiDAR
+Light Detection and Ranging
+LOAM
+localization and mapping
+MARS
+Multi-Adaptive-Resolution-Surfel
+MoCap
+Motion Capture
+NDT
+Normal distribution transform
+RAM
+random access memory
+RMS
+root-mean-squared
+RMSE
+RMS
+error
+ROS
+robot operating system
+SAR
+search & rescue
+SDE
+stochastic differential equations
+SIMD
+single instruction, multiple data
+SLAM
+simultaneous localization and mapping
+slerp
+spherical linear interpolation
+s.p.d.
+symmetric positive semidefinite
+SDF
+signed distance function
+SE-LIO
+Semi-Elastic-
+LIO
+surfel
+surface element
+TLS
+terrestrial
+LiDAR
+scanner
+UAV
+unmanned aerial vehicle
+UGV
+unmanned ground vehicle
+UT
+unscented transform
+VIO
+visual-inertial odometry
+VO
+visual odometry
+voxel
+volume element
+LIO-MARS: Non-uniform Continuous-time Trajectories
+for Real-time LiDAR-Inertial-Odometry
+PubID:
+pubid: 0000–0000/00$00.00 © 2025 IEEE
+Jan Quenzel
+Sven Behnke
+†
+†
+thanks:
+$ˆa$˜Autonomous Intelligent Systems Group, Computer Science Institute VI – Intelligent Systems and Robotics – and $ˆb$˜Center for Robotics and Lamarr Institute for Machine Learning and Artificial Intelligence, University of Bonn, Germany;
+$ˆc$˜Fraunhofer IAIS, Germany;
+quenzel@ais.uni-bonn.de
+†
+†
+thanks:
+Manuscript received October XX, 2025; revised XX, 2025.
+Abstract
+Autonomous robotic systems heavily rely on environment knowledge to safely navigate. For search & rescue, a flying robot requires robust real-time perception, enabled by complementary sensors. IMU data constrains acceleration and rotation, whereas LiDAR measures accurate distances around the robot.
+Building upon the LiDAR odometry MARS, our LiDAR-inertial odometry (LIO) jointly aligns multi-resolution surfel maps with a Gaussian mixture model (GMM) using a continuous-time B-spline trajectory.
+Our new scan window uses non-uniform temporal knot placement to ensure continuity over the whole trajectory without additional scan delay. Moreover, we accelerate essential covariance and GMM computations with Kronecker sums and products by a factor of 3.3. An unscented transform de-skews surfels, while a splitting into intra-scan segments facilitates motion compensation during spline optimization.
+Complementary soft constraints on relative poses and preintegrated IMU pseudo-measurements further improve robustness and accuracy.
+Extensive evaluation showcases the state-of-the-art quality of our LIO-MARS w.r.t. recent LIO systems on various handheld, ground and aerial vehicle-based datasets.
+Index Terms:
+LiDAR, LiDAR-Inertial-Odometry, State Estimation, Motion Compensation, Surfel Map
+I
+Introduction
+Reliable real-time perception is essential for robotic autonomy.
+In particular, accurate mapping and ego-motion estimation are key components for safe interaction in complex and unstructured environments.
+Due to their precision and measurement density, modern LiDARs are often used in these scenarios, e.g., in the DARPA Subterranean Challenge
+[
+1
+,
+2
+]
+.
+Sensor motion during scanning distorts the point cloud and degrades the quality of the map.
+This intra-scan motion is either compensated by de-skewing prior to registration
+[
+3
+,
+4
+,
+5
+,
+6
+]
+or by modeling it with a continuous-time trajectory
+[
+7
+,
+8
+,
+9
+]
+.
+The former uses the previous state estimate and, optionally, an
+IMU
+to predict the motion and transform points to a common reference time.
+The latter approach optimizes the trajectory directly at intermediate time steps.
+However, this comes at the cost of reduced real-time capability and requires either costly reintegration of
+surfel
+[
+9
+]
+or a limited number of selected pointwise features [e.g.,
+CT-ICP
+[
+7
+]
+, CLINS
+[
+8
+]
+].
+To overcome these limitations of continuous-time methods, our novel real-time
+LIO
+(
+LIO
+) jointly optimizes temporally partitioned scan segments (Fig.
+1
+) by registering multi-resolution
+surfel
+maps while an
+UT
+(
+UT
+) compensates the intra-
+surfel
+motion.
+Rephrasing the computation of the
+GMM
+(
+GMM
+) and
+surfel
+using vectorized Kronecker sums and products
+[
+10
+,
+11
+]
+reduces redundancy and improves processing speed.
+We introduce
+relative
+inertial and motion constraints from complementary modalities, such as
+IMU
+and robot odometry, and derive their analytic Jacobians w.r.t. the spline knots to increase robustness and accuracy.
+Furthermore, we use a
+non-uniform
+continuous-time B-spline trajectory as an elegant solution to address variations in scan time without increased delay [e.g., as in Coco-
+LIC
+[
+12
+]
+] at greater numerical stability compared to its uniform counterpart.
+s
+j
+−
+1
+s_{j-1}
+s
+j
+s_{j}
+optimized scans
+fixed
+Trajectory
+Δ
+​
+R
+,
+Δ
+​
+𝒑
+,
+Δ
+​
+𝒗
+\Delta R,\Delta\bm{p},\Delta\bm{v}
+Δ
+​
+T
+\Delta T
+segment
+𝜶
+,
+𝝎
+\bm{\alpha},\bm{\omega}
+𝜶
+0
+\bm{\alpha}_{0}
+Constraints
+t
+t
+Scan time
+Fig. 1:
+Joint registration of
+LiDAR
+scans embedded in multi-resolution
+surfel
+maps (colored by relative scan time) optimizes a
+non-uniform
+continuous-time B-spline trajectory. An
+UT
+compensates motion within a
+surfel
+, while a temporal partitioning into segments enables optimization of motion distortion between
+surfel
+intrinsically. Inclusion of relative (
+Δ
+​
+R
+,
+Δ
+​
+𝒗
+,
+Δ
+​
+𝒑
+,
+Δ
+​
+T
+\Delta R,\Delta\bm{v},\Delta\bm{p},\Delta T
+) and absolute (
+𝜶
+0
+,
+𝜶
+,
+𝝎
+\bm{\alpha}_{0},\bm{\alpha},\bm{\omega}
+) soft-constraints further improves robustness in challenging situations.
+We thoroughly evaluate the proposed
+LIO-MARS
+to support our key claims, which are:
+1.
+The non-uniform spline has improved numerical stability in real robotics applications.
+2.
+An
+UT
+(
+UT
+) enables motion compensation for individual
+surfel
+.
+3.
+Temporal separation into intra-scan segments facilitates motion compensation at optimization time.
+4.
+Leveraging relative inertial and motion constraints improves accuracy.
+5.
+Rephrasing the
+GMM
+(
+GMM
+) and
+surfel
+covariances with Kronecker sum and products improves parallelization.
+We will open-source
+LIO-MARS
+at:
+https://github.com/AIS-Bonn/lio_mars
+.
+II
+Related Work
+LiDAR
+IMU
+Odometry
+Orientation
+Compensation
+Lattice
+Embedding
+Prior
+Generation
+Spline
+Initialization
+Registration
+Window
+𝒮
+l
+−
+L
++
+1
+​
+…
+​
+𝒮
+l
+\mathcal{S}_{l-L+1}\ldots\mathcal{S}_{l}
+Surfel
+Compensation
+Local
+Map
+{
+𝒮
+K
+x
+​
+…
+​
+𝒮
+K
+y
+}
+\left\{\mathcal{S}_{K_{x}}\ldots\mathcal{S}_{K_{y}}\right\}
+Spline
+Registration
+Map
+Update?
+Keyframe
+Storage
+Create
+Keyframe?
+Lattice
+Embedding
+Pointwise
+Compensation
+𝒫
+l
+\mathcal{P}_{l}
+𝝎
+m
+\bm{\omega}_{\mathrm{m}}
+𝝎
+m
+,
+𝒂
+m
+\bm{\omega}_{\mathrm{m}},\bm{a}_{\mathrm{m}}
+T
+m
+T_{\mathrm{m}}
+𝒫
+~
+l
+\widetilde{\mathcal{P}}_{l}
+C
+l
+C_{l}
+𝒮
+l
+\mathcal{S}_{l}
+Δ
+​
+T
+\Delta T
+Δ
+p
+​
+r
+​
+e
+\Delta_{pre}
+𝒳
+\mathcal{X}
+𝒲
+l
+\mathcal{W}_{l}
+𝒲
+¯
+l
+\overline{\mathcal{W}}_{l}
+ℳ
+\mathcal{M}
+𝒫
+l
+−
+L
++
+1
+\mathcal{P}_{l-L+1}
+𝒫
+l
+−
+L
++
+1
+\mathcal{P}_{l-L+1}
+𝒫
+¯
+l
+−
+L
++
+1
+\overline{\mathcal{P}}_{l-L+1}
+𝒮
+¯
+l
+−
+L
++
+1
+\overline{\mathcal{S}}_{l-L+1}
+{
+𝒮
+F
+}
+\left\{\mathcal{S}_{\mathrm{F}}\right\}
+𝒫
+l
+\mathcal{P}_{l}
+Fig. 2:
+System overview: A non-uniform continuous-time spline trajectory defined by knots
+𝒳
+\mathcal{X}
+describes the sensor motion.
+A new raw scan
+𝒫
+l
+\mathcal{P}_{l}
+is preoriented with
+IMU
+before lattice embedding into a multi-resolution
+surfel
+map
+𝒮
+l
+\mathcal{S}_{l}
+.
+Motion priors (
+Δ
+​
+T
+,
+Δ
+p
+​
+r
+​
+e
+\Delta T,\Delta_{pre}
+) aid the spline initialization of the sliding registration window
+𝒲
+l
+\mathcal{W}_{l}
+.
+Sensor motion within
+surfel
+is compensated prior to alignment against a keyframe-based local
+surfel
+map
+ℳ
+\mathcal{M}
+under motion constraints.
+After spline registration, a new pointwise undistorted keyframe is added to the storage if necessary; or the local map is updated with the closest keyframes.
+Point cloud registration is a well-researched topic and has wide applicability
+[
+13
+]
+.
+The registration commonly involves an
+ICP
+(
+ICP
+)-variant
+[
+14
+,
+15
+]
+to iteratively align a new scan with a model in two steps.
+In the first step, the algorithm establishes correspondences between the both point clouds.
+The second step calculates a transformation to reduce a respective distance, e.g., point-to-point
+[
+14
+,
+4
+]
+or point-to-plane
+[
+16
+,
+17
+,
+18
+]
+or plane-to-plane
+[
+15
+,
+19
+,
+20
+]
+.
+Commonly, both steps repeat until convergence or for a fixed number of iterations.
+Since only local convergence is guaranteed, it is crucial to obtain a good initialization, e.g., from preintegration of
+IMU
+measurements
+[
+21
+,
+2
+,
+6
+]
+or wheel/robot odometry
+[
+22
+]
+.
+Despite the inclusion of priors, the registration may slip or diverge
+[
+23
+]
+, e.g., in featureless corridors
+[
+24
+]
+or in open areas
+[
+17
+,
+25
+]
+.
+KISS-
+ICP
+[
+4
+]
+robustifies point-to-point
+ICP
+through a motion-dependent adaptive distance threshold for correspondences and optimizes with the outlier-robust Geman-McClure kernel
+[
+26
+]
+.
+Building upon this, GenZ-
+ICP
+[
+18
+]
+adaptively balances the respective influence of point-to-point constraints and additional point-to-plane factors to improve robustness.
+Instead, RMS
+[
+27
+]
+selects informative points using a gradient flow heuristic that prefers points along edges and reduces redundant points on surfaces.
+As an alternative, X-
+ICP
+[
+17
+]
+inspects the contribution of individual point-to-plane correspondences on the
+ICP
+’s Hessian to filter uninformative pairs.
+Constrained optimization further restricts slippage due to insufficient information, e.g., in tunnels or long corridors.
+While the inclusion of priors in a loosely-coupled approach
+[
+28
+,
+29
+,
+30
+,
+20
+,
+6
+]
+is easier to realize,
+most
+LIO
+systems
+[
+21
+,
+31
+,
+16
+,
+32
+,
+33
+,
+34
+,
+35
+]
+optimize
+LiDAR
+jointly with
+IMU
+at discrete timesteps (e.g., end of scan) which requires temporal interpolation.
+The widely adapted
+iekf
+(
+iekf
+) of Fast-
+LIO
+[
+16
+,
+5
+]
+propagates the state forward with
+IMU
+measurements before back-propagating it to the respective point times to undistort the scan.
+As an alternative to processing the accumulated scan, AS-LIO
+[
+34
+]
+adapts the sliding window length depending on the spatial overlap between the map and the voxelized scan.
+Point-
+LIO
+[
+32
+]
+only processes points with the same timestamp at once, whereas FR-LIO
+[
+36
+]
+employs Kalman smoothing over the last scan.
+Complementary to previous approaches, RI-
+LIO
+[
+37
+]
+and COIN-
+LIO
+[
+38
+]
+exploit per-point reflectivity estimates from the
+LiDAR
+.
+A continuous-time trajectory representation facilitates the inclusion of multi-modal data.
+[
+39
+]
+extensively review continuous-time state estimation, dividing methods into three groups.
+The first group
+[
+40
+,
+41
+,
+42
+]
+applies linear interpolation between consecutive states.
+Here, a single relative transformation linearly interpolates the trajectory within the time segment, e.g., using
+slerp
+(
+slerp
+)
+[
+43
+]
+, under an inherent constant-velocity assumption.
+Per scan, the state typically includes the position and orientation with optional velocity and
+IMU
+biases.
+The
+offline
+SLAM
+(
+SLAM
+) method SLICT
+[
+44
+]
+uses this trajectory representation to align a scan window using the point-to-plane error against a hierarchical
+surfel
+map.
+To prevent over-smoothing in
+CT-ICP
+,
+[
+7
+]
+assume continuity during each scan, with residuals influencing the scan’s start and end pose, but decouple consecutive scans from one another.
+SE-LIO
+[
+45
+]
+weakens this assumption by enforcing similarity between the end and subsequent start pose while restraining inter-scan motion via preintegrated
+IMU
+.
+On the contrary, Traj-
+LO
+[
+46
+]
+adds smoothness constraints during sliding window optimization of the linear B-spline trajectory.
+When sudden rotational changes deform a scan, a linear B-spline may be too inaccurate to represent the whole scan.
+Hence, the adaptive temporal subdivision of
+[
+47
+]
+decreases the time interval between knots for higher angular velocities or increases interval time for underconstrained scan segments.
+The second group describes the continuous-time trajectory using splines with temporal basis functions.
+An example is
+MARS
+[
+3
+]
+which uses a flexible uniform
+N
+N
+th order B-spline
+[
+48
+]
+for a sliding registration window.
+The registration jointly optimizes multi-resolution
+surfel
+maps for multiple scans without enforcing continuity outside the window.
+In contrast, CLINS
+[
+8
+]
+targets
+offline
+SLAM
+and retains points on planar surfaces and edges
+[
+49
+]
+.
+The full trajectory is represented with the same uniform B-spline as
+MARS
+but minimizes errors on raw
+IMU
+measurements and point-to-plane(-line) distance for undistorted planar (resp. edge) points with automatic differentiation using Ceres Solver
+[
+50
+]
+.
+The follow-up work, CLIC
+[
+51
+]
+, integrates analytical Jacobians and a camera-based frontend.
+Concurrently, SLICT2
+[
+52
+]
+adopts the same trajectory as SLICT and follows the same iterated
+EM
+(
+EM
+)-strategy as
+MARS
+of alternating between correspondence search and spline optimization without multiple inner iterations.
+Coco-
+LIC
+[
+12
+]
+further introduces a non-uniform cubic B-spline to adaptively select the number of knots per scan depending on the measured angular velocity and linear acceleration.
+More recently, RESPLE
+[
+53
+]
+recursively estimates the knots of a cubic B-spline with an iterated
+EKF
+at a knot frequency of
+100
+Hz
+100\text{\,}\mathrm{Hz}
+.
+The third group focuses on temporal
+GP
+where the process model
+𝒢
+​
+𝒫
+​
+(
+𝝁
+⁡
+(
+t
+)
+,
+Σ
+⁡
+(
+t
+i
+,
+t
+i
+−
+1
+)
+)
+\mathcal{GP}(\bm{\mu}(t),\Sigma(t_{i},t_{i-1}))
+describes the transition between temporally adjacent states with prior mean
+𝝁
+⁡
+(
+t
+)
+\bm{\mu}(t)
+and prior covariance
+Σ
+⁡
+(
+t
+i
+,
+t
+i
+−
+1
+)
+\Sigma(t_{i},t_{i-1})
+functions.
+Although
+GP
+-based approaches may be seen as a weighted combination of infinite temporal basis functions
+[
+54
+]
+, evaluating the trajectory at time
+τ
+∈
+[
+t
+i
+−
+1
+,
+t
+i
+)
+\tau\in[t_{i-1},t_{i})
+involves only the states at
+t
+i
+t_{i}
+and
+t
+i
+−
+1
+t_{i-1}
+for priors based on linear, time-varying
+SDE
+(
+SDE
+)
+[
+55
+]
+.
+Common priors assume white noise on acceleration
+[
+39
+]
+, velocity
+[
+56
+]
+, or jerk
+[
+57
+]
+.
+In contrast to spline-based methods, the state space typically contains the velocity in addition to the pose
+[
+58
+,
+59
+]
+.
+Traj-
+LIO
+[
+56
+]
+replaces the linear interpolation within Traj-
+LO
+[
+46
+]
+with
+GP
+interpolation using various
+GP
+motion priors.
+Instead,
+[
+60
+]
+combine a
+GP
+as their continuous-time representation with a
+KF
+.
+The aforementioned continuous-time methods expect regular scan input and degrade with missing or irregular intermediate scans.
+In these situations, a non-uniform continuous-time B-spline adapts better while being equivalent to its uniform counterpart for regular scan input.
+Hence, we perform real-time
+LIO
+with non-uniform continuous-time B-splines with analytic Jacobians and motion compensation during optimization.
+For this, we extend
+MARS
+[
+3
+]
+by introducing a non-uniform B-spline and tightly coupling
+LiDAR
+with
+IMU
+.
+The analytical Jacobians for full relative motion constraints applied to the spline are derived and included to improve consistency and robustness while maintaining real-time processing.
+Additionally, we introduce an
+UT
+(
+UT
+) to enable motion compensation for individual
+surfel
+and employ a temporal separation into intra-scan segments to facilitate motion compensation at optimization time.
+Moreover, we rephrase the
+GMM
+(
+GMM
+) and
+surfel
+covariances of
+MARS
+with Kronecker sum and products to improve parallelization.
+The modified covariance computations are directly transferable to other LIO systems with plane-to-plane constraints (GICP).
+TABLE I:
+Symbols
+Variable
+Meaning
+Variable
+Meaning
+𝒫
+\mathcal{P}
+a point cloud
+𝒑
+∈
+ℝ
+3
+\bm{p}\in\mathbb{R}^{3}
+a 3D point
+𝒳
+\mathcal{X}
+the spline knots
+ℬ
+\mathcal{B}
+the bias knots
+X
+k
+∈
+(
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+)
+X_{k}\in\left(\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}\right)
+a spline knot
+B
+k
+∈
+(
+ℝ
+3
+×
+ℝ
+3
+)
+B_{k}\in\left(\mathbb{R}^{3}\!\times\!\mathbb{R}^{3}\right)
+a bias knot
+N
+N
+spline order for poses
+N
+B
+N_{B}
+spline order for biases
+𝒳
+⁡
+(
+t
+)
+\mathcal{X}(t)
+the spline knots with non-zero weight at time
+t
+t
+κ
+⁡
+(
+⋅
+)
+\kappa\left(\cdot\right)
+condition number
+T
+𝒳
+​
+(
+t
+)
+T_{\mathcal{X}}\left(t\right)
+the spline pose at time
+t
+t
+t
+⁡
+(
+𝒑
+)
+t\left(\bm{p}\right)
+time of the point
+R
+⁡
+(
+t
+)
+R\left(t\right)
+orientation at time
+t
+t
+𝒮
+2
+\mathcal{S}^{2}
+the unit sphere in
+ℝ
+3
+\mathbb{R}^{3}
+𝒑
+⁡
+(
+t
+)
+\bm{p}\left(t\right)
+position at time
+t
+t
+𝒈
+w
+\bm{g}_{\mathrm{w}}
+gravitational acceleration
+Δ
+​
+t
+e
+\Delta t_{e}
+duration of a single scan revolution
+O
+O
+number of segments
+t
+l
+t_{l}
+end time of scan
+l
+l
+o
+o
+a segment
+t
+ref
+t_{\mathrm{ref}}
+reference time
+t
+seg
+​
+(
+o
+)
+t_{\mathrm{seg}}\left(o\right)
+reference time for segment
+o
+o
+𝝀
+,
+V
+\bm{\lambda},V
+Eigenvalues & -vectors
+𝒏
+\bm{n}
+a normal vector
+𝝁
+s
+,
+Σ
+s
+\bm{\mu}_{s},\Sigma_{s}
+a scene surfel’s mean position & covariance
+𝝁
+m
+,
+Σ
+m
+\bm{\mu}_{m},\Sigma_{m}
+a map surfel’s mean position & covariance
+𝒫
+~
+\widetilde{\mathcal{P}}
+a pre-oriented point cloud
+𝒫
+¯
+\overline{\mathcal{P}}
+point-wise compensated point cloud
+𝒲
+l
+\mathcal{W}_{l}
+scan window at time
+t
+l
+t_{l}
+𝒲
+¯
+l
+\overline{\mathcal{W}}_{l}
+compensated scan window at time
+t
+l
+t_{l}
+𝒮
+l
+\mathcal{S}_{l}
+surfel map for scan at
+t
+l
+t_{l}
+𝒮
+¯
+k
+\overline{\mathcal{S}}_{k}
+point-wise compensated keyframe surfel map
+ℳ
+\mathcal{M}
+map surfels
+𝒜
+s
+\mathcal{A}_{s}
+associated surfels
+𝒅
+f
+⁡
+(
+⋅
+)
+\bm{d}_{f(\cdot)}
+a residual for
+f
+⁡
+(
+⋅
+)
+f(\cdot)
+Log
+⁡
+(
+⋅
+)
+\mathrm{Log}\left(\cdot\right)
+logarithm map for
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+𝑱
+X
+f
+⁡
+(
+X
+)
+\bm{J}^{f(X)}_{X}
+(right) Jacobian for
+f
+⁡
+(
+X
+)
+f(X)
+w.r.t.
+X
+X
+Exp
+⁡
+(
+⋅
+)
+\mathrm{Exp}\left(\cdot\right)
+exponential map for
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+𝒃
+gyr
+\bm{b}_{\mathrm{gyr}}
+gyroscope bias
+𝒃
+acc
+\bm{b}_{\mathrm{acc}}
+accelerometer bias
+𝒂
+m
+\bm{a}_{\mathrm{m}}
+measured linear acceleration
+𝝎
+m
+\bm{\omega}_{\mathrm{m}}
+measured angular velocity
+𝒂
+¯
+\overline{\bm{a}}
+bias-corrected linear acceleration
+𝝎
+¯
+\overline{\bm{\omega}}
+bias-corrected angular velocity
+Δ
+​
+R
+∈
+SO
+⁡
+(
+3
+)
+\Delta R\in\mathrm{SO}(3)
+a relative orientation
+Δ
+​
+T
+∈
+SE
+⁡
+(
+3
+)
+\Delta T\in\mathrm{SE}(3)
+a relative pose
+Δ
+​
+ℛ
+IMU
+\Delta\mathcal{R}_{\mathrm{IMU}}
+set of relative orientation from IMU integration
+Δ
+pre
+\Delta_{\mathrm{pre}}
+preintegrated IMU pseudo-measurement
+Δ
+​
+R
+¯
+\Delta\overline{R}
+relative rotation
+Δ
+​
+h
+​
+(
+⋅
+)
+\Delta h(\cdot)
+relative position function
+Δ
+​
+R
+~
+\Delta\widetilde{R}
+relative rotation difference
+ℒ
+c
+\mathcal{L}_{c}
+a constraint’s cost function
+𝒴
+Σ
+\mathcal{Y}_{\Sigma}
+sigma points for
+UT
+ℒ
+MARS
+\mathcal{L}_{\mathrm{MARS}}
+GMM cost function of MARS
+𝒴
+¯
+Σ
+\bar{\mathcal{Y}}_{\Sigma}
+sigma points after
+UT
+ℒ
+marg
+\mathcal{L}_{\mathrm{marg}}
+marginalization cost function
+𝒂
+z
+\bm{a}_{z}
+zero-acceleration
+ℒ
+IMU
+\mathcal{L}_{\mathrm{IMU}}
+IMU cost function
+𝜶
+z
+\bm{\alpha}_{z}
+zero-angular velocity
+H
+d
+H_{d}
+simplex
+c
+i
+c_{i}
+cell side length
+𝒚
+∈
+H
+d
+\bm{y}\in H_{d}
+closest remainder-0 point on simplex
+γ
+\gamma
+EMWA weight for keyframe generation
+𝝂
+k
+\bm{\nu}_{k}
+a keyframe’s simplex offset
+III
+Method
+We take a raw
+LiDAR
+scan
+𝒫
+l
+\mathcal{P}_{l}
+in the sensor frame captured at time
+t
+l
+t_{l}
+as input.
+𝒫
+l
+\mathcal{P}_{l}
+consists of a set of measurements with range
+r
+∈
+ℝ
+r\in\mathbb{R}
+and direction
+𝒗
+→
+∈
+ℝ
+3
+\overrightarrow{\bm{v}}\in\mathbb{R}^{3}
+.
+This yields a point
+𝒑
+=
+r
+​
+𝒗
+→
+\bm{p}=r\overrightarrow{\bm{v}}
+at time
+t
+(
+𝒑
+)
+∈
+(
+t
+l
+−
+Δ
+t
+e
+,
+t
+l
+]
+t(\bm{p})\in(t_{l}-\Delta t_{e},t_{l}]
+with scan duration
+Δ
+​
+t
+e
+\Delta t_{e}
+.
+During one revolution, the
+LiDAR
+measures
+h
+h
+ranges (e.g., 128) simultaneously under
+w
+w
+varying directions (e.g., 1024) with small fixed directional offsets
+o
+r
+o_{r}
+.
+The scan timestamp
+t
+l
+t_{l}
+corresponds to the last acquired point(s) within the
+LiDAR
+’s revolution.
+In the absence of a measured point time
+t
+⁡
+(
+𝒑
+)
+t(\bm{p})
+, we estimate
+t
+⁡
+(
+𝒑
+)
+t(\bm{p})
+from the organized image-like structure (
+h
+×
+w
+h\times w
+) using the column index
+u
+𝒑
+∈
+[
+0
+,
+w
+)
+u_{\bm{p}}\in[0,w)
+of point
+𝒑
+\bm{p}
+. This directly relates to the time within a scan revolution as:
+t
+⁡
+(
+𝒑
+)
+\displaystyle t(\bm{p})
+=
+t
+l
+−
+Δ
+​
+t
+e
++
+Δ
+​
+t
+e
+w
+​
+u
+𝒑
+.
+\displaystyle=t_{l}-\Delta t_{e}+\frac{\Delta t_{e}}{w}u_{\bm{p}}.
+(1)
+If the column index is unavailable, we compute
+u
+𝒑
+u_{\bm{p}}
+using the azimuthal angle in spherical sensor coordinates with sensor offset
+o
+s
+o_{s}
+:
+u
+⁡
+(
+𝒑
+,
+o
+r
+)
+\displaystyle u(\bm{p},o_{r})
+=
+w
+2
+​
+π
+​
+arctan
+⁡
+(
+p
+y
+/
+p
+x
+)
++
+o
+s
++
+o
+r
+.
+\displaystyle=\frac{w}{2\pi}\arctan(p_{y}/p_{x})+o_{s}+o_{r}.
+(2)
+During a revolution, the sensor motion continuously influences the scan origin and measurement direction.
+We obtain an initial estimate of the sensor’s change in orientation
+Δ
+​
+R
+ref
+\Delta R_{\mathrm{ref}}
+from integration of raw
+IMU
+measurements of angular rate
+𝝎
+m
+\bm{\omega}_{\mathrm{m}}
+at
+t
+m
+j
+t_{\mathrm{m}_{j}}
+with the exp-map
+[
+61
+,
+48
+]
+:
+Δ
+​
+R
+j
+\displaystyle\Delta R_{j}
+=
+Δ
+​
+R
+j
+−
+1
+​
+exp
+R
+⁡
+(
+𝝎
+m
+j
+)
+,
+with
+​
+Δ
+​
+R
+0
+=
+I
+,
+\displaystyle=\Delta R_{j-1}\exp_{R}\left(\bm{\omega}_{\mathrm{m}_{j}}\right),\text{ with }\Delta R_{0}=I,
+(3)
+Δ
+​
+ℛ
+IMU
+\displaystyle\Delta\mathcal{R}_{\mathrm{IMU}}
+=
+{
+Δ
+R
+j
+|
+∀
+j
+s.t.
+t
+m
+j
+∈
+(
+t
+l
+−
+Δ
+t
+e
+,
+t
+l
+]
+}
+.
+\displaystyle=\left\{\Delta R_{j}\lvert\forall j\text{ s.t. }t_{\mathrm{m}_{j}}\in(t_{l}-\Delta t_{e},t_{l}]\right\}.
+(4)
+The rotations
+Δ
+​
+ℛ
+IMU
+\Delta\mathcal{R}_{\mathrm{IMU}}
+enable us to
+use
+slerp
+[
+43
+]
+on
+Δ
+​
+ℛ
+IMU
+\Delta\mathcal{R}_{\mathrm{IMU}}
+to pre-orient
+𝒫
+l
+\mathcal{P}_{l}
+to a common reference time
+t
+ref
+t_{\mathrm{ref}}
+:
+𝒑
+~
+\displaystyle\widetilde{\bm{p}}
+=
+slerp
+​
+(
+Δ
+​
+ℛ
+IMU
+,
+t
+ref
+)
+-
+​
+1
+​
+slerp
+​
+(
+Δ
+​
+ℛ
+IMU
+,
+t
+𝒑
+)
+​
+𝒑
+.
+\displaystyle=\mathrm{slerp}(\Delta\mathcal{R}_{\mathrm{IMU}},t_{\mathrm{ref}})^{\scriptscriptstyle\text{-}1}\,\mathrm{slerp}(\Delta\mathcal{R}_{\mathrm{IMU}},t_{\bm{p}})\,\bm{p}.
+(5)
+Then, the oriented scan
+𝒫
+~
+l
+\widetilde{\mathcal{P}}_{l}
+is embedded into a local multi-resolution sparse lattice
+𝒮
+l
+\mathcal{S}_{l}
+with tetrahedral cells and adaptive side length as in
+[
+3
+]
+.
+Each cell stores a
+surfel
+s
+s
+with mean
+𝝁
+s
+∈
+ℝ
+3
+\bm{\mu}_{s}\in\mathbb{R}^{3}
+and covariance
+Σ
+s
+∈
+ℝ
+3
+×
+3
+\Sigma_{s}\in\mathbb{R}^{3\times 3}
+for the embedded points.
+The
+surfel
+normal
+𝒏
+s
+\bm{n}_{s}
+corresponds to the Eigenvector
+𝒗
+0
+\bm{v}_{0}
+of the smallest Eigenvalue
+λ
+0
+\lambda_{0}
+of
+Σ
+s
+\Sigma_{s}
+.
+We insert the
+surfel
+in
+𝒮
+l
+\mathcal{S}_{l}
+into the sliding registration window
+𝒲
+l
+\mathcal{W}_{l}
+, as shown in Fig.
+2
+.
+The window contains the last
+L
+L
+scans (Sec.
+III-B
+) with their trajectory represented by a non-uniform continuous-time B-spline
+T
+𝒳
+​
+(
+t
+)
+T_{\mathcal{X}}(t)
+(Sec.
+III-A
+).
+From
+𝒮
+l
+\mathcal{S}_{l}
+, the scan covariance
+C
+l
+C_{l}
+(Sec.
+III-H
+) is computed to weight a motion prior
+Δ
+​
+T
+\Delta T
+from poses of robot odometry
+T
+m
+T_{\mathrm{m}}
+. Then, the prior
+Δ
+​
+T
+\Delta T
+and the preintegrated
+IMU
+measurement
+Δ
+p
+​
+r
+​
+e
+\Delta_{pre}
+(Sec.
+III-G
+), from angular rate
+𝝎
+m
+\bm{\omega}_{\mathrm{m}}
+and linear acceleration
+𝒂
+m
+\bm{a}_{\mathrm{m}}
+, aid the initialization of spline knots
+𝒳
+\mathcal{X}
+.
+The spline allows motion compensation for
+surfel
+within the window
+𝒲
+l
+\mathcal{W}_{l}
+(Sec.
+III-I
+).
+The registration (Sec.
+III-C
+) aligns the compensated window
+𝒲
+¯
+l
+\overline{\mathcal{W}}_{l}
+with the local
+surfel
+map
+ℳ
+\mathcal{M}
+by optimizing the knots
+𝒳
+\mathcal{X}
+of the trajectory spline
+T
+𝒳
+​
+(
+t
+)
+T_{\mathcal{X}}(t)
+.
+The local
+surfel
+map
+ℳ
+\mathcal{M}
+contains
+surfel
+of selected spatially separated scans.
+If necessary, the oldest raw scan
+𝒫
+l
+−
+L
++
+1
+\mathcal{P}_{l-L+1}
+is pointwise motion compensated towards
+t
+l
+−
+L
++
+1
+t_{l-L+1}
+and re-embedded before its
+surfel
+𝒮
+¯
+l
+−
+L
++
+1
+\overline{\mathcal{S}}_{l-L+1}
+are added as a keyframe to the keyframe storage (Sec.
+III-J
+).
+X
+0
+X_{0}
+X
+1
+X_{1}
+X
+2
+X_{2}
+X
+0
+X_{0}
+X
+1
+X_{1}
+t
+l
+−
+N
+t_{l-N}
+t
+l
+−
+2
+t_{l-2}
+t
+l
+−
+1
+t_{l-1}
+t
+l
+t_{l}
+t
+l
++
+1
+t_{l+1}
+t
+l
++
+2
+t_{l+2}
+X
+k
+−
+N
+X_{k-N}
+X
+k
+−
+2
+X_{k-2}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+−
+2
+X_{k-2}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+X_{k}
+X
+k
++
+1
+X_{k+1}
+t
+l
+−
+N
+t_{l-N}
+t
+l
+−
+2
+t_{l-2}
+t
+l
+−
+1
+t_{l-1}
+t
+l
+t_{l}
+t
+l
++
+1
+t_{l+1}
+t
+l
++
+2
+t_{l+2}
+X
+k
+−
+5
+X_{k-5}
+…
+X
+k
+−
+2
+X_{k-2}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+−
+5
+X_{k-5}
+…
+X
+k
+−
+2
+X_{k-2}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+X_{k}
+X
+k
++
+1
+X_{k+1}
+t
+l
+−
+N
+t_{l-N}
+t
+l
+−
+2
+t_{l-2}
+t
+l
+−
+1
+t_{l-1}
+t
+l
+t_{l}
+t
+l
++
+1
+t_{l+1}
+t
+l
++
+2
+t_{l+2}
+X
+k
+−
+2
+X_{k-2}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+X_{k}
+X
+k
+−
+1
+X_{k-1}
+X
+k
+X_{k}
+X
+k
++
+1
+X_{k+1}
+t
+l
+−
+N
+t_{l-N}
+t
+l
+−
+2
+t_{l-2}
+t
+l
+−
+1
+t_{l-1}
+t
+l
+t_{l}
+t
+l
++
+1
+t_{l+1}
+t
+l
++
+2
+t_{l+2}
+a) shifted
+[
+3
+]
+b) uniform
+[
+8
+,
+44
+]
+c) non-uniform
+[
+12
+]
+d) non-uniform (Ours)
+t
+t
+t
++
+1
+t+1
+Fig. 3:
+Influence of knot placement:
+a) Knots
+X
+k
+X_{k}
+influence the time (black/blue) between
+t
+X
+0
+t_{X_{0}}
+and
+t
+X
+1
+t_{X_{1}}
+.
+MARS
+[
+3
+]
+necessitates reinitialization of its knots at every timestep since the uniform spline requires a constant
+Δ
+​
+t
+\Delta t
+(black) between knots while the knot times
+t
+X
+t_{X}
+move forward with variable
+Δ
+​
+t
+l
+\Delta t_{l}
+.
+b) Uniform knot placement with fixed
+Δ
+​
+t
+\Delta t
+, e.g., as in CLINS
+[
+8
+]
+and SLICT
+[
+44
+]
+, may enforce continuity by appending new and fixing previous knots.
+The difference between scan time
+t
+l
+t_{l}
+and furthest knot
+X
+k
++
+1
+X_{k+1}
+[red in b)] impairs constraints on
+X
+l
+−
+1
+X_{l-1}
+.
+c) Coco-LIC
+[
+12
+]
+varies the number of knots under variable acceleration, but retains uniform knot placement under uniform motion as in b.
+d) Our non-uniform window has minimal difference and thus constrains the furthest knot better.
+III-A
+Non-Uniform Continuous-time Trajectory
+[
+48
+]
+define an
+N
+N
+th order continuous-time cumulative B-spline trajectory
+T
+𝒳
+​
+(
+t
+)
+∈
+SE
+​
+(
+3
+)
+T_{\mathcal{X}}(t)\in\mathrm{SE}(3)
+with rotation
+R
+⁡
+(
+t
+)
+∈
+SO
+⁡
+(
+3
+)
+R(t)\in\mathrm{SO}(3)
+, translation
+𝒑
+⁡
+(
+t
+)
+∈
+ℝ
+3
+\bm{p}(t)\in\mathbb{R}^{3}
+and knots
+𝒳
+\mathcal{X}
+.
+Each knot
+X
+k
+∈
+𝒳
+X_{k}\in\mathcal{X}
+is a tuple
+(
+R
+k
+,
+𝒑
+k
+)
+\left(R_{k},\bm{p}_{k}\right)
+of the composite manifold
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}
+and temporally placed at time
+t
+k
+t_{k}
+.
+Then,
+N
+N
+temporally uniform-spaced knots
+{
+X
+k
+,
+X
+k
++
+1
+,
+…
+,
+X
+k
++
+N
+−
+1
+}
+\left\{X_{k},X_{k+1},...,X_{k+N-1}\right\}
+describe the trajectory interval
+[
+t
+k
+,
+t
+k
++
+1
+)
+[t_{k},t_{k+1})
+with duration
+Δ
+​
+t
+>
+0
+\Delta t>0
+.
+Although each control point
+X
+i
+∈
+𝒳
+X_{i}\in\mathcal{X}
+is a tuple of
+(
+R
+i
+,
+𝒑
+i
+)
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\left(R_{i},\bm{p}_{i}\right)\in\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}
+defined on two separate splines, the result
+T
+𝒳
+​
+(
+t
+)
+T_{\mathcal{X}}\left(t\right)
+is a rigid transform in
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+[
+48
+]
+.
+In the non-uniform case,
+Δ
+​
+t
+k
+=
+t
+k
++
+1
+−
+t
+k
+>
+0
+\Delta t_{k}=t_{k+1}-t_{k}>0
+may vary, thus, leading to interval-specific B-spline basis
+1
+1
+1
+[
+48
+]
+refers to basis matrices
+[
+62
+]
+as blending matrices.
+[
+62
+]
+provides a recursive algorithm to compute non-uniform basis matrices for order
+N
+N
+and closed forms up to
+N
+=
+4
+N=4
+.
+matrices
+[
+62
+]
+and requiring
+2
+​
+(
+N
+−
+1
+)
+2(N-1)
+timestamps:
+{
+t
+k
+−
+N
++
+2
+,
+…
+,
+t
+k
+,
+…
+​
+t
+k
++
+N
+−
+1
+}
+.
+\displaystyle\left\{t_{k-N+2},\ldots,t_{k},\ldots t_{k+N-1}\right\}.
+(6)
+We use this non-uniform continuous-time trajectory
+T
+𝒳
+​
+(
+t
+)
+T_{\mathcal{X}}(t)
+to represent the sensor pose
+T
+m
+,
+s
+T_{\mathrm{m,s}}
+relative to the local
+surfel
+map
+ℳ
+\mathcal{M}
+.
+Hence, a point
+𝒑
+s
+\bm{p}_{\mathrm{s}}
+in the sensor frame corresponds to the point
+𝒑
+m
+=
+T
+m
+,
+s
+⋅
+𝒑
+s
+\bm{p}_{\mathrm{m}}=T_{\mathrm{m,s}}\cdot\bm{p}_{\mathrm{s}}
+in the local map frame.
+Initially, we set the world frame to coincide with the local map frame
+T
+w
+,
+m
+=
+I
+T_{\mathrm{w,m}}=I
+.
+To maintain the locality of the local map, shifting gradually changes
+T
+w
+,
+m
+T_{\mathrm{w,m}}
+by an integer multiple of the coarsest cell size while the orientation remains unchanged.
+As is common in state estimation with inertial sensors
+[
+5
+,
+31
+,
+48
+]
+, we select the
+IMU
+as the reference sensor and transform scans prior to their lattice embedding into the reference frame with the
+IMU
+-
+LiDAR
+extrinsic
+T
+s
+,
+l
+T_{\mathrm{s,l}}
+. If no
+IMU
+is available, we set
+T
+s
+,
+l
+=
+I
+T_{\mathrm{s,l}}=I
+.
+III-B
+Sliding Registration Window
+opt. scans
+spline
+t
+i
+t_{i}
+P
+i
+−
+L
+P_{i-L}
+P
+i
+−
+2
+P_{i-2}
+P
+i
+−
+1
+P_{i-1}
+P
+i
+P_{i}
+P
+i
++
+1
+P_{i+1}
+spline
+t
+i
+t_{i}
+= opt. scans
+spline
+t
+i
++
+1
+t_{i+1}
+fixed
+opt. scans
+opt. scans
+spline
+t
+i
+t_{i}
+a)
+t
+i
+t_{i}
+b)
+t
+i
++
+1
+t_{i+1}
+MARS
+Ours
+Fig. 4:
+Spline window: a)
+MARS
+[
+3
+]
+only optimizes a
+N
+N
+th order spline for
+L
+L
+scans (e.g.,
+N
+=
+L
+=
+3
+N=L=3
+) for a single interval
+Δ
+​
+t
+\Delta t
+from scan
+j
+−
+L
+j-L
+until
+j
+j
+allowing discontinuity between
+j
+−
+L
+j-L
+and
+j
+−
+L
++
+1
+j-L+1
+(left, red dashed). b) Our method enforces continuity and keeps previous intervals fixed while optimizing one interval per scan.
+MARS
+[
+3
+]
+optimizes the trajectory
+T
+w
+,
+l
+​
+(
+t
+)
+T_{\mathrm{w,l}}(t)
+of
+L
+L
+scans within the interval
+[
+t
+l
+−
+L
+,
+t
+l
+]
+[t_{l-L},t_{l}]
+using
+LM
+[
+63
+]
+and requires reinitialization as
+Δ
+​
+t
+\Delta t
+change (Fig.
+3
+) and
+t
+k
+t_{k}
+(Fig.
+4
+).
+Instead, CLINS
+[
+8
+]
+and SLICT2
+[
+44
+]
+fixate older knots not contributing to the current scan resp. window, and add new knots uniformly such that
+t
+l
+∈
+[
+t
+k
+,
+t
+k
++
+1
+)
+t_{l}\in[t_{k},t_{k+1})
+.
+Although Coco-
+LIC
+[
+12
+]
+uses a non-uniform B-spline, it retains the notion of a fixed time interval
+Δ
+​
+t
+\Delta t
+, e.g.,
+0.1
+s
+0.1\text{\,}\mathrm{s}
+, and subdivides each interval
+[
+t
+κ
+,
+t
+κ
++
+1
+)
+[t_{\kappa},t_{\kappa+1})
+into a variable number of uniformly placed knots depending on
+IMU
+excitation.
+Below a certain
+IMU
+threshold, the subdivision leads to a uniform B-spline, as with CLINS.
+Moreover, their
+IMU
+-based selection strategy delays the optimization by up to
+(
+N
+−
+1
+)
+​
+Δ
+​
+t
+(N-1)\Delta t
+time intervals, e.g.,
+0.2
+s
+0.2\text{\,}\mathrm{s}
+for low
+IMU
+excitation.
+This is a direct consequence of the basis matrix computation
+2
+2
+2
+Although not explicitly stated in
+[
+12
+]
+, the basis matrix for
+[
+t
+κ
+,
+t
+κ
++
+1
+)
+[t_{\kappa},t_{\kappa+1})
+requires the knot time
+t
+k
++
+N
+−
+1
+t_{k+N-1}
+where
+t
+k
++
+N
+−
+1
+>
+t
+κ
++
+1
+t_{k+N-1}>t_{\kappa+1}
+.
+, since
+IMU
+measurements within
+[
+t
+κ
++
+N
+−
+1
+,
+t
+κ
++
+N
+)
+[t_{\kappa+N-1},t_{\kappa+N})
+influence the knot times (
+6
+) required for
+[
+t
+κ
+,
+t
+κ
++
+1
+)
+[t_{\kappa},t_{\kappa+1})
+.
+t
+k
+t_{k}
+t
+k
++
+1
+t_{k+1}
+10
+0
+10^{0}
+10
+4
+10^{4}
+10
+8
+10^{8}
+t
+l
+t_{l}
+κ
+l
+/
+κ
+r
+\kappa_{l}/\kappa_{r}
+uniform
+(
+t
+l
+≉
+t
+k
++
+1
+t_{l}\not\approx t_{k+1}
+)
+non-uniform
+(
+t
+l
+≈
+t
+k
++
+1
+t_{l}\approx t_{k+1}
+)
+t
+k
+−
+2
+t_{k-2}
+t
+k
+−
+1
+t_{k-1}
+t
+k
+t_{k}
+t
+k
++
+1
+t_{k+1}
+0
+0
+0.2
+0.2
+0.4
+0.4
+0.6
+0.6
+0.8
+0.8
+t
+t
+weight
+λ
+\lambda
+k
+−
+3
+k-3
+k
+−
+2
+k-2
+k
+−
+1
+k-1
+k
+k
+k
++
+1
+k+1
+a)
+b)
+Fig. 5:
+Ill-conditioning of uniform B-spline w.r.t. the last constraint.
+The condition number
+κ
+l
+\kappa_{l}
+improves for
+t
+l
+t_{l}
+approaching
+t
+k
++
+1
+t_{k+1}
+[a)] since the weight
+λ
+\lambda
+[b)] increases for the newest knot (
+k
++
+1
+k+1
+).
+The normal equations used within
+LM
+easily become ill-conditioned
+3
+3
+3
+An ill-conditioned linear system of equations is sensitive to small perturbations in the input data or due to limited numerical precision.
+The computed solution may differ strongly from the exact result.
+The condition number
+κ
+⁡
+(
+A
+)
+=
+|
+λ
+max
+​
+(
+A
+)
+|
+|
+λ
+min
+​
+(
+A
+)
+|
+\kappa(A)=\frac{\lvert\lambda_{\max}(A)\rvert}{\lvert\lambda_{\min}(A)\rvert}
+for a
+spd
+(
+spd
+) matrix
+A
+A
+quantifies this sensitivity
+[
+64
+]
+.
+if the current scan
+4
+4
+4
+On the Newer College “Cloister” sequence
+[
+65
+]
+, around half of all scans have a
+Δ
+​
+t
+\Delta t
+slightly larger than the expected
+Δ
+​
+t
+e
+=
+0.1
+s
+\Delta t_{e}=$0.1\text{\,}\mathrm{s}$
+.
+ends very close to the previous knot
+(
+t
+l
+−
+t
+k
+≪
+t
+k
++
+1
+−
+t
+l
+)
+(t_{l}-t_{k}\ll t_{k+1}-t_{l})
+.
+We show this in Fig.
+5
+by analysis of the condition number
+κ
+⁡
+(
+JWJ
+⊺
+)
+\kappa(\mathrm{J}\mathrm{W}\mathrm{J}^{\intercal})
+.
+For a spline with
+N
+=
+3
+N=3
+and a window of
+L
+=
+3
+L=3
+scans, we evaluate over
+100
+100
+uniform time steps in
+[
+t
+l
+−
+L
+,
+t
+l
+]
+[t_{l-L},t_{l}]
+under the assumption of uniform data constraints (e.g.,
+W
+=
+I
+6
+W=I_{6}
+).
+The ill-conditioning becomes apparent for
+κ
+l
+\kappa_{l}
+at
+t
+l
+t_{l}
+relative to the reference
+κ
+r
+\kappa_{r}
+with
+t
+l
+≈
+t
+k
++
+1
+t_{l}\approx t_{k+1}
+.
+The reason behind this is the small B-spline knot weight at the end (resp. beginning) of the knot’s local support.
+We found that the optimization may approach local minima where the end knots are far away from reasonable values.
+Without further constraints, this ill-conditioning leads to unrealistic motion, e.g., with high acceleration.
+We investigate the relevance of this situation by computing the difference between knot and scan time
+(
+t
+k
++
+1
+−
+t
+l
+)
+(t_{k+1}-t_{l})
+for CLINS
+5
+5
+5
+CLINS uses a
+Δ
+​
+t
+=
+50
+ms
+\Delta t=$50\text{\,}\mathrm{ms}$
+for more dynamic datasets, such as hand-held ones, to create two knots per scan.
+on the Newer College dataset
+[
+65
+]
+.
+Ideally, the difference is close to zero.
+Our test showed that
+11.4
+%
+11.4\text{\,}\mathrm{\%}
+of those time differences are above
+40
+ms
+40\text{\,}\mathrm{ms}
+(or
+80
+%
+80\text{\,}\mathrm{\%}
+of
+Δ
+​
+t
+\Delta t
+) on the “Quad-Hard” sequence.
+The average is around
+10.8
+ms
+10.8\text{\,}\mathrm{ms}
+or
+21.7
+%
+21.7\text{\,}\mathrm{\%}
+of
+Δ
+​
+t
+\Delta t
+.
+The situation is worse for the “Cloister” sequence, where the average is around
+21.6
+ms
+21.6\text{\,}\mathrm{ms}
+or
+43.18
+%
+43.18\text{\,}\mathrm{\%}
+of
+Δ
+​
+t
+\Delta t
+. Here,
+42
+%
+42\text{\,}\mathrm{\%}
+of all time differences are above
+40
+ms
+40\text{\,}\mathrm{ms}
+(or
+80
+%
+80\text{\,}\mathrm{\%}
+of
+Δ
+​
+t
+\Delta t
+).
+Accordingly, such ill-conditioning is a common occurence and not the exception.
+We combine the approaches of
+MARS
+and CLINS more robustly.
+Our non-uniform spline sets the knot time such that
+t
+k
++
+1
+=
+t
+l
++
+ϵ
+t_{k+1}=t_{l}+\epsilon
+with
+ϵ
+=
+1
+ns
+\epsilon=$1\text{\,}\mathrm{ns}$
+and thus
+κ
+l
+≊
+κ
+r
+\kappa_{l}\approxeq\kappa_{r}
+prevents the above ill-conditioning. Furthermore, we optimize the
+L
+L
+knots influencing the newest
+L
+L
+intervals such that our window is
+𝒲
+l
+=
+{
+S
+l
+−
+L
++
+1
+,
+…
+​
+S
+l
+}
+\mathcal{W}_{l}=\left\{S_{l-L+1},\ldots S_{l}\right\}
+.
+Each interval spans the time between two consecutive scans.
+Knots
+X
+k
++
+2
+,
+…
+,
+X
+k
++
+N
+−
+2
+X_{k+2},\ldots,X_{k+N-2}
+are set with the expected constant
+Δ
+​
+t
+e
+\Delta t_{e}
+and are temporally corrected once a new scan arrives.
+Hence, we do not introduce a delay as in Coco-
+LIC
+[
+12
+]
+.
+III-C
+Registration
+We use the registration of
+MARS
+[
+3
+]
+including its adaptive
+surfel
+resolution selection.
+A normal distribution
+𝒆
+s
+​
+m
+∼
+𝒩
+⁡
+(
+𝒅
+s
+​
+m
+,
+Σ
+s
+​
+m
++
+σ
+l
+2
+​
+I
+)
+\bm{e}_{sm}\sim\mathcal{N}\left(\bm{d}_{sm},\Sigma_{sm}+\sigma^{2}_{l}I\right)
+models the observation likelihood of scene
+surfel
+s
+∈
+𝒮
+l
+s\in\mathcal{S}_{l}
+for map
+surfel
+m
+∈
+ℳ
+m\in\mathcal{M}
+with
+𝒅
+s
+​
+m
+\bm{d}_{sm}
+:
+𝒅
+s
+​
+m
+\displaystyle\bm{d}_{sm}
+=
+T
+⁡
+(
+t
+)
+​
+𝝁
+s
+−
+𝝁
+m
+,
+Σ
+s
+​
+m
+=
+Σ
+m
++
+R
+⁡
+(
+t
+)
+​
+Σ
+s
+​
+R
+​
+(
+t
+)
+⊺
+.
+\displaystyle=T(t)\bm{\mu}_{s}-\bm{\mu}_{m},\quad\Sigma_{sm}=\Sigma_{m}+R(t)\Sigma_{s}R(t)^{\intercal}.
+(7)
+We use the covariance as is for
+non-planar
+surfel
+. For
+planar
+surfel
+, we scale the covariance
+Σ
+\Sigma
+during registration based on their Eigendecomposition:
+Σ
+\displaystyle\Sigma
+=
+V
+​
+D
+​
+V
+⊺
+,
+V
+=
+[
+𝒗
+0
+,
+𝒗
+1
+,
+𝒗
+2
+]
+,
+D
+=
+diag
+⁡
+(
+𝝀
+)
+,
+\displaystyle=VDV^{\intercal},\quad V=[\bm{v}_{0},\bm{v}_{1},\bm{v}_{2}],\quad D=\diag\left(\bm{\lambda}\right),
+(8)
+with sorted Eigenvalues
+λ
+0
+≤
+λ
+1
+≤
+λ
+2
+∈
+ℝ
+\lambda_{0}\leq\lambda_{1}\leq\lambda_{2}\in\mathbb{R}
+and corresponding Eigenvectors
+𝒗
+i
+∈
+ℝ
+3
+\bm{v}_{i}\in\mathbb{R}^{3}
+.
+Replacing
+D
+D
+with a scaled matrix
+D
+~
+\widetilde{D}
+based on the cell size
+c
+l
+c_{l}
+on the
+surfel
+’ level:
+𝝀
+~
+\displaystyle\widetilde{\bm{\lambda}}
+=
+[
+min
+⁡
+(
+λ
+0
+,
+0.001
+)
+,
+c
+l
+2
+,
+c
+l
+2
+]
+⊺
+,
+D
+~
+=
+diag
+⁡
+(
+𝝀
+~
+)
+,
+\displaystyle=\left[\min(\lambda_{0},0.001),\frac{c_{l}}{2},\frac{c_{l}}{2}\right]^{\intercal},\quad\widetilde{D}=\diag\left(\widetilde{\bm{\lambda}}\right),
+(9)
+reinforces the constraint in the normal direction while giving more leeway in the other directions.
+MARS
+uses a
+GMM
+to represent a scene
+surfel
+s
+∈
+𝒮
+l
+s\in\mathcal{S}_{l}
+observing multiple map
+surfel
+A
+s
+∈
+ℳ
+A_{s}\in\mathcal{M}
+with
+𝒆
+s
+​
+m
+\bm{e}_{sm}
+while taking their similarity into account with weight
+w
+s
+​
+m
+w_{sm}
+and jointly minimizes the data term
+ℒ
+MARS
+\mathcal{L}_{\mathrm{MARS}}
+for
+L
+L
+scans:
+ℒ
+MARS
+​
+(
+l
+)
+\displaystyle\mathcal{L}_{\mathrm{MARS}}(l)
+=
+∑
+s
+∈
+S
+l
+∑
+m
+∈
+A
+s
+w
+s
+​
+m
+​
+𝒅
+s
+​
+m
+⊺
+​
+Σ
+s
+​
+m
+-
+​
+1
+​
+𝒅
+s
+​
+m
+,
+\displaystyle=\sum_{s\in{S_{l}}}\sum_{m\in{A_{s}}}w_{sm}\bm{d}_{sm}^{\intercal}\Sigma_{sm}^{\scriptscriptstyle\text{-}1}\bm{d}_{sm},
+(10)
+with
+LM
+(
+LM
+)
+[
+63
+]
+to update the knots
+𝒳
+\mathcal{X}
+.
+We introduce another prior probability
+p
+⁡
+(
+θ
+)
+p(\theta)
+into the
+GMM
+’s similarity
+p
+⁡
+(
+δ
+s
+​
+m
+)
+p(\delta_{sm})
+based on the dot product between
+surfel
+normal
+𝒏
+\bm{n}
+and mean view direction
+𝒇
+\bm{f}
+from sensor origin
+𝒐
+\bm{o}
+:
+p
+⁡
+(
+θ
+)
+\displaystyle p(\theta)
+∼
+𝒩
+⁡
+(
+arccos
+⁡
+(
+𝒏
+⊺
+​
+𝒇
+)
+,
+(
+π
+/
+8
+)
+2
+)
+.
+\displaystyle\sim\mathcal{N}\left(\arccos\left(\bm{n}^{\intercal}\bm{f}\right),\left(\pi/8\right)^{2}\right).
+(11)
+This prior reduces the influence of surfaces measured under a steep angle whose normals are less reliable, e.g., when measuring the floor or road far ahead.
+To distribute constraints temporally more evenly and to follow the actual sensor trajectory more closely, we linearly subdivide each scan into
+O
+O
+time segments with
+o
+∈
+[
+0
+,
+O
+−
+1
+]
+o\in[0,O-1]
+:
+t
+seg
+​
+(
+o
+)
+\displaystyle t_{\mathrm{seg}}(o)
+=
+t
+l
+−
+1
++
+o
+O
+−
+1
+​
+(
+t
+l
+−
+t
+l
+−
+1
+)
+∈
+(
+t
+l
+−
+1
+,
+t
+l
+]
+.
+\displaystyle=t_{l-1}+\frac{o}{O-1}\left(t_{l}-t_{l-1}\right)\in(t_{l-1},t_{l}].
+(12)
+It is a reasonable assumption for a spinning
+LiDAR
+that points fused within the same
+surfel
+are also close in time.
+Hence, we group
+surfel
+to segments w.r.t. their mean time.
+Then, we register each segment, evaluated at its respective time
+t
+seg
+​
+(
+o
+)
+t_{\mathrm{seg}}(o)
+, using the data term
+ℒ
+MARS
+\mathcal{L}_{\mathrm{MARS}}
+.
+This acts as a segment-wise undistortion during optimization.
+III-D
+Optimization
+Complementary to (
+10
+), we include constraints
+ℒ
+c
+\mathcal{L}_{c}
+and a marginalization prior
+ℒ
+marg
+\mathcal{L}_{\mathrm{marg}}
+in the optimization.
+The constraints
+ℒ
+c
+\mathcal{L}_{c}
+comprise weighted terms for
+IMU
+ℒ
+IMU
+\mathcal{L}_{\mathrm{IMU}}
+(
+52
+), zero-acceleration
+ℒ
+z
+\mathcal{L}_{\mathrm{z}}
+(
+54
+), and relative poses
+ℒ
+𝒅
+Δ
+​
+T
+\mathcal{L}_{\bm{d}_{\Delta T}}
+(
+57
+):
+ℒ
+c
+\displaystyle\mathcal{L}_{c}
+=
+w
+IMU
+​
+ℒ
+IMU
++
+w
+z
+​
+ℒ
+z
++
+w
+𝐝
+Δ
+​
+T
+​
+ℒ
+𝒅
+Δ
+​
+T
+.
+\displaystyle=w_{\mathrm{IMU}}\mathcal{L}_{\mathrm{IMU}}+w_{\mathrm{z}}\mathcal{L}_{\mathrm{z}}+w_{\mathrm{\bm{d}_{\Delta T}}}\mathcal{L}_{\bm{d}_{\Delta T}}.
+(13)
+We discuss these terms in greater detail in Sec.
+III-G
+and Sec.
+III-H
+.
+An
+IMU
+provides angular velocity
+𝝎
+m
+\bm{\omega}_{\mathrm{m}}
+and linear acceleration
+𝒂
+m
+\bm{a}_{\mathrm{m}}
+readings of the gyroscope and accelerometer, respectively.
+Fortunately, the spline allows direct evaluation of
+𝝎
+⁡
+(
+t
+)
+\bm{\omega}(t)
+for
+N
+≥
+2
+N\geq 2
+, resp.
+𝒂
+⁡
+(
+t
+)
+\bm{a}(t)
+for
+N
+≥
+3
+N\geq 3
+,
+with zero-mean additive biases
+𝒃
+gyr
+​
+(
+t
+)
+\bm{b}_{\mathrm{gyr}}(t)
+,
+𝒃
+acc
+​
+(
+t
+)
+\bm{b}_{\mathrm{acc}}(t)
+, and gravity
+𝒈
+w
+\bm{g}_{\mathrm{w}}
+:
+𝝎
+m
+\displaystyle\bm{\omega}_{\mathrm{m}}
+=
+𝝎
+⁡
+(
+t
+)
++
+𝒃
+gyr
+​
+(
+t
+)
+,
+\displaystyle=\bm{\omega}(t)+\bm{b}_{\mathrm{gyr}}(t),
+(14)
+𝒂
+m
+\displaystyle\bm{a}_{\mathrm{m}}
+=
+R
+​
+(
+t
+)
+⊺
+​
+(
+𝒂
+⁡
+(
+t
+)
++
+𝒈
+w
+)
++
+𝒃
+acc
+​
+(
+t
+)
+.
+\displaystyle=R(t)^{\intercal}\left(\bm{a}(t)+\bm{g}_{\mathrm{w}}\right)+\bm{b}_{\mathrm{acc}}(t).
+(15)
+We extend our state
+𝐱
+\bm{\mathrm{x}}
+with time-varying accelerometer and gyroscope biases
+𝒃
+acc
+​
+(
+t
+)
+,
+𝒃
+gyr
+​
+(
+t
+)
+∈
+ℝ
+3
+\bm{b}_{\mathrm{acc}}(t),\bm{b}_{\mathrm{gyr}}(t)\in\mathbb{R}^{3}
+.
+Hence, two non-uniform B-splines represent the biases with a reduced order
+N
+B
+∈
+{
+1
+,
+2
+}
+N_{B}\in\left\{1,2\right\}
+and bias knots
+B
+k
+=
+(
+ℝ
+3
+×
+ℝ
+3
+)
+∈
+ℬ
+B_{k}=(\mathbb{R}^{3}\times\mathbb{R}^{3})\in\mathcal{B}
+.
+Accelerometer biases are quite small (
+<
+|
+0.1
+|
+​
+m
+s
+−
+2
+<\lvert$0.1$\rvert$\text{\,}\mathrm{m}\text{\,}{\mathrm{s}}^{-2}$
+) compared to the earth’s gravity
+𝒈
+w
+≈
+9.81
+m
+s
+−
+2
+\bm{g}_{\mathrm{w}}\approx$9.81\text{\,}\mathrm{m}\text{\,}{\mathrm{s}}^{-2}$
+.
+Hence, gravity commonly dominates
+𝒂
+⁡
+(
+t
+)
+\bm{a}(t)
+in (
+15
+) in our robotic applications (
+≤
+|
+2.5
+|
+​
+m
+s
+−
+2
+\leq\lvert$2.5$\rvert$\text{\,}\mathrm{m}\text{\,}{\mathrm{s}}^{-2}$
+in
+[
+3
+]
+).
+Yet,
+𝒈
+w
+\bm{g}_{\mathrm{w}}
+acts in a specific direction, which makes its compensation straightforward based on the orientation
+R
+⁡
+(
+t
+)
+R(t)
+.
+Conversely, imperfect initialization of the orientation impairs the trajectory and map accuracy.
+Thus, we model the gravity direction
+𝒈
+\bm{g}
+on the unit 2-sphere
+𝒮
+2
+=
+{
+𝒙
+∈
+ℝ
+3
+:
+‖
+𝒙
+‖
+=
+1
+}
+\mathcal{S}^{2}=\left\{\bm{x}\in\mathbb{R}^{3}:\left\lVert\bm{x}\right\rVert=1\right\}
+[
+5
+]
+.
+Then the gravity vector becomes
+𝒈
+w
+=
+9.81
+⋅
+𝒈
+\bm{g}_{\mathrm{w}}=9.81\cdot\bm{g}
+with
+𝒈
+∈
+𝒮
+2
+\bm{g}\in\mathcal{S}^{2}
+.
+Initially, we set
+𝒈
+=
+[
+0
+,
+0
+,
+−
+1
+]
+⊺
+\bm{g}=[0,0,-1]^{\intercal}
+and
+R
+⁡
+(
+t
+)
+R(t)
+according to a 3-axis magnetometer.
+In the absence of the magnetometer, acceleration measurements of a stationary sensor allow the observation of roll and pitch of
+R
+⁡
+(
+t
+)
+R(t)
+while the yaw remains unobservable
+[
+66
+]
+and can be chosen arbitrarily.
+In practice, averaging over a short period in the beginning is sufficient
+[
+20
+,
+6
+,
+5
+]
+.
+Overall, we optimize the following cost function using
+LM
+:
+arg
+​
+min
+𝒳
+,
+ℬ
+,
+𝐠
+w
+∑
+l
+=
+0
+L
+−
+1
+(
+∑
+o
+=
+0
+O
+−
+1
+ℒ
+MARS
+(
+l
+o
+)
+)
++
+ℒ
+c
+(
+l
+)
++
+ℒ
+marg
+.
+\displaystyle\argmin_{\mathcal{X},\mathcal{B},\bm{g}_{\mathrm{w}}}\sum_{l=0}^{L-1}\left(\sum_{o=0}^{O-1}\mathcal{L}_{\mathrm{MARS}}(l_{o})\right)+\mathcal{L}_{c}(l)+\mathcal{L}_{\mathrm{marg}}.
+(16)
+III-E
+Marginalization
+Following the standard procedure in
+LIO
+[
+5
+,
+21
+]
+and
+VIO
+[
+67
+,
+68
+,
+66
+,
+69
+]
+, we marginalize old state variables leaving the sliding optimization window. These are the oldest knots for pose
+X
+l
+−
+N
+X_{l-N}
+and bias
+B
+l
+−
+N
+B
+B_{l-N_{B}}
+within the window
+𝒲
+l
+\mathcal{W}_{l}
+.
+Entries for new variables are initialized to zero in the next iteration.
+For our initialization, we perform a separate marginalization of all bias knots
+ℬ
+\mathcal{B}
+and the gravity
+𝒈
+w
+\bm{g}_{\mathrm{w}}
+except for the remaining poses.
+III-F
+Initialization
+In contrast to
+MARS
+[
+3
+]
+, we use associated
+surfel
+directly for the older scans.
+For a new scan, we incorporate its constraints
+ℒ
+c
+\mathcal{L}_{c}
+and none of its
+surfel
+.
+The linearization point is fixed for each knot—except for the new ones.
+Thus, we employ First-Estimate Jacobians
+[
+70
+]
+and fix
+surfel
+associations beforehand. When all previous knots fit well from earlier registrations, any modification likely increases their respective errors.
+With all knots but one quasi-fixed, the spline evaluations become linear interpolations for timestep
+t
+t
+.
+As a result, only the newest knot may change to minimize the constraints’ errors.
+In some cases, we found oscillations occurring at twice the frequency of placed knots.
+Hence, we increase the weight of the
+IMU
+term by a factor of
+10
+10
+for the newest scan to prevent early local minima and optimize:
+arg
+​
+min
+𝒳
+∑
+l
+=
+0
+L
+−
+1
+ℒ
+c
+(
+l
+)
++
+∑
+l
+=
+0
+L
+−
+2
+(
+∑
+o
+=
+0
+O
+−
+1
+ℒ
+MARS
+(
+l
+o
+)
+)
++
+ℒ
+marg
+.
+\displaystyle\argmin_{\mathcal{X}}\sum_{l=0}^{L-1}\mathcal{L}_{c}(l)+\sum_{l=0}^{L-2}\left(\sum_{o=0}^{O-1}\mathcal{L}_{\mathrm{MARS}}(l_{o})\right)+\mathcal{L}_{\mathrm{marg}}.
+(17)
+For biases, new knots are set to the previous estimate.
+III-G
+Inertial Spline Constraints
+Constraints on the angular velocity
+𝝎
+⁡
+(
+t
+)
+\bm{\omega}(t)
+and linear acceleration
+𝒂
+⁡
+(
+t
+)
+\bm{a}(t)
+arise naturally from the gyroscope (
+14
+) and accelerometer measurements (
+15
+):
+𝒅
+gyr
+\displaystyle\bm{d}_{\mathrm{gyr}}
+=
+𝝎
+⁡
+(
+t
+)
+−
+(
+𝝎
+m
+−
+𝒃
+gyr
+​
+(
+t
+)
+)
+,
+\displaystyle=\bm{\omega}(t)-\left(\bm{\omega}_{\mathrm{m}}-\bm{b}_{\mathrm{gyr}}(t)\right),
+(18)
+𝒅
+acc
+\displaystyle\bm{d}_{\mathrm{acc}}
+=
+R
+​
+(
+t
+)
+⊺
+​
+(
+𝒂
+⁡
+(
+t
+)
++
+𝒈
+w
+)
+−
+(
+𝒂
+m
+−
+𝒃
+acc
+​
+(
+t
+)
+)
+.
+\displaystyle=R(t)^{\intercal}\left(\bm{a}(t)+\bm{g}_{\mathrm{w}}\right)-\left(\bm{a}_{\mathrm{m}}-\bm{b}_{\mathrm{acc}}(t)\right).
+(19)
+However,
+IMU
+’ high sampling frequencies lead to many additional terms in (
+16
+) which increase the computational load for optimization.
+Preintegration
+[
+71
+,
+68
+,
+21
+]
+is a convenient method to combine multiple
+IMU
+measurements.
+Here, a single preintegrated pseudo-measurement has mean
+Δ
+pre
+\Delta_{\mathrm{pre}}
+and covariance
+Σ
+Δ
+pre
+∈
+ℝ
+9
+×
+9
+\Sigma^{\Delta_{\mathrm{pre}}}\in\mathbb{R}^{9\times 9}
+.
+The integration
+[
+68
+]
+starts at time
+t
+m
+i
+t_{\mathrm{m}_{i}}
+with linearized biases
+𝒃
+acc
+,
+i
+,
+𝒃
+gyr
+,
+i
+\bm{b}_{\mathrm{acc},i},\bm{b}_{\mathrm{gyr},i}
+using the bias-corrected
+IMU
+measurements
+(
+𝝎
+¯
+,
+𝒂
+¯
+)
+m
+j
++
+1
+\left(\overline{\bm{\omega}},\overline{\bm{a}}\right)_{\mathrm{m}_{j+1}}
+.
+We use the subscript
+m
+j
+\mathrm{m}_{j}
+to emphasize the last integrated measurement with time
+t
+m
+j
+t_{\mathrm{m}_{j}}
+:
+Δ
+pre
+\displaystyle\Delta_{\mathrm{pre}}
+=
+(
+Δ
+​
+𝒑
+m
+j
+,
+Δ
+​
+R
+m
+j
+,
+Δ
+​
+𝒗
+m
+j
+)
+∈
+ℝ
+3
+×
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+.
+\displaystyle=\left(\Delta{\bm{p}_{\mathrm{m}_{j}}},\Delta{R_{\mathrm{m}_{j}},\Delta{\bm{v}_{\mathrm{m}_{j}}}}\right)\in\mathbb{R}^{3}\!\times\!\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}.
+(20)
+The covariance
+Σ
+Δ
+pre
+\Sigma^{\Delta_{\mathrm{pre}}}
+is propagated accordingly with fixed measurement noises
+Σ
+acc
+,
+Σ
+gyr
+\Sigma_{\mathrm{acc}},\Sigma_{\mathrm{gyr}}
+.
+For simplicity, we use the shorthand
+f
+i
+f_{i}
+(resp.
+f
+j
+f_{j}
+) for a B-spline function
+f
+⁡
+(
+t
+)
+f(t)
+evaluated at
+t
+m
+i
+t_{\mathrm{m}_{i}}
+(resp.
+t
+m
+j
+t_{\mathrm{m}_{j}}
+) and drop the subscript for preintegrated variables from
+t
+m
+i
+t_{\mathrm{m}_{i}}
+to
+t
+m
+j
+t_{\mathrm{m}_{j}}
+.
+For now, we ignore the biases to define the errors for
+Δ
+pre
+¯
+=
+(
+Δ
+​
+𝒑
+¯
+,
+Δ
+​
+R
+¯
+,
+Δ
+​
+𝒗
+¯
+)
+\Delta_{\overline{\mathrm{pre}}}=\left(\Delta\overline{\bm{p}},\Delta\overline{R},\Delta\overline{\bm{v}}\right)
+with
+Δ
+​
+t
+m
+=
+t
+m
+j
+−
+t
+m
+i
+\Delta t_{\mathrm{m}}=t_{\mathrm{m}_{j}}-t_{\mathrm{m}_{i}}
+:
+𝒅
+Δ
+​
+𝒑
+~
+\displaystyle\bm{d}_{\Delta\widetilde{\bm{p}}}
+=
+R
+i
+⊺
+​
+(
+𝒑
+j
+−
+𝒑
+i
+−
+𝒗
+i
+​
+Δ
+​
+t
+m
+−
+𝒈
+w
+​
+Δ
+​
+t
+m
+2
+2
+)
+⏞
+Δ
+​
+𝒑
+~
+−
+Δ
+​
+𝒑
+¯
+,
+\displaystyle=R_{i}^{\intercal}\overbrace{\left(\bm{p}_{j}-\bm{p}_{i}-\bm{v}_{i}\Delta t_{\mathrm{m}}-\bm{g}_{\mathrm{w}}\frac{\Delta t_{\mathrm{m}}^{2}}{2}\right)}^{\Delta\widetilde{\bm{p}}}-\Delta\overline{\bm{p}},
+(21)
+𝒅
+Δ
+​
+R
+~
+\displaystyle\bm{d}_{\Delta\widetilde{R}}
+=
+Log
+⁡
+(
+Δ
+​
+R
+¯
+​
+R
+j
+⊺
+​
+R
+i
+)
+,
+\displaystyle=\mathrm{Log}\left(\Delta\overline{R}R_{j}^{\intercal}R_{i}\right),
+(22)
+𝒅
+Δ
+​
+𝒗
+~
+\displaystyle\bm{d}_{\Delta\widetilde{\bm{v}}}
+=
+R
+i
+⊺
+​
+(
+𝒗
+j
+−
+𝒗
+i
+−
+𝒈
+w
+​
+Δ
+​
+t
+m
+)
+−
+Δ
+​
+𝒗
+¯
+,
+.
+\displaystyle=R_{i}^{\intercal}\left(\bm{v}_{j}-\bm{v}_{i}-\bm{g}_{\mathrm{w}}\Delta t_{\mathrm{m}}\right)-\Delta\overline{\bm{v}},.
+(23)
+While the Jacobians depending on a single time
+t
+t
+are given
+6
+6
+6
+[
+48
+]
+provide the right Jacobians for orientation
+R
+⁡
+(
+t
+)
+R(t)
+, angular rate
+𝝎
+⁡
+(
+t
+)
+\bm{\omega}(t)
+and angular acceleration
+𝜶
+⁡
+(
+t
+)
+\bm{\alpha}(t)
+, as well as position
+𝒑
+⁡
+(
+t
+)
+\bm{p}(t)
+, velocity
+𝒗
+⁡
+(
+t
+)
+\bm{v}(t)
+and linear acceleration
+𝒂
+⁡
+(
+t
+)
+\bm{a}(t)
+.
+in
+[
+48
+]
+, we need to derive the right Jacobians
+𝑱
+X
+f
+⁡
+(
+X
+)
+\bm{J}^{f(X)}_{X}
+w.r.t. knots
+X
+k
+i
+X_{k_{i}}
+and
+X
+k
+j
+X_{k_{j}}
+for the above
+relative
+residuals
+𝒅
+Δ
+pre
+=
+[
+𝒅
+Δ
+​
+𝒑
+~
+⊺
+,
+𝒅
+Δ
+​
+R
+~
+⊺
+,
+𝒅
+Δ
+​
+𝒗
+~
+⊺
+]
+⊺
+\bm{d}_{\Delta_{\mathrm{pre}}}=[\bm{d}_{\Delta\widetilde{\bm{p}}}^{\intercal},\bm{d}_{\Delta\widetilde{R}}^{\intercal},\bm{d}_{\Delta\widetilde{\bm{v}}}^{\intercal}]^{\intercal}
+.
+[
+48
+]
+defined the composite manifold
+7
+7
+7
+The definition differs from
+[
+61
+]
+who use right-
+⊕
+\oplus
+and right-
+⊖
+\ominus
+, thus, leading to different Jacobians derived for
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+and
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}
+.
+for a spline knot
+X
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+X\in\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}
+with composition (
+∘
+\circ
+), a left-increment update (
+⊕
+\oplus
+) and a right-decrement downdate (
+⊖
+\ominus
+):
+Exp
+⁡
+(
+𝝉
+)
+\displaystyle\mathrm{Exp}(\bm{\tau})
+=
+exp
+⁡
+(
+𝝉
+∧
+)
+=
+X
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+,
+\displaystyle=\exp\left(\bm{\tau}^{\wedge}\right)=X\in\mathrm{SO}(3)\!\times\!\mathbb{R}^{3},
+(24)
+Log
+⁡
+(
+X
+)
+\displaystyle\mathrm{Log}(X)
+=
+log
+⁡
+(
+X
+)
+∨
+=
+𝝉
+∈
+ℝ
+6
+,
+\displaystyle=\log\left(X\right)^{\vee}=\bm{\tau}\in\mathbb{R}^{6},
+(25)
+Y
+\displaystyle Y
+=
+X
+⊕
+𝝉
+=
+Exp
+⁡
+(
+𝝉
+)
+∘
+X
+,
+with
+​
+𝝉
+∈
+ℝ
+6
+\displaystyle=X\oplus\bm{\tau}=\mathrm{Exp}(\bm{\tau})\circ X,\text{ with }\bm{\tau}\in\mathbb{R}^{6}
+(26)
+𝝉
+\displaystyle\bm{\tau}
+=
+Y
+⊖
+X
+=
+Log
+⁡
+(
+X
+-
+​
+1
+∘
+Y
+)
+,
+\displaystyle=Y\ominus X=\mathrm{Log}(X^{\scriptscriptstyle\text{-}1}\circ Y),
+(27)
+as well as a right Jacobian
+𝑱
+X
+f
+⁡
+(
+X
+)
+∈
+ℝ
+6
+×
+6
+\bm{J}^{f(X)}_{X}\in\mathbb{R}^{6\times 6}
+:
+𝑱
+X
+f
+⁡
+(
+X
+)
+​
+(
+𝝉
+)
+\displaystyle\bm{J}^{f(X)}_{X}(\bm{\tau})
+=
+lim
+𝝉
+→
+0
+f
+⁡
+(
+X
+⊕
+𝝉
+)
+⊖
+f
+⁡
+(
+X
+)
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{f(X\oplus\bm{\tau})\ominus f(X)}{\bm{\tau}},
+(28a)
+=
+lim
+𝝉
+→
+0
+Log
+⁡
+(
+f
+​
+(
+X
+)
+-
+​
+1
+∘
+f
+⁡
+(
+X
+⊕
+𝝉
+)
+)
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{\mathrm{Log}(f(X)^{\scriptscriptstyle\text{-}1}\circ f(X\oplus\bm{\tau}))}{\bm{\tau}},
+(28b)
+=
+∂
+Log
+⁡
+(
+f
+​
+(
+X
+)
+-
+​
+1
+∘
+f
+⁡
+(
+X
+⊕
+𝝉
+)
+)
+∂
+𝝉
+|
+𝝉
+=
+𝟎
+.
+\displaystyle=\left.\frac{\partial\mathrm{Log}\left(f(X)^{\scriptscriptstyle\text{-}1}\circ f(X\oplus\bm{\tau})\right)}{\partial\bm{\tau}}\right|_{\bm{\tau}=\bm{0}}.
+(28c)
+The adjoint
+Adj
+X
+\mathrm{Adj}_{X}
+is a linear map defined as:
+Adj
+X
+\displaystyle\mathrm{Adj}_{X}
+=
+(
+X
+​
+𝝉
+∧
+​
+X
+-
+​
+1
+)
+∨
+.
+\displaystyle=(X\bm{\tau}^{\wedge}X^{\scriptscriptstyle\text{-}1})^{\vee}.
+(29)
+The following identities
+8
+8
+8
+(
+30
+) is given in
+[
+61
+, eq. (20)]
+. For
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+, (
+33
+) is a direct result from the adjoint (
+29
+) with (
+32
+).
+are helpful for further derivations:
+exp
+⁡
+(
+X
+​
+𝝉
+∧
+​
+X
+-
+​
+1
+)
+\displaystyle\exp(X\bm{\tau}^{\wedge}X^{\scriptscriptstyle\text{-}1})
+=
+X
+​
+exp
+⁡
+(
+𝝉
+∧
+)
+​
+X
+-
+​
+1
+,
+\displaystyle=X\exp(\bm{\tau}^{\wedge})X^{\scriptscriptstyle\text{-}1},
+(30)
+exp
+⁡
+(
+𝝉
+∧
+)
+-
+​
+1
+\displaystyle\exp(\bm{\tau}^{\wedge})^{\scriptscriptstyle\text{-}1}
+=
+exp
+⁡
+(
+−
+𝝉
+∧
+)
+​
+=
+𝝉
+→
+𝟎
+​
+I
+−
+𝝉
+∧
+,
+\displaystyle=\exp(-\bm{\tau}^{\wedge})\underset{\bm{\tau\rightarrow\bm{0}}}{=}I-\bm{\tau}^{\wedge},
+(31)
+[
+𝒘
+]
+×
+​
+𝒗
+\displaystyle[\bm{w}]_{\times}\bm{v}
+=
+−
+[
+𝒗
+]
+×
+​
+𝒘
+,
+\displaystyle=-[\bm{v}]_{\times}\bm{w},
+(32)
+(
+R
+​
+𝒘
+)
+∧
+​
+R
+\displaystyle(R\bm{w})^{\wedge}R
+=
+R
+​
+𝒘
+∧
+.
+\displaystyle=R\bm{w}^{\wedge}.
+(33)
+A relative B-spline function
+g
+=
+f
+X
+​
+(
+t
+i
+,
+t
+j
+)
+\mathrm{g}=f_{X}(t_{i},t_{j})
+depends on two timestamps
+t
+i
+,
+t
+j
+t_{i},t_{j}
+.
+Due to the local support of a B-spline, a knot
+X
+k
+X_{k}
+has non-zero weight for none, one or both timestamps.
+Hence, we denote the set of
+N
+N
+knots with non-zero weight at time
+t
+t
+as
+𝒳
+⁡
+(
+t
+)
+\mathcal{X}(t)
+.
+Obviously, the Jacobian
+𝑱
+X
+k
+g
+\bm{J}^{\mathrm{g}}_{X_{k}}
+of
+g
+\mathrm{g}
+w.r.t.
+X
+k
+X_{k}
+is zero for
+X
+k
+∉
+{
+𝒳
+⁡
+(
+t
+i
+)
+∪
+𝒳
+⁡
+(
+t
+j
+)
+}
+X_{k}\notin\left\{\mathcal{X}(t_{i})\cup\mathcal{X}(t_{j})\right\}
+since the weight of
+X
+k
+X_{k}
+is zero.
+The decoupled logarithm
+Log
+D
+\mathrm{Log}_{D}
+of
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathrm{SO}(3)\!\times\!\mathbb{R}^{3}
+allows us to treat the Jacobians for the knot’s rotation
+R
+k
+R_{k}
+and position
+𝒑
+k
+\bm{p}_{k}
+independently:
+𝑱
+X
+k
+g
+=
+[
+𝑱
+𝒑
+k
+g
+,
+𝑱
+R
+k
+g
+]
+\bm{J}^{\mathrm{g}}_{X_{k}}=\left[\bm{J}^{\mathrm{g}}_{\bm{p}_{k}},\bm{J}^{\mathrm{g}}_{R_{k}}\right]
+.
+Thus, we begin with the derivation
+9
+9
+9
+The preintegration of Basalt uses a right-increment and thus
+R
+j
+≈
+R
+i
+​
+Δ
+​
+R
+¯
+R_{j}\approx R_{i}\Delta\overline{R}
+follows, which leads to (
+22
+).
+for the rotation:
+Δ
+​
+R
+~
+=
+Δ
+​
+R
+¯
+​
+R
+j
+⊺
+​
+R
+i
+,
+\displaystyle\Delta\widetilde{R}=\Delta\overline{R}R_{j}^{\intercal}R_{i},
+(34)
+in (
+22
+).
+First, we assume no overlap between
+𝒳
+⁡
+(
+t
+i
+)
+\mathcal{X}(t_{i})
+and
+𝒳
+⁡
+(
+t
+j
+)
+\mathcal{X}(t_{j})
+and consider both cases separately, starting with
+R
+k
+∈
+SO
+⁡
+(
+3
+)
+R_{k}\in\mathrm{SO}(3)
+evaluated at
+t
+i
+t_{i}
+:
+𝑱
+R
+k
+,
+t
+i
+Δ
+​
+R
+~
+\displaystyle\bm{J}_{R_{k},t_{i}}^{\Delta\widetilde{R}}
+=
+lim
+𝝉
+→
+0
+(
+Δ
+​
+R
+~
+​
+(
+X
+k
+⊕
+𝝉
+)
+)
+⊖
+(
+Δ
+​
+R
+~
+​
+(
+X
+k
+)
+)
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{\left(\Delta\widetilde{R}(X_{k}\oplus\bm{\tau})\right)\ominus\left(\Delta\widetilde{R}(X_{k})\right)}{\bm{\tau}},
+(35a)
+=
+lim
+𝝉
+→
+0
+(
+Δ
+​
+R
+¯
+​
+R
+j
+-
+​
+1
+​
+R
+i
+​
+(
+X
+k
+⊕
+𝝉
+)
+)
+⊖
+(
+Δ
+​
+R
+¯
+​
+R
+j
+-
+​
+1
+​
+R
+i
+​
+(
+X
+k
+)
+)
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{\left(\Delta\overline{R}R_{j}^{\scriptscriptstyle\text{-}1}R_{i}(X_{k}\oplus\bm{\tau})\right)\ominus\left(\Delta\overline{R}R_{j}^{\scriptscriptstyle\text{-}1}R_{i}(X_{k})\right)}{\bm{\tau}},
+(35b)
+=
+lim
+𝝉
+→
+0
+Log
+⁡
+(
+R
+i
+⊺
+​
+Exp
+​
+(
+𝝉
+)
+​
+R
+i
+)
+𝝉
+=
+lim
+𝝉
+→
+0
+(
+R
+i
+⊺
+​
+𝝉
+∧
+​
+R
+i
+)
+∨
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{\mathrm{Log}\left(R_{i}^{\intercal}\mathrm{Exp}(\bm{\tau})R_{i}\right)}{\bm{\tau}}=\lim_{\bm{\tau}\rightarrow 0}\frac{\left(R_{i}^{\intercal}\bm{\tau}^{\wedge}R_{i}\right)^{\vee}}{\bm{\tau}},
+(35c)
+=
+(
+29
+)
+Adj
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+=
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+.
+\displaystyle\stackrel{{\scriptstyle\eqref{eq:adj}}}{{=}}\mathrm{Adj}_{R_{i}^{\intercal}}\bm{J}_{R_{k}}^{R_{i}}=R_{i}^{\intercal}\bm{J}_{R_{k}}^{R_{i}}.
+(35d)
+Here,
+R
+-
+​
+1
+=
+R
+⊺
+R^{\scriptscriptstyle\text{-}1}=R^{\intercal}
+allows simplification in (
+35b
+) and cancels out many terms.
+(
+35c
+) uses the identity in (
+30
+) and the definition of
+Log
+⁡
+(
+X
+)
+\mathrm{Log}(X)
+in (
+25
+).
+The equalities in (
+35d
+) stem from the definition of the adjoint (
+29
+) and
+Adj
+R
+=
+R
+\mathrm{Adj}_{R}=R
+[
+61
+, eq. (139)]
+, whereas
+[
+48
+]
+provides
+𝑱
+R
+k
+R
+i
+\bm{J}_{R_{k}}^{R_{i}}
+.
+The derivation follows similarly for
+t
+j
+t_{j}
+:
+𝑱
+R
+k
+,
+t
+j
+Δ
+​
+R
+~
+\displaystyle\bm{J}_{R_{k},t_{j}}^{\Delta\widetilde{R}}
+=
+−
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+j
+.
+\displaystyle=-R_{i}^{\intercal}\bm{J}_{R_{k}}^{R_{j}}.
+(36)
+Finally, we have for
+X
+k
+∈
+{
+𝒳
+⁡
+(
+t
+i
+)
+∩
+𝒳
+⁡
+(
+t
+j
+)
+}
+X_{k}\in\left\{\mathcal{X}(t_{i})\cap\mathcal{X}(t_{j})\right\}
+with (
+35d
+) and (
+36
+) according to the product rule:
+𝑱
+R
+k
+Δ
+​
+R
+~
+\displaystyle\bm{J}_{R_{k}}^{\Delta\widetilde{R}}
+=
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+−
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+j
+.
+\displaystyle=R_{i}^{\intercal}\bm{J}^{R_{i}}_{R_{k}}-R_{i}^{\intercal}\bm{J}^{R_{j}}_{R_{k}}.
+(37)
+This is coincidently the general form for
+𝑱
+R
+k
+Δ
+​
+R
+~
+\bm{J}_{R_{k}}^{\Delta\widetilde{R}}
+whereas the special cases (
+35d
+) and (
+36
+) arise if
+𝒳
+⁡
+(
+t
+)
+=
+∅
+\mathcal{X}(t)=\emptyset
+and thus
+𝑱
+R
+k
+R
+⁡
+(
+t
+)
+=
+0
+3
+×
+3
+\bm{J}^{R(t)}_{R_{k}}=0_{3\times 3}
+.
+Evidently, the Jacobian of
+Δ
+​
+R
+~
+\Delta\widetilde{R}
+w.r.t. the knot’s position
+𝑱
+𝒑
+k
+Δ
+​
+R
+~
+\bm{J}_{\bm{p}_{k}}^{\Delta\widetilde{R}}
+is zero and independent of
+t
+t
+,
+which leads with the inverse right Jacobian
+𝑱
+R
+Log
+⁡
+(
+R
+)
+=
+J
+r
+-
+​
+1
+​
+(
+Log
+⁡
+(
+R
+)
+)
+\bm{J}^{\mathrm{Log}(R)}_{R}=J_{r}^{\scriptscriptstyle\text{-}1}(\mathrm{Log}(R))
+for
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+[
+48
+]
+to:
+𝑱
+X
+k
+𝒅
+Δ
+​
+R
+~
+\displaystyle\bm{J}^{\bm{d}_{\Delta\widetilde{R}}}_{X_{k}}{}
+=
+[
+0
+3
+×
+3
+,
+J
+r
+-
+​
+1
+​
+(
+𝒅
+Δ
+​
+R
+~
+)
+​
+𝑱
+R
+k
+Δ
+​
+R
+~
+]
+.
+\displaystyle=\left[0_{3\times 3},J_{r}^{\scriptscriptstyle\text{-}1}\left(\bm{d}_{\Delta\widetilde{R}}\right)\bm{J}_{R_{k}}^{\Delta\widetilde{R}}\right].
+(38)
+The errors for preintegrated position (
+21
+) and velocity (
+23
+) share a common form
+Δ
+​
+h
+\Delta\mathrm{h}
+with
+f
+𝒑
+k
+​
+(
+t
+)
+f_{\bm{p}_{k}}(t)
+depending on the knot position
+𝒑
+k
+\bm{p}_{k}
+and some vector
+𝒆
+∈
+ℝ
+3
+\bm{e}\in\mathbb{R}^{3}
+:
+Δ
+​
+h
+=
+R
+i
+⊺
+​
+(
+f
+𝒑
+k
+​
+(
+t
+j
+)
+−
+f
+𝒑
+k
+​
+(
+t
+i
+)
++
+𝒆
+)
+⏞
+𝐝
+.
+\displaystyle\Delta\mathrm{h}=R_{i}^{\intercal}\overbrace{\left(f_{\bm{p}_{k}}(t_{j})-f_{\bm{p}_{k}}(t_{i})+\bm{e}\right)}^{\bm{\mathrm{d}}}.
+(39)
+Since the target domain of
+Δ
+​
+h
+\Delta\mathrm{h}
+is
+ℝ
+3
+\mathbb{R}^{3}
+, the
+⊖
+\ominus
+becomes a subtraction:
+𝑱
+R
+k
+,
+t
+i
+Δ
+​
+h
+\displaystyle\bm{J}_{R_{k},t_{i}}^{\Delta\mathrm{h}}
+=
+lim
+𝝉
+→
+0
+(
+Δ
+​
+h
+​
+(
+X
+k
+⊕
+𝝉
+)
+)
+⊖
+(
+Δ
+​
+h
+​
+(
+X
+k
+)
+)
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{\left(\Delta\mathrm{h}(X_{k}\oplus\bm{\tau})\right)\ominus\left(\Delta\mathrm{h}(X_{k})\right)}{\bm{\tau}},
+(40a)
+=
+lim
+𝝉
+→
+0
+R
+i
+⊺
+​
+(
+I
+−
+𝝉
+∧
+)
+​
+𝐝
+−
+Δ
+​
+h
+𝝉
+=
+lim
+𝝉
+→
+0
+−
+R
+i
+⊺
+​
+𝝉
+∧
+​
+𝐝
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{R_{i}^{\intercal}(I-\bm{\tau}^{\wedge}){\bm{\mathrm{d}}}-\Delta\mathrm{h}}{\bm{\tau}}=\lim_{\bm{\tau}\rightarrow 0}\frac{-R_{i}^{\intercal}\bm{\tau}^{\wedge}{\bm{\mathrm{d}}}}{\bm{\tau}},
+(40b)
+=
+lim
+𝝉
+→
+0
+−
+(
+R
+i
+⊺
+​
+𝝉
+)
+∧
+​
+R
+i
+⊺
+​
+𝐝
+𝝉
+=
+lim
+𝝉
+→
+0
+−
+[
+R
+i
+⊺
+​
+𝝉
+]
+×
+​
+Δ
+​
+h
+𝝉
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{-(R_{i}^{\intercal}\bm{\tau})^{\wedge}R_{i}^{\intercal}{\bm{\mathrm{d}}}}{\bm{\tau}}=\lim_{\bm{\tau}\rightarrow 0}\frac{-[R_{i}^{\intercal}\bm{\tau}]_{\times}\Delta\mathrm{h}}{\bm{\tau}},
+(40c)
+=
+lim
+𝝉
+→
+0
+[
+Δ
+​
+h
+]
+×
+​
+R
+i
+⊺
+​
+𝝉
+𝝉
+=
+[
+Δ
+​
+h
+]
+×
+​
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+,
+\displaystyle=\lim_{\bm{\tau}\rightarrow 0}\frac{[\Delta\mathrm{h}]_{\times}R_{i}^{\intercal}{\bm{\tau}}}{\bm{\tau}}=[\Delta\mathrm{h}]_{\times}R_{i}^{\intercal}\bm{J}^{R_{i}}_{R_{k}},
+(40d)
+𝑱
+R
+k
+,
+t
+j
+Δ
+​
+h
+\displaystyle\bm{J}_{R_{k},t_{j}}^{\Delta\mathrm{h}}
+=
+0
+3
+×
+3
+.
+\displaystyle=0_{3\times 3}.
+(40e)
+Here, (
+40b
+) uses the last equality of (
+31
+) while (
+33
+) expands (
+40c
+) and is subsequently simplified with (
+32
+).
+The derivation for
+Δ
+​
+h
+\Delta\mathrm{h}
+w.r.t.
+f
+𝒑
+k
+​
+(
+t
+)
+f_{\bm{p}_{k}}(t)
+is straightforward due to
+f
+𝒑
+k
+​
+(
+t
+)
+∈
+ℝ
+3
+f_{\bm{p}_{k}}(t)\in\mathbb{R}^{3}
+and the target domain
+ℝ
+3
+\mathbb{R}^{3}
+and thus omitted for brevity:
+𝑱
+f
+𝒑
+k
+Δ
+​
+h
+\displaystyle\bm{J}_{f_{\bm{p}_{k}}}^{\Delta\mathrm{h}}
+=
+−
+R
+i
+⊺
+​
+𝑱
+𝒑
+k
+f
+𝒑
+k
+​
+(
+t
+i
+)
++
+R
+i
+⊺
+​
+𝑱
+𝒑
+k
+f
+𝒑
+k
+​
+(
+t
+j
+)
+.
+\displaystyle=-R_{i}^{\intercal}\bm{J}^{f_{\bm{p}_{k}}(t_{i})}_{\bm{p}_{k}}+R_{i}^{\intercal}\bm{J}^{f_{\bm{p}_{k}}(t_{j})}_{\bm{p}_{k}}.
+(41)
+The Jacobian of
+Δ
+​
+h
+\Delta\mathrm{h}
+w.r.t.
+X
+k
+X_{k}
+is:
+𝑱
+X
+k
+Δ
+​
+h
+\displaystyle\bm{J}^{\Delta\mathrm{h}}_{X_{k}}{}
+=
+[
+R
+i
+⊺
+​
+(
+𝑱
+𝒑
+k
+f
+𝒑
+k
+​
+(
+t
+j
+)
+−
+𝑱
+𝒑
+k
+f
+𝒑
+k
+​
+(
+t
+i
+)
+)
+,
+[
+Δ
+​
+h
+]
+×
+​
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+]
+.
+\displaystyle=\left[R_{i}^{\intercal}\left(\bm{J}^{f_{\bm{p}_{k}}(t_{j})}_{\bm{p}_{k}}-\bm{J}^{f_{\bm{p}_{k}}(t_{i})}_{\bm{p}_{k}}\right),[\Delta\mathrm{h}]_{\times}R_{i}^{\intercal}\bm{J}^{R_{i}}_{R_{k}}\right].
+(42)
+For
+𝒅
+Δ
+​
+𝒗
+~
+\bm{d}_{\Delta\widetilde{\bm{v}}}
+(
+23
+), its Jacobian
+𝑱
+X
+k
+𝒅
+Δ
+​
+𝒗
+~
+\bm{J}^{\bm{d}_{\Delta\widetilde{\bm{v}}}}_{X_{k}}{}
+directly follows from (
+42
+) with
+f
+𝒑
+k
+​
+(
+t
+)
+=
+𝒗
+​
+(
+t
+)
+f_{\bm{p}_{k}}(t)=\bm{v}(t)
+. Similarly, we obtain
+𝑱
+X
+k
+𝒅
+Δ
+​
+𝒑
+~
+\bm{J}^{\bm{d}_{\Delta\widetilde{\bm{p}}}}_{X_{k}}{}
+for (
+21
+):
+𝑱
+X
+k
+𝒅
+Δ
+​
+𝒑
+~
+\displaystyle\bm{J}^{\bm{d}_{\Delta\widetilde{\bm{p}}}}_{X_{k}}{}
+=
+[
+R
+i
+⊺
+​
+(
+𝑱
+𝒑
+k
+𝒑
+j
+−
+𝑱
+𝒑
+k
+𝒑
+i
+−
+Δ
+​
+t
+m
+​
+𝑱
+𝒑
+k
+𝒗
+i
+)
+,
+[
+Δ
+​
+𝒑
+~
+]
+×
+​
+R
+i
+⊺
+​
+𝑱
+R
+k
+R
+i
+]
+.
+\displaystyle=\left[R_{i}^{\intercal}\left(\bm{J}^{\bm{p}_{j}}_{\bm{p}_{k}}-\bm{J}^{\bm{p}_{i}}_{\bm{p}_{k}}-\Delta t_{\mathrm{m}}\bm{J}^{\bm{v}_{i}}_{\bm{p}_{k}}\right),[\Delta\widetilde{\bm{p}}]_{\times}R_{i}^{\intercal}\bm{J}^{R_{i}}_{R_{k}}\right].
+(43)
+For gravity
+𝒈
+w
+\bm{g}_{\mathrm{w}}
+, the Jacobians are straightforward with
+𝑱
+𝒈
+𝒈
+w
+\bm{J}^{\bm{g}_{\mathrm{w}}}_{\bm{g}}
+due to
+𝒈
+∈
+𝒮
+2
+\bm{g}\in\mathcal{S}^{2}
+:
+𝑱
+𝒈
+w
+𝒅
+Δ
+pre
+=
+[
+(
+−
+R
+i
+⊺
+​
+Δ
+​
+t
+m
+2
+2
+)
+⊺
+,
+0
+3
+×
+3
+,
+(
+−
+R
+i
+⊺
+​
+Δ
+​
+t
+m
+)
+⊺
+]
+⊺
+​
+𝑱
+𝒈
+𝒈
+w
+.
+\displaystyle\bm{J}_{\bm{g}_{\mathrm{w}}}^{\bm{d}_{\Delta_{\mathrm{pre}}}}=\left[\left(-R_{i}^{\intercal}\frac{\Delta t_{\mathrm{m}}^{2}}{2}\right)^{\intercal},0_{3\times 3},\left(-R_{i}^{\intercal}\Delta t_{\mathrm{m}}\right)^{\intercal}\right]^{\intercal}\bm{J}^{\bm{g}_{\mathrm{w}}}_{\bm{g}}.
+(44)
+To update our biases, we must consider the linearization of
+𝒃
+acc
+,
+i
+\bm{b}_{\mathrm{acc},i}
+and
+𝒃
+gyr
+,
+i
+\bm{b}_{\mathrm{gyr},i}
+.
+Hence, this modifies
+Δ
+pre
+¯
+\Delta_{\overline{\mathrm{pre}}}
+[
+68
+]
+:
+𝒅
+b
+a
+​
+c
+​
+c
+\displaystyle\bm{d}_{b_{acc}}
+=
+𝒃
+acc
+​
+(
+t
+m
+i
+)
+−
+𝒃
+acc
+,
+i
+,
+\displaystyle=\bm{b}_{\mathrm{acc}}(t_{\mathrm{m}_{i}})-\bm{b}_{\mathrm{acc},i},
+(45)
+𝒅
+b
+g
+​
+y
+​
+r
+\displaystyle\bm{d}_{b_{gyr}}
+=
+𝒃
+gyr
+​
+(
+t
+m
+i
+)
+−
+𝒃
+gyr
+,
+i
+,
+\displaystyle=\bm{b}_{\mathrm{gyr}}(t_{\mathrm{m}_{i}})-\bm{b}_{\mathrm{gyr},i},
+(46)
+Δ
+pre
+¯
+\displaystyle\Delta_{\overline{\mathrm{pre}}}
+=
+(
+Δ
+​
+𝒑
++
+𝑱
+𝒃
+acc
+,
+i
+Δ
+​
+𝒑
+​
+𝒅
+b
+a
+​
+c
+​
+c
++
+𝑱
+𝒃
+gyr
+,
+i
+Δ
+​
+𝒑
+​
+𝒅
+b
+g
+​
+y
+​
+r
+,
+Exp
+⁡
+(
+𝑱
+𝒃
+gyr
+,
+i
+Δ
+​
+R
+​
+𝒅
+b
+g
+​
+y
+​
+r
+)
+​
+Δ
+​
+R
+,
+Δ
+​
+𝒗
++
+𝑱
+𝒃
+acc
+,
+i
+Δ
+​
+𝒗
+​
+𝒅
+b
+a
+​
+c
+​
+c
++
+𝑱
+𝒃
+gyr
+,
+i
+Δ
+​
+𝒗
+​
+𝒅
+b
+g
+​
+y
+​
+r
+)
+.
+\displaystyle=\begin{pmatrix}&\Delta{\bm{p}}+\bm{J}^{\Delta\bm{p}}_{\bm{b}_{\mathrm{acc},i}}\bm{d}_{b_{acc}}+\bm{J}^{\Delta\bm{p}}_{\bm{b}_{\mathrm{gyr},i}}\bm{d}_{b_{gyr}},\\
+&\mathrm{Exp}\left(\bm{J}^{\Delta{R}}_{\bm{b}_{\mathrm{gyr},i}}\bm{d}_{b_{gyr}}\right)\Delta{R},\\
+&\Delta{\bm{v}}+\bm{J}^{\Delta\bm{v}}_{\bm{b}_{\mathrm{acc},i}}\bm{d}_{b_{acc}}+\bm{J}^{\Delta\bm{v}}_{\bm{b}_{\mathrm{gyr},i}}\bm{d}_{b_{gyr}}\end{pmatrix}.
+(47)
+Fortunately, this does not change the general form of the above Jacobians w.r.t. the knot
+X
+k
+X_{k}
+.
+With these, we obtain the Jacobians w.r.t. bias knots
+𝒃
+acc
+,
+k
+,
+𝒃
+gyr
+,
+k
+\bm{b}_{\mathrm{acc},k},\bm{b}_{\mathrm{gyr},k}
+:
+𝑱
+𝒃
+acc
+,
+k
+𝒅
+Δ
+pre
+\displaystyle\bm{J}_{\bm{b}_{\mathrm{acc},k}}^{\bm{d}_{\Delta_{\mathrm{pre}}}}
+=
+−
+𝑱
+𝒃
+acc
+,
+i
+Δ
+pre
+​
+𝑱
+𝒃
+acc
+,
+k
+𝒃
+acc
+​
+(
+t
+m
+i
+)
+,
+\displaystyle=-\bm{J}_{\bm{b}_{\mathrm{acc},i}}^{\Delta_{\mathrm{pre}}}\bm{J}^{\bm{b}_{\mathrm{acc}}(t_{\mathrm{m}_{i}})}_{\bm{b}_{\mathrm{acc},k}},
+(48)
+𝑱
+𝒃
+gyr
+,
+k
+𝒅
+Δ
+pre
+\displaystyle\bm{J}_{\bm{b}_{\mathrm{gyr},k}}^{\bm{d}_{\Delta_{\mathrm{pre}}}}
+=
+−
+[
+I
+3
+×
+3
+0
+3
+×
+3
+0
+3
+×
+3
+0
+3
+×
+3
+J
+r
+-
+​
+1
+​
+(
+Δ
+​
+R
+~
+)
+​
+Δ
+​
+R
+~
+⊺
+0
+3
+×
+3
+0
+3
+×
+3
+0
+3
+×
+3
+I
+3
+×
+3
+]
+​
+𝑱
+𝒃
+gyr
+,
+i
+Δ
+pre
+​
+𝑱
+𝒃
+gyr
+,
+k
+𝒃
+gyr
+​
+(
+t
+m
+i
+)
+.
+\displaystyle=-\begin{bmatrix}I_{3\times 3}&0_{3\times 3}&0_{3\times 3}\\
+0_{3\times 3}&J_{r}^{\scriptscriptstyle\text{-}1}(\Delta\widetilde{R})\Delta\widetilde{R}^{\intercal}&0_{3\times 3}\\
+0_{3\times 3}&0_{3\times 3}&I_{3\times 3}\end{bmatrix}\bm{J}_{\bm{b}_{\mathrm{gyr},i}}^{\Delta_{\mathrm{pre}}}\bm{J}^{\bm{b}_{\mathrm{gyr}}(t_{\mathrm{m}_{i}})}_{\bm{b}_{\mathrm{gyr},k}}.
+(49)
+Empirically, we found that solely relying on preintegration may lead to slippage in the estimation (esp. in rotation) due to the change from absolute
+IMU
+measurements
+(
+𝒂
+m
+,
+𝝎
+m
+)
+(\bm{a}_{\mathrm{m}},\bm{\omega}_{\mathrm{m}})
+to purely relative ones.
+In case of high rotational velocities, e.g.,
+≥
+120
+°
+s
+−
+1
+\geq$120\text{\,}\mathrm{\SIUnitSymbolDegree}\text{\,}{\mathrm{s}}^{-1}$
+, we switch to raw measurements.
+Otherwise, we fuse all
+IMU
+measurements between two scans except for the last one, which allows us to define the
+IMU
+error
+ℒ
+IMU
+\mathcal{L}_{\mathrm{IMU}}
+:
+ℒ
+raw
+\displaystyle\mathcal{L}_{\mathrm{raw}}
+=
+𝒅
+acc
+⊺
+​
+Σ
+acc
+-
+​
+1
+​
+𝒅
+acc
++
+𝒅
+gyr
+⊺
+​
+Σ
+gyr
+-
+​
+1
+​
+𝒅
+gyr
+,
+\displaystyle=\bm{d}^{\intercal}_{\mathrm{acc}}\Sigma_{\mathrm{acc}}^{\scriptscriptstyle\text{-}1}\bm{d}_{\mathrm{acc}}+\bm{d}^{\intercal}_{\mathrm{gyr}}\Sigma_{\mathrm{gyr}}^{\scriptscriptstyle\text{-}1}\bm{d}_{\mathrm{gyr}},
+(50)
+ℒ
+pre
+\displaystyle\mathcal{L}_{\mathrm{pre}}
+=
+𝒅
+Δ
+pre
+⊺
+​
+(
+Σ
+Δ
+pre
+)
+-
+​
+1
+​
+𝒅
+Δ
+pre
+,
+\displaystyle=\bm{d}_{\Delta_{\mathrm{pre}}}^{\intercal}\left(\Sigma^{\Delta_{\mathrm{pre}}}\right)^{\scriptscriptstyle\text{-}1}\bm{d}_{\Delta_{\mathrm{pre}}},
+(51)
+ℒ
+IMU
+\displaystyle\mathcal{L}_{\mathrm{IMU}}
+=
+w
+IMU
+​
+(
+ℒ
+pre
+​
+(
+t
+m
+i
+,
+…
+,
+t
+m
+j
+−
+1
+)
++
+ℒ
+raw
+​
+(
+t
+m
+j
+)
+)
+.
+\displaystyle=w_{\mathrm{IMU}}\left(\mathcal{L}_{\mathrm{pre}}(t_{\mathrm{m}_{i}},\ldots,t_{\mathrm{m}_{j-1}})+\mathcal{L}_{\mathrm{raw}}(t_{\mathrm{m}_{j}})\right).
+(52)
+In the absence of further sensor input, we regularize the spline for
+N
+≥
+3
+N\geq 3
+with zero-acceleration soft-constraints on linear
+𝒂
+z
+​
+(
+t
+)
+\bm{a}_{\mathrm{z}}(t)
+and angular acceleration
+𝜶
+z
+​
+(
+t
+)
+\bm{\alpha}_{\mathrm{z}}(t)
+in
+IMU
+frame with covariance
+Σ
+z
+\Sigma_{\mathrm{z}}
+and weight
+w
+z
+w_{\mathrm{z}}
+:
+𝒅
+z
+​
+(
+t
+)
+\displaystyle\bm{d}_{\mathrm{z}}(t)
+=
+[
+𝒂
+z
+​
+(
+t
+)
+⊺
+,
+𝜶
+z
+​
+(
+t
+)
+⊺
+]
+⊺
+,
+\displaystyle=\left[\bm{a}_{\mathrm{z}}(t)^{\intercal},\bm{\alpha}_{\mathrm{z}}(t)^{\intercal}\right]^{\intercal},
+(53)
+ℒ
+z
+​
+(
+i
+)
+\displaystyle\mathcal{L}_{\mathrm{z}}(i)
+=
+w
+z
+​
+∑
+o
+=
+0
+O
+−
+1
+𝒅
+z
+⊺
+​
+(
+t
+seg
+​
+(
+o
+)
+)
+​
+Σ
+z
+-
+​
+1
+​
+𝒅
+z
+​
+(
+t
+seg
+​
+(
+o
+)
+)
+.
+\displaystyle=w_{\mathrm{z}}\sum_{o=0}^{O-1}\bm{d}^{\intercal}_{\mathrm{z}}(t_{\mathrm{seg}}(o))\Sigma_{\mathrm{z}}^{\scriptscriptstyle\text{-}1}\bm{d}_{\mathrm{z}}(t_{\mathrm{seg}}(o)).
+(54)
+This promotes uniform motion towards a constant velocity model without strictly enforcing it.
+III-H
+Relative Motion Constraints
+In some situations, a robot supplies further motion estimates, e.g., from the wheel or joint encoders or
+VO
+(
+VO
+).
+Hence, we promote similarity between robot odometry poses
+Δ
+​
+T
+m
+=
+T
+m
+j
+-
+​
+1
+​
+T
+m
+i
+\Delta T_{\mathrm{m}}=T_{\mathrm{m}_{j}}^{\scriptscriptstyle\text{-}1}T_{\mathrm{m}_{i}}
+and the spline
+Δ
+​
+T
+=
+T
+j
+-
+​
+1
+​
+T
+i
+\Delta T=T_{j}^{\scriptscriptstyle\text{-}1}T_{i}
+using a relative pose error
+𝒅
+Δ
+​
+T
+\bm{d}_{\Delta T}
+with weight matrix
+W
+𝒅
+Δ
+​
+T
+W_{\bm{d}_{\Delta T}}
+:
+Δ
+​
+𝒑
+\displaystyle\Delta\bm{p}
+=
+R
+i
+⊺
+​
+(
+𝒑
+j
+−
+𝒑
+i
+)
+,
+\displaystyle=R_{i}^{\intercal}\left(\bm{p}_{j}-\bm{p}_{i}\right),
+(55)
+𝒅
+Δ
+​
+T
+\displaystyle\bm{d}_{\Delta T}
+=
+[
+Δ
+​
+R
+m
+⊺
+​
+(
+Δ
+​
+𝒑
+−
+Δ
+​
+𝒑
+m
+)
+Log
+⁡
+(
+Δ
+​
+R
+m
+⊺
+​
+R
+j
+⊺
+​
+R
+i
+)
+]
+,
+\displaystyle=\left[\begin{matrix}\Delta R_{\mathrm{m}}^{\intercal}\left(\Delta{\bm{p}}-\Delta\bm{p}_{\mathrm{m}}\right)\\
+\mathrm{Log}\left(\Delta R_{\mathrm{m}}^{\intercal}R_{j}^{\intercal}R_{i}\right)\end{matrix}\right],
+(56)
+ℒ
+𝒅
+Δ
+​
+T
+\displaystyle\mathcal{L}_{\bm{d}_{\Delta T}}
+=
+w
+Δ
+​
+T
+​
+𝒅
+Δ
+​
+T
+⊺
+​
+W
+𝒅
+Δ
+​
+T
+​
+𝒅
+Δ
+​
+T
+.
+\displaystyle=w_{\Delta T}\bm{d}_{\Delta T}^{\intercal}W_{\bm{d}_{\Delta T}}\bm{d}_{\Delta T}.
+(57)
+From (
+42
+), we get
+𝑱
+X
+k
+Δ
+​
+𝒑
+\bm{J}^{\Delta{\bm{p}}}_{X_{k}}{}
+and obtain
+𝑱
+X
+k
+𝒅
+Δ
+​
+T
+\bm{J}^{\bm{d}_{\Delta T}}_{X_{k}}{}
+using (
+38
+) with
+Δ
+​
+R
+¯
+=
+Δ
+​
+R
+m
+⊺
+\Delta\overline{R}=\Delta R_{\mathrm{m}}^{\intercal}
+:
+𝑱
+X
+k
+𝒅
+Δ
+​
+T
+\displaystyle\bm{J}^{\bm{d}_{\Delta T}}_{X_{k}}{}
+=
+[
+Δ
+​
+R
+m
+⊺
+​
+𝑱
+X
+k
+Δ
+​
+𝒑
+𝑱
+X
+k
+𝒅
+Δ
+​
+R
+~
+]
+.
+\displaystyle=\left[\begin{matrix}\Delta R_{\mathrm{m}}^{\intercal}\bm{J}^{\Delta\bm{p}}_{X_{k}}{}\\
+\bm{J}^{\bm{d}_{\Delta\widetilde{R}}}_{X_{k}}{}\end{matrix}\right].
+(58)
+Without a covariance estimate for
+Δ
+​
+T
+\Delta T
+,
+W
+𝒅
+Δ
+​
+T
+W_{\bm{d}_{\Delta T}}
+provides an opportunity to improve the method’s resilience.
+The limited
+fov
+(
+fov
+), the limited range of
+LiDAR
+sensors, and the environment’s geometry can lead to an uneven constraint distribution for all
+dof
+.
+An example are tunnel-like structures when there are mostly measurements of the walls, floor and ceiling.
+Here, constraints for the translational
+dof
+along the tunnel are likely underrepresented or dominated by noise
+[
+23
+,
+17
+]
+.
+[
+24
+]
+selectively constrain translation along the Eigenvectors
+𝒗
+i
+\bm{v}_{i}
+of the normals’ covariance
+C
+𝒏
+C_{\bm{n}}
+if the condition number
+κ
+i
+=
+λ
+m
+​
+a
+​
+x
+/
+λ
+i
+\kappa_{i}=\lambda_{max}/\lambda_{i}
+is above
+τ
+κ
+=
+10
+\tau_{\kappa}=10
+.
+We empirically found an adaptive scaling w.r.t. the data term
+ℒ
+MARS
+\mathcal{L}_{\mathrm{MARS}}
+and the inclusion of the orientation direction to be worthwhile:
+C
+l
+\displaystyle C_{l}
+=
+1
+|
+S
+l
+|
+​
+∑
+s
+∈
+S
+l
+𝒉
+s
+⊺
+​
+𝒉
+s
+​
+with
+​
+𝒉
+s
+=
+[
+𝒏
+s
+,
+𝝁
+s
+×
+𝒏
+s
+]
+⊺
+.
+\displaystyle=\frac{1}{\lvert S_{l}\rvert}\sum_{s\in S_{l}}\bm{h}_{s}^{\intercal}\bm{h}_{s}\text{ with }\bm{h}_{s}=\left[\bm{n}_{s},\bm{\mu}_{s}\times\bm{n}_{s}\right]^{\intercal}.
+(59)
+Hence, we scale the Eigenvectors
+𝒗
+i
+\bm{v}_{i}
+of
+C
+l
+C_{l}
+with
+κ
+i
+\kappa_{i}
+and use the weight matrix
+10
+10
+10
+Since
+C
+l
+C_{l}
+is real and
+spd
+, inverting its Eigenvalues
+λ
+i
+\lambda_{i}
+leads to the inverse
+C
+l
+-
+​
+1
+=
+V
+​
+Λ
+-
+​
+1
+​
+V
+⊺
+C_{l}^{\scriptscriptstyle\text{-}1}=V\Lambda^{\scriptscriptstyle\text{-}1}V^{\intercal}
+. Thus, the scaling directly provides the information matrix
+W
+W
+.
+W
+l
+=
+∑
+i
+𝒗
+i
+​
+κ
+i
+​
+𝒗
+i
+⊺
+W_{l}=\sum_{i}\bm{v}_{i}\kappa_{i}\bm{v}_{i}^{\intercal}
+for the relative pose error
+ℒ
+𝒅
+Δ
+​
+T
+\mathcal{L}_{\bm{d}_{\Delta T}}
+within
+(
+t
+l
+−
+L
+,
+t
+l
+]
+(t_{l-L},t_{l}]
+.
+A similar
+W
+l
+W_{l}
+is obtained for a position-only prior
+ℒ
+Δ
+​
+𝒑
+\mathcal{L}_{\Delta\bm{p}}
+(resp. orientation-only
+ℒ
+Δ
+​
+R
+\mathcal{L}_{\Delta R}
+) from the
+3
+×
+3
+$3$\times$3$
+top-left (resp. bottom-right) block matrix of
+C
+l
+C_{l}
+.
+t
+t
+t
+0
+t_{0}
+t
+1
+t_{1}
+Δ
+​
+T
+reg
+\Delta T_{\text{reg}}
+Wall
+Surfel
+Sigma
+Points
+project
+evaluate
+Δ
+​
+t
+\Delta t
+correct
+Fig. 6:
+surfel
+(
+surfel
+) motion compensation via
+UT
+(
+UT
+): sensor motion
+Δ
+​
+T
+reg
+\Delta T_{\mathrm{reg}}
+from
+t
+0
+t_{0}
+to
+t
+1
+t_{1}
+, e.g., towards a wall, distorts and skews scans and
+surfel
+. Sigma points
+𝒴
+Σ
+\mathcal{Y}_{\Sigma}
+of the
+surfel
+covariance
+Σ
+s
+\Sigma_{s}
+are projected into the
+LiDAR
+to obtain the sigma points’ time
+t
+𝒚
+t_{\bm{y}}
+. Spline evaluation allows motion correction towards a segments’ reference time
+t
+seg
+t_{\mathrm{seg}}
+(red) before
+surfel
+are re-fused.
+III-I
+Unscented Transform for Motion Compensation
+The spline allows us to compensate ego-motion towards a reference time
+t
+ref
+t_{\mathrm{ref}}
+, given the points’ capture time
+t
+⁡
+(
+𝒑
+)
+t(\bm{p})
+:
+𝒑
+¯
+\displaystyle\bar{\bm{p}}
+=
+T
+𝒳
+​
+(
+t
+ref
+)
+-
+​
+1
+​
+T
+𝒳
+​
+(
+t
+⁡
+(
+𝒑
+)
+)
+​
+𝒑
+.
+\displaystyle=T_{\mathcal{X}}\left(t_{\mathrm{ref}}\right)^{\scriptscriptstyle\text{-}1}T_{\mathcal{X}}\left(t(\bm{p})\right)\bm{p}.
+(60)
+Full compensation for all points with (
+60
+) is computationally prohibitively expensive during registration in real-time applications with modern
+LiDAR
+11
+11
+11
+CT-ICP
+[
+7
+]
+reports an average computation time of
+430
+ms
+430\text{\,}\mathrm{ms}
+on Oxford Newer College
+[
+72
+]
+to simultaneously optimize two poses for one grid sampled and linearly interpolated scan.
+.
+In our case, this also requires re-embedding of the point cloud.
+Instead, we adapt the
+UT
+(
+UT
+)
+[
+73
+,
+74
+]
+for an efficient surfelwise undistortion, as shown in Fig.
+6
+.
+The
+UT
+generates from mean
+𝝁
+\bm{\mu}
+and covariance
+Σ
+\Sigma
+a set of sigma points
+𝒴
+Σ
+\mathcal{Y}_{\Sigma}
+before applying a function
+𝒚
+¯
+=
+f
+⁡
+(
+𝒚
+)
+,
+𝒚
+∈
+𝒴
+Σ
+\bar{\bm{y}}=f(\bm{y}),\bm{y}\in\mathcal{Y}_{\Sigma}
+to these points.
+Finally, the
+UT
+recombines the transformed points to obtain the transformed mean
+𝝁
+¯
+\bar{\bm{\mu}}
+and covariance
+Σ
+¯
+\bar{\Sigma}
+.
+Here, we use the symmetric set of sigma points
+𝒴
+Σ
+=
+{
+𝝁
+±
+𝑳
+i
+,
+i
+∈
+[
+0
+,
+d
+−
+1
+]
+}
+\mathcal{Y}_{\Sigma}=\left\{\bm{\mu}\pm\bm{L}_{i},i\in[0,d-1]\right\}
+with the Cholesky decomposition
+L
+​
+L
+⊺
+LL^{\intercal}
+of the scaled covariance (
+d
+⋅
+Σ
+s
+d\cdot\Sigma_{s}
+) with
+d
+=
+3
+d=3
+and
+𝑳
+i
+\bm{L}_{i}
+referring to the
+i
+i
+th column of
+L
+L
+.
+The
+surfel
+mean
+𝝁
+s
+\bm{\mu}_{s}
+is deliberately excluded from
+𝒴
+Σ
+\mathcal{Y}_{\Sigma}
+to prevent previously occurring numerical round-off errors
+[
+75
+, eq. (30)]
+.
+Thus far, we lack the sigma points’ time
+t
+𝒚
+t_{\bm{y}}
+.
+Hence, we transform each sigma point
+𝒚
+∈
+𝒴
+Σ
+\bm{y}\in\mathcal{Y}_{\Sigma}
+into the
+LiDAR
+frame and project using (
+1
+) and (
+2
+) with mean directional offset
+o
+¯
+c
+\overline{o}_{c}
+from the
+surfel
+points:
+t
+𝒚
+=
+t
+⁡
+(
+T
+s
+,
+l
+-
+​
+1
+​
+𝒚
+,
+o
+¯
+c
+)
+.
+\displaystyle t_{\bm{y}}=t(T_{\mathrm{s,l}}^{\scriptscriptstyle\text{-}1}\bm{y},\overline{o}_{c}).
+(61)
+Then, (
+60
+) and (
+5
+) provide the compensated sigma point
+𝒚
+¯
+i
+\bar{\bm{y}}_{i}
+with the
+surfel
+’ segment time
+t
+seg
+t_{\mathrm{seg}}
+:
+Δ
+​
+R
+𝐲
+,
+seg
+\displaystyle\Delta R_{\mathrm{\bm{y},seg}}
+=
+slerp
+​
+(
+Δ
+​
+ℛ
+IMU
+,
+t
+𝒚
+)
+-
+​
+1
+​
+slerp
+​
+(
+Δ
+​
+ℛ
+IMU
+,
+t
+seg
+)
+,
+\displaystyle=\mathrm{slerp}(\Delta\mathcal{R}_{\mathrm{IMU}},t_{\bm{y}})^{\scriptscriptstyle\text{-}1}\mathrm{slerp}(\Delta\mathcal{R}_{\mathrm{IMU}},t_{\mathrm{seg}}),
+(62)
+𝒚
+¯
+i
+\displaystyle\bar{\bm{y}}_{i}
+=
+T
+𝒳
+​
+(
+t
+seg
+)
+-
+​
+1
+​
+T
+𝒳
+​
+(
+t
+𝒚
+)
+​
+[
+Δ
+​
+R
+𝐲
+,
+seg
+​
+𝒚
+i
+]
+.
+\displaystyle=T_{\mathcal{X}}\left(t_{\mathrm{seg}}\right)^{\scriptscriptstyle\text{-}1}T_{\mathcal{X}}\left(t_{\bm{y}}\right)\left[\Delta R_{\mathrm{\bm{y},seg}}\bm{y}_{i}\right].
+(63)
+Here,
+Δ
+​
+R
+𝐲
+,
+seg
+\Delta R_{\mathrm{\bm{y},seg}}
+counteracts the previous pre-orientation of
+𝒫
+~
+l
+\widetilde{\mathcal{P}}_{l}
+in (
+5
+).
+Afterwards, transformed sigma points
+𝒴
+¯
+Σ
+\bar{\mathcal{Y}}_{\Sigma}
+are re-fused as in
+[
+74
+]
+to obtain compensated mean
+𝝁
+¯
+\bar{\bm{\mu}}
+and covariance
+Σ
+¯
+\bar{\Sigma}
+:
+𝝁
+¯
+\displaystyle\bar{\bm{\mu}}
+=
+∑
+𝒚
+¯
+∈
+𝒴
+¯
+Σ
+1
+2
+​
+d
+​
+𝒚
+¯
+,
+Σ
+¯
+=
+∑
+𝒚
+¯
+∈
+𝒴
+¯
+Σ
+1
+2
+​
+d
+​
+(
+𝒚
+¯
+−
+𝝁
+¯
+)
+​
+(
+𝒚
+¯
+−
+𝝁
+¯
+)
+⊺
+.
+\displaystyle=\sum_{\bar{\bm{y}}\in\bar{\mathcal{Y}}_{\Sigma}}\frac{1}{2d}\bar{\bm{y}},\quad\bar{\Sigma}=\sum_{\bar{\bm{y}}\in\bar{\mathcal{Y}}_{\Sigma}}\frac{1}{2d}\left(\bar{\bm{y}}-\bar{\bm{\mu}}\right)\left(\bar{\bm{y}}-\bar{\bm{\mu}}\right)^{\intercal}.
+(64)
+Although applicable during registration, e.g., after each
+LM
+-iteration, we found updating the sliding registration window
+𝒲
+l
+\mathcal{W}_{l}
+prior to registration to be sufficient.
+III-J
+Keyframe Generation and Reuse
+We combine the sliding keyframe window of
+MARS
+[
+3
+]
+with the keyframe storage of
+DLO
+[
+20
+]
+and take advantage of the regular structure of the lattice.
+All keyframes share an aligned common lattice with keyframe-specific shifts
+𝝂
+k
+∈
+ℤ
+d
++
+1
+\bm{\nu}_{\mathrm{k}}\in\mathbb{Z}^{d+1}
+to facilitate surfelwise fusion and ensure runtime efficiency without costly reintegration.
+Moreover, shifts allow us to maintain the local property of our map
+ℳ
+\mathcal{M}
+and keyframes.
+For unseen areas, the storage approach is equivalent to the sliding keyframe window of
+MARS
+, while the traversal of known regions allows the reuse of previous keyframes.
+DLO
+’s adaptive distance threshold may be consistently too large in situations with obstructions, like pillars, while the
+LiDAR
+measures different surfaces with little overlap before reaching the threshold.
+For this reason, MAD-
+ICP
+[
+76
+]
+selects a recent scan to update its map if the percentage of successfully registered points drops below a certain threshold.
+Similarly, the SOD metric of AS-
+LIO
+[
+34
+]
+computes the overlap between the voxelized scan and map to adapt the length of the sliding window before merging the window into the map.
+Instead, we create a keyframe from the oldest scan within the registration window if less than
+80
+%
+80\text{\,}\mathrm{\%}
+of
+surfel
+in
+𝒮
+\mathcal{S}
+are associated.
+As the measured ranges and thus necessary map sizes vary with the surrounding environment, we adapt the map size by changing the coarse cell size
+c
+0
+c_{0}
+.
+While
+c
+0
+=
+4
+m
+c_{0}=$4\text{\,}\mathrm{m}$
+is sufficient for open surroundings, half the size (
+2
+m
+2\text{\,}\mathrm{m}
+) is more than enough for close quarters.
+This coincides by design with the coarse
+c
+1
+c_{1}
+due to
+c
+l
+=
+c
+0
+⋅
+2
+−
+l
+c_{l}=c_{0}\cdot 2^{-l}
+with
+l
+∈
+[
+0
+,
+…
+,
+3
+]
+l\in[0,\ldots,3]
+.
+With four levels, the finest outdoor cell size
+c
+3
+c_{3}
+is
+0.5
+m
+0.5\text{\,}\mathrm{m}
+compared to
+0.25
+m
+0.25\text{\,}\mathrm{m}
+indoors.
+Furthermore, both coarse cell sizes have three map resolutions in common.
+Thus, we seamlessly transition between narrow and wide areas by fusing map levels with the same cell size.
+The current coarse cell size
+c
+0
+c_{0}
+depends on the mean
+surfel
+distance filtered with an
+EWMA
+:
+d
+¯
+m
+\displaystyle\overline{d}_{m}
+=
+(
+1
+−
+γ
+)
+​
+d
+¯
+m
++
+γ
+|
+S
+l
+|
+​
+(
+∑
+s
+∈
+S
+l
+‖
+𝝁
+s
+‖
+)
+,
+\displaystyle=(1-\gamma)\overline{d}_{m}+\frac{\gamma}{\lvert S_{l}\rvert}\left(\sum_{s\in S_{l}}\left\lVert\bm{\mu}_{s}\right\rVert\right),
+(65)
+c
+0
+\displaystyle c_{0}
+=
+{
+4
+m
+,
+if
+​
+d
+¯
+m
+≥
+3
+m
+,
+2
+m
+,
+else
+,
+\displaystyle=\left\{\begin{matrix}$4\text{\,}\mathrm{m}$,&\text{if }\overline{d}_{m}\geq$3\text{\,}\mathrm{m}$,\\
+$2\text{\,}\mathrm{m}$,&\text{else},&\end{matrix}\right.
+(66)
+similar to
+DLO
+’s adaptive distance threshold.
+After a positive keyframe decision, we correct the ego-motion for the keyframe scan pointwise with (
+60
+) using
+t
+s
+j
+t_{s_{j}}
+as the reference time.
+In contrast to scans in
+𝒲
+l
+\mathcal{W}_{l}
+, we embed each keyframe locally at the closest vertex after rotating the points into the common map frame.
+As a result, we set the keyframe-specific shift
+𝝂
+k
+\bm{\nu}_{\mathrm{k}}
+to the closest vertex
+𝒄
+o
+∈
+ℤ
+d
++
+1
+\bm{c}_{\mathrm{o}}\in\mathbb{Z}^{d+1}
+.
+Using the coarsest level has the advantage that a shift on any finer resolution is a whole-numbered multiple of the coarse shift.
+Our local map selection initially adds a third of the map window from the closest keyframes, sorted by ascending distance.
+For the remaining keyframes in range, we compute the
+iou
+between a keyframe and current scan using the coarsest common map level.
+Embedding the current scan’s coarse
+surfel
+mean
+𝝁
+s
+\bm{\mu}_{s}
+into each keyframe would be computationally involved.
+Instead, we embed them once into the common map lattice.
+Afterwards, we only require the cell shift between a keyframe’s origin and the scan’s origin.
+Adding this cell shift to the embedded indices provides the corresponding indices within the keyframe as if we embedded the coarse
+surfel
+directly.
+We fill the map
+ℳ
+\mathcal{M}
+with up to
+F
+F
+keyframes from all overlapping ones while preferring older keyframes to reduce drift over time.
+III-K
+Implementation
+Instead of the full
+3
+×
+3
+3\times 3
+covariance, we use the symmetry of the covariance matrix
+Σ
+s
+=
+Σ
+s
+⊺
+\Sigma_{s}=\Sigma_{s}^{\intercal}
+for vectorization.
+This allows us to store the lower triangular matrix of
+Σ
+s
+\Sigma_{s}
+using the following
+v
+​
+e
+​
+c
+L
+​
+(
+⋅
+)
+∈
+ℝ
+8
+vec_{L}\left(\cdot\right)\in\mathbb{R}^{8}
+and recover it with the inverse
+s
+​
+y
+​
+m
+L
+​
+(
+𝒂
+)
+sym_{L}\left(\bm{a}\right)
+-operation:
+v
+​
+e
+​
+c
+L
+​
+(
+A
+)
+\displaystyle vec_{L}\left(A\right)
+=
+[
+A
+00
+,
+A
+11
+,
+A
+22
+,
+0
+,
+A
+10
+,
+A
+20
+,
+A
+21
+,
+0
+]
+⊺
+,
+\displaystyle=[A_{00},A_{11},A_{22},0,A_{10},A_{20},A_{21},0]^{\intercal},
+(67)
+s
+​
+y
+​
+m
+L
+​
+(
+𝒂
+)
+\displaystyle sym_{L}\left(\bm{a}\right)
+=
+(
+a
+0
+,
+a
+4
+,
+a
+5
+,
+a
+4
+,
+a
+1
+,
+a
+6
+,
+a
+5
+,
+a
+6
+,
+a
+2
+)
+.
+\displaystyle=\begin{pmatrix}a_{0},a_{4},a_{5},\\
+a_{4},a_{1},a_{6},\\
+a_{5},a_{6},a_{2}\end{pmatrix}.
+(68)
+For
+A
+=
+A
+⊺
+A=A^{\intercal}
+, it is easy to verify the identities
+s
+​
+y
+​
+m
+L
+​
+(
+v
+​
+e
+​
+c
+L
+​
+(
+A
+)
+)
+=
+A
+sym_{L}\left(vec_{L}\left(A\right)\right)=A
+, and
+v
+​
+e
+​
+c
+L
+​
+(
+s
+​
+y
+​
+m
+L
+​
+(
+𝒂
+)
+)
+=
+𝒂
+vec_{L}\left(sym_{L}\left(\bm{a}\right)\right)=\bm{a}
+.
+The vectorization simplifies memory alignment and use of
+SIMD
+instruction sets, e.g.,
+AVX
+, with the vector class library
+[
+77
+]
+.
+Addition and computation of the outer product in the surfel computation become a single
+FMA
+operation per point
+𝒑
+i
+\bm{p}_{i}
+.
+For an efficient recomputation of
+Σ
+\Sigma
+using
+D
+~
+\widetilde{D}
+and (
+8
+), we make use of the Kronecker product
+⊗
+\otimes
+and its relation to the
+v
+​
+e
+​
+c
+vec
+-function that stacks the columns of a matrix
+[
+10
+]
+:
+v
+​
+e
+​
+c
+​
+(
+A
+⋅
+B
+⋅
+C
+)
+\displaystyle vec(A\cdot B\cdot C)
+=
+(
+C
+⊺
+⊗
+A
+)
+⋅
+v
+​
+e
+​
+c
+​
+(
+B
+)
+.
+\displaystyle=\left(C^{\intercal}\otimes A\right)\cdot vec(B).
+(69)
+Combining (
+8
+) and (
+9
+) with (
+69
+) gives:
+v
+​
+e
+​
+c
+​
+(
+V
+⋅
+D
+~
+⋅
+V
+⊺
+)
+\displaystyle vec(V\cdot\widetilde{D}\cdot V^{\intercal})
+=
+(
+V
+⊗
+V
+)
+⋅
+v
+​
+e
+​
+c
+​
+(
+D
+~
+)
+.
+\displaystyle=(V\otimes V)\cdot vec(\widetilde{D}).
+(70)
+The diagonal matrix
+D
+~
+\widetilde{D}
+has just three non-zero entries (
+𝝀
+~
+\widetilde{\bm{\lambda}}
+).
+Hence, not the full
+V
+⊗
+V
+V\otimes V
+is required:
+(
+V
+⊗
+V
+)
+⋅
+v
+​
+e
+​
+c
+​
+(
+D
+~
+)
+\displaystyle(V\otimes V)\cdot vec(\widetilde{D})
+=
+[
+V
+⋅
+(
+𝝀
+~
+⊺
+⊙
+[
+v
+00
+,
+v
+01
+,
+v
+02
+]
+)
+⊺
+V
+⋅
+(
+𝝀
+~
+⊺
+⊙
+[
+v
+10
+,
+v
+11
+,
+v
+12
+]
+)
+⊺
+V
+⋅
+(
+𝝀
+~
+⊺
+⊙
+[
+v
+20
+,
+v
+21
+,
+v
+22
+]
+)
+⊺
+]
+,
+\displaystyle=\begin{bmatrix}V\cdot\left(\widetilde{\bm{\lambda}}^{\intercal}\odot\left[v_{00},v_{01},v_{02}\right]\right)^{\intercal}\\
+V\cdot\left(\widetilde{\bm{\lambda}}^{\intercal}\odot\left[v_{10},v_{11},v_{12}\right]\right)^{\intercal}\\
+V\cdot\left(\widetilde{\bm{\lambda}}^{\intercal}\odot\left[v_{20},v_{21},v_{22}\right]\right)^{\intercal}\end{bmatrix},
+(71)
+where the Hadamard product
+⊙
+\odot
+[
+11
+]
+performs element-wise multiplication.
+Since
+V
+⋅
+D
+~
+⋅
+V
+⊺
+V\cdot\widetilde{D}\cdot V^{\intercal}
+is symmetric, we rephrase (
+71
+) with (
+67
+) and
+E
+V
+=
+[
+𝒗
+0
+:
+⊺
+,
+𝒗
+0
+:
+⊺
+,
+𝒗
+1
+:
+⊺
+]
+⊙
+[
+𝒗
+1
+:
+⊺
+,
+𝒗
+2
+:
+⊺
+,
+𝒗
+2
+:
+⊺
+]
+E_{V}=\left[\bm{v}_{0:}^{\intercal},\bm{v}_{0:}^{\intercal},\bm{v}_{1:}^{\intercal}\right]\odot\left[\bm{v}_{1:}^{\intercal},\bm{v}_{2:}^{\intercal},\bm{v}_{2:}^{\intercal}\right]
+as:
+v
+​
+e
+​
+c
+L
+​
+(
+V
+⋅
+D
+~
+⋅
+V
+⊺
+)
+\displaystyle vec_{L}(V\cdot\widetilde{D}\cdot V^{\intercal})
+=
+[
+(
+V
+⊙
+V
+)
+⊺
+,
+𝟎
+,
+E
+V
+⊺
+,
+𝟎
+]
+⊺
+⋅
+𝝀
+~
+,
+\displaystyle=\left[\left(V\odot V\right)^{\intercal},\bm{0},E_{V}^{\intercal},\bm{0}\right]^{\intercal}\cdot\widetilde{\bm{\lambda}},
+(72)
+where
+𝒗
+i
+:
+\bm{v}_{i:}
+is the
+i
+i
+th row vector of
+V
+V
+.
+This allows an efficient
+SIMD
+implementation using two
+FMA
+and three multiply instructions.
+Similar optimizations with (
+69
+) are applicable for (
+7
+) to rephrase
+R
+​
+Σ
+s
+​
+R
+⊺
+R\Sigma_{s}R^{\intercal}
+into a single matrix-vector-product.
+We introduce
+H
+1
+H_{1}
+to map symmetric matrices from
+v
+​
+e
+​
+c
+L
+​
+(
+⋅
+)
+∈
+ℝ
+8
+vec_{L}(\cdot)\in\mathbb{R}^{8}
+to
+v
+​
+e
+​
+c
+​
+(
+⋅
+)
+∈
+ℝ
+9
+vec(\cdot)\in\mathbb{R}^{9}
+and
+H
+2
+H_{2}
+for mapping
+v
+​
+e
+​
+c
+​
+(
+⋅
+)
+∈
+ℝ
+9
+vec(\cdot)\in\mathbb{R}^{9}
+to
+v
+​
+e
+​
+c
+L
+​
+(
+⋅
+)
+∈
+ℝ
+8
+vec_{L}(\cdot)\in\mathbb{R}^{8}
+using the basis vectors
+𝒆
+i
+=
+[
+0
+,
+…
+,
+δ
+i
+​
+i
+,
+…
+,
+0
+]
+⊺
+\bm{e}_{i}=\left[0,\ldots,\delta_{ii},\ldots,0\right]^{\intercal}
+with the Kronecker delta
+δ
+i
+​
+j
+\delta_{ij}
+:
+H
+1
+\displaystyle H_{1}
+=
+[
+𝒆
+0
+,
+𝒆
+4
+,
+𝒆
+5
+,
+𝒆
+4
+,
+𝒆
+1
+,
+𝒆
+6
+,
+𝒆
+5
+,
+𝒆
+6
+,
+𝒆
+2
+]
+⊺
+,
+\displaystyle=\left[\bm{e}_{0},\bm{e}_{4},\bm{e}_{5},\bm{e}_{4},\bm{e}_{1},\bm{e}_{6},\bm{e}_{5},\bm{e}_{6},\bm{e}_{2}\right]^{\intercal},
+(73)
+H
+2
+\displaystyle H_{2}
+=
+[
+𝒆
+0
+,
+𝒆
+4
+,
+𝒆
+5
+,
+0
+,
+𝒆
+1
+,
+𝒆
+6
+,
+0
+,
+0
+,
+𝒆
+2
+]
+.
+\displaystyle=\left[\bm{e}_{0},\bm{e}_{4},\bm{e}_{5},\;\,\bm{0},\bm{e}_{1},\bm{e}_{6},\;\,\bm{0},\;\,\bm{0},\bm{e}_{2}\right].
+(74)
+Thus, simplifying the use of the Kronecker product with
+v
+​
+e
+​
+c
+L
+​
+(
+⋅
+)
+vec_{L}(\cdot)
+such that:
+Z
+\displaystyle Z
+=
+H
+2
+​
+(
+R
+⊗
+R
+)
+​
+H
+1
+,
+\displaystyle=H_{2}\left(R\otimes R\right)H_{1},
+(75)
+s
+​
+y
+​
+m
+​
+(
+(
+R
+⊗
+R
+)
+​
+v
+​
+e
+​
+c
+​
+(
+Σ
+s
+)
+)
+\displaystyle sym\left(\left(R\otimes R\right)vec\left(\Sigma_{s}\right)\right)
+=
+s
+​
+y
+​
+m
+L
+​
+(
+Z
+⋅
+v
+​
+e
+​
+c
+L
+​
+(
+Σ
+s
+)
+)
+.
+\displaystyle=sym_{L}\left(Z\cdot vec_{L}(\Sigma_{s})\right).
+(76)
+The matrix
+Z
+Z
+is constant for all
+surfel
+(
+≳
+100
+)
+(\gtrsim$100$)
+at time
+t
+t
+, allowing the precomputation of
+Z
+Z
+and frequent reuse for (
+7
+):
+v
+​
+e
+​
+c
+L
+​
+(
+Σ
+m
++
+R
+​
+Σ
+s
+​
+R
+⊺
+)
+\displaystyle vec_{L}(\Sigma_{m}+R\Sigma_{s}R^{\intercal})
+=
+Z
+⋅
+v
+​
+e
+​
+c
+L
+​
+(
+Σ
+s
+)
++
+v
+​
+e
+​
+c
+L
+​
+(
+Σ
+m
+)
+.
+\displaystyle=Z\cdot vec_{L}(\Sigma_{s})+vec_{L}(\Sigma_{m}).
+(77)
+An efficient implementation needs just six
+FMA
+instructions since
+v
+​
+e
+​
+c
+L
+​
+(
+⋅
+)
+vec_{L}(\cdot)
+has two zero-entries.
+Mahalanobis Distance
+Each registration iteration computes more than
+10 000
+10\,000
+Mahalanobis distances in (
+10
+).
+Every distance requires the inversion of a symmetric
+3
+×
+3
+3\times 3
+matrix
+A
+A
+.
+In general, explicit matrix inversion is discouraged
+[
+64
+]
+, e.g., when solving linear systems as the obtained solutions are less accurate for ill-conditioned matrices.
+However, a
+surfel
+integrates only local information due to the subdivision by the lattice and the fusion of a small number of spatially distributed scans.
+Furthermore, the
+GMM
+includes a resolution-depending scaling term
+σ
+l
+2
+​
+I
+\sigma^{2}_{l}I
+that reduces the condition number.
+As a result, we use the analytical inverse for
+A
+A
+[
+78
+]
+:
+A
+-
+​
+1
+\displaystyle A^{\scriptscriptstyle\text{-}1}
+=
+1
+det
+(
+A
+)
+[
+(
+𝑨
+1
+:
+×
+𝑨
+2
+:
+)
+⊺
+(
+𝑨
+2
+:
+×
+𝑨
+0
+:
+)
+⊺
+(
+𝑨
+0
+:
+×
+𝑨
+1
+:
+)
+⊺
+]
+.
+\displaystyle=\frac{1}{\det(A)}\begin{bmatrix}\left(\bm{A}_{1:}\times\bm{A}_{2:}\right)^{\intercal}\\
+\left(\bm{A}_{2:}\times\bm{A}_{0:}\right)^{\intercal}\\
+\left(\bm{A}_{0:}\times\bm{A}_{1:}\right)^{\intercal}\end{bmatrix}.
+(78)
+The symmetry of
+A
+A
+allows further simplification with
+a
+01
+=
+a
+10
+a_{01}=a_{10}
+,
+a
+02
+=
+a
+20
+a_{02}=a_{20}
+and
+a
+12
+=
+a
+21
+a_{12}=a_{21}
+.
+We rephrase (
+78
+) with
+𝒎
+=
+v
+​
+e
+​
+c
+L
+​
+(
+A
+)
+\bm{m}=vec_{L}(A)
+as:
+𝒂
+0
+\displaystyle\bm{a}_{0}
+=
+[
+m
+1
+,
+m
+0
+,
+m
+0
+,
+0
+,
+m
+5
+,
+m
+4
+,
+m
+5
+,
+0
+]
+⊺
+,
+\displaystyle=[m_{1},m_{0},m_{0},0,m_{5},m_{4},m_{5},0]^{\intercal},
+(79a)
+𝒃
+0
+\displaystyle\bm{b}_{0}
+=
+[
+m
+2
+,
+m
+2
+,
+m
+1
+,
+0
+,
+m
+6
+,
+m
+6
+,
+m
+4
+,
+0
+]
+⊺
+,
+\displaystyle=[m_{2},m_{2},m_{1},0,m_{6},m_{6},m_{4},0]^{\intercal},
+(79b)
+𝒂
+1
+\displaystyle\bm{a}_{1}
+=
+[
+m
+6
+,
+m
+5
+,
+m
+4
+,
+0
+,
+m
+4
+,
+m
+5
+,
+m
+6
+,
+0
+]
+⊺
+,
+\displaystyle=[m_{6},m_{5},m_{4},0,m_{4},m_{5},m_{6},0]^{\intercal},
+(79c)
+𝒃
+1
+\displaystyle\bm{b}_{1}
+=
+[
+m
+6
+,
+m
+5
+,
+m
+4
+,
+0
+,
+m
+2
+,
+m
+1
+,
+m
+0
+,
+0
+]
+⊺
+,
+\displaystyle=[m_{6},m_{5},m_{4},0,m_{2},m_{1},m_{0},0]^{\intercal},
+(79d)
+𝒄
+\displaystyle\bm{c}
+=
+𝒂
+0
+⊙
+𝒃
+0
+−
+𝒂
+1
+⊙
+𝒃
+1
+,
+\displaystyle=\bm{a}_{0}\odot\bm{b}_{0}-\bm{a}_{1}\odot\bm{b}_{1},
+(79e)
+A
+-
+​
+1
+\displaystyle A^{\scriptscriptstyle\text{-}1}
+=
+s
+​
+y
+​
+m
+L
+​
+(
+1
+m
+0
+​
+c
+0
++
+m
+4
+​
+c
+4
++
+m
+5
+​
+c
+5
+​
+𝒄
+)
+.
+\displaystyle=sym_{L}\left(\frac{1}{m_{0}c_{0}+m_{4}c_{4}+m_{5}c_{5}}\bm{c}\right).
+(79f)
+An efficient implementation needs one multiply and one
+FMA
+operation for (
+79e
+) in addition to the dot product for
+det
+(
+A
+)
+\det(A)
+and one division.
+Embedding into the Permutohedral Lattice
+The embedding of every point
+𝒑
+\bm{p}
+into the permutohedral lattice
+[
+3
+]
+is the most costly process during map creation.
+After lifting
+𝒑
+\bm{p}
+and scaling with
+σ
+l
+-
+​
+1
+\sigma_{l}^{\scriptscriptstyle\text{-}1}
+, we compute the closest remainder-0 point
+𝐲
+∈
+H
+d
+\bm{\mathrm{y}}\in H_{d}
+of the simplex
+12
+12
+12
+see Lemma 2.9 and Fig. 3 in
+[
+79
+]
+.
+For this, we first unroll the rank computation into
+d
++
+1
+d+1
+parallel rounds.
+The rank
+𝒓
+H
+=
+P
+H
+⋅
+[
+0
+,
+…
+,
+d
+]
+⊺
+\bm{r}_{H}=P_{H}\cdot\left[0,\ldots,d\right]^{\intercal}
+represents an unsorted permutation of
+(
+0
+,
+…
+,
+d
+)
+(0,\ldots,d)
+with permutation matrix
+P
+H
+P_{H}
+.
+The next step sets the distances
+𝒅
+\bm{d}
+to the permuted position (
+P
+H
+​
+𝒃
+:=
+𝒅
+P_{H}\bm{b}:=\bm{d}
+) to obtain the barycentric coordinates.
+This typical “scatter”-operation (
+b
+⁡
+[
+i
+​
+n
+​
+d
+​
+[
+i
+]
+]
+:=
+d
+⁡
+[
+i
+]
+b[ind[i]]:=d[i]
+) has only been recently added for memory access within AVX512
+[
+80
+]
+, but remains unavailable for registers.
+Instead, permuting the distances inversly
+13
+13
+13
+The inverse of a permutation matrix is its transpose
+[
+81
+]
+.
+(
+𝒃
+:=
+P
+H
+⊺
+​
+𝒅
+\bm{b}:=P_{H}^{\intercal}\bm{d}
+) allows to use efficient gather-operations (
+b
+⁡
+[
+i
+]
+:=
+d
+⁡
+[
+i
+​
+d
+​
+x
+​
+[
+i
+]
+]
+b[i]:=d[idx[i]]
+), e.g., shuffle of SSE3
+[
+82
+]
+and
+AVX
+permute
+[
+83
+]
+instructions.
+We verified by enumeration for
+d
+=
+3
+d=3
+that sorting the rank
+𝒓
+H
+\bm{r}_{H}
+and setting
+i
+​
+d
+​
+x
+​
+[
+i
+]
+=
+i
+​
+n
+​
+d
+​
+(
+s
+​
+o
+​
+r
+​
+t
+​
+e
+​
+d
+​
+[
+i
+]
+)
+idx[i]=ind(sorted[i])
+indeed computes the correct index.
+Hence, we encode the original index (
+0
+,
+…
+,
+d
+0,\ldots,d
+) in the lower
+log
+2
+⁡
+(
+d
++
+1
+)
+=
+2
+\log_{2}(d+1)=2
+bits after shifting the rank by the same number of bits.
+Then, we sort blocks of
+d
++
+1
+=
+4
+d+1=4
+integers in parallel using three min- and max-operations.
+After extracting the original index offset and adding the block offset, we shuffle according to the new index
+i
+​
+d
+​
+x
+​
+[
+i
+]
+idx[i]
+.
+The barycentric coordinates become readily available as the difference between neighboring entries
+14
+14
+14
+see Proposition 4.2 in
+[
+79
+]
+.
+We retain
+𝐲
+\bm{\mathrm{y}}
+as the one with the highest barycentric weight.
+[b]
+TABLE II:
+RMS
+-
+ATE
+[
+m
+\mathrm{m}
+] evaluation on the Newer College
+[
+72
+]
+dataset
+∗
+\ast
+MARS
+GenZ-ICP
+Fast-LIO
+Point-LIO
+SLICT2
+DLIO
+SE-LIO
+iG-LIO
+RESPLE
+LIO-MARS
+LIO
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+CT
+†
+\dagger
+✓
+✓
+✓
+✓
+✓
+01_Short
+1.110
+0.419
+0.340
+0.376
+0.363
+0.355
+0.291
+0.282
+0.529
+0.601
+02_Long
+3.198
+1.086
+0.329
+X
+0.399
+0.384
+0.301
+0.338
+0.460
+0.396
+05_Quad
+0.292
+0.122
+0.111
+0.171
+0.109
+0.120
+0.113
+0.109
+X
+0.132
+06_Spin
+⋆
+\star
+0.105
+X
+0.091
+X
+0.093
+0.134
+0.087
+0.093
+0.088
+0.095
+07_Park
+2.278
+0.191
+0.125
+0.138
+0.139
+0.139
+0.140
+0.129
+X
+0.169
+Fail [%]
+0
+20.00
+0
+24.00
+0
+0
+0
+0
+12.00
+0
+Avg. Rank
+7.40
+5.80
+1.80
+5.40
+3.20
+3.40
+2.60
+1.40
+7.00
+5.60
+Overall
+10.
+8.
+2.
+6.
+4.
+5.
+3.
+1.
+9.
+7.
+∗
+\ast
+Algorithms are grouped by
+LO
+/
+LIO
+and ordered according to publication date. An “X” marks divergence. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+†
+\dagger
+Continuous-time trajectory.
+⋆
+\star
+Inconsistent ground-truth, excluded from ranking. Failures manually inspected and verified.
+[b]
+TABLE III:
+RMS
+-
+ATE
+[
+m
+\mathrm{m}
+] evaluation on the Newer College extension
+[
+65
+]
+∗
+\ast
+MARS
+GenZ-ICP
+Fast-LIO
+Point-LIO
+SLICT2
+DLIO
+SE-LIO
+iG-LIO
+RESPLE
+LIO-MARS
+LIO
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+CT
+†
+\dagger
+✓
+✓
+✓
+✓
+✓
+Math-E
+0.151
+0.139
+0.080
+0.153
+0.145
+0.131
+0.138
+0.062
+0.191
+0.157
+Math-M
+0.187
+0.206
+0.106
+0.181
+0.126
+0.145
+0.206
+0.101
+0.189
+0.141
+Math-H
+0.135
+1.883
+0.066
+0.138
+0.132
+0.070
+0.110
+0.062
+0.134
+0.112
+Mine-E
+0.087
+0.079
+0.049
+0.045
+0.054
+0.036
+0.089
+0.052
+0.055
+0.041
+Mine-M
+0.094
+0.092
+0.046
+0.046
+0.051
+0.047
+0.312
+0.055
+0.058
+0.044
+Mine-H
+0.114
+0.130
+0.053
+0.052
+0.068
+0.071
+0.120
+0.056
+0.384
+0.056
+Quad-E
+0.152
+0.079
+0.070
+0.074
+0.071
+0.069
+0.082
+0.070
+0.077
+0.067
+Stairs
+X
+X
+X
+0.222
+X
+0.117
+X
+0.333
+0.134
+0.103
+Quad-M
+0.117
+0.098
+0.060
+0.066
+0.064
+0.062
+X
+0.062
+0.073
+0.061
+Quad-H
+0.306
+0.117
+0.056
+0.066
+0.103
+0.069
+X
+0.062
+0.083
+0.063
+Park
+2.931
+0.812
+0.326
+1.376
+0.331
+0.308
+0.298
+0.263
+2.143
+0.288
+Cloister
+0.303
+0.166
+0.073
+0.103
+0.116
+0.095
+0.108
+X
+0.103
+0.069
+Fail [%]
+8.33
+8.33
+5.00
+0
+1.66
+0
+25.00
+3.33
+0
+0
+Avg. Rank
+8.67
+8.17
+3.00
+5.08
+5.92
+3.42
+7.75
+3.42
+7.08
+2.83
+Overall
+10.
+9.
+2.
+5.
+6.
+3.
+8.
+3.
+7.
+1.
+∗
+\ast
+Algorithms are grouped by
+LO
+/
+LIO
+and ordered according to publication date. An “X” marks divergence. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+†
+\dagger
+Continuous-time trajectory
+IV
+Evaluation
+All experiments were conducted on a laptop with an AMD Ryzen 7 5800H and
+48
+GB
+48\text{\,}\mathrm{GB}
+of
+RAM
+(
+RAM
+).
+We use the Oxford Newer College (Extension) dataset
+[
+72
+,
+65
+]
+, the DRZ Living Lab dataset
+[
+3
+]
+, and the Multi-Campus dataset (MCD)
+[
+84
+]
+for evaluation.
+The selected datasets pose unique challenges due to their different characteristics.
+The handheld sensor motion of Newer College is, in general, slower yet more abrupt and fits through narrower passages like corridors.
+In contrast,
+UAV
+(
+UAV
+) flights achieve higher accelerations and rotational speeds while exhibiting more continuous movement.
+MCD exhibits a mixture of both with handheld and ground vehicle sequences around three campuses.
+We compare our system, called
+LIO-MARS
+, to multiple other methods, which can be divided into
+LO
+and
+LIO
+.
+For the real-time
+LO
+baselines, we evaluated
+MARS
+[
+3
+]
+,
+DLO
+[
+20
+]
+, KISS-
+ICP
+[
+4
+]
+and GenZ-
+ICP
+[
+18
+]
+.
+From these, we report only the overall best performing
+LO
+GenZ-
+ICP
+and our system’s direct predecessor
+MARS
+.
+The online
+LIO
+systems include Fast-
+LIO
+2
+[
+5
+]
+,
+DLIO
+[
+6
+]
+,
+SE-LIO
+[
+45
+]
+, SLICT2
+[
+52
+]
+, Point-
+LIO
+[
+32
+]
+, iG-
+LIO
+[
+35
+]
+and RESPLE
+[
+53
+]
+.
+We further tested Traj-
+LO
+[
+46
+]
+, CLINS
+[
+8
+]
+and Coco-
+LIC
+[
+12
+]
+.
+These systems only provided interfaces for offline processing of
+ROS
+bags
+15
+15
+15
+http://wiki.ros.org/rosbag
+.
+Coco-
+LIC
+routinely diverged using its
+LIO
+mode.
+Traj-
+LO
+and CLINS were too slow for real-time processing while their results remained below average.
+As such, we only report the results for two
+LO
+and the seven online
+LIO
+systems.
+For better comparability, we disabled the loop-closing of SLICT2, as none of the other methods have explicit loop-closing.
+All methods receive data from the same rotating
+LiDAR
+and
+IMU
+(
+IMU
+) in case of multiple sensors.
+If available, the algorithms use per dataset the recommended parameters by the respective authors.
+In their absence, we adapt the parameters from a similar dataset and set the intrinsics for
+IMU
+and
+LiDAR
+as well as extrinsics according to the dataset’s calibration.
+Each algorithm uses a single parameter set per dataset without per-sequence adaptation.
+Our evaluation uses Evo
+[
+85
+]
+to compute the
+RMS
+(
+RMS
+)-
+ATE
+(
+ATE
+)
+[
+86
+]
+w.r.t. the dataset’s reference poses after
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+-alignment.
+Per dataset, each sequence runs in real-time with a single algorithm under evaluation.
+After processing the scan, we store the current pose. We repeat the evaluation five times for each method to report the average
+RMS
+ATE
+.
+If, during a single run, the length of the estimated trajectory differs from the ground-truth length by more than
+25
+%
+25\text{\,}\mathrm{\%}
+or the mean error is above
+50
+m
+50\text{\,}\mathrm{m}
+, we mark the algorithm as diverged for the sequence.
+We report the percentage of failed runs per dataset.
+Given the large number of methods under evaluation, a clear overall winner may not be apparent.
+A single run with a higher error or divergence can impact the result too negatively when comparing the mean
+RMS
+-
+ATE
+over all sequences.
+Discarding the diverged runs would bias the comparison towards successful runs without penalty for failure.
+Per sequence, we thus rank the
+n
+n
+algorithms based on their
+RMS
+-
+ATE
+from first to
+n
+n
+th place and compute the average rank over all sequences.
+All diverged methods receive the last place for the corresponding sequence.
+a) TLS
+b) Fast-LIO2
+c) DLIO
+d) Ours
+Fig. 7:
+Comparison after compensation on “06_Spin” of Newer College
+[
+72
+]
+: height-colored ground-truth point cloud from
+TLS
+(
+TLS
+) BLK360 [a)], aggregation of every 25th scan compensated by Fast-
+LIO
+2 [b)],
+DLIO
+[c)] and our
+LIO-MARS
+[d)]. Color in [b)-d)] encodes point-to-plane error w.r.t. ground-truth
+TLS
+map from low (blue) to high (red,
+≥
+0.25
+m
+\geq$0.25\text{\,}\mathrm{m}$
+). Ellipses highlight areas with noticable differences between methods.
+IV-A
+Newer College Dataset
+This dataset
+[
+72
+]
+contains five sequences
+16
+16
+16
+The sequences are not consecutively numbered: 01, 02, 05, 06, 07.
+captured with a handheld Ouster OS1-64
+LiDAR
+with integrated
+IMU
+.
+[
+65
+]
+prepared a multi-camera-inertial-
+LiDAR
+extension with an Ouster OS0-128 for another
+12
+12
+sequences, partially recreating the original dataset.
+During the evaluation, all algorithms receive the OS1-64 scans and its
+IMU
+for the five Newer College sequences and the OS0-128 scans with an external Alphasense
+IMU
+for the extension.
+The reference poses stem from
+ICP
+registration
+17
+17
+17
+[
+72
+]
+do not report motion compensation.
+against
+TLS
+point clouds.
+Table
+II
+presents the results for the five original sequences, whereas Tab.
+III
+shows the
+12
+12
+newer sequences.
+The values for
+MARS
+slightly differ from
+[
+3
+]
+due to several bug fixes after its original publication and rerunning the method.
+As expected, the
+LIO
+systems outperform their
+LO
+counterparts since the
+IMU
+provides valuable complementary information to
+LiDAR
+.
+Furthermore, methods with keyframe reuse or map reuse have an inherent advantage on the longer sequences (01, 02, and 07).
+The keyframe re-creation for previously visited areas in
+MARS
+leads to drift over time.
+As GenZ-
+ICP
+builds upon KISS-
+ICP
+, it struggles with the unsteadier characteristics of handheld sensors, which is quite different from its typical automotive driving scenario.
+Frequent obstruction of a small scan portion behind the sensor constitutes an additional challenge for Point-
+LIO
+and the continuous-time methods.
+Interestingly, the continuous-time methods perform slightly worse than the conventional methods on the first two sequences, with the only exception being SE-
+LIO
+.
+In these sequences, our method accumulates some drift in the parkland leading back to the parkland mound.
+The sequence “06_Spin” poses a particular challenge, as reflected by the high number of diverged solutions.
+The sequence contains varying high rotational velocities of up to
+3.5
+rad
+s
+−
+1
+3.5\text{\,}\mathrm{rad}\text{\,}{\mathrm{s}}^{-1}
+where motion compensation is essential.
+Figure
+7
+shows the aggregation of every
+25
+25
+th scan after compensation by Fast-
+LIO
+2,
+DLIO
+, and our approach.
+Each point cloud contains around
+2 800 000
+2\,800\,000
+points.
+We subsample the clouds to
+5
+cm
+5\text{\,}\mathrm{cm}
+resolution using CloudCompare for better alignment with the
+TLS
+map.
+After manual initialization, CloudCompare’s
+ICP
+fine registration aligns the subsampled clouds against the
+TLS
+map with
+50 000
+50\,000
+random sampled points.
+We set the “final overlap” to
+90
+%
+90\text{\,}\mathrm{\%}
+and enabled “farthest point removal”.
+Afterwards, we apply the estimated pose to the original cloud and compute point-to-plane errors w.r.t. the
+TLS
+map to assess the compensation and registration quality.
+Since no scan is visibly missaligned, we threshold the point-to-plane errors to
+0.25
+m
+0.25\text{\,}\mathrm{m}
+(resp.
+0.5
+m
+0.5\text{\,}\mathrm{m}
+and
+1
+m
+1\text{\,}\mathrm{m}
+) to reduce the influence of non-represented parts within the quad.
+Table
+IV
+shows that our map consistently has the lowest
+RMSE
+(
+RMSE
+) before
+DLIO
+and Fast-
+LIO
+2 without any distinct red areas except for the growing tree and bushes.
+Even if we compensate during registration in between the first and second iteration instead of prior to registration, we obtain a better result than the competing methods.
+Fast-
+LIO
+2 exhibits some spurious measurements and incorrectly compensated scans.
+[b]
+TABLE IV:
+RMS
+point-to-plane distance [
+cm
+\mathrm{cm}
+] on “06_Spin”
+[
+72
+]
+∗
+\ast
+d
+max
+d_{\mathrm{max}}
+[
+cm
+\mathrm{cm}
+]
+Fast-LIO2
+DLIO
+LIO-MARS
+LIO-MARS
+†
+\dagger
+100
+100
+7.85
+7.65
+7.59
+7.63
+50
+50
+6.50
+6.41
+6.31
+6.35
+25
+25
+5.93
+5.82
+5.73
+5.78
+∗
+\ast
+for every 25th scan w.r.t.
+TLS
+map. Lower values are better (
+↓
+\downarrow
+) with
+second
+and
+best
+highlighted.
+†
+\dagger
+Motion compensation on adaptive selected
+surfel
+between first and second registration iteration.
+The sequences of the extension
+[
+65
+]
+showcase more variability w.r.t. the results in Tab.
+III
+.
+In the challenging “Stairs”, the operator moved the handheld sensor setup from a hallway through a door into a narrow staircase and multiple flights of stairs upwards before heading back down again.
+The close quarters make this sequence challenging as the ceiling or floor are temporarily not measured during turning.
+This frequently leads to underconstrained directions in the optimization.
+Furthermore, the
+LiDAR
+measures the stairs from above and below.
+This can erroneously pull both surfaces together if the map resolution is too coarse or incorrect correspondences are not rejected.
+As part of their strategy to cope with the high amount of measurements per scan, most approaches use a single resolution per
+voxel
+, e.g., in conjunction with a
+voxel
+filter and random or naïve downsampling.
+As a result, Fast-
+LIO
+2 performs well in most cases but diverges on the “Stairs” sequence.
+A fine resolution (
+0.25
+m
+0.25\text{\,}\mathrm{m}
+) likely helps
+DLO
+and
+DLIO
+in this scenario, whereas a
+0.4
+m
+0.4\text{\,}\mathrm{m}
+to
+0.5
+m
+0.5\text{\,}\mathrm{m}
+resolution is more common.
+KISS-
+ICP
+and thus GenZ-
+ICP
+follow the approach of
+CT-ICP
+to store at most a fixed number of points per
+voxel
+, which effectively allows the map to represent finer details too.
+In contrast, SLICT2 and our method adjust data-dependently the size of a map cell dynamically.
+For our map (Sec.
+III-J
+), adapting the coarse cell size
+c
+0
+c_{0}
+in combination with the resolution selection of MARS facilitates the handling of different environments.
+Our system starts outside with its standard coarse
+4
+m
+4\text{\,}\mathrm{m}
+cell size such that the finest resolution
+c
+3
+c_{3}
+has
+0.5
+m
+0.5\text{\,}\mathrm{m}
+cells.
+After walking through the door into the staircase,
+LIO-MARS
+sets
+c
+0
+c_{0}
+to
+2
+m
+2\text{\,}\mathrm{m}
+(resp.
+c
+3
+=
+0.25
+m
+c_{3}=$0.25\text{\,}\mathrm{m}$
+) as the mean
+surfel
+distance reduces.
+The process reverses in the end after walking out into the broader hallway.
+Similarly, such adaptation happens when entering and leaving the narrow passage of the “Cloister” sequence.
+Only two methods,
+DLIO
+and
+LIO-MARS
+, worked successfully on all sequences.
+At the same time, our
+LIO-MARS
+is the best performing continuous-time method over all sequences of the extension.
+IV-B
+Multi-Campus Dataset
+MCD
+[
+84
+]
+contains
+12
+12
+handheld sequences recorded at the KTH and TUHH campuses using an Ouster OS1-64
+LiDAR
+and VectorNav VN-200
+IMU
+.
+Six additional driving sequences were recorded at the NTU campus using an Ouster OS1-128
+LiDAR
+and VN-100
+IMU
+.
+[b]
+TABLE V:
+RMS
+-
+ATE
+[
+m
+\mathrm{m}
+] evaluation for the Multi-Campus dataset
+[
+84
+]
+⋆
+\star
+MARS
+GenZ-ICP
+Fast-LIO
+Point-LIO
+SLICT2
+DLIO
+SE-LIO
+iG-LIO
+RESPLE
+LIO-MARS
+LIO
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+CT
+†
+\dagger
+✓
+✓
+✓
+✓
+✓
+KTH
+D_06
+6.997
+0.753
+0.328
+1.480
+0.576
+3.330
+X
+0.268
+1.635
+0.658
+D_09
+X
+X
+0.126
+0.377
+0.387
+8.463
+6.195
+0.153
+0.800
+0.361
+D_10
+0.968
+X
+0.392
+2.016
+1.125
+3.027
+26.068
+0.305
+2.060
+0.551
+N_01
+10.076
+0.947
+0.274
+1.427
+0.467
+3.674
+4.254
+0.287
+1.492
+0.503
+N_04
+X
+0.316
+0.143
+0.388
+0.326
+1.171
+7.054
+0.181
+0.829
+0.362
+N_05
+X
+1.081
+0.362
+1.181
+1.776
+3.839
+36.439
+0.293
+1.581
+0.543
+NTU
+D_01
+X
+5.934
+1.184
+2.729
+1.434
+5.815
+1.295
+1.141
+2.330
+1.867
+D_02
+X
+0.299
+0.277
+0.098
+0.392
+0.340
+0.275
+0.258
+0.125
+0.424
+D_10
+X
+1.811
+1.876
+3.407
+2.130
+3.781
+1.231
+1.667
+6.929
+3.134
+N_04
+X
+1.222
+1.718
+4.580
+1.882
+1.835
+1.747
+1.541
+4.286
+2.793
+N_08
+X
+2.026
+1.749
+3.047
+2.165
+6.950
+2.627
+1.710
+6.137
+1.977
+N_13
+X
+1.009
+0.900
+0.890
+1.167
+1.922
+0.921
+0.756
+0.607
+1.230
+TUHH
+D_02
+1.909
+0.580
+0.128
+0.367
+0.334
+1.332
+6.243
+0.122
+0.488
+0.237
+D_03
+20.611
+0.893
+0.757
+0.829
+1.375
+2.973
+8.398
+0.688
+0.812
+1.175
+D_04
+12.176
+0.185
+0.098
+0.202
+0.149
+0.707
+7.267
+0.082
+0.431
+0.138
+N_07
+1.882
+0.346
+0.137
+0.390
+0.330
+4.830
+3.576
+0.178
+0.435
+0.225
+N_08
+27.001
+0.701
+0.633
+0.978
+1.015
+3.741
+X
+0.619
+4.435
+1.301
+N_09
+X
+0.173
+0.079
+0.125
+0.127
+0.389
+3.896
+0.072
+0.190
+0.139
+Fail [%]
+35.55
+7.77
+0
+0
+0
+0
+11.11
+0
+0
+0
+Avg. Rank
+9.39
+5.39
+2.22
+5.28
+5.00
+7.94
+7.33
+1.50
+6.22
+4.78
+Overall
+10.
+6.
+2.
+5.
+4.
+9.
+8.
+1.
+7.
+3.
+⋆
+\star
+Algorithms are grouped by
+LO
+/
+LIO
+and ordered according to publication date. An “X” marks divergence. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+†
+\dagger
+Continuous-time trajectory.
+Most failures in Tab.
+V
+stem from zig-zagging after revisiting a previously seen area.
+The zig-zagging leads to travel distances longer than
+125
+%
+125\text{\,}\mathrm{\%}
+of the ground-truth distance.
+Surprisingly, GenZ-
+ICP
+performs very well in this setting.
+The best results achieves iG-
+LIO
+, followed by Fast-
+LIO
+2 and our LIO-MARS in third place.
+Interesingly, LIO-MARS performs better in the handheld sequences then in the driving scenario.
+Here, we noticed that most deviations are in the vertical direction.
+IV-C
+DRZ Living Lab
+This dataset
+[
+3
+]
+was recorded onboard a flying DJI M210 v2 with an Ouster OS0-128
+LiDAR
+.
+The DRZ Living Lab is located in a large industrial hall and accommodates facilities to test robots in difficult terrain or rescue scenarios.
+A
+mocap
+(
+mocap
+) system measures the
+UAV
+pose over time and provides the reference trajectories for evaluation.
+This packed indoor environment leads to a high number of valid measurements compared to flights in outdoor environments with open skies.
+Per scan, the “F2” sequence averages
+92 745
+92\,745
+valid points, which equals to
+70.7
+%
+70.7\text{\,}\mathrm{\%}
+of possible measurements.
+a)
+c)
+b)
+Front
+Top
+Inside
+Fig. 8:
+Aggregated Pointcloud for “H3” from the DRZ Living Lab dataset with overlayed trajectory (green line), colored by height from low (blue) to high (yellow).
+An
+UAV
+with a
+LiDAR
+started in front of the building [a)] and flew through the building [b)].
+It traversed back through the alleyway and into the building a second time to land in the back.
+The OS-0
+LiDAR
+provides dense 3D measurements within the hall.
+Roof partially removed in c) for better visualization of the interior.
+Figure
+8
+shows the reconstruction of “H3” using
+LIO-MARS
+.
+Here, the
+UAV
+starts in the
+mocap
+volume and flies through the hall and out the rear gate.
+It then flies in the alleyway between the buildings towards the front entrance and back into the
+mocap
+volume.
+The forward direction along the alleyway is only partially constrained due to the
+LiDAR
+’s limited range and the scene’s geometry.
+Table
+VI
+shows the results for all considered methods (see Sec.
+IV
+).
+All algorithms perform reasonably well, even on the faster sequences with high rotational and linear velocities.
+However,
+LIO-MARS
+and Point-
+LIO
+outperform the other
+LO
+and
+LIO
+algorithms.
+Over all datasets, only
+DLIO
+and
+LIO-MARS
+did not fail on any sequence. In contrast, Point-
+LIO
+failed in the more challenging “06_Spin” and ”02_Long” whereas Fast-
+LIO
+2 failed thrice in the “Stairs” sequences.
+Although iG-
+LIO
+and SE-
+LIO
+performed well on the DRZ and original Newer College datasets, both diverged multiple times on the extension sequences.
+Over all,
+LIO-MARS
+achieves state-of-the-art performance on these
+UAV
+, ground vehicle and hand-held sequences.
+[b]
+TABLE VI:
+RMS
+-
+ATE
+[
+m
+\mathrm{m}
+] evaluation for the DRZ Living Lab dataset
+⋆
+\star
+MARS
+GenZ-ICP
+Fast-LIO
+Point-LIO
+SLICT2
+DLIO
+SE-LIO
+iG-LIO
+RESPLE
+LIO-MARS
+LIO
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+CT
+†
+\dagger
+✓
+✓
+✓
+✓
+✓
+H1
+0.047
+0.063
+0.019
+0.018
+0.022
+0.054
+0.020
+0.019
+0.029
+0.020
+H2
+0.048
+0.057
+0.016
+0.018
+0.025
+0.052
+0.022
+0.019
+0.029
+0.017
+H3
+3.760
+0.324
+0.031
+0.023
+0.389
+0.056
+X
+0.025
+0.034
+0.022
+3P-S
+0.018
+0.024
+0.012
+0.008
+0.011
+0.014
+0.012
+0.011
+0.010
+0.010
+3P-M
+0.037
+0.048
+0.013
+0.010
+0.016
+0.036
+0.013
+0.016
+0.014
+0.010
+3P-F
+0.056
+X
+0.039
+0.016
+0.020
+0.061
+0.022
+0.019
+0.029
+0.021
+S1
+0.051
+0.061
+0.039
+0.025
+0.029
+0.048
+0.028
+0.029
+0.028
+0.026
+M1
+0.079
+0.107
+0.044
+0.034
+0.036
+0.075
+0.040
+0.036
+0.040
+0.032
+F2
+0.103
+0.179
+0.060
+0.054
+0.057
+0.110
+0.058
+0.058
+0.062
+0.056
+F3
+0.068
+0.096
+0.041
+0.027
+0.030
+0.068
+0.030
+0.030
+0.033
+0.025
+Fail [%]
+0
+10.00
+0
+0
+0
+0
+10.00
+0
+0
+0
+Avg. Rank
+8.50
+9.70
+5.00
+1.50
+4.70
+8.20
+4.80
+3.60
+5.30
+2.00
+Overall
+9.
+10.
+6.
+1.
+4.
+8.
+5.
+3.
+7.
+2.
+⋆
+\star
+Algorithms are grouped by
+LO
+/
+LIO
+and ordered according to publication date. An “X” marks divergence. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+†
+\dagger
+Continuous-time trajectory.
+[b]
+TABLE VII:
+Ablation on spline parameters for “F2”
+⋆
+\star
+Spline
+RMS
+-
+ATE
+Map Emb.
+Comp.
+Spline Init.
+Reg.
+Avg. Time
+N
+N
+|
+𝒲
+|
+\lvert\mathcal{W}\rvert
+|
+𝒳
+|
+\lvert\mathcal{X}\rvert
+O
+O
+[
+m
+\mathrm{m}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+2
+3
+3
+8
+0.0945
+10.9
+15.9
+9.2
+17.0
+59.2
+2
+4
+4
+8
+0.0689
+11.0
+17.9
+12.9
+21.9
+68.9
+2
+5
+5
+8
+0.0701
+10.8
+30.7
+17.2
+27.5
+92.4
+2
+6
+6
+8
+0.0713
+10.9
+31.5
+21.1
+32.9
+102.8
+3
+2
+2
+2
+0.0659
+17.8
+15.3
+7.6
+13.1
+59.7
+3
+2
+2
+4
+0.0567
+12.2
+16.4
+6.5
+11.0
+51.6
+3
+2
+2
+8
+0.0567
+10.8
+18.0
+6.3
+11.0
+51.5
+3
+3
+3
+2
+0.0562
+17.9
+16.6
+10.0
+18.0
+68.6
+3
+3
+3
+4
+0.0560
+12.4
+17.7
+8.8
+16.9
+61.4
+3
+3
+3
+8
+0.0562
+10.8
+19.1
+9.4
+17.1
+62.4
+3
+3
+6
+2
+0.0572
+17.8
+16.5
+12.5
+18.7
+71.8
+3
+3
+6
+4
+0.0561
+10.2
+18.5
+7.3
+17.4
+60.0
+3
+3
+6
+8
+0.0561
+9.1
+17.3
+10.3
+15.8
+58.5
+3
+4
+4
+8
+0.0562
+10.8
+20.1
+13.7
+22.0
+72.6
+3
+5
+5
+8
+0.0559
+10.8
+36.6
+17.1
+28.3
+99.1
+3
+6
+6
+8
+0.0562
+10.9
+37.8
+21.1
+33.3
+109.5
+4
+3
+6
+4
+0.1216
+12.8
+20.3
+13.8
+20.4
+78.2
+4
+3
+6
+8
+0.1026
+11.1
+21.9
+15.3
+20.3
+78.6
+⋆
+\star
+“F2” sequence in the DRZ Living Lab. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+IV-D
+Ablation
+In the previous evaluations,
+LIO-MARS
+uses a third-order spline (
+N
+=
+3
+N=3
+), three scans in the current scan window
+𝒲
+\mathcal{W}
+, and six optimizable knots.
+Our surfel compensation applies only to the new scan whereas the two previous scans in the current window are already compensated.
+To better understand the effect of our design decisions, we evaluate different spline parameters on the “F2” sequence captured within the
+mocap
+of the DRZ Living Lab.
+Table
+VII
+reports the results including the resp. timing for individual components.
+Allocating all resources can become dangerous on a robotic system as multiple processes will interfere with each other.
+Hence, we limit the number of threads to four which is sufficient to process each map level in parallel.
+This leaves enough computational resources for mapping, navigation, and robot control.
+However, we expect a further runtime reduction when all threads can be used.
+Increasing the number of segments
+O
+O
+reduces the time required to embed a point cloud into the map.
+When more segments subdivide a scan, the number of
+surfel
+per segment decreases.
+This, in turn, leads to faster access to individual cells since we store each segment in a separate small hash map.
+Evidently, this time remains constant independent of the number of scans (
+|
+𝒲
+|
+\lvert\mathcal{W}\rvert
+) within the sliding window
+𝒲
+\mathcal{W}
+, as shifting the window removes the oldest scan and adds a new scan.
+Overall, our system performs best w.r.t.
+RMS
+-
+ATE
+with a spline of order
+N
+=
+3
+N=3
+and an equal number of scans or more in the sliding window
+|
+𝒲
+|
+≥
+N
+\lvert\mathcal{W}\rvert\geq N
+.
+Optimizing fewer than
+N
+N
+knots can lead to oscillations and reduce accuracy.
+Our current implementation limits the number of optimizable knots to six, which sets the maximum scan window size to
+6
+6
+.
+Alternatively, three scans with two knots per scan allow more flexible trajectories, e.g., as used by SLICT2.
+This reduces the temporal knot distance from
+≈
+100
+ms
+\approx$100\text{\,}\mathrm{ms}$
+to
+50
+ms
+50\text{\,}\mathrm{ms}
+.
+However, our results show not much of an additional benefit w.r.t. accuracy for a reduced temporal knot distance.
+As expected, a larger sliding window increases the overall computation time for the compensation, initialization, and registration.
+Moreover, it extends the time until a previously unseen area becomes part of the map, which can degrade performance in larger or obstructed environments.
+In comparison with
+MARS
+[
+3
+]
+,
+LIO-MARS
+can optimize more iterations, five instead of three, in less time.
+Moreover, our system increases the map’s resolution while reducing its computational cost.
+[b]
+TABLE VIII:
+Ablation on IMU integration on the Newer College Extension
+[
+65
+]
+∗
+\ast
+IMU
+Math-E
+Math-M
+Math-H
+Mine-E
+Mine-M
+Mine-H
+Quad-E
+Stairs
+Quad-M
+Quad-H
+Park
+Cloister
+⋄
+\diamond
+0.1460
+0.1407
+0.1023
+0.0431
+0.0422
+0.0559
+0.0714
+0.1189
+0.0631
+0.0622
+0.2935
+0.0881
+†
+\dagger
+0.1895
+0.1559
+0.0938
+0.0419
+0.0423
+0.0569
+0.0695
+0.1323
+0.0621
+0.0607
+0.2883
+0.0710
+‡
+\ddagger
+0.1574
+0.1411
+0.1118
+0.0411
+0.0436
+0.0563
+0.0675
+0.1026
+0.0608
+0.0633
+0.2882
+0.0691
+⊙
+\odot
+0.1895
+0.1572
+0.0961
+0.0412
+0.0428
+0.0590
+0.0690
+0.1256
+0.0629
+0.0606
+0.3115
+0.0696
+⊡
+\boxdot
+0.1895
+0.1420
+0.0983
+0.0405
+0.0431
+0.0598
+0.0695
+0.1275
+0.0625
+0.0604
+0.3328
+0.0733
+∗
+\ast
+Lower values are better (
+↓
+\downarrow
+) with
+second
+and
+best
+highlighted.
+⋄
+\diamond
+Using only raw IMU constraints ((
+18
+) and (
+19
+)).
+†
+\dagger
+Preintegrating all IMU measurements ((
+21
+), (
+22
+) and (
+23
+)).
+‡
+\ddagger
+Preintegrate IMU measurements except for last one ((
+52
+)).
+⊙
+\odot
+Same as
+‡
+\ddagger
+, w/o bias estimation.
+⊡
+\boxdot
+Same as
+⊙
+\odot
+, w/o gravity estimation.
+IV-D
+1
+Relative Motion Constraints
+So far, our experiments use the mixture of preintegrated and raw
+IMU
+measurements from Sec.
+III-H
+.
+Here, we leverage the “F2” sequence from the DRZ dataset.
+With the standard configuration,
+LIO-MARS
+achieves an
+RMS
+-
+ATE
+of
+0.056
+m
+0.056\text{\,}\mathrm{m}
+.
+Using only raw
+IMU
+without preintegration results in an
+RMSE
+of
+0.057
+m
+0.057\text{\,}\mathrm{m}
+.
+Table
+VIII
+shows that our combined
+IMU
+mixture (
+52
+) performs best on the Newer College extension
+[
+65
+]
+.
+On “F2” of the DRZ dataset, replacing the
+IMU
+measurements with a single relative
+UAV
+pose measurement
+Δ
+​
+T
+\Delta T
+during optimization increases the
+RMS
+-
+ATE
+to
+0.093
+m
+0.093\text{\,}\mathrm{m}
+in our experiment.
+We attribute this increase to inaccuracies and sudden jumps in the height estimate when flying above the NIST crates or their side walls.
+The DJI M210v2 provides a magnetometer-based orientation, a horizontal position from
+VIO
+(
+VIO
+) and an ultrasonic height measurement above ground.
+Together, the
+UAV
+’s odometry has an
+RMS
+-
+ATE
+of
+0.56
+m
+0.56\text{\,}\mathrm{m}
+including clear deviations in horizontal directions.
+We already filter out spikes with high vertical velocities that are inconsistent with the motion direction.
+Moreover, our system only includes relative motion and no absolute position.
+However, smaller steps from objects on the ground still impact the result.
+Comparing the measured height with the local map height can potentially reduce the discrepancy, but remains out of the scope of this work.
+If we instead supply only a single relative orientation measurement
+Δ
+​
+R
+\Delta R
+per scan, we achieve an
+RMS
+-
+ATE
+of
+0.066
+m
+0.066\text{\,}\mathrm{m}
+.
+According to Tab.
+VI
+, this variant would place it directly behind full
+LIO
+methods.
+Hence, we can still obtain resonable results in the absence of an
+IMU
+or improve resilience in underconstrained environments.
+IV-E
+Motion Compensation
+Compensating all
+surfel
+within the sliding window prior to registration is a time-costly process.
+Hence, we compare against compensating only the adaptively selected
+surfel
+.
+Additionally, we test the effect of the de-skewing and using the full covariance versus the adaptation for planar
+surfel
+(
+9
+).
+Table
+IX
+highlights the benefit of adapting the covariances of planar
+surfel
+.
+Furthermore, compensating selected
+surfel
+is much faster without losing accuracy.
+[b]
+TABLE IX:
+Ablation on motion compensation for “F2”
+∗
+\ast
+Comp.
+Full
+RMS
+-
+ATE
+Comp.
+Reg.
+Avg. Time
+Pre.
+Sel.
+De-Skew
+Cov.
+[
+m
+\mathrm{m}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+[
+ms
+\mathrm{ms}
+] (
+↓
+\downarrow
+)
+✓
+0.0577
+0.0
+18.4
+48.5
+0.0565
+0.0
+16.1
+42.0
+✓
+✓
+0.0572
+<
+<
+0.1
+18.2
+48.0
+✓
+0.0567
+<
+<
+0.1
+15.6
+37.8
+✓
+✓
+0.0570
+16.5
+19.0
+65.9
+✓
+✓
+0.0570
+4.4
+19.0
+53.3
+✓
+0.0562
+16.4
+18.5
+64.7
+✓
+0.0562
+4.4
+19.0
+52.9
+✓
+✓
+✓
+0.0569
+18.2
+18.7
+67.1
+✓
+✓
+✓
+0.0569
+4.9
+18.9
+53.6
+✓
+✓
+0.0561
+18.5
+17.4
+60.0
+✓
+†
+\dagger
+✓
+0.0560
+10.5
+16.2
+49.2
+✓
+✓
+0.0561
+4.2
+16.6
+43.4
+∗
+\ast
+Statistics for varying motion compensation on the “F2” sequence in the DRZ Living Lab. Lower values are better (
+↓
+\downarrow
+) with
+third
+,
+second
+and
+best
+highlighted.
+†
+\dagger
+Compensate only the new scan.
+To show the effect of our proposed
+UT
+for motion compensation, we use the
+KLD
+(
+KLD
+)
+[
+87
+]
+D
+KL
+(
+𝒩
+q
+∥
+𝒩
+r
+)
+D_{\mathrm{KL}}\left(\mathcal{N}_{q}\lVert\mathcal{N}_{r}\right)
+.
+The reference distributions
+𝒩
+r
+\mathcal{N}_{r}
+stem from
+surfel
+mean
+𝝁
+s
+\bm{\mu}_{s}
+and covariance
+Σ
+¯
+s
+\bar{\Sigma}_{s}
+of compensated points using (
+60
+) after registration.
+Per
+surfel
+s
+∈
+𝒮
+l
+s\in\mathcal{S}_{l}
+, we compute the
+KLD
+for the raw points
+(
+𝒩
+q
+0
+)
+\left(\mathcal{N}_{q_{0}}\right)
+,
+with
+IMU
+pre-orientation
+(
+𝒩
+q
+1
+=
+(
+𝝁
+s
+,
+Σ
+s
+)
+)
+\left(\mathcal{N}_{q_{1}}=\left({\bm{\mu}}_{s},{\Sigma}_{s}\right)\right)
+and after surfelwise compensation
+(
+𝒩
+q
+2
+=
+(
+𝝁
+¯
+s
+,
+Σ
+¯
+s
+)
+)
+\left(\mathcal{N}_{q_{2}}=\left(\bar{\bm{\mu}}_{s},\bar{\Sigma}_{s}\right)\right)
+.
+Again, we evaluate on the rotation-heavy sequence “06_spin” of the Newer College dataset
+[
+72
+]
+.
+Compared to the
+surfel
+from raw points (
+𝒩
+q
+0
+\mathcal{N}_{q_{0}}
+), our compensation reduces the
+KLD
+w.r.t.
+𝒩
+r
+\mathcal{N}_{r}
+for
+76.0
+%
+76.0\text{\,}\mathrm{\%}
+of the
+surfel
+.
+On average, the median
+KLD
+improves per scan in
+94.6
+%
+94.6\text{\,}\mathrm{\%}
+of the cases, with a mean reduction to
+21.4
+%
+21.4\text{\,}\mathrm{\%}
+.
+The benefit is less pronounced against the pre-oriented points.
+After our compensation,
+53.4
+%
+53.4\text{\,}\mathrm{\%}
+of the
+surfel
+have a lower
+KLD
+w.r.t.
+𝒩
+r
+\mathcal{N}_{r}
+.
+On average, the median
+KLD
+improves per scan in
+74.5
+%
+74.5\text{\,}\mathrm{\%}
+of the cases with a mean reduction to
+91.9
+%
+91.9\text{\,}\mathrm{\%}
+.
+Interestingly, the covariances
+Σ
+¯
+s
+\bar{\Sigma}_{s}
+are more similar in
+65.4
+%
+65.4\text{\,}\mathrm{\%}
+of the cases versus
+57.1
+%
+57.1\text{\,}\mathrm{\%}
+for the mean.
+IV-F
+Influence of Symmetry
+We compare the timing for the previous
+GMM
+[
+3
+]
+against a variant exploiting symmetry, e.g., in inverse computation (
+78
+), and finally, our vectorized version (Sec.
+III-K
+).
+All versions run on sequence “F2” with up to four threads and five iterations during registration.
+In Tab.
+X
+, we report the timing for the association, gradient computation, and evaluation separately, as the
+GMM
+computation is split between them.
+As expected, exploiting the symmetry accelerates evaluation and gradient computation.
+Our
+v
+​
+e
+​
+c
+L
+vec_{L}
+version outperforms both other variants and reduces the time spent on association.
+[b]
+TABLE X:
+Timing Ablation [
+ms
+\mathrm{ms}
+] for optimized operations
+∗
+\ast
+Method \Step
+Assoc.
+Eval.
+Grad.
+orig.
+3.0975
+4.6433
+3.4701
+w/ sym.
+3.0462
+2.7356
+2.6307
+w/
+v
+​
+e
+​
+c
+L
+vec_{L}
+1.8741
+2.1111
+1.9326
+Single
+1
+Parallel
+1
+Threads \Order
+L
+→
+\rightarrow
+P
+P
+→
+\rightarrow
+L
+L
+→
+\rightarrow
+P
+P
+→
+\rightarrow
+L
+1
+3475
+3488
+1053
+1092
+4
+1034
+1124
+322
+479
+∗
+\ast
+Avg. Timing [
+ms
+\mathrm{ms}
+] for
+GMM
+computation per scan for
+5
+5
+iterations on seq. “F2”. Lower values are better (
+↓
+\downarrow
+) with
+second
+and
+best
+highlighted.
+†
+\dagger
+Timing [
+ms
+\mathrm{ms}
+] for splatting of
+14.195
+×
+10
+6
+14.195\text{\times}{10}^{6}
+points (P) on
+4
+4
+levels (L). Lower values are better (
+↓
+\downarrow
+) with
+second
+and
+best
+highlighted.
+1
+Single
+[
+3
+]
+and Parallel (Sec.
+III-K
+)
+We further evaluate the timing for our optimized splatting operation from Sec.
+III-K
+on
+14.195
+×
+10
+6
+14.195\text{\times}{10}^{6}
+points distributed over an area of
+200
+m
+2
+200\text{\,}{\mathrm{m}}^{2}
+.
+Each point is splatted onto all four levels of our
+surfel
+map with only a single thread or up to four threads in parallel.
+We also check whether to iterate first over all points and the level second (P
+→
+\rightarrow
+L) or vice versa.
+Table
+X
+shows that our optimized implementation with a single thread provides a similar speedup to using four threads for regular splatting.
+Moreover, our solution still profits from the higher thread count and from first processing all levels per point (L
+→
+\rightarrow
+P).
+IV-G
+Further Qualitative Examples
+a)
+b)
+c)
+Fig. 9:
+Aggregated pointclouds from separate locations recorded during a fire fighting exercise with the fire brigade of the district Viersen at the abandoned Javelin Barracks in Elmpt, Germany.
+The visible row houses consist of five attached units with a combined width of
+≈
+30
+m
+\approx$30\text{\,}\mathrm{m}$
+.
+Map in a), b) are colored by height from low (blue) to high (yellow).
+The map in c) corresponds to b) and is colored by projection into a
+360
+∘
+360^{\circ}
+camera.
+Recently, we deployed our
+UAV
+during a forest fire training exercise by the fire brigade of the district Viersen at the abandoned Javelin Barracks in Elmpt, Germany.
+Figure
+9
+shows the height-colored point clouds from multiple flights at separate locations.
+Each
+≈
+30
+m
+\approx$30\text{\,}\mathrm{m}$
+wide row house consists of five attached units in a state of disrepair with many windows and doors missing.
+During the exercise, the trainers set the bushes in front of the left houses in Fig.
+9
+a) and close to the tree in b) on fire.
+After the brush fire was extinguished, our
+UAV
+inspected the scene and directly provided an overview for the firefighters to assess the extent of the burned vegetation.
+Figure
+9
+b) shows the reconstructed
+LiDAR
+map.
+V
+Summary
+In this work, we presented a novel continuous-time
+LIO
+called
+LIO-MARS
+and verified our key claims.
+Our system extends
+MARS
+[
+3
+]
+by introducing a non-uniform B-spline, active motion compensation, and tight coupling of
+LiDAR
+and
+IMU
+.
+The non-uniform continuous-time B-spline adapts better to variations in scan timing without introducing additional delays.
+For this, we propose a novel strategy for the temporal knot placement to better represent the sliding window used for state estimation at runtime.
+As a consequence, we achieve better numerical stability during optimization compared to its uniform counterpart.
+A temporal separation into intra-scan segments facilitates motion compensation at optimization time.
+Meanwhile, an
+UT
+compensates individual
+surfel
+, which leads to more concise covariances for measured surfaces.
+Leveraging complementary motion estimates further improves consistency and robustness.
+For this, we derived the analytic Jacobians for relative motion constraints, like preintegrated
+IMU
+measurements or relative poses.
+Our system generates data-dependent new keyframes from the motion-compensated scans and selects a subset of keyframes for local map generation based on a
+surfel
+-dependent overlap.
+Moreover, the local map scale adapts to the measured distances in the sensor’s vicinity to better represent open or narrow environments.
+We modified the embedding of points into the permutohedral lattice using an inverse permutation and parallel min-max-sorting coupled with efficient
+SIMD
+instructions.
+In this way, our improved embedding achieves a
+≈
+3.3
+\approx$3.3$
+-fold increase in throughput without changing the thread count.
+Furthermore, we exploit the inherent symmetry within
+surfel
+covariances and the
+GMM
+computation and rephrase both using Kronecker sums and products for more efficient calculation.
+As a consequence, the real-time performance per iteration improves on average by a factor of two.
+In total, we tested
+14
+14
+other current
+LO
+and
+LIO
+algorithms on multiple
+LiDAR
+datasets in
+UAV
+, ground vehicle and handheld sensor scenarios.
+Overall, our system is the best-performing continuous-time method delivering state-of-the-art performance in real-time.
+Acknowledgments
+We would like to express our gratitude to the fire brigade of the district Viersen for the oportunity to participate in their forest fire training exercises.
+
+This work has been supported by the German Federal Ministry of Education and Research (BMBF) in the projects “Kompetenzzentrum: Etablierung des Deutschen Rettungsrobotik-Zentrums (E-DRZ)”, grant 13N16477, and “UMDenken: Supportive monitoring of turntable ladder operations for firefighting using IR images”, grant 13N16811.
+References
+References
+[1]
+Shehryar Khattak et al.
+“Complementary Multi–Modal Sensor Fusion for Resilient Robot Pose Estimation in Subterranean Environments”
+In
+International Conference on Unmanned Aircraft Systems (ICUAS)
+, 2020, pp. 1024–1029
+DOI:
+10.1109/ICUAS48674.2020.9213865
+[2]
+Shibo Zhao et al.
+“Super Odometry: IMU-centric LiDAR-Visual-Inertial Estimator for Challenging Environments”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2021, pp. 8729–8736
+DOI:
+10.1109/IROS51168.2021.9635862
+[3]
+Jan Quenzel and Sven Behnke
+“Real-time Multi-Adaptive-Resolution-Surfel 6D LiDAR Odometry using Continuous-time Trajectory Optimization”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2021, pp. 5499–5506
+DOI:
+10.1109/IROS51168.2021.9636763
+[4]
+Ignacio Vizzo et al.
+“KISS-ICP: In Defense of Point-to-Point ICP – Simple, Accurate, and Robust Registration If Done the Right Way”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.2
+, 2023, pp. 1029–1036
+DOI:
+10.1109/LRA.2023.3236571
+[5]
+Wei Xu et al.
+“FAST-LIO2: Fast Direct LiDAR-Inertial Odometry”
+In
+IEEE Transactions on Robotics (T-RO)
+38.4
+, 2022, pp. 2053–2073
+DOI:
+10.1109/TRO.2022.3141876
+[6]
+Kenny Chen, Ryan Nemiroff and Brett T. Lopez
+“Direct LiDAR-Inertial Odometry: Lightweight LIO with Continuous-Time Motion Correction”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2023, pp. 3983–3989
+DOI:
+10.1109/ICRA48891.2023.10160508
+[7]
+Pierre Dellenbach, Jean-Emmanuel Deschaud, Bastien Jacquet and François Goulette
+“CT-ICP: Real-time Elastic LiDAR Odometry with Loop Closure”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2022, pp. 5580–5586
+DOI:
+10.1109/ICRA46639.2022.9811849
+[8]
+Jiajun Lv et al.
+“CLINS: Continuous-Time Trajectory Estimation for LiDAR-Inertial System”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2021, pp. 6657–6663
+DOI:
+10.1109/IROS51168.2021.9636676
+[9]
+David Droeschel and Sven Behnke
+“Efficient Continuous-time SLAM for 3D LiDAR-based Online Mapping”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2018, pp. 5000–5007
+DOI:
+10.1109/ICRA.2018.8461000
+[10]
+Peter Lancaster and Miron Tismenetsky
+“The Theory of Matrices: With Applications”, Computer Science and Scientific Computing
+Elsevier Science, 1985
+[11]
+Roger A. Horn and Charles R. Johnson
+“Matrix equations and the Kronecker product”
+In
+Topics in Matrix Analysis
+Cambridge University Press, 1991, pp. 239–297
+DOI:
+10.1017/CBO9780511840371
+[12]
+Xiaolei Lang et al.
+“Coco-LIC: Continuous-Time Tightly-Coupled LiDAR-Inertial-Camera Odometry Using Non-Uniform B-Spline”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.11
+, 2023, pp. 7074–7081
+DOI:
+10.1109/LRA.2023.3315542
+[13]
+Dirk Holz et al.
+“Registration with the Point Cloud Library: A Modular Framework for Aligning in 3-D”
+In
+IEEE Robotics & Automation Magazine
+22.4
+, 2015, pp. 110–124
+DOI:
+10.1109/MRA.2015.2432331
+[14]
+Paul. Besl and Neil. McKay
+“A method for registration of 3-D shapes”
+In
+IEEE Transactions on Pattern Analysis and Machine Intelligence (T-PAMI)
+14.2
+, 1992, pp. 239–256
+DOI:
+10.1109/34.121791
+[15]
+Aleksandr Segal, Dirk Haehnel and Sebastian Thrun
+“Generalized-ICP”
+In
+Proceedings of Robotics: Science and Systems (RSS)
+, 2009
+DOI:
+10.15607/RSS.2009.V.021
+[16]
+Wei Xu and Fu Zhang
+“FAST-LIO: A Fast, Robust LiDAR-Inertial Odometry Package by Tightly-Coupled Iterated Kalman Filter”
+In
+IEEE Robotics and Automation Letters (RA-L)
+6.2
+, 2021, pp. 3317–3324
+DOI:
+10.1109/LRA.2021.3064227
+[17]
+Turcan Tuna et al.
+“X-ICP: Localizability-Aware LiDAR Registration for Robust Localization in Extreme Environments”
+In
+IEEE Transactions on Robotics (T-RO)
+40
+, 2024, pp. 452–471
+DOI:
+10.1109/TRO.2023.3335691
+[18]
+Daehan Lee, Hyungtae Lim and Soohee Han
+“GenZ-ICP: Generalizable and Degeneracy-Robust LiDAR Odometry Using an Adaptive Weighting”
+In
+IEEE Robotics and Automation Letters (RA-L)
+10.1
+, 2025, pp. 152–159
+DOI:
+10.1109/LRA.2024.3498779
+[19]
+Jens Behley and Cyrill Stachniss
+“Efficient Surfel-Based SLAM using 3D Laser Range Data in Urban Environments”
+In
+Proceedings of Robotics: Science and Systems (RSS)
+, 2018
+DOI:
+10.15607/RSS.2018.XIV.016
+[20]
+Kenny Chen, Brett T. Lopez, Ali-akbar Agha-mohammadi and Ankur Mehta
+“Direct LiDAR Odometry: Fast Localization With Dense Point Clouds”
+In
+IEEE Robotics and Automation Letters (RA-L)
+7.2
+, 2022, pp. 2000–2007
+DOI:
+10.1109/LRA.2022.3142739
+[21]
+Tixiao Shan et al.
+“LIO-SAM: Tightly-coupled LiDAR Inertial Odometry via Smoothing and Mapping”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 5135–5142
+DOI:
+10.1109/IROS45743.2020.9341176
+[22]
+Tiziano Guadagnino et al.
+“Kinematic-ICP: Enhancing LiDAR Odometry with Kinematic Constraints for Wheeled Mobile Robots Moving on Planar Surfaces”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2025, pp. 11090–11096
+DOI:
+10.1109/ICRA55743.2025.11128503
+[23]
+Ji Zhang, Michael Kaess and Sanjiv Singh
+“On degeneracy of optimization-based state estimation problems”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2016, pp. 809–816
+DOI:
+10.1109/ICRA.2016.7487211
+[24]
+Samer B. Nashed, Jong Jin, Roger Webster and Joseph W. Durham
+“Robust Rank Deficient SLAM”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2021, pp. 6603–6608
+DOI:
+10.1109/IROS51168.2021.9636443
+[25]
+Turcan Tuna et al.
+“Informed, Constrained, Aligned: A Field Analysis on Degeneracy-aware Point Cloud Registration in the Wild”, 2024
+arXiv:
+2408.11809 [cs.RO]
+[26]
+Jonathan. Barron
+“A General and Adaptive Robust Loss Function”
+In
+IEEE Conference on Computer Vision and Pattern Recognition (CVPR)
+, 2019, pp. 4326–4334
+DOI:
+10.1109/CVPR.2019.00446
+[27]
+Pavel Petracek, Kostas Alexis and Martin Saska
+“RMS: Redundancy-Minimizing Point Cloud Sampling for Real-Time Pose Estimation”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.6
+, 2024, pp. 5230–5237
+DOI:
+10.1109/LRA.2024.3389820
+[28]
+Jian Tang et al.
+“LiDAR Scan Matching Aided Inertial Navigation System in GNSS-Denied Environments”
+In
+Sensors
+15.7
+, 2015, pp. 16710–16728
+DOI:
+10.3390/s150716710
+[29]
+Weikun Zhen, Sam Zeng and Sebastian Scherer
+“Robust localization and localizability estimation with a rotating laser scanner”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2017, pp. 6240–6245
+DOI:
+10.1109/ICRA.2017.7989739
+[30]
+Shibo Zhao, Zheng Fang, HaoLai Li and Sebastian Scherer
+“A Robust Laser-Inertial Odometry and Mapping Method for Large-Scale Highway Environments”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2019, pp. 1285–1292
+DOI:
+10.1109/IROS40897.2019.8967880
+[31]
+Chao Qin et al.
+“LINS: A LiDAR-Inertial State Estimator for Robust and Efficient Navigation”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2020, pp. 8899–8906
+DOI:
+10.1109/ICRA40945.2020.9197567
+[32]
+Dongjiao He et al.
+“Point-LIO: Robust High-Bandwidth Light Detection and Ranging Inertial Odometry”
+In
+Advanced Intelligent Systems
+5.7
+, 2023, pp. 2200459
+DOI:
+10.1002/aisy.202200459
+[33]
+Minwoo Jung, Sangwoo Jung and Ayoung Kim
+“Asynchronous Multiple LiDAR-Inertial Odometry Using Point-Wise Inter-LiDAR Uncertainty Propagation”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.7
+, 2023, pp. 4211–4218
+DOI:
+10.1109/LRA.2023.3281264
+[34]
+Tianxiang Zhang et al.
+“AS-LIO: Spatial Overlap Guided Adaptive Sliding Window LiDAR-Inertial Odometry for Aggressive FoV Variation”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2024, pp. 10829–10836
+DOI:
+10.1109/IROS58592.2024.10801561
+[35]
+Zijie Chen, Yong Xu, Shenghai Yuan and Lihua Xie
+“iG-LIO: An Incremental GICP-based Tightly-coupled LiDAR-inertial Odometry”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.2
+, 2024, pp. 1883–1890
+DOI:
+10.1109/LRA.2024.3349915
+[36]
+Jun Liu et al.
+“Fast and Robust LiDAR-Inertial Odometry by Tightly-Coupled Iterated Kalman Smoother and Robocentric Voxels”
+In
+IEEE Transactions on Intelligent Transportation Systems (T-ITS)
+25.10
+, 2024, pp. 14486–14496
+DOI:
+10.1109/TITS.2024.3391291
+[37]
+Yanfeng Zhang et al.
+“RI-LIO: Reflectivity Image Assisted Tightly-Coupled LiDAR-Inertial Odometry”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.3
+, 2023, pp. 1802–1809
+DOI:
+10.1109/LRA.2023.3243528
+[38]
+Patrick Pfreundschuh et al.
+“COIN-LIO: Complementary Intensity-Augmented LiDAR Inertial Odometry”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2024, pp. 1730–1737
+DOI:
+10.1109/ICRA57147.2024.10610938
+[39]
+William Talbot et al.
+“Continuous-Time State Estimation Methods in Robotics: A Survey”, 2024
+arXiv:
+2411.03951 [cs.RO]
+[40]
+Steven Lovegrove, Alonso Patron-Perez and Gabe Sibley
+“Spline Fusion: A continuous-time representation for visual-inertial fusion with application to rolling shutter cameras”
+In
+British Machine Vision Conference (BMVC)
+, 2013, pp. 93.1–93.12
+DOI:
+10.5244/C.27.93
+[41]
+Chanoh Park et al.
+“Elastic LiDAR Fusion: Dense Map-Centric Continuous-Time SLAM”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2018, pp. 1206–1213
+DOI:
+10.1109/ICRA.2018.8462915
+[42]
+Kevin Daun, Marius Schnaubelt, Stefan Kohlbrecher and Oskar von Stryk
+“HectorGrapher: Continuous-time LiDAR SLAM with Multi-resolution Signed Distance Function Registration for Challenging Terrain”
+In
+IEEE International Symposium on Safety, Security and Rescue Robotics (SSRR)
+, 2021, pp. 152–159
+DOI:
+10.1109/SSRR53300.2021.9597690
+[43]
+Ken Shoemake
+“Animating Rotation with Quaternion Curves”
+In
+International Conference on Computer Graphics and Interactive Techniques (SIGGRAPH)
+, 1985, pp. 245–254
+DOI:
+10.1145/325334.325242
+[44]
+Thien-Minh Nguyen et al.
+“SLICT: Multi-Input Multi-Scale Surfel-Based LiDAR-Inertial Continuous-Time Odometry and Mapping”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.4
+, 2023, pp. 2102–2109
+DOI:
+10.1109/LRA.2023.3246390
+[45]
+Zikang Yuan et al.
+“Semi-Elastic LiDAR-Inertial Odometry”, 2023
+arXiv:
+2307.07792 [cs.RO]
+[46]
+Xin Zheng and Jianke Zhu
+“Traj-LO: In Defense of LiDAR-Only Odometry Using an Effective Continuous-Time Trajectory”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.2
+, 2024, pp. 1961–1968
+DOI:
+10.1109/LRA.2024.3352360
+[47]
+Bo Zhou, Jiajie Wu, Yan Pan and Chuanzhao Lu
+“ATI-CTLO: Adaptive Temporal Interval-Based Continuous-Time LiDAR-Only Odometry”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.12
+, 2024, pp. 11162–11169
+DOI:
+10.1109/LRA.2024.3486233
+[48]
+Christiane Sommer et al.
+“Efficient Derivative Computation for Cumulative B-splines on Lie Groups”
+In
+IEEE Conference on Computer Vision and Pattern Recognition (CVPR)
+, 2020, pp. 11145–11153
+DOI:
+10.1109/CVPR42600.2020.01116
+[49]
+Ji Zhang and Sanjiv Singh
+“LOAM: LiDAR Odometry and Mapping in Real-time”
+In
+Proceedings of Robotics: Science and Systems (RSS)
+, 2014
+DOI:
+10.15607/RSS.2014.X.007
+[50]
+Sameer Agarwal, Keir Mierle and The Ceres Solver Team
+“Ceres Solver”, 2022
+URL:
+https://github.com/ceres-solver/ceres-solver
+[51]
+Jiajun Lv et al.
+“Continuous-Time Fixed-Lag Smoothing for LiDAR-Inertial-Camera SLAM”
+In
+IEEE/ASME Transactions on Mechatronics
+28.4
+, 2023, pp. 2259–2270
+DOI:
+10.1109/TMECH.2023.3241398
+[52]
+Thien-Minh Nguyen et al.
+“Eigen Is All You Need: Efficient LiDAR-Inertial Continuous-Time Odometry With Internal Association”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.6
+, 2024, pp. 5330–5337
+DOI:
+10.1109/LRA.2024.3391049
+[53]
+Ziyu Cao, William Talbot and Kailai Li
+“RESPLE: Recursive Spline Estimation for LiDAR-Based Odometry”
+In
+IEEE Robotics and Automation Letters (RA-L)
+10.10
+, 2025, pp. 10666–10673
+DOI:
+10.1109/LRA.2025.3604758
+[54]
+Chi Hay Tong, Paul Furgale and Timothy. Barfoot
+“Gaussian Process Gauss–Newton for non-parametric simultaneous localization and mapping”
+In
+The International Journal of Robotics Research (IJRR)
+32.5
+, 2013, pp. 507–525
+DOI:
+10.1177/0278364913478672
+[55]
+Sean Anderson, Timothy D. Barfoot, Chi Hay Tong and Simo Särkkä
+“Batch nonlinear continuous-time trajectory estimation as exactly sparse Gaussian process regression”
+In
+AR
+39.3
+, 2015, pp. 221–238
+DOI:
+10.1007/s10514-015-9455-y
+[56]
+Xin Zheng and Jianke Zhu
+“Traj-LIO: A Resilient Multi-LiDAR Multi-IMU State Estimator Through Sparse Gaussian Process”, 2024
+arXiv:
+2402.09189 [cs.RO]
+[57]
+Thien-Minh Nguyen et al.
+“GPTR: Gaussian Process Trajectory Representation for Continuous-Time Motion Estimation”, 2024
+arXiv:
+2410.22931 [cs.RO]
+[58]
+Yuchen Wu et al.
+“Picking up Speed: Continuous-Time LiDAR-Only Odometry Using Doppler Velocity Measurements”
+In
+IEEE Robotics and Automation Letters (RA-L)
+8.1
+, 2023, pp. 264–271
+DOI:
+10.1109/LRA.2022.3226068
+[59]
+Keenan Burnett, Angela. Schoellig and Timothy. Barfoot
+“Continuous-Time Radar-Inertial and LiDAR-Inertial Odometry Using a Gaussian Process Motion Prior”
+In
+IEEE Transactions on Robotics (T-RO)
+41
+, 2024, pp. 1059–1076
+DOI:
+10.1109/TRO.2024.3521856
+[60]
+Hongming Shen et al.
+“CTE-MLO: Continuous-Time and Efficient Multi-LiDAR Odometry With Localizability-Aware Point Cloud Sampling”
+In
+IEEE Transactions on Field Robotics (T-FR)
+2
+, 2025, pp. 165–187
+DOI:
+10.1109/TFR.2025.3543142
+[61]
+Joan Solà, Jérémie Deray and Dinseh Atchuthan
+“A micro Lie theory for state estimation in robotics”, 2018
+arXiv:
+1812.01537 [cs.RO]
+[62]
+Kaihuai Qin
+“General Matrix Representations for B-splines”
+In
+Pacific Conference on Computer Graphics and Applications (PCCGA)
+, 1998, pp. 37–43
+DOI:
+10.1109/PCCGA.1998.731996
+[63]
+Mark K. Transtrum and James P. Sethna
+“Improvements to the Levenberg-Marquardt algorithm for nonlinear least-squares minimization”, 2012
+arXiv:
+1201.5885 [physics.data-an]
+[64]
+Nicholas. Higham
+“Accuracy and Stability of Numerical Algorithms”
+Society for IndustrialApplied Mathematics, 2002
+DOI:
+10.1137/1.9780898718027
+[65]
+Lintong Zhang, Marco Camurri, David Wisth and Maurice Fallon
+“Multi-Camera LiDAR Inertial Extension to the Newer College Dataset”, 2021
+arXiv:
+2112.08854 [cs.RO]
+[66]
+Patrick Geneva et al.
+“OpenVINS: A Research Platform for Visual-Inertial Estimation”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2020, pp. 4666–4672
+DOI:
+10.1109/ICRA40945.2020.9196524
+[67]
+Jakob Engel, Vladlen Koltun and Daniel Cremers
+“Direct Sparse Odometry”
+In
+IEEE Transactions on Pattern Analysis and Machine Intelligence (T-PAMI)
+40.3
+, 2018, pp. 611–625
+DOI:
+10.1109/TPAMI.2017.2658577
+[68]
+Vladyslav Usenko et al.
+“Visual-Inertial Mapping With Non-Linear Factor Recovery”
+In
+IEEE Robotics and Automation Letters (RA-L)
+5.2
+, 2020, pp. 422–429
+DOI:
+10.1109/LRA.2019.2961227
+[69]
+Nikolaus Demmel et al.
+“Square Root Marginalization for Sliding-Window Bundle Adjustment”
+In
+IEEE International Conference on Computer Vision (ICCV)
+, 2021, pp. 13240–13248
+DOI:
+10.1109/ICCV48922.2021.01301
+[70]
+Guoquan P. Huang, Anastasios I. Mourikis and Stergios I. Roumeliotis
+“Analysis and improvement of the consistency of extended Kalman filter based SLAM”
+In
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2008, pp. 473–479
+DOI:
+10.1109/ROBOT.2008.4543252
+[71]
+Stefan Leutenegger et al.
+“Keyframe-based visual–inertial odometry using nonlinear optimization”
+In
+The International Journal of Robotics Research (IJRR)
+34.3
+, 2015, pp. 314–334
+DOI:
+10.1177/0278364914554813
+[72]
+Milad Ramezani et al.
+“The Newer College Dataset: Handheld LiDAR, Inertial and Vision with Ground Truth”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 4353–4360
+DOI:
+10.1109/IROS45743.2020.9340849
+[73]
+Simon J. Julier and Jeffrey K. Uhlmann
+“New extension of the Kalman filter to nonlinear systems”
+In
+Signal Processing, Sensor Fusion, and Target Recognition VI
+3068
+, 1997
+DOI:
+10.1117/12.280797
+[74]
+Eric A. Wan and Rudolph Van Der Merwe
+“The unscented Kalman filter for nonlinear estimation”
+In
+IEEE Adaptive Systems for Signal Processing, Communications, and Control Symposium (AS-SPCC)
+, 2000, pp. 153–158
+DOI:
+10.1109/ASSPCC.2000.882463
+[75]
+Yuanxin Wu, Dewen Hu, Meiping Wu and Xiaoping Hu
+“A Numerical-Integration Perspective on Gaussian Filters”
+In
+IEEE Transactions on Signal Processing (TSP)
+54.8
+, 2006, pp. 2910–2921
+DOI:
+10.1109/TSP.2006.875389
+[76]
+Simone Ferrari, Luca Giammarino, Leonardo Brizi and Giorgio Grisetti
+“MAD-ICP: It is All About Matching Data – Robust and Informed LiDAR Odometry”
+In
+IEEE Robotics and Automation Letters (RA-L)
+9.11
+, 2024, pp. 9175–9182
+DOI:
+10.1109/LRA.2024.3456509
+[77]
+Agner Fog
+“VCL - C++ vector class library manual”,
+https://www.agner.org/optimize/vcl_manual.pdf
+, 2022
+[78]
+Feliks Gantmakher
+“The theory of matrices”
+American Mathematical Society, 1960
+[79]
+Andrew Adams, Jongmin Baek and Myers Davis
+“Fast High-Dimensional Filtering Using the Permutohedral Lattice”
+In
+Computer Graphics Forum
+29.2
+, 2010, pp. 753–762
+DOI:
+10.1111/j.1467-8659.2009.01645.x
+[80]
+Intel Corporation
+“Intrinsics for Integer Gather and Scatter Operations”,
+https://www.intel.com/content/www/us/en/docs/cpp-compiler/developer-guide-reference/2021-8/intrinsics-for-int-gather-and-scatter-ops.html
+, 2023
+[81]
+Sergio Pissanetzky
+“Linear Algebraic Equations”
+In
+Sparse Matrix Technology
+Academic Press, 1984
+DOI:
+10.1016/B978-0-12-557580-5.50007-7
+[82]
+Intel Corporation
+“Shuffle Intrinsics”,
+https://www.intel.com/content/www/us/en/docs/cpp-compiler/developer-guide-reference/2021-10/shuffle-intrinsics.html
+, 2023
+[83]
+Intel Corporation
+“Intrinsics for Permute Operations”,
+https://www.intel.com/content/www/us/en/docs/cpp-compiler/developer-guide-reference/2021-10/intrinsics-for-permute-operations-001.html
+, 2021
+[84]
+Thien-Minh Nguyen et al.
+“MCD: Diverse Large-Scale Multi-Campus Dataset for Robot Perception”
+In
+IEEE Conference on Computer Vision and Pattern Recognition (CVPR)
+, 2024, pp. 22304–22313
+DOI:
+10.1109/CVPR52733.2024.02105
+[85]
+Michael Grupp
+“evo: Python package for the evaluation of odometry and SLAM”,
+https://github.com/MichaelGrupp/evo
+, 2017
+[86]
+Zichao Zhang and Davide Scaramuzza
+“A Tutorial on Quantitative Trajectory Evaluation for Visual(-Inertial) Odometry”
+In
+IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2018, pp. 7244–7251
+DOI:
+10.1109/IROS.2018.8593941
+[87]
+John R. Hershey and Peder A. Olsen
+“Approximating the Kullback Leibler divergence between Gaussian mixture models”
+In
+IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)
+, 2007, pp. IV-317-IV–320
+DOI:
+10.1109/ICASSP.2007.366913
+Biography Section
+Jan Quenzel
+received his M.Sc. degree in Computer Science from the University of Lübeck in 2015.
+Since August 2015, he is a member of the Autonomous Intelligent Systems Group at the University of Bonn.
+His research focuses on real-time multi-modal odometry for unmanned aerial vehicles, scene reconstruction, and sensor calibration.
+Sven Behnke
+is since 2008 professor for Autonomous Intelligent Systems at the
+University of Bonn and director of the Computer Science Institute VI – Intelligent Systems and Robotics.
+He heads the research area Embodied AI of the Lamarr Institute for Machine Learning and Artificial Intelligence and is ELLIS Fellow.
+Prof. Behnke received his M.S. degree in Computer Science (Dipl.-Inform.) in 1997 from Martin-Luther-Universität Halle-Wittenberg.
+In 2002, he obtained a Ph.D. in Computer Science (Dr. rer. nat.) from Freie Universität Berlin.
+He spent the year 2003 as postdoctoral researcher at the International Computer Science Institute, Berkeley, CA. From 2004 to 2008, Prof. Behnke headed the Humanoid Robots Group at Albert-Ludwigs-Universität Freiburg. His research interests include cognitive robotics, computer vision, and machine learning.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

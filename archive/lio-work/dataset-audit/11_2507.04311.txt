@@ -1,0 +1,3361 @@
+Vibration-aware Lidar-Inertial Odometry based on Point-wise Post-Undistortion Uncertainty
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Work
+II-A
+Point Cloud Undistortion
+II-B
+Point Uncertainty Modeling
+III
+Method
+III-A
+State Definition and Iterated Kalman Filter
+III-B
+Point-wise Post-Undistortion Uncertainty
+III-B
+1
+Undistortion Error Analysis
+III-B
+2
+Point-wise Post-Uncertainty Calculation
+III-B
+3
+Vibration Intensity Estimation
+III-C
+Uncertainty-Aware Iterated Kalman Filter
+III-C
+1
+Observation Model
+III-C
+2
+Uncertainty-Guided Scan-to-Map Matching
+III-C
+3
+Uncertainty-Weighted Residual Computation
+IV
+Experiments
+IV-A
+The 3DoF Vibration Platform Experiment
+IV-B
+Public Dataset Experiments
+IV-C
+The Uneven Terrain Experiment
+IV-D
+Computational Complexity Evaluation
+IV-E
+Ablation Study and Different Vibration Estimation Methods
+V
+Conclusion
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2507.04311v1 [cs.RO] 06 Jul 2025
+Vibration-aware Lidar-Inertial Odometry based on
+Point-wise Post-Undistortion Uncertainty
+Yan Dong
+Affiliation:
+Yan Dong, Enci Xu, Shaoqiang Qiu, Wenxuan Li, and Bin Han are with the State Key Laboratory of Intelligent Manufacturing Equipment and Technology, School of Mechanical Science and Engineering, Huazhong University of Science and Technology, Wuhan, China. (e-mail:
+binhan@hust.edu.cn)
+Enci Xu
+Affiliation:
+Yan Dong, Enci Xu, Shaoqiang Qiu, Wenxuan Li, and Bin Han are with the State Key Laboratory of Intelligent Manufacturing Equipment and Technology, School of Mechanical Science and Engineering, Huazhong University of Science and Technology, Wuhan, China. (e-mail:
+binhan@hust.edu.cn)
+Shaoqiang Qiu
+Affiliation:
+Yan Dong, Enci Xu, Shaoqiang Qiu, Wenxuan Li, and Bin Han are with the State Key Laboratory of Intelligent Manufacturing Equipment and Technology, School of Mechanical Science and Engineering, Huazhong University of Science and Technology, Wuhan, China. (e-mail:
+binhan@hust.edu.cn)
+Wenxuan Li
+Affiliation:
+Yan Dong, Enci Xu, Shaoqiang Qiu, Wenxuan Li, and Bin Han are with the State Key Laboratory of Intelligent Manufacturing Equipment and Technology, School of Mechanical Science and Engineering, Huazhong University of Science and Technology, Wuhan, China. (e-mail:
+binhan@hust.edu.cn)
+Yang Liu
+Affiliation:
+Yang Liu is with School of Artificial Intelligence and Automation, Huazhong University of Science and Technology, Wuhan, China.
+Bin Han
+†
+†
+thanks:
+Manuscript received 20 March 2025; accepted 30 June 2025. Date of publication DAY MONTH YEAR; date of current version DAY MONTH YEAR. This letter was recommended for publication by Associate Editor XXX and Editor XXX upon evaluation of the reviewers’ comments. This work was supported in part by the National Natural Science Foundation of China under Grant 52375015, and in part by the Interdisciplinary Research Program (Robotics and Artificial Intelligence) of HUST under Grant 2024JCYJ037.
+†
+†
+thanks:
+Digital Object Identifier (DOI): see top of this page.
+Abstract
+High-speed ground robots moving on unstructured terrains generate intense high-frequency vibrations, leading to LiDAR scan distortions in Lidar-inertial odometry (LIO). Accurate and efficient undistortion is extremely challenging due to (1) rapid and non-smooth state changes during intense vibrations and (2) unpredictable IMU noise coupled with a limited IMU sampling frequency. To address this issue, this paper introduces post-undistortion uncertainty. First, we model the undistortion errors caused by linear and angular vibrations and assign post-undistortion uncertainty to each point. We then leverage this uncertainty to guide point-to-map matching, compute uncertainty-aware residuals, and update the odometry states using an iterated Kalman filter. We conduct vibration-platform and mobile-platform experiments on multiple public datasets as well as our own recordings, demonstrating that our method achieves better performance than other methods when LiDAR undergoes intense vibration.
+Index Terms:
+LiDAR-IMU Odometry, Point Cloud, Vibration, Uncertainty Estimation
+I
+Introduction
+In recent years, field robots have developed rapidly
+[
+1
+,
+2
+]
+, and simultaneous localization and mapping (SLAM) technology serves as the foundation for achieving full autonomy
+[
+3
+]
+. Ground robots—whether wheeled, legged, or tracked—inevitably interact with the terrain, making them susceptible to the effects of uneven surfaces. These external stimuli further induce intense vibrations in the robot’s body, adversely impacting LiDAR-inertial odometry (LIO).
+Vibration induces motion distortion in LiDAR scans. The process of scan distortion removal, commonly referred to as “motion compensation,” “de-skewing” or “undistortion”, has become a standard procedure in many LIO systems and has been widely studied
+[
+4
+,
+5
+,
+6
+,
+7
+]
+. Most of these undistortion methods rely on IMU data or trajectory smoothing assumptions to estimate motion within a scan and subsequently correct the positions of the scanned points. Unfortunately, under intense vibration, the state changes more rapidly and non-smoothly, leading to unpredictable IMU noise. While accuracy can be improved to some extent by employing vibration isolation, high-performance IMUs, or more complex computational methods
+[
+8
+]
+, these approaches inevitably increase hardware and computational costs. Therefore, achieving accurate undistortion in high-vibration scenarios remains challenging within acceptable hardware constraints and computational time limits.
+Fig. 1:
+Illustration of the proposed post-undistortion uncertainty. (a) A high-frequency angular vibration is applied to the robot equipped with LiDAR and IMU in the simulation engine. (b) Ground-truth poses from the simulation engine vs. estimated poses from a 100Hz noisy IMU during a single LiDAR scan (0.1s). The gap between the two curves (black region) represents the undistortion error. (c) Yellow, black, and red dots denote raw points, IMU-aided undistorted points, and error-free undistorted points obtained from ground-truth poses, respectively. black ellipsoids represent the proposed post-undistortion uncertainties.
+We argue that point cloud undistortion does not need to be highly accurate—as long as the uncertainty after undistortion can be estimated. Therefore, we introduce “point-wise post-undistortion uncertainty” to quantify the uncertainty of each point after undistortion under intense vibration (Fig.
+1
+). This paper aims to address two key challenges: 1)
+How to represent the errors introduced by vibration after point cloud undistortion
+, and 2)
+How to leverage this uncertainty to enhance the LIO system
+. The main contributions of this paper are:
+Fig. 2:
+Overview of the proposed LIO system. The core of this system is that each point in a scan is assigned a point-wise post-undistortion uncertainty.
+•
+We analyze the causes of undistortion errors from angular and linear vibrations and establish uncertainties for both rotation and translation, enabling the modeling of post-undistortion uncertainty for each scan point.
+•
+We propose a vibration-aware LIO framework based on this uncertainty, incorporating uncertainty-guided scan-to-map matching and uncertainty-weighted residual computation within an iterated Kalman filter (iKF) for state estimation.
+•
+We conduct both vibration-platform and mobile-platform experiments, demonstrating the effectiveness of our method. Additionally, we collect several challenging sequences using a wheeled robot in an unstructured environment. These sequences includes cm-level ground-truth trajectories and are available
+1
+1
+1
+https://drive.google.com/drive/folders/1wtDIPiUBqs9FbEoeLWOyvwkLmb2QpORX
+.
+II
+Related Work
+II-A
+Point Cloud Undistortion
+LiDAR requires a certain amount of time to complete a full scan, typically 100 ms, and estimating LiDAR motion during this period is crucial for undistortion. Early methods, such as LOAM
+[
+4
+]
+, estimate the motion of the current scan based on historical data, making them suitable only for slow-motion scenarios. By incorporating higher-frequency sensors like IMUs and wheel odometry, linear interpolation and integration have been widely adopted to estimate motion during the scan
+[
+5
+,
+6
+]
+. To handle rapidly changing motions, some approaches divide a single scan into smaller segments for more fine-grained undistortion
+[
+9
+]
+. However, segmentation alone cannot fundamentally eliminate errors.
+Many researchers have adopted a continuous-time (CT) approach for undistortion. The most commonly used methods employ B-spline interpolation to generate a smoother trajectory, utilizing either evenly spaced
+[
+10
+]
+or non-uniform
+[
+7
+]
+control points to model LiDAR motion. However, in cases of aggressive motion, trajectory continuity may be violated. To address this, CT-ICP
+[
+11
+]
+introduces different constraints for intra-frame and inter-frame motions to achieve elastic undistortion. In addition to B-spline interpolation, the Gaussian Processes (GP) has also been applied
+[
+8
+]
+. However, CT-based methods generally involve significant computational overhead, making real-time performance challenging to achieve.
+II-B
+Point Uncertainty Modeling
+LiDAR emits and receives laser pulses to obtain distance information. Consequently, the measurements inherently involve geometric uncertainty. Since a LiDAR beam may exhibit errors in both angle and range, it is common to model range errors and beam divergence as Gaussian distributions
+[
+12
+,
+13
+]
+. Recently, CTA-LO
+[
+14
+]
+has considered the effects of surface reflectance and developed a spot error entropy model. Despite the variety of modeling strategies, most SLAM algorithms simply model measurement uncertainty as a 3D Gaussian distribution in space
+[
+5
+,
+15
+]
+.
+Researchers have also explored how to utilize point uncertainty in scan registration to minimize the impact of measurement errors. In
+[
+16
+]
+, the effect of point skewing on ICP is analyzed, and the pipeline directly incorporates skewed points without performing undistortion. In
+[
+17
+]
+, various weighting methods are proposed to address measurement errors.
+III
+Method
+The proposed algorithm is illustrated in Fig.
+2
+. The algorithm primarily consists of two parts: 1) obtaining the point-wise post-undistortion uncertainty, and 2) updating the estimate state by an iKF considering this uncertainty. In this section, we first introduce the notation for state estimation in Sec.
+III-A
+.
+III-A
+State Definition and Iterated Kalman Filter
+The state definition and on-manifold computation in this section are similar to those in Fast-LIO
+[
+5
+]
+. The odometry coordinate frame is aligned with the IMU on the robot, denoted as
+I
+I
+. The global frame
+G
+G
+is defined as the IMU’s coordinate system after the system initialization. The entire LIO framework estimates the robot’s pose in the global frame at any given time. The complete state is defined as:
+𝒙
+≜
+[
+G
+𝑹
+I
+T
+𝒑
+I
+T
+G
+𝒗
+I
+T
+G
+𝒃
+ω
+T
+𝒃
+a
+T
+]
+T
+\bm{x}\triangleq[^{G}\bm{R}_{I}^{T}\quad{}^{G}\bm{p}_{I}^{T}\quad{}^{G}\bm{v}_{I}^{T}\quad\bm{b}_{\omega}^{T}\quad\bm{b}_{a}^{T}]^{T}
+(1)
+where
+𝑹
+I
+G
+{}^{G}\bm{R}_{I}
+and
+𝒑
+I
+G
+{}^{G}\bm{p}_{I}
+represent the rotation and translation from the IMU frame to the global frame,
+𝒗
+I
+G
+{}^{G}\bm{v}_{I}
+denotes the velocity, and
+𝒃
+ω
+\bm{b}_{\omega}
+and
+𝒃
+a
+\bm{b}_{a}
+are the IMU random walk biases.
+When an IMU measurement comes, the state
+𝒙
+\bm{x}
+transits by the discrete transition model:
+𝒙
+k
++
+1
+=
+𝒙
+k
+⊞
+(
+Δ
+​
+t
+​
+f
+​
+(
+𝒙
+i
+,
+𝒖
+i
+,
+𝒘
+i
+)
+)
+\bm{x}_{k+1}=\bm{x}_{k}\boxplus(\Delta tf(\bm{x}_{i},\bm{u}_{i},\bm{w}_{i}))
+(2)
+The input
+𝒖
+\bm{u}
+, process noise
+𝒘
+\bm{w}
+and function
+f
+f
+are defined as:
+f
+⁡
+(
+𝒙
+,
+𝒖
+,
+𝒘
+)
+=
+[
+𝝎
+m
+−
+𝒃
+ω
+−
+𝒏
+ω
+G
+𝒗
+I
++
+1
+2
+(
+G
+𝑹
+I
+(
+𝒂
+m
+−
+𝒃
+a
+−
+𝒏
+a
+)
++
+𝒈
+)
+Δ
+t
+𝑹
+I
+G
+​
+(
+𝒂
+m
+−
+𝒃
+a
+−
+𝒏
+a
+)
++
+𝒈
+𝒏
+b
+ω
+𝒏
+b
+a
+]
+f(\bm{x},\bm{u},\bm{w})=\begin{bmatrix}\bm{\omega}_{m}-{\color[rgb]{0,0,0}\bm{b}_{\omega}-\bm{n}_{\omega}}\\
+{}^{G}\bm{v}_{I}+\frac{1}{2}(^{G}\bm{R}_{I}(\bm{a}_{m}-\bm{b}_{a}-\bm{n}_{a})+\bm{g})\Delta t\\
+{}^{G}\bm{R}_{I}(\bm{a}_{m}-\bm{b}_{a}-\bm{n}_{a})+\bm{g}\\
+{\color[rgb]{0,0,0}\bm{n}_{b_{\omega}}}\\
+\bm{n}_{b_{a}}\end{bmatrix}
+(3)
+where
+𝝎
+m
+\bm{\omega}_{m}
+and
+𝒂
+m
+\bm{a}_{m}
+are the raw IMU measurements,
+𝒏
+ω
+\bm{n}_{\omega}
+,
+𝒏
+a
+\bm{n}_{a}
+,
+𝒏
+b
+ω
+\bm{n}_{b_{\omega}}
+and
+𝒏
+b
+a
+\bm{n}_{b_{a}}
+are measurement noises in
+𝝎
+m
+\bm{\omega}_{m}
+,
+𝒂
+m
+\bm{a}_{m}
+,
+𝒃
+ω
+\bm{b}_{\omega}
+and
+𝒃
+a
+\bm{b}_{a}
+, respectively, which are modeled as random walk.
+𝒈
+\bm{g}
+is the gravity.
+Fig. 3:
+Post-undistortion uncertainty caused by rotational vibration. During a single scan, a sensor experiences rotational jitter along the
+y
+y
+axis. A scan point
+𝒑
+j
+′
+\bm{p}_{j}^{{}^{\prime}}
+is undistorted using IMU data resulting in
+𝒑
+j
+\bm{p}_{j}
+, which deviates from the ideal undistorted point
+𝒑
+j
+g
+​
+t
+\bm{p}_{j}^{gt}
+. The rotational error caused by angular vibrations contributes to the uncertainty of
+𝒑
+j
+\bm{p}_{j}
+.
+TABLE I:
+Notations used in proposed method
+Symbol
+Description
+𝒑
+j
+′
+L
+{}^{L}\bm{p}^{\prime}_{j}
+raw point, the
+j
+j
+-th point in a single LiDAR scan before the undistortion process
+𝒑
+j
+L
+{}^{L}\bm{p}_{j}
+calculated undistort point, the
+j
+j
+-th point position after undistortion based on LiDAR motion estimated by the IMU
+𝒑
+g
+​
+t
+L
+{}^{L}\bm{p}^{gt}
+ground-truth point, the accurate position of the
+j
+j
+-th point
+without measurement noise
+after undistortion by the ideal error-free LiDAR motion
+III-B
+Point-wise Post-Undistortion Uncertainty
+III-B
+1
+Undistortion Error Analysis
+For clarity, we define the notations used in this section in Table
+I
+. All variables are expressed in the LiDAR coordinate frame.
+When the robot undergoes violent vibrations, the IMU generates significant measurement noise. Consequently, even if the LiDAR itself has no measurement error, undistorting the point cloud using these IMU measurements does not strictly correct the points to their true positions. Figure
+3
+presents a demonstration case.
+We revisit the undistortion process: all points in a scan are aligned to the initial time
+t
+0
+t_{0}
+of the scan using IMU data. In the absence of errors, the following condition should hold:
+L
+𝒑
+j
+=
+𝑹
+t
+0
+j
+L
+𝒑
+′
+j
++
+𝑻
+t
+0
+j
+^{L}\bm{p}_{j}=\bm{R}^{t_{0}}_{j}\ {}^{L}\bm{p}^{{}^{\prime}}_{j}\ +\bm{T}^{t_{0}}_{j}\
+(4)
+where
+𝑹
+j
+t
+0
+\bm{R}_{j}^{t_{0}}
+and
+𝑻
+j
+t
+0
+\bm{T}_{j}^{t_{0}}
+represent the rotation and translation from the initial time
+t
+0
+t_{0}
+of the scan to the
+j
+j
+-th scan point, computed via IMU integration. Under intense vibration, due to IMU measurement noise and discretization issues, the computed
+𝑹
+j
+t
+0
+\bm{R}_{j}^{t_{0}}
+and
+𝑻
+j
+t
+0
+\bm{T}_{j}^{t_{0}}
+deviate from the error-free rotation and translation. We denote the ground-truth rotation and translation as
+𝑹
+g
+​
+t
+\bm{R}^{gt}
+and
+𝑻
+g
+​
+t
+\bm{T}^{gt}
+, respectively.
+𝒏
+𝒑
+\bm{n_{p}}
+is introduced as the error between
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+and
+𝒑
+\bm{p}
+. We omit the coordinate system
+L
+L
+, the subscripts
+j
+j
+and
+t
+0
+t_{0}
+for simplicity.
+The relationship between the ground-truth point
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+and the computed undistorted point
+𝒑
+\bm{p}
+is:
+𝒑
+g
+​
+t
+=
+𝑹
+g
+​
+t
+​
+(
+𝒑
+′
+−
+𝒏
+𝒑
+)
++
+𝑻
+g
+​
+t
+=
+(
+𝑹
+g
+​
+t
+​
+𝑹
+−
+1
+)
+​
+𝒑
++
+(
+𝑻
+g
+​
+t
+−
+(
+𝑹
+g
+​
+t
+​
+𝑹
+−
+1
+)
+​
+𝑻
+)
+−
+𝑹
+g
+​
+t
+​
+𝒏
+𝒑
+≜
+δ
+​
+𝑹
+⋅
+𝒑
++
+δ
+​
+𝑻
+−
+δ
+​
+𝑹
+⋅
+𝑹
+⋅
+𝒏
+𝒑
+\begin{split}\bm{p}^{gt}=&\bm{R}^{gt}\,(\bm{p}^{\prime}-\bm{n_{p}})+\bm{T}^{gt}\\
+=&(\bm{R}^{gt}\bm{R}^{-1})\bm{p}+(\bm{T}^{gt}-(\bm{R}^{gt}\bm{R}^{-1})\bm{T})-\bm{R}^{gt}{\bm{n_{p}}}\\
+\triangleq&\delta\!\bm{R}\cdot\bm{p}+\delta\!\bm{T}-\delta\!\bm{R}\cdot\bm{R}\cdot{\bm{n_{p}}}\end{split}
+(5)
+where
+δ
+​
+𝑹
+\delta\bm{R}
+and
+δ
+​
+𝑻
+\delta\bm{T}
+are the rotational and translational undistortion errors.
+We can calculate
+𝑹
+,
+𝑻
+\bm{R},\bm{T}
+but cannot accurately determine
+δ
+​
+𝑹
+,
+δ
+​
+𝑻
+\delta\!\bm{R},\delta\!\bm{T}
+, just as we cannot directly obtain
+𝑹
+g
+​
+t
+,
+𝑻
+g
+​
+t
+\bm{R}^{gt},\bm{T}^{gt}
+. Therefore, we characterize the error between the
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+and
+𝒑
+\bm{p}
+using the uncertainty associated with
+𝒑
+\bm{p}
+.
+III-B
+2
+Point-wise Post-Uncertainty Calculation
+To facilitate understanding, we first analyze angular errors. During the undistortion process, we denote the error between the computed and true rotations along the
+x
+x
+,
+y
+y
+, and
+z
+z
+axes as
+𝜹
+r
+=
+[
+δ
+r
+​
+x
+,
+δ
+r
+​
+y
+,
+δ
+r
+​
+z
+]
+T
+\bm{\delta}_{r}=[\delta_{rx},\delta_{ry},\delta_{rz}]^{T}
+. Given that the error is small, the rotation matrix corresponding to the errors along different axes can be approximated as:
+δ
+​
+𝑹
+x
+≈
+[
+1
+0
+0
+0
+1
+−
+δ
+r
+​
+x
+0
+δ
+r
+​
+x
+1
+]
+,
+δ
+​
+𝑹
+y
+≈
+[
+1
+0
+δ
+r
+​
+y
+0
+1
+0
+−
+δ
+r
+​
+y
+0
+1
+]
+,
+δ
+​
+𝑹
+z
+≈
+[
+1
+−
+δ
+r
+​
+z
+0
+δ
+r
+​
+z
+1
+0
+0
+0
+1
+]
+\delta\bm{R}_{x}\approx\ \begin{bmatrix}1&0&0\\
+0&1&-\delta_{rx}\\
+0&\delta_{rx}&1\end{bmatrix},\delta\bm{R}_{y}\approx\ \begin{bmatrix}1&0&\delta_{ry}\\
+0&1&0\\
+-{\color[rgb]{0,0,0}\delta_{ry}}&0&1\end{bmatrix},\delta\bm{R}_{z}\approx\ \begin{bmatrix}1&-\delta_{rz}&0\\
+\delta_{rz}&1&0\\
+0&0&1\end{bmatrix}
+(6)
+Higher-order terms can be ignored, allowing the order of rotations to be considered irrelevant. Consequently, the final rotation matrix can be expressed as:
+δ
+​
+𝑹
+≈
+[
+1
+−
+δ
+r
+​
+z
+δ
+r
+​
+y
+δ
+r
+​
+z
+1
+−
+δ
+r
+​
+x
+−
+δ
+r
+​
+y
+δ
+r
+​
+x
+1
+]
+\delta\bm{R}\approx\ \begin{bmatrix}1&-\delta_{rz}&\delta_{ry}\\
+\delta_{rz}&1&-\delta_{rx}\\
+-\delta_{ry}&\delta_{rx}&1\end{bmatrix}
+(7)
+We assume that the angular error
+𝜹
+𝒓
+\bm{\delta_{r}}
+follows a Gaussian distribution. Ideally, the mean of the error is zero:
+𝜹
+r
+∼
+N
+⁡
+(
+0
+,
+𝚺
+r
+)
+,
+𝚺
+r
+=
+d
+​
+i
+​
+a
+​
+g
+​
+{
+σ
+r
+​
+x
+2
+,
+σ
+r
+​
+y
+2
+,
+σ
+r
+​
+z
+2
+}
+\bm{\delta}_{r}\sim\ N(0,\bm{\Sigma}_{r}),\quad\bm{\Sigma}_{r}=diag\{\sigma_{rx}^{2},\sigma_{ry}^{2},\sigma_{rz}^{2}\}
+(8)
+where
+d
+​
+i
+​
+a
+​
+g
+​
+{
+⋅
+}
+diag\{\cdot\}
+represents a diagonal matrix.
+The uncertainty of
+𝒑
+\bm{p}
+represents the probability of
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+appearance, which depends on the rotational calculation error
+δ
+r
+\delta_{r}
+. To analyze the influence of
+𝜹
+r
+\bm{\delta}_{r}
+, the derivative of
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+with respect to
+𝜹
+r
+\bm{\delta}_{r}
+is calculated:
+∂
+𝒑
+g
+​
+t
+∂
+𝜹
+r
+=
+[
+0
+z
+−
+y
+−
+z
+0
+x
+y
+−
+x
+0
+]
+=
+⌊
+𝒑
+⌋
+×
+\frac{\partial\bm{p}^{gt}}{\partial\bm{\delta}_{r}}=\begin{bmatrix}0&z&-y\\
+-z&0&x\\
+y&-x&0\end{bmatrix}={\color[rgb]{0,0,0}{\lfloor\bm{p}\rfloor}_{\times}}
+(9)
+where
+⌊
+⋅
+⌋
+×
+{\lfloor\cdot\rfloor}_{\times}
+is skew-symmetric of a vector.
+Therefore, the uncertainty of the calculated undistorted point
+𝒑
+\bm{p}
+due to rotational error is:
+𝚺
+p
+r
+​
+o
+​
+t
+=
+⌊
+𝒑
+⌋
+×
+​
+𝚺
+r
+​
+⌊
+𝒑
+⌋
+×
+T
+=
+⌊
+𝒑
+⌋
+×
+⋅
+d
+​
+i
+​
+a
+​
+g
+​
+{
+σ
+r
+​
+x
+2
+,
+σ
+r
+​
+y
+2
+,
+σ
+r
+​
+z
+2
+}
+⋅
+⌊
+𝒑
+⌋
+×
+T
+\bm{\Sigma}_{p}^{rot}={\lfloor\bm{p}\rfloor}_{\times}\,\bm{\Sigma}_{r}\,{\lfloor\bm{p}\rfloor}_{\times}^{T}={\lfloor\bm{p}\rfloor}_{\times}\cdot diag\{\sigma_{rx}^{2},\sigma_{ry}^{2},\sigma_{rz}^{2}\}\cdot{\lfloor\bm{p}\rfloor}_{\times}^{T}
+(10)
+Now we address the translational uncertainty in a similar manner. We assume that the translational error
+𝜹
+​
+𝑻
+=
+[
+δ
+T
+​
+x
+,
+δ
+T
+​
+y
+,
+δ
+T
+​
+z
+]
+T
+∼
+N
+⁡
+(
+0
+,
+𝚺
+T
+)
+\bm{\delta T}=[\delta_{Tx},\delta_{Ty},\delta_{Tz}]^{T}\sim N(0,\bm{\Sigma}_{T})
+, where
+𝚺
+T
+=
+d
+​
+i
+​
+a
+​
+g
+​
+{
+σ
+T
+​
+x
+2
+,
+σ
+T
+​
+y
+2
+,
+σ
+T
+​
+z
+2
+}
+\bm{\Sigma}_{T}=diag\{\sigma^{2}_{Tx},\sigma^{2}_{Ty},\sigma_{Tz}^{2}\}
+. Since the translational uncertainty is independent of the point position, it does not involve scaling or stretching:
+𝚺
+p
+t
+​
+r
+​
+a
+​
+n
+​
+s
+=
+𝚺
+T
+=
+d
+​
+i
+​
+a
+​
+g
+​
+{
+σ
+T
+​
+x
+2
+,
+σ
+T
+​
+y
+2
+,
+σ
+T
+​
+z
+2
+}
+\bm{\Sigma}_{p}^{trans}=\bm{\Sigma}_{T}=diag\{\sigma^{2}_{Tx},\sigma^{2}_{Ty},\sigma^{2}_{Tz}\}
+(11)
+Now we deal with
+𝒏
+𝒑
+\bm{n_{p}}
+, the LiDAR’s own measurement error. Based on
+[
+18
+]
+, the LiDAR point’s bearing angle is
+ϕ
+∈
+𝑺
+2
+\bm{\phi}\in\bm{S}^{2}
+and measured range is
+d
+d
+, and assume their noise components follow Gaussian distributions:
+𝜹
+ϕ
+∼
+N
+⁡
+(
+0
+,
+diag
+​
+{
+σ
+ϕ
+,
+σ
+ϕ
+}
+)
+\bm{\delta}_{\phi}\sim N(0,\text{diag}\{\sigma_{\phi},\sigma_{\phi}\})
+and
+δ
+d
+∼
+N
+⁡
+(
+0
+,
+σ
+d
+)
+\delta_{d}\sim N(0,\sigma_{d})
+. Then we have
+𝒏
+𝒑
+∼
+N
+⁡
+(
+0
+,
+𝚺
+p
+m
+​
+e
+​
+a
+​
+s
+)
+\bm{n_{p}}\sim N(0,\bm{\Sigma}_{p}^{meas})
+, and:
+𝚺
+p
+m
+​
+e
+​
+a
+​
+s
+=
+𝑨
+p
+​
+diag
+​
+{
+σ
+d
+,
+σ
+ϕ
+,
+σ
+ϕ
+}
+​
+𝑨
+p
+T
+𝑨
+p
+=
+[
+ϕ
+,
+−
+d
+​
+⌊
+ϕ
+⌋
+×
+​
+O
+​
+(
+ϕ
+)
+]
+\displaystyle\begin{split}\bm{\Sigma}_{p}^{meas}&=\bm{A}_{p}\,\text{diag}\{\sigma_{d},\sigma_{\phi},\sigma_{\phi}\}\bm{A}_{p}^{T}\\
+\bm{A}_{p}&=[\bm{\phi},-d{\left\lfloor\bm{\phi}\right\rfloor}_{\times}O(\bm{\phi})]\end{split}
+(12)
+where
+O
+⁡
+(
+ϕ
+)
+=
+[
+O
+1
+,
+O
+2
+]
+O(\phi)=[O_{1},O_{2}]
+is an orthonormal basis of the tangent plane at
+ϕ
+\bm{\phi}
+.
+We rewrite Equation (
+5
+) as
+𝒑
+g
+​
+t
+=
+𝒑
++
+δ
+​
+𝒑
+\bm{p}^{gt}=\bm{p}+\delta\bm{p}
+, where
+δ
+​
+𝒑
+\delta\bm{p}
+is the error between
+𝒑
+g
+​
+t
+\bm{p}^{gt}
+and
+𝒑
+\bm{p}
+:
+δ
+​
+𝒑
+≜
+𝒑
+g
+​
+t
+−
+𝒑
+=
+⌊
+𝜹
+𝒓
+⌋
+×
+​
+𝒑
++
+δ
+​
+𝑻
+−
+(
+𝑰
++
+⌊
+𝜹
+𝒓
+⌋
+×
+)
+​
+𝑹
+⋅
+𝒏
+𝒑
+=
+−
+⌊
+𝒑
+⌋
+×
+​
+𝜹
+𝒓
++
+δ
+​
+𝑻
+−
+𝑹
+⋅
+𝒏
+𝒑
+−
+⌊
+𝜹
+𝒓
+⌋
+×
+​
+𝑹
+⋅
+𝒏
+𝒑
+\begin{split}\delta\bm{p}\triangleq&\bm{p}^{gt}-\bm{p}={\lfloor\bm{\delta_{r}}\rfloor}_{\times}\bm{p}+\delta\bm{T}-(\bm{I}+{\lfloor\bm{\delta_{r}}\rfloor}_{\times})\bm{R}\cdot\bm{n_{p}}\\
+=&-{\lfloor\bm{p}\rfloor}_{\times}\bm{\delta_{r}}+\delta\bm{T}-\bm{R}\cdot\bm{n_{p}}-{\lfloor\bm{\delta_{r}}\rfloor}_{\times}\bm{R}\cdot\bm{n_{p}}\end{split}
+(13)
+Since
+𝜹
+𝒓
+\bm{\delta_{r}}
+and
+𝒏
+𝒑
+\bm{n_{p}}
+are small values, the last term can be neglected. The
+𝜹
+𝒓
+,
+δ
+​
+𝑻
+\bm{\delta_{r}},\delta\bm{T}
+and
+𝒏
+𝒑
+\bm{n_{p}}
+obey Gaussian distributions by Equation (
+10
+-
+12
+), so the distribution of
+δ
+​
+𝒑
+\delta\bm{p}
+is
+N
+(
+0
+,
+L
+𝚺
+p
+)
+N(0,^{L}\bm{\Sigma}_{p})
+, which represents the uncertainty of
+𝒑
+\bm{p}
+:
+𝚺
+p
+L
+=
+𝚺
+p
+r
+​
+o
+​
+t
++
+𝚺
+p
+t
+​
+r
+​
+a
+​
+n
+​
+s
++
+𝑹
+​
+𝚺
+p
+m
+​
+e
+​
+a
+​
+s
+​
+𝑹
+T
+\displaystyle\begin{split}{}^{L}\bm{\Sigma}_{p}&=\bm{\Sigma}_{p}^{rot}+\bm{\Sigma}_{p}^{trans}+\bm{R}\,\bm{\Sigma}_{p}^{meas}\,\bm{R}^{T}\end{split}
+(14)
+where
+𝑹
+\bm{R}
+here is
+𝑹
+j
+t
+0
+\bm{R}_{j}^{t_{0}}
+in Equation (
+4
+), which is the estimated undistortion rotation of current point.
+Fig. 4:
+Different types of uncertainty. This figure shows the uncertainty caused by angular vibration along the
+y
+y
+and
+z
+z
+axes (a) and linear vibration along the
+y
+y
+-axis (b). (c) and (d) are the measurement and total uncertainty.
+Figure
+4
+provides a visual representation of these uncertainties.
+In practice, the measurement uncertainty
+𝚺
+p
+m
+​
+e
+​
+a
+​
+s
+\bm{\Sigma}_{p}^{meas}
+is typically provided by the LiDAR manufacturer or obtained through manual calibration. The remaining question is how to compute
+[
+σ
+r
+​
+x
+,
+σ
+r
+​
+y
+,
+σ
+r
+​
+z
+]
+[\sigma_{rx},\sigma_{ry},\sigma_{rz}]
+for
+𝚺
+p
+r
+​
+o
+​
+t
+\bm{\Sigma}_{p}^{rot}
+and
+[
+σ
+T
+​
+x
+,
+σ
+T
+​
+y
+,
+σ
+T
+​
+z
+]
+[\sigma_{Tx},\sigma_{Ty},\sigma_{Tz}]
+for
+𝚺
+p
+t
+​
+r
+​
+a
+​
+n
+​
+s
+\bm{\Sigma}_{p}^{trans}
+.
+III-B
+3
+Vibration Intensity Estimation
+More intense vibrations result in larger rotational and translational errors, as the angular velocity provided by the IMU and the velocity estimated from state estimation contain significant inaccuracies. Therefore, we assess vibration intensity to estimate the error for undistortion.
+Angular vibration is directly evaluated using IMU data. During one scan,
+M
+M
+IMU data points are collected, with gyroscope measurements recorded as
+{
+𝝎
+I
+​
+(
+i
+)
+,
+i
+=
+1
+​
+…
+​
+M
+}
+\{\bm{\omega}_{I}(i),i=1...M\}
+,
+and estimated linear velocity
+{
+G
+𝒗
+I
+(
+i
+)
+,
+i
+=
+1
+…
+M
+}
+\{^{G}\bm{v}_{I}(i),i=1...M\}
+from Equatoin (
+1
+)
+. Given the LiDAR-IMU extrinsics
+𝑻
+L
+I
+=
+[
+I
+𝑹
+L
+,
+I
+𝒕
+L
+]
+{}^{I}\bm{T}_{L}=[^{I}\bm{R}_{L},^{I}\bm{t}_{L}]
+, the LiDAR’s angular and linear velocity are computed as:
+𝝎
+L
+(
+i
+)
+=
+(
+I
+𝑹
+L
+)
+T
+𝝎
+I
+(
+i
+)
+,
+𝒗
+L
+(
+i
+)
+=
+(
+I
+𝑹
+L
+)
+T
+(
+𝑹
+G
+I
+)
+G
+𝒗
+I
+(
+i
+)
+\bm{\omega}_{L}(i)=(^{I}\bm{R}_{L})^{T}\bm{\omega}_{I}(i),\quad{\color[rgb]{0,0,0}\bm{v}_{L}(i)=(^{I}\bm{R}_{L})^{T}({{}^{I}\bm{R}_{G}})^{G}\bm{v}_{I}(i)}
+(15)
+Then average value calculated as
+𝝎
+a
+​
+v
+​
+e
+,
+𝒗
+a
+​
+v
+​
+e
+\bm{\omega}_{ave},\bm{v}_{ave}
+. The angular and linear vibration intensity denoted as
+𝒌
+ω
+\bm{k}_{\omega}
+and
+𝒌
+v
+\bm{k}_{v}
+are heuristic defined by the mean absolute deviation (MAD) of the angular and linear velocity respectively:
+𝒌
+ω
+≜
+1
+M
+​
+∑
+i
+=
+1
+M
+|
+𝝎
+L
+​
+(
+i
+)
+−
+𝝎
+a
+​
+v
+​
+e
+|
+,
+𝒌
+v
+≜
+1
+M
+​
+∑
+i
+=
+1
+M
+|
+𝒗
+L
+​
+(
+i
+)
+−
+𝒗
+a
+​
+v
+​
+e
+|
+,
+\bm{k}_{\omega}\triangleq\frac{1}{M}\sum_{i=1}^{M}|\bm{\omega}_{L}(i)-\bm{\omega}_{ave}|,\quad\bm{k}_{v}\triangleq\frac{1}{M}\sum_{i=1}^{M}|\bm{v}_{L}(i)-\bm{v}_{ave}|,
+(16)
+When performing undistortion, each point in the scan is aligned to the start of the scan, and we use
+δ
+​
+t
+j
+​
+0
+\delta t_{j0}
+to represent this time interval. Consequently, if
+𝒑
+\bm{p}
+is close to the beginning, it is relatively less affected by vibration. We calculate the uncertainty in Equation (
+9
+)(
+11
+) by:
+𝝈
+𝒓
+=
+γ
+​
+δ
+​
+t
+j
+​
+0
+​
+𝒌
+ω
+,
+𝝈
+𝑻
+=
+γ
+​
+δ
+​
+t
+j
+​
+0
+​
+𝒌
+𝒗
+\begin{split}\bm{\sigma_{r}}=\gamma\,\delta t_{j0}\,\bm{k}_{\omega},\quad\bm{\sigma_{T}}=\gamma\,\delta t_{j0}\,\bm{k_{v}}\end{split}
+(17)
+where
+𝝈
+𝒓
+≜
+[
+σ
+r
+​
+x
+,
+σ
+r
+​
+y
+,
+σ
+r
+​
+z
+]
+T
+\bm{\sigma_{r}}\triangleq[\sigma_{rx},\sigma_{ry},\sigma_{rz}]^{T}
+and
+𝝈
+𝑻
+≜
+[
+σ
+T
+​
+x
+,
+σ
+T
+​
+y
+,
+σ
+T
+​
+z
+]
+\bm{\sigma_{T}}\triangleq[\sigma_{Tx},\sigma_{Ty},\sigma_{Tz}]
+.
+γ
+\gamma
+is a hyperparameter that quantifies the uncertainty scale under specific vibration intensities.
+Higher IMU frequencies yield smaller errors, allowing for a smaller
+γ
+\gamma
+. We empirically set
+γ
+=
+0.1
+\gamma=0.1
+for our experiments (for 100-200 Hz IMU). We observe that the proposed method is not sensitive to
+γ
+\gamma
+.
+III-C
+Uncertainty-Aware Iterated Kalman Filter
+Once the post-undistortion uncertainty is obtained, we employ an iKF framework to iteratively update the state until convergence. In each iteration, we perform vibration-aware matching for each LiDAR point and update the state based on the residuals computed from the observation model.
+III-C
+1
+Observation Model
+The error between
+𝒑
+j
+g
+​
+t
+L
+{}^{L}\bm{p}^{gt}_{j}
+and the
+𝒑
+j
+L
+{}^{L}\bm{p}_{j}
+is denoted as
+𝒏
+j
+L
+{}^{L}\bm{n}_{j}
+. According to Equation (
+14
+),
+𝒏
+j
+L
+{}^{L}\bm{n}_{j}
+follows a Gaussian distribution with covariance
+𝚺
+p
+L
+{}^{L}\bm{\Sigma}_{p}
+. After the
+κ
+\kappa
+-th iteration of the
+k
+k
+-th scan, we have:
+𝒑
+g
+​
+t
+j
+G
+=
+(
+G
+𝑻
+^
+I
+k
+κ
+I
+𝑻
+L
+)
+L
+𝒑
+j
+g
+​
+t
+=
+G
+𝒑
+j
++
+G
+𝒏
+j
+𝚺
+p
+​
+j
+G
+=
+(
+G
+𝑻
+^
+I
+k
+κ
+I
+𝑻
+L
+)
+L
+𝚺
+𝒑
+j
+(
+G
+𝑻
+^
+I
+k
+κ
+I
+𝑻
+L
+)
+T
+\begin{split}{}^{G}\bm{p}_{j}^{gt}&=(^{G}\bm{\hat{T}}_{I_{k}}^{\kappa}\ {}^{I}\bm{T}_{L})\ ^{L}\bm{p}_{j}^{gt}=^{G}\bm{p}_{j}+^{G}\bm{n}_{j}\\
+{}^{G}\bm{\Sigma}_{pj}&=(^{G}\bm{\hat{T}}_{I_{k}}^{\kappa}\ {}^{I}\bm{T}_{L})\,^{L}\bm{\Sigma}_{\bm{p}_{j}}\ (^{G}\bm{\hat{T}}_{I_{k}}^{\kappa}\ {}^{I}\bm{T}_{L})^{T}\end{split}
+(18)
+where
+𝑻
+^
+I
+k
+κ
+G
+=
+[
+G
+𝑹
+^
+I
+k
+κ
+,
+G
+𝒑
+^
+I
+k
+κ
+]
+{}^{G}\bm{\hat{T}}_{I_{k}}^{\kappa}=[^{G}\bm{\hat{R}}_{I_{k}}^{\kappa},^{G}\bm{\hat{p}}_{I_{k}}^{\kappa}]
+represents the robot’s current pose, and
+𝑻
+L
+I
+{}^{I}\bm{T}_{L}
+is the LiDAR-IMU extrinsics.
+After forward propagation
+[
+5
+]
+by setting the measurement noise
+𝒘
+=
+𝟎
+\bm{w}=\bm{0}
+in Equation (
+3
+). If the computation of
+𝑻
+^
+κ
+I
+k
+G
+{}^{G}\bm{\hat{T}}_{I_{k}}^{\kappa}
+is correct,
+𝒑
+j
+g
+​
+t
+L
+{}^{L}\bm{p}^{gt}_{j}
+should lie on the global map. We use the point-to-plane distance as the observation model:
+0
+=
+h
+j
+(
+𝒙
+^
+k
+κ
+,
+G
+𝒏
+j
+)
+≜
+G
+𝒖
+j
+T
+(
+(
+G
+𝒑
+j
++
+G
+𝒏
+j
+)
+−
+G
+𝒒
+j
+)
+𝒏
+j
+G
+∼
+N
+(
+0
+,
+G
+𝚺
+𝒑
+j
+)
+\begin{split}0=h_{j}(\bm{\hat{x}}_{k}^{\kappa},^{G}\bm{n}_{j})&\triangleq\,^{G}\bm{u}_{j}^{T}((^{G}\bm{p}_{j}+^{G}\bm{n}_{j})-^{G}\bm{q}_{j})\\
+{}^{G}\bm{n}_{j}&\sim N(0,\ ^{G}\bm{\Sigma}_{\bm{p}_{j}})\\
+\end{split}
+(19)
+where
+𝒖
+T
+j
+G
+{}^{G}\bm{u}_{j}^{T}
+is the normal of the plane in the map corresponding to
+𝒑
+j
+G
+{}^{G}\bm{p}_{j}
+, and
+𝒒
+j
+G
+{}^{G}\bm{q}_{j}
+is any point in that plane.
+Fig. 5:
+Demonstration of the uncertainty-guided matching process. When the LiDAR moves upward, the ground-truth point
+𝒑
+j
+g
+​
+t
+\bm{p}_{j}^{gt}
+should be matched to the bottom of the map. However, due to undistortion errors, the calculated undistorted point
+𝒑
+j
+\bm{p}_{j}
+would be incorrectly matched to the right side of the map. By incorporating uncertainty, the uncertainty-guided matching process can still ensure a correct match.
+III-C
+2
+Uncertainty-Guided Scan-to-Map Matching
+Based on the observation model, we need to find the “nearest” corresponding plane in the map for
+𝒑
+j
+\bm{p}_{j}
+. However, due to undistortion errors caused by vibration, the nearest plane may not always be the correct one. To address this, we adopt an uncertainty-guided matching strategy (Fig.
+5
+).
+Let
+𝕄
+\mathbb{M}
+denote the set of all map points. We search for
+K
+K
+points from the entire map
+𝕄
+\mathbb{M}
+to construct the point set
+𝕊
+\mathbb{S}
+for plane fitting, ensuring that each point in
+𝕊
+\mathbb{S}
+has a smaller Mahalanobis distance to
+𝒑
+j
+G
+{}^{G}\bm{p}_{j}
+than other map points. Since each
+𝒑
+j
+G
+{}^{G}\bm{p}_{j}
+has a unique covariance
+𝚺
+𝒑
+j
+G
+{}^{G}\bm{\Sigma}_{\bm{p}_{j}}
+, finding
+K
+K
+points from the entire map
+𝕄
+\mathbb{M}
+incurs a significant computational burden. Common point cloud data structures, e.g., octree
+[
+19
+]
+and kd-tree
+[
+20
+]
+, do not support nearest-neighbor search based on varying covariances of individual point.
+Therefore, we resort to an alternative approach. We first search for
+K
+c
+K_{c}
+candidate points forming a set
+𝕊
+c
+\mathbb{S}_{c}
+(
+K
+c
+>
+K
+K_{c}>K
+, and we set
+K
+c
+=
+2
+​
+K
+K_{c}=2K
+in our experiments). We then compute the Mahalanobis distance for each candidate and select the
+K
+K
+points with the smallest distances, forming the matching set
+𝕊
+m
+\mathbb{S}_{m}
+for
+𝒑
+j
+G
+{}^{G}\bm{p}_{j}
+:
+𝕊
+c
+=
+argmin
+𝕊
+⊂
+𝕄
+,
+|
+𝕊
+|
+=
+K
+c
+(
+G
+𝒑
+j
+−
+𝒎
+)
+T
+(
+G
+𝒑
+j
+−
+𝒎
+)
+,
+𝒎
+∈
+𝕄
+𝕊
+m
+=
+argmin
+𝕊
+⊂
+𝕊
+c
+,
+|
+𝕊
+𝕔
+|
+=
+K
+(
+G
+𝒑
+j
+−
+𝒔
+)
+T
+G
+𝚺
+𝒑
+j
+−
+1
+(
+G
+𝒑
+j
+−
+𝒔
+)
+,
+𝒔
+∈
+𝕊
+c
+\begin{split}\mathbb{S}_{c}&=\operatorname*{argmin}_{\mathbb{S}\subset\mathbb{M},|\mathbb{S}|=K_{c}}(^{G}\bm{p}_{j}-\bm{m})^{T}(^{G}\bm{p}_{j}-\bm{m}),\quad\bm{m}\in\mathbb{M}\\
+\mathbb{S}_{m}&=\operatorname*{argmin}_{\mathbb{S}\subset\mathbb{S}_{c},|\mathbb{S_{c}}|=K}(^{G}\bm{p}_{j}-\bm{s})^{T}\,{}^{G}\bm{\Sigma}_{\bm{p}_{j}}^{-1}\,(^{G}\bm{p}_{j}-\bm{s}),\quad\bm{s}\in\mathbb{S}_{c}\end{split}
+(20)
+III-C
+3
+Uncertainty-Weighted Residual Computation
+After obtaining
+𝕊
+m
+\mathbb{S}_{m}
+, we apply principal component analysis (PCA) to verify whether it satisfies the plane criteria. We then calculate the geometric center of
+𝕊
+m
+\mathbb{S}_{m}
+as
+𝒒
+j
+G
+{}^{G}\bm{q}_{j}
+and the normal vector
+𝒖
+j
+G
+{}^{G}\bm{u}_{j}
+. The observation model in Equation (
+19
+) is linearized at
+𝒙
+^
+k
+κ
+\bm{\hat{x}}_{k}^{\kappa}
+(estimated state at the
+κ
+\kappa
+-th iteration in the
+k
+k
+-th scan) for first-order approximation:
+0
+≃
+h
+j
+​
+(
+𝒙
+^
+k
+κ
+,
+0
+)
++
+𝑯
+j
+κ
+​
+𝒙
+~
+k
+κ
++
+r
+j
+=
+z
+j
+κ
++
+𝑯
+j
+κ
+​
+𝒙
+~
+k
+κ
++
+r
+j
+0\simeq h_{j}(\bm{\hat{x}}_{k}^{\kappa},\ 0)+\bm{H}_{j}^{\kappa}\ \bm{\tilde{x}}_{k}^{\kappa}+r_{j}=z^{\kappa}_{j}+\bm{H}_{j}^{\kappa}\ \bm{\tilde{x}}_{k}^{\kappa}+r_{j}
+(21)
+where
+𝑯
+𝒋
+κ
+\bm{H_{j}}^{\kappa}
+is the Jacobian matrix of the measurement model
+h
+j
+h_{j}
+with respect to error state
+𝒙
+~
+k
+κ
+\bm{\tilde{x}}_{k}^{\kappa}
+(see
+[
+5
+]
+for details), and
+𝒛
+j
+κ
+\bm{z}_{j}^{\kappa}
+is the residual:
+𝒛
+j
+κ
+=
+G
+𝒖
+j
+T
+(
+G
+𝒑
+j
+−
+G
+𝒒
+j
+)
+\bm{z}_{j}^{\kappa}=\ ^{G}\bm{u}_{j}^{T}\ (^{G}\bm{p}_{j}-^{G}\bm{q}_{j})
+(22)
+r
+j
+r_{j}
+in Equation (
+21
+) incorporates the post-undistortion uncertainty and can thus be treated as residual weighting:
+r
+j
+=
+G
+𝒖
+j
+T
+𝒏
+j
+G
+∼
+N
+(
+0
+,
+𝑹
+j
+)
+,
+𝑹
+j
+=
+G
+𝒖
+j
+T
+𝚺
+𝒑
+j
+G
+G
+𝒖
+j
+r_{j}=\ ^{G}\bm{u}_{j}^{T}\ {}^{G}\bm{n}_{j}\sim N(0,\bm{R}_{j}),\quad\bm{R}_{j}=\ ^{G}\bm{u}_{j}^{T}\ {}^{G}\bm{\Sigma}_{\bm{p}_{j}}\ ^{G}\bm{u}_{j}
+(23)
+Finally, updating the state
+𝒙
+\bm{x}
+is equivalent to updating the error state
+𝒙
+~
+k
+κ
+\bm{\tilde{x}}_{k}^{\kappa}
+. We solve the following equation:
+min
+𝒙
+~
+k
+κ
+⁡
+(
+∥
+𝒙
+𝒌
+⊟
+𝒙
+^
+k
+∥
+𝑷
+^
+k
+2
++
+∑
+j
+∥
+𝒛
+j
+κ
++
+𝑯
+j
+κ
+​
+𝒙
+~
+k
+κ
+∥
+𝑹
+j
+2
+)
+\min_{\bm{\tilde{x}}_{k}^{\kappa}}(\lVert\bm{x_{k}}\boxminus\bm{\hat{x}}_{k}\rVert^{2}_{\bm{\hat{P}}_{k}}+\sum_{j}\lVert\bm{z}_{j}^{\kappa}+\bm{H}_{j}^{\kappa}\bm{\tilde{x}}_{k}^{\kappa}\rVert^{2}_{\bm{R}_{j}})
+(24)
+where
+⊟
+\boxminus
+denotes the on-manifold minus.
+|
+𝒙
+k
+⊟
+𝒙
+^
+k
+|
+|\bm{x}_{k}\boxminus\bm{\hat{x}}_{k}|
+originates from the forward propagation, and
+𝑷
+^
+k
+\bm{\hat{P}}_{k}
+is the propagated state covariance. The second term constrains the state based on residuals from all valid measurements. This MAP problem can then be solved in an Kalman Filter framework:
+𝑲
+=
+(
+𝑯
+T
+​
+𝑹
+−
+1
+​
+𝑯
++
+𝑷
+−
+1
+)
+−
+1
+​
+𝑯
+T
+​
+𝑹
+−
+1
+𝒙
+^
+k
+κ
++
+1
+=
+𝒙
+^
+k
+κ
+⊞
+(
+−
+𝑲
+​
+𝒛
+k
+κ
+−
+(
+𝑰
+−
+𝑲
+​
+𝑯
+)
+​
+(
+𝑱
+κ
+)
+−
+1
+​
+(
+𝒙
+^
+k
+κ
+⊟
+𝒙
+^
+k
+)
+)
+\displaystyle\begin{split}\bm{K}&=(\bm{H}^{T}\bm{R}^{-1}\bm{H}+\bm{P}^{-1})^{-1}\bm{H}^{T}\bm{R}^{-1}\\
+\bm{\hat{x}}_{k}^{\kappa+1}&=\bm{\hat{x}}_{k}^{\kappa}\boxplus(-\bm{K}\bm{z}_{k}^{\kappa}-(\bm{I}-\bm{KH})(\bm{J}^{\kappa})^{-1}(\bm{\hat{x}}_{k}^{\kappa}\boxminus\bm{\hat{x}}_{k}))\end{split}
+(25)
+where
+𝑯
+=
+[
+𝑯
+1
+κ
+,
+…
+,
+𝑯
+M
+κ
+]
+T
+,
+𝑹
+=
+[
+R
+1
+κ
+,
+…
+,
+R
+M
+κ
+]
+\bm{H}=[\bm{H}_{1}^{\kappa},...,\bm{H}_{M}^{\kappa}]^{T},\bm{R}=[R_{1}^{\kappa},...,R_{M}^{\kappa}]
+and
+𝒛
+k
+κ
+=
+[
+(
+𝒛
+1
+κ
+)
+T
+,
+…
+,
+(
+𝒛
+M
+κ
+)
+T
+]
+\bm{z}_{k}^{\kappa}=[(\bm{z}_{1}^{\kappa})^{T},...,(\bm{z}_{M}^{\kappa})^{T}]
+are integrated variables from all valid points in single scan,
+𝑱
+κ
+\bm{J}^{\kappa}
+is defined in
+[
+5
+]
+.
+IV
+Experiments
+IV-A
+The 3DoF Vibration Platform Experiment
+To validate the robustness of the algorithm under severe vibration conditions, we conducted experiments using a 3DoF vibration platform. The platform consists of three high-precision electric cylinders, each with an effective stroke of 40 cm and a maximum speed of 33 cm/s. The electric cylinders adjust the planar surface at the top of the platform (Fig.
+6
+(a)(b)), achieving a static position accuracy error of less than 0.1 mm and an angular error of less than 0.5
+∘
+.
+The experimental procedure involved mounting the LiDAR on the platform and subjecting it to various vibrations for 30-second intervals. The platform returned to its initial position and remained stationary after vibration. We measured the end-time translation and rotation error, defined as the deviation between the algorithm’s estimated translation/rotation after stabilization and the initial reference frame.
+Fig. 6:
+3DoF vibration platform experiments. (a) The 3DoF vibration platform. (b) Different vibrations of the platform. (c) and
+(d)
+show LiDAR scans with post-undistortion uncertainty and matching results. The black ellipsoids represent post-undistortion uncertainties, while the white dots correspond to the kd-tree. Lines in (d) indicate KNN matching with
+K
+K
+=5. Green lines represent original KNN matching, whereas red lines denote uncertainty-guided KNN matching. When the two coincide, the lines appear orange. The yellow arrows highlight the differences.
+TABLE II:
+Average and standard deviation of end-time translation error (cm) and rotation error (deg) for Fast-LIO
+[
+5
+]
+and our method in 3DoF vibration platform experiments.
+Vibration Descirption
+End-time Translation Error (cm)
+End-time Rotation Error (deg)
+Fast-LIO
+[
+5
+]
+Ours
+Fast-LIO
+Ours
+1 Hz z-axis linear vib.
+2.19
+±
+\pm
+0.28
+1.72
+±
+\pm
+0.81
+0.049
+±
+\pm
+0.045
+0.047
+±
+\pm
+0.036
+2 Hz y-axis(pitch) angular vib.
+4.00
+±
+\pm
+0.79
+3.75
+±
+\pm
+0.46
+0.194
+±
+\pm
+0.077
+0.188
+±
+\pm
+0.089
+3 Hz x-axis(roll) angular vib.
+3.18
+±
+\pm
+0.39
+2.91
+±
+\pm
+0.57
+0.148
+±
+\pm
+0.024
+0.139
+±
+\pm
+0.038
+Hybrid linear & angular vib.
+4.75
+±
+\pm
+0.54
+4.28
+±
+\pm
+0.74
+0.196
+±
+\pm
+0.105
+0.168
+±
+\pm
+0.107
+Average
+3.53
+±
+\pm
+0.50
+3.16
+±
+\pm
+0.64
+0.145
+±
+\pm
+0.063
+0.135
+±
+\pm
+0.068
+Fig. 7:
+The estimated motion of Fast-LIO and our method in the vibration table experiment. Top: translation along the z-axis. Bottom: rotation along the pitch axis. Our method remains closer to the initial position after the vibration subsides.
+Four experimental configurations were tested: (1) 1 Hz vertical linear vibration, (2) 2 Hz pitch angular vibration, (3) 3 Hz roll angular vibration, and (4) a hybrid motion incorporating all three types of vibration. Figure
+6
+(c) presents the point cloud with post-undistortion uncertainty, while Fig.
+6
+(d) displays the uncertainty-guided matching results. We conducted 5 trails for each vibration type, and the numerical end-time translation/rotation errors and corresponding standard deviations are summarized in Table
+II
+. Our method has lower translation and rotation errors, but slightly larger standard deviations,
+which stems from the computational burden in Mahalanobis distance calculation and introduces additional uncertainty to the ikdtree
+[
+20
+]
+updates.
+Figure
+7
+illustrates the displacement along the z-axis and the pitch angle during the 3 Hz pitch motion, demonstrating that our method effectively maintains the z-axis position near zero and achieves superior pitch angle accuracy upon motion cessation.
+IV-B
+Public Dataset Experiments
+Dataset Selection:
+To evaluate the algorithm’s performance on intense vibration situations, we select several sequences from public datasets. NCD
+[
+21
+]
+is a dataset collected by a handheld device equipped with an Ouster OS1-64 LiDAR. We use the
+05 quad-with-dynamics
+and
+06 dynamic-spinning
+sequence, which involve relatively intense motion. M2DGR
+[
+22
+]
+is a multi-modal and multi-scenario ground robot dataset that uses the Velodyne VLP-32C LiDAR. We choose outdoor high-speed sequences
+street_03
+and
+street_08
+. The Botanic Garden Dataset
+[
+23
+]
+is designed for challenging unstructured environments, where a ground robot moves over gravel, grass, and other terrains, experiencing significant vibration. It includes a Velodyne VLP-16C LiDAR, and we selected the
+1008-00
+and
+1008-13
+segments.
+We compare the proposed method with LOAM
+[
+4
+]
+, LIO-SAM
+[
+6
+]
+, LIO-Mapping
+[
+24
+]
+, Fast-LIO
+[
+5
+]
+and Point-LIO
+[
+15
+]
+, evaluating odometry performance using the mean value and root mean square error (RMSE) of absolute pose error (APE). Our method outperforms others except Botanic Garden
+1008-13
+, where it ranks second. Detailed results are presented in Table
+III
+.
+IV-C
+The Uneven Terrain Experiment
+Fig. 8:
+The platform and scene in our uneven terrain experiment. (a) Our wheeled platform. (b) A bird-eye view of the whole scene. (c) The elevation map scanned by a survey-grade scanner, where local height variations can reach 5-10 cm, causing significant bumps to our platform’s wheel with a diameter of 17cm. (d) IMU data recorded during the platform’s operation, showing significant variations in acceleration and angular velocity.
+TABLE III:
+Mean/RMSE APE (m) of different LIO methods on public dataset sequences
+Method
+NCD
+[
+21
+]
+M2DGR
+[
+22
+]
+Botanic Garden
+[
+23
+]
+05
+06
+street03
+street08
+1018-00
+1018-13
+LOAM
+[
+4
+]
+0.305/0.334
+2.642/3.594
+0.745/0.859
+2.123/2.908
+0.478/0.052
+0.128/0.151
+LIO-SAM
+[
+6
+]
+F(10)
+∗
+0.206/0.241
+F(155)
+∗
+F(80)
+∗
+0.072/0.088
+0.078/0.090
+LIO-Mapping
+[
+24
+]
+0.148/0.180
+0.681/0.771
+0.390/0.511
+0.179/0.206
+0.065/0.071
+0.247/0.350
+Fast-LIO
+[
+5
+]
+0.097/0.147
+0.078/0.090
+0.112/0.128
+0.156/0.175
+0.034/0.039
+0.054/0.059
+Point-LIO
+[
+15
+]
+0.224/0.247
+0.296/0.380
+0.169/0.180
+0.187/0.216
+0.038/0.043
+0.069/0.076
+Our method
+0.066/0.083
+0.065/0.081
+0.111/0.123
+0.135/0.153
+0.029/0.034
+0.064/0.075
+* F(
+s
+s
+): fails to give a roughly correct trajectory after
+s
+s
+second.
+The Experiment Platform and Scene:
+We set up a wheeled robot equipped with an Ouster OS1-32 LiDAR. To obtain ground truth for the trajectory, we mounted an RTK module (Harxon TS101) with centimeter-level horizontal positioning accuracy. Since RTK exhibits slightly larger measurement errors in elevation (LiDAR’s z-axis), we evaluate APE only on the 2D plane. The experimental platform and scene are shown in Fig.
+8
+. The platform experience intensive vibration during the operation due to the uneven terrains, with the acceleration and angular velocity up to 20
+m
+/
+s
+2
+m/s^{2}
+and 2
+r
+​
+a
+​
+d
+/
+s
+rad/s
+.
+We collect several sequences:
+01 circle
+is robot moving around the field, with an average speed about 0.5m/s;
+02 sharp-turn
+includes several sharp-turns, with a maximum turning angular velocity of 270°/s;
+03 collision
+, the robot collides multiple times with obstacles such as tree trunks and rocks in the field;
+04 all-challenges
+includes fast movements, hard braking and sudden acceleration, sharp turns, and collisions.
+The quantitative experimental results are shown in Table
+IV
+showing that the proposed algorithm achieves the best performance on all 4 sequences. We visualize the trajectories of different methods alongside the ground truth in Fig.
+9
+. In Fig.
+10
+, we show the trajectory and mapping of the proposed algorithm on
+02 sharp-turn
+as well as the scans with post-undistortion uncertainties at two sharp-turn moments.
+Fig. 9:
+Trajectories of different methods on our
+02 sudden-turn
+sequence. (a) The whole view. (b) Zoomed at the trajectory end.
+TABLE IV:
+MEAN APE(m) of different LIO methods on own recordings
+Method
+01  circle
+02 sharp-turn
+03 collision
+04  all-challenges
+LOAM
+[
+4
+]
+0.082
+2.103
+6.452
+2.064
+LIO-SAM
+[
+6
+]
+0.042
+F(55)
+∗
+F(25)
+∗
+F(110)
+∗
+LIO-Mapping
+[
+24
+]
+0.070
+6.095
+40.162
+12.918
+Fast-LIO
+[
+5
+]
+0.047
+0.097
+0.073
+0.062
+Point-LIO
+[
+15
+]
+0.045
+0.064
+0.059
+0.060
+Our method
+0.026
+0.038
+0.056
+0.057
+* F(
+s
+s
+): fails to give a roughly correct trajectory after
+s
+s
+second.
+IV-D
+Computational Complexity Evaluation
+We implemented the proposed method in ROS using the C++ APIs and tested its computational performance on a 3.8GHz AMD CPU mini-PC. We downsample each scan to 1/4, resulting in approximately 2,500 points, and set the following parameters: 0.5 m for ikdtree resolution, 5 for the KNN search count, and 4 as the maximum iteration count for iKF,
+which are the general settings for all experiments in this letter. For the M2DGR sequences,
+The most time-consuming steps of the algorithm are calculating the uncertainty for each point (around 6ms) and uncertainty-guided matching (needing 2-3 iterations per scan and taking a total of 22 ms on average). The total processing time per scan is approximately 36 ms, thus meeting real-time processing requirements.
+TABLE V:
+Ablation Study of the proposed method. UM: post-undistortion uncertainty modeling. GM: uncertainty-guided matching. HM: heuristic method for vibration intensity estimation.
+Setting
+UM
+GM
+HM
+mean APE
+w/o uncertainty & guided matching
+×
+\times
+×
+\times
+MAD
+0.042
+w/o uncertainty
+×
+\times
+✓
+MAD
+0.039
+w/o guided matching
+✓
+×
+\times
+MAD
+0.031
+vib. estimation by LLS
+✓
+✓
+LLS
+0.028
+vib. estimation by STD
+✓
+✓
+STD
+0.026
+Proposed
+✓
+✓
+MAD
+0.026
+IV-E
+Ablation Study and Different Vibration Estimation Methods
+To validate the effectiveness of the post-undistortion uncertainty modeling (UM) and uncertainty-guided matching (GM), we conducted ablation experiments. Without UM or GM modules, mean APE increases considerably. In Table
+V
+we show the numeric results on our
+01 circle
+sequence.
+In Equation (
+16
+), we adopt mean absolute deviation (MAD) as the default heuristic method (HM) for estimating vibration intensity. We compare it with standard deviation (STD) and linear least squares error (LLS), two common alternatives for measuring variation. Mean APEs on
+01 circle
+are also reported in Table
+V
+, and all heuristics yield similar performance. MAD is adopted in our method because of its calculation simplicity.
+Fig. 10:
+The execution process of the proposed method. (a) The trajectory and the 3D map on
+02 sharp-turn
+. The map color is encoded by the elevation.
+(b)(c)
+Two scans with post-undistortion uncertainty (black ellipsoids) during sharp-turns in (a).
+The red arrow shows the scan direction, and points sampled at the end of the scan have larger post-undistortion uncertainties compared to points sampled at the beginning.
+V
+Conclusion
+In this paper, we first highlight the challenges of achieving accurate point cloud undistortion under intense vibration conditions is difficult considering the constraints of computational resources and hardware costs. To address this, we introduce point-wise post-undistortion uncertainty to model the positional uncertainty of each point after the undistortion process. The proposed method formulates the undistortion error induced by angular and linear vibrations using a Gaussian distribution, incorporating rotational, translational, and measurement uncertainties for each point. This uncertainty further guides point-to-map matching and adjusts residual weighting in an iterated Kalman filter (iKF) to refine odometry estimation. We conducted vibration platform experiments, demonstrating that the proposed odometry method achieves lower cumulative errors under vibrational conditions. Additionally, experiments on both public datasets and our own mobile platform confirm that the proposed uncertainty modeling effectively enhances trajectory tracking accuracy. We also released our recorded sequences, which capture unstructured terrains with intense vibrations, to facilitate further research.
+References
+[1]
+T. H. Chung, V. Orekhov, and A. Maio, “Into the robotic depths: analysis and insights from the darpa subterranean challenge,”
+Annual Review of Control, Robotics, and Autonomous Systems
+, vol. 6, no. 1, pp. 477–502, 2023.
+[2]
+L. Lu, X. Gao, M. Xiang, Z. Yan, and B. Han, “Design of a variable wheel-propeller integrated mechanism for amphibious robots,” in
+2024 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2024, pp. 3519–3525.
+[3]
+M. Tranzatto, T. Miki, M. Dharmadhikari, L. Bernreiter, M. Kulkarni, F. Mascarich, O. Andersson, S. Khattak, M. Hutter, R. Siegwart
+et al.
+, “Cerberus in the darpa subterranean challenge,”
+Science Robotics
+, vol. 7, no. 66, 2022.
+[4]
+J. Zhang and S. Singh, “Loam: Lidar odometry and mapping in real-time,” in
+Proceedings of Robotics: Science and Systems (RSS ’14)
+, vol. 2, no. 9, July 2014, pp. 1–9.
+[5]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, vol. 38, no. 4, pp. 2053–2073, 2022.
+[6]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus, “Lio-sam: Tightly-coupled lidar inertial odometry via smoothing and mapping,” in
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 5135–5142.
+[7]
+X. Lang, C. Chen, K. Tang, Y. Ma, J. Lv, Y. Liu, and X. Zuo, “Coco-lic: Continuous-time tightly-coupled lidar-inertial-camera odometry using non-uniform b-spline,”
+IEEE Robotics and Automation Letters
+, vol. 8, no. 11, pp. 7074–7081, 2023.
+[8]
+J. Shi, W. Wang, X. Li, Y. Yan, and E. Yin, “Motion distortion elimination for lidar-inertial odometry under rapid motion conditions,”
+IEEE Transactions on Instrumentation and Measurement
+, vol. 72, pp. 1–16, 2023.
+[9]
+Y. Choe, J. H. Jung, and C. G. Park, “Ensemble kalman filter based lidar odometry for skewed point clouds using scan slicing,” in
+2022 International Conference on Robotics and Automation (ICRA)
+, 2022, pp. 3677–3683.
+[10]
+J. Lv, K. Hu, J. Xu, Y. Liu, X. Ma, and X. Zuo, “Clins: Continuous-time trajectory estimation for lidar-inertial system,” in
+2021 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2021, pp. 6657–6663.
+[11]
+P. Dellenbach, J.-E. Deschaud, B. Jacquet, and F. Goulette, “Ct-icp: Real-time elastic lidar odometry with loop closure,” in
+2022 International Conference on Robotics and Automation (ICRA)
+, 2022, pp. 5580–5586.
+[12]
+Q. Péntek, T. Allouis, O. Strauss, and C. Fiorio, “Developing and validating a predictive model of measurement uncertainty for multi-beam lidars: Application to the velodyne vlp-16,” in
+2018 Eighth International Conference on Image Processing Theory, Tools and Applications (IPTA)
+, 2018, pp. 1–5.
+[13]
+T. Palleja, M. Tresanchez, M. Teixido, R. Sanz, J. Rosell, and J. Palacin, “Sensitivity of tree volume measurement to trajectory errors from a terrestrial lidar scanner,”
+Agricultural and Forest Meteorology
+, vol. 150, no. 11, pp. 1420–1427, 2010.
+[14]
+Y. Lv, Y. Zhang, X. Zhao, W. Li, J. Ning, and Y. Jin, “Cta-lo: Accurate and robust lidar odometry using continuous-time adaptive estimation,” in
+2024 IEEE International Conference on Robotics and Automation (ICRA)
+, 2024, pp. 12 034–12 040.
+[15]
+D. He, W. Xu, N. Chen, F. Kong, C. Yuan, and F. Zhang, “Point-lio: Robust high-bandwidth light detection and ranging inertial odometry,”
+Advanced Intelligent Systems
+, vol. 5, no. 7, 2023.
+[16]
+A. Al-Nuaimi, W. Lopes, P. Zeller, A. Garcea, C. Lopes, and E. Steinbach, “Analyzing lidar scan skewing and its impact on scan matching,” in
+2016 International Conference on Indoor Positioning and Indoor Navigation (IPIN)
+, 2016, pp. 1–8.
+[17]
+S.-P. Deschênes, D. Baril, V. Kubelka, P. Giguère, and F. Pomerleau, “Lidar scan registration robust to extreme motions,” in
+2021 18th Conference on Robots and Vision (CRV)
+, 2021, pp. 17–24.
+[18]
+C. Yuan, W. Xu, X. Liu, X. Hong, and F. Zhang, “Efficient and probabilistic adaptive voxel mapping for accurate online lidar odometry,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 3, pp. 8518–8525, 2022.
+[19]
+J. Zhu, H. Li, Z. Wang, S. Wang, and T. Zhang, “i-octree: A fast, lightweight, and dynamic octree for proximity search,” in
+2024 IEEE International Conference on Robotics and Automation (ICRA)
+, 2024, pp. 12 290–12 296.
+[20]
+Y. Cai, W. Xu, and F. Zhang, “ikd-tree: An incremental k-d tree for robotic applications,” 2021. [Online]. Available:
+https://arxiv.org/abs/2102.10808
+[21]
+M. Ramezani, Y. Wang, M. Camurri, D. Wisth, M. Mattamala, and M. Fallon, “The newer college dataset: Handheld lidar, inertial and vision with ground truth,” in
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 4353–4360.
+[22]
+J. Yin, A. Li, T. Li, W. Yu, and D. Zou, “M2dgr: A multi-sensor and multi-scenario slam dataset for ground robots,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 2, pp. 2266–2273, 2022.
+[23]
+Y. Liu, Y. Fu, M. Qin, Y. Xu, B. Xu, F. Chen, B. Goossens, P. Z. Sun, H. Yu, C. Liu, L. Chen, W. Tao, and H. Zhao, “Botanicgarden: A high-quality dataset for robot navigation in unstructured natural environments,”
+IEEE Robotics and Automation Letters
+, vol. 9, no. 3, pp. 2798–2805, 2024.
+[24]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d lidar inertial odometry and mapping,” in
+2019 International Conference on Robotics and Automation (ICRA)
+, 2019, p. 3144–3150.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

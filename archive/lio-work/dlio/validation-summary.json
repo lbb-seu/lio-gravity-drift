@@ -1,0 +1,66 @@
+[
+  {
+    "sequence": "quad-easy",
+    "run_dir": "/workspace/results/dlio/20261107T112925+0000-quad-easy",
+    "input_clouds": 1991,
+    "path_poses": 1959,
+    "input_minus_path": 32,
+    "max_path_gap_s": 0.1399986743927002,
+    "map_points": 137067,
+    "map_bytes": 4386369,
+    "ate_rmse_m": 0.09706903247643547,
+    "rpe_translation_1s_rmse_m": 0.07790983034281858,
+    "associated_poses": 1622,
+    "performance_log": [
+      "Computation Time ::  30.16 ms    // Avg:  30.49 / Max:  50.47     |"
+    ]
+  },
+  {
+    "sequence": "stairs",
+    "run_dir": "/workspace/results/dlio/20261107T193343+0800-stairs",
+    "input_clouds": 1190,
+    "path_poses": 1158,
+    "input_minus_path": 32,
+    "max_path_gap_s": 0.1400010585784912,
+    "map_points": 8965,
+    "map_bytes": 287101,
+    "ate_rmse_m": 0.14292461650432675,
+    "rpe_translation_1s_rmse_m": 0.050775751653072736,
+    "associated_poses": 1143,
+    "performance_log": [
+      "Computation Time ::  20.11 ms    // Avg:   8.76 / Max:  20.97     |"
+    ]
+  },
+  {
+    "sequence": "quad-hard",
+    "run_dir": "/workspace/results/dlio/20261107T193344+0800-quad-hard",
+    "input_clouds": 1880,
+    "path_poses": 1849,
+    "input_minus_path": 31,
+    "max_path_gap_s": 0.13000130653381348,
+    "map_points": 173305,
+    "map_bytes": 5545985,
+    "ate_rmse_m": 0.10127599090308452,
+    "rpe_translation_1s_rmse_m": 0.12896952439387832,
+    "associated_poses": 1554,
+    "performance_log": [
+      "Computation Time ::  20.11 ms    // Avg:  25.11 / Max:  56.35     |"
+    ]
+  },
+  {
+    "sequence": "quad-medium",
+    "run_dir": "/workspace/results/dlio/20261107T193344+0800-quad-medium",
+    "input_clouds": 1910,
+    "path_poses": 1878,
+    "input_minus_path": 32,
+    "max_path_gap_s": 0.14007353782653809,
+    "map_points": 133811,
+    "map_bytes": 4282177,
+    "ate_rmse_m": 0.08754333200540428,
+    "rpe_translation_1s_rmse_m": 0.07429995003603153,
+    "associated_poses": 1623,
+    "performance_log": [
+      "Computation Time ::  20.10 ms    // Avg:  28.67 / Max:  50.62     |"
+    ]
+  }
+]

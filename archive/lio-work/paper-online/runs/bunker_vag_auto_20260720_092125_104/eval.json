@@ -1,0 +1,34 @@
+{
+  "bag": "20260720_092125_104",
+  "run_dir": "/workspace/work/paper-online/runs/bunker_vag_auto_20260720_092125_104",
+  "n_est": 1796,
+  "n_assoc": 1797,
+  "dist_gt_m": 1042.6,
+  "se3_ate_rmse_m": 0.759,
+  "yaw4dof_xy_rmse_m": 0.75,
+  "yaw4dof_z_rmse_m": 1.666,
+  "yaw4dof_z_rmse_unleveled_m": 6.608,
+  "yaw4dof_z_end_err_m": -5.859,
+  "end_roll_deg": 1.21,
+  "end_pitch_deg": 6.25,
+  "end_tilt_deg": 6.37,
+  "state_info": {
+    "g_init": [
+      0.5456,
+      -0.3859,
+      -9.7862
+    ],
+    "g_end": [
+      0.5456,
+      -0.3859,
+      -9.7862
+    ],
+    "g_drift_deg": 0.0,
+    "ba_end": [
+      0.0428,
+      -0.0244,
+      0.0086
+    ],
+    "ba_max_norm": 0.05
+  }
+}

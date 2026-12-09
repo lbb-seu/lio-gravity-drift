@@ -1,0 +1,2482 @@
+COIN-LIO: Complementary Intensity-Augmented LiDAR Inertial Odometry
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+INTRODUCTION
+II
+Related Work
+II-A
+LiDAR (Intertial) Odometry
+II-B
+Intensity Assisted Odometry
+III
+Method
+III-A
+Definitions
+III-B
+IMU Prediction and point cloud undistortion
+III-C
+Image Projection Model
+III-D
+Image Processing
+III-E
+Geometrically Complementary Patch Selection
+III-F
+Feature Management
+III-G
+Photometric Residual & Kalman Update
+IV
+Experimental Results
+IV-A
+Newer College Results
+IV-B
+ENWIDE Dataset
+IV-C
+ENWIDE Results
+IV-D
+Ablation study
+V
+Conclusion
+References
+License: CC BY 4.0
+arXiv:2310.01235v4 [cs.RO] 30 May 2024
+COIN-LIO: Complementary Intensity-Augmented LiDAR Inertial Odometry
+Patrick Pfreundschuh
+Helen Oleynikova
+Cesar Cadena
+Roland Siegwart
+Olov Andersson
+†
+†
+thanks:
+Authors are with Autonomous Systems Lab, ETH Zurich, e-mail:
+patripfr@ethz.ch
+. This work was supported by Swiss National Science Foundation’s NCCR DFab P3.
+Abstract
+We present COIN-LIO, a LiDAR Inertial Odometry pipeline that tightly couples information from LiDAR intensity with geometry-based point cloud registration. The focus of our work is to improve the robustness of LiDAR-inertial odometry in geometrically degenerate scenarios, like tunnels or flat fields. We project LiDAR intensity returns into an image, and present a novel image processing pipeline that produces filtered images with improved brightness consistency within the image as well as across different scenes. We effectively leverage intensity as an additional modality, using our new feature selection scheme that detects uninformative directions in the point cloud registration and explicitly selects patches with complementary image information. Photometric error minimization in the image patches is then fused with inertial measurements and point-to-plane registration in an iterated Extended Kalman Filter. The proposed approach improves accuracy and robustness on a public dataset. We additionally publish a new dataset, that captures five real-world environments in challenging, geometrically degenerate scenes. By using the additional photometric information, our approach shows drastically improved robustness against geometric degeneracy in environments where all compared baseline approaches fail.
+I
+INTRODUCTION
+Recent advances in 3D Light Detection and Ranging have decreased both the size and price of these sensors, enabling them to be used by a wider range of robots. At the same time, new LiDAR-based state estimation approaches such as FAST-LIO2
+[
+1
+]
+have increased the accuracy and robustness while decreasing the computational cost, making 3D LiDAR one of the most popular choices for mobile robot sensors.
+However, even these LiDAR-Inertial Odometry approaches struggle in geometrically degenerate environments, such as tunnels and flat fields.
+\adjustbox
+trim=0 .50pt 0 0,clip
+Fig. 1:
+Top
+: Accumulated point cloud colorized by intensity and trajectory (orange) resulting from COIN-LIO. Our approach achieves accurate odometry despite geometric degeneracy along the tunnel, resulting in clearly visible correct ground and wall markings.
+Mid
+: Filtered intensity with tracked features (orange).
+Bottom
+: Top view of the resulting point cloud (gray) and trajectory (orange) from the tunnel.
+In most geometrically uninformative scenes, the texture of the environment still offers some visual information.
+While several works
+[
+2
+,
+3
+,
+4
+,
+5
+]
+fuse camera information with LiDAR to take advantage of this complementary data, this requires additional sensors, accurate extrinsic calibration, and time synchronization. Cameras will also not work in the absence of ambient light, which limits their applicability.
+However, in addition to range measurements, LiDARs provide the measured signal strength of each reflected point (intensity). For modern mechanically rotating multi-layer LiDARs, this signal can be projected into a dense image, which allows the LiDAR to operate as an active camera without external illumination. Images and point clouds are time-synchronized and the extrinsics are known, which drastically simplifies their use compared to a combination of LiDAR with cameras.
+These intensity images contain texture information about the environment, which can be used for pose estimation.
+Compared to camera images, intensity images suffer from poor Signal-to-Noise Ratio, lower resolution, strong rolling shutter effects, and a different projection model from traditional pinhole cameras, making it difficult to directly apply existing visual odometry methods.
+While several works have used intensity to improve pose estimation
+[
+6
+,
+7
+,
+8
+]
+, they perform no filtering to improve image quality and do not combine the information from geometry and intensity in a complementary way, which limits performance in geometrically degenerate scenes as shown in our experiments.
+To this end, we present COmplementary INtensity-Augmented LIO, a robust, real-time LIO framework, that couples geometric registration with photometric error minimization for increased robustness. We improve upon related work by introducing a filtering method to increase brightness consistency in the intensity image and a feature selection scheme that adds features with complementary information to the degenerate geometry of the scene.
+This feature selection is important as parts of the scene (like edges of a tunnel) are often also visually uninformative along the geometrically degenerate direction.
+The complementary information vastly increases the robustness of the combined method in geometrically degenerate scenarios while keeping or improving performance in geometry-rich scenes.
+We found a lack of 3D LiDAR datasets focusing on scenarios with degenerate geometry.
+To this end, we created the ENWIDE dataset, which captures five real-world ENvironments WIth large sections of DEgenerate geometry and recorded ground truth positions from a high-accuracy laser scanner.
+We hope that by providing this data to the community along with our open-sourced code implementation
+1
+1
+1
+https://github.com/ethz-asl/coin-lio
+, we can fuel further advances in robust LiDAR-inertial odometry.
+The main contributions of our work can be stated as follows:
+(1)
+we present a LiDAR-intensity image processing pipeline as well as a geometrically complementary feature selection scheme that enables detection and tracking of salient features with complementary information to the geometry-based measurements,
+(2)
+we show that our approach effectively leverages LiDAR intensity to improve robustness and performance of LiDAR-Inertial Odometry in geometrically degenerate scenes,
+(3)
+we provide a real-world dataset, ENWIDE
+2
+2
+2
+https://projects.asl.ethz.ch/datasets/enwide
+, that contains ten sequences in five scenes of diverse geometrically degenerate environments, with accurate position ground truth.
+We present our contributions in a combined system with geometry-based LiDAR-Inertial Odometry, based on FAST-LIO2
+[
+1
+]
+, and show superior performance on a standard dataset and ENWIDE, over geometry-only and geometry-and-intensity-based methods.
+II
+Related Work
+II-A
+LiDAR (Intertial) Odometry
+Common LiDAR-based odometry approaches are based on registration of a measured point cloud against a map that is built during operation. For many years, the standard approach for LiDAR Odometry was LOAM
+[
+9
+]
+which extracts points on edges and planes for registration. This works well in structure-rich environments, but edge and plane points are often not expressive enough to perform robustly in geometrically challenging scenarios. KISS-ICP
+[
+10
+]
+avoids feature selection and directly registers a voxel-downsampled point cloud with point-to-point ICP which showed improved performance in unstructured environments. X-ICP
+[
+11
+]
+explicitly detects degenerate directions in the registration but relies on an auxiliary state estimate. The use of inertial measurements in LIO approaches has shown a large increase in robustness, as it helps to remove ego-motion distortion from the point cloud and provides an initial guess for the registration.
+LIO-SAM
+[
+12
+]
+fuses Inertial Measurement Unit measurements in a factor-graph
+[
+13
+,
+14
+]
+with edge and plane feature matching against submaps.
+FAST-LIO
+[
+15
+]
+presents an efficient formulation of the Kalman Filter update that enables the alignment of every scan against the continuously built map in real-time. The authors switch from feature matching to raw points with point-to-plane ICP in its successor
+[
+1
+]
+that achieves state-of-the-art performance.
+II-B
+Intensity Assisted Odometry
+Several approaches use intensity as a similarity metric and integrate it into a weighted ICP
+[
+16
+,
+17
+]
+or use high-intensity points as an additional feature class
+[
+18
+,
+19
+,
+20
+]
+, but due to their limited map resolution, these approaches cannot capture fine-grained details.
+Early works
+[
+21
+,
+22
+,
+23
+,
+24
+]
+have shown that LiDAR intensities can create lighting invariant images that can be used for visual odometry. However, as they only match intensity image features, these approaches do not leverage the geometric information efficiently. Similarly, the approaches presented in
+[
+25
+,
+8
+]
+detect and match image features in the intensity image for registration. However, in geometrically degenerate cases such features are often sparse and most of the geometric information is neglected, resulting in inferior performance. In these approaches, the intensity only influences the point correspondences but does not directly provide a gradient in the optimization. In contrast, in MD-SLAM
+[
+6
+]
+, the photometric error of the intensity image is optimized together with a range and normal image. Unlike our work, they do not use the IMU or perform motion undistortion. They also use the entire dense image instead of sparse informative patches. The approach closest to our work is RI-LIO
+[
+7
+]
+; similar to us, they integrate photometric error minimization into the iterated Extended Kalman Filter
+[
+26
+]
+of
+[
+1
+]
+but use reflectivity instead of intensity. They randomly downsample the point cloud and project single points into the reflectivity image for the photometric components. However, relevant information is typically not distributed homogeneously in images but concentrated in specific salient regions. Instead of single random pixels at a low resolution, we specifically select geometrically complementary, salient high-resolution patches from a filtered image and continuously assess the feature quality.
+This leads to superior performance in difficult geometrically-deficient scenarios compared to existing approaches.
+III
+Method
+Fig. 2:
+System Overview: The input point cloud is used geometrically (green) for map registration and as a projected image (blue) for photometric error minimization. Both residuals are combined in an iterated update (orange). We use the registration Jacobian to find uninformative directions in the geometry and select features with complementary image information (right bottom). Lines indicate information flow
+before
+(- - -) and
+after
+(—) the update step.
+COIN-LIO adopts the tightly-coupled iterated Extended Kalman Filter presented in FAST-LIO2 for point-to-plane registration and extends it with photometric error minimization. Due to space limitations, we do not review FAST-LIO2
+[
+15
+,
+1
+]
+and focus on the photometric component. We process intensity images from point clouds using a novel filter that improves brightness consistency and reduced sensor artefacts. We specifically select image features that provide information in uninformative directions of the point cloud geometry. The feature management module examines the validity of tracked features and detects occlusions. Finally, we integrate the photometric residual into the Kalman Filter.
+III-A
+Definitions
+We define a fixed global frame (
+G
+\mathit{G}
+) at the initial pose of the IMU (
+I
+\mathit{I}
+). The transformation from LiDAR frame (
+L
+\mathit{L}
+) to IMU frame is assumed to be known as
+𝐓
+I
+​
+L
+=
+(
+𝐑
+I
+​
+L
+,
+𝐩
+I
+​
+L
+I
+)
+∈
+𝑆𝐸
+⁡
+(
+3
+)
+\mathbf{T}_{IL}=(\mathbf{R}_{IL},{}_{I}\mathbf{p}_{IL})\in\mathit{SE}(3)
+.
+We define the robot’s state as
+𝐱
+=
+[
+𝐑
+G
+​
+I
+,
+𝐩
+G
+​
+I
+G
+,
+𝐯
+I
+G
+,
+𝐛
+a
+,
+𝐛
+g
+,
+𝐠
+G
+]
+,
+\mathbf{x}=[\mathbf{R}_{GI},{}_{G}\mathbf{p}_{GI},{}_{G}\mathbf{v}_{I},\mathbf{b}^{a},\mathbf{b}^{g},{}_{G}\mathbf{g}],
+where
+𝐑
+∈
+𝑆𝑂
+⁡
+(
+3
+)
+\mathbf{R}\in\mathit{SO}(3)
+denotes orientation,
+𝐩
+∈
+ℝ
+3
+\mathbf{p}\in\mathbb{R}^{3}
+is the position,
+𝐯
+∈
+ℝ
+3
+\mathbf{v}\in\mathbb{R}^{3}
+describes linear velocity, and
+𝐛
+a
+,
+𝐛
+g
+∈
+ℝ
+3
+\mathbf{b}^{a},\mathbf{b}^{g}\in\mathbb{R}^{3}
+indicate accelerometer and gyro biases.
+The LiDAR frame at
+t
+j
+t_{j}
+is denoted as
+L
+j
+L_{j}
+. Each LiDAR scan consists of points recorded during one full revolution
+𝒫
+=
+{
+𝐩
+j
+L
+j
+,
+j
+=
+1
+,
+…
+,
+k
+}
+\mathcal{P}=\{{}_{L_{j}}\mathbf{p}_{j},j=1,...,k\}
+, with
+t
+j
+≤
+t
+k
+t_{j}\leq t_{k}
+.
+III-B
+IMU Prediction and point cloud undistortion
+We adopt the Kalman Filter prediction step according to FAST-LIO2
+[
+1
+]
+by propagating the state using IMU measurement integration from
+t
+j
+t_{j}
+to
+t
+k
+t_{k}
+. Similarly, we calculate the ego-motion compensated, undistorted points at the latest timestamp
+t
+k
+t_{k}
+as:
+𝐩
+j
+L
+k
+=
+𝐓
+L
+k
+​
+I
+k
+​
+𝐓
+I
+k
+​
+I
+j
+​
+𝐓
+I
+j
+​
+L
+j
+​
+𝐩
+j
+L
+j
+{}_{L_{k}}\mathbf{p}_{j}=\mathbf{T}_{L_{k}I_{k}}\mathbf{T}_{I_{k}I_{j}}\mathbf{T}_{I_{j}L_{j}}{}_{L_{j}}\mathbf{p}_{j}
+.
+III-C
+Image Projection Model
+Fig. 3:
+Projection model. The offset between LiDAR origin and laser emitter is denoted as
+r
+r
+. A measured point is depicted on the top right (
+p
+p
+).
+A point
+𝐩
+j
+L
+j
+=
+[
+x
+j
+,
+y
+j
+,
+z
+j
+]
+{}_{L_{j}}\mathbf{p}_{j}=[x_{j},y_{j},z_{j}]
+can be projected to image coordinates using a spherical projection:
+𝐩
+j
+C
+=
+Π
+⁡
+(
+𝐩
+j
+L
+j
+)
+=
+[
+f
+x
+​
+ϕ
++
+c
+x
+f
+y
+​
+θ
++
+c
+y
+]
+=
+[
+−
+w
+2
+​
+π
+​
+atan2
+⁡
+(
+y
+j
+x
+j
+)
++
+w
+2
+−
+h
+Θ
+f
+​
+o
+​
+v
+​
+arcsin
+⁡
+(
+z
+j
+R
+j
+)
++
+h
+2
+]
+=
+[
+u
+j
+v
+j
+]
+{}_{C}\mathbf{p}_{j}=\Pi({}_{L_{j}}\mathbf{p}_{j})=\begin{bmatrix}\mathit{f}_{x}\phi+\mathit{c_{x}}\\
+\mathit{f}_{y}\theta+c_{y}\end{bmatrix}=\begin{bmatrix}\frac{-w}{2\pi}\atantwo(\frac{y_{j}}{x_{j}})+\frac{w}{2}\\
+\frac{-h}{\Theta_{fov}}\arcsin(\frac{z_{j}}{R_{j}})+\frac{h}{2}\end{bmatrix}=\begin{bmatrix}u_{j}\\
+v_{j}\end{bmatrix}
+(1)
+with
+R
+=
+L
+2
++
+z
+2
+R=\sqrt{L^{2}+z^{2}}
+,
+L
+=
+x
+2
++
+y
+2
+−
+r
+L=\sqrt{x^{2}+y^{2}}-r
+, as illustrated in Figure
+3
+. The vertical field of view is represented as
+Θ
+f
+​
+o
+​
+v
+\Theta_{fov}
+, and
+w
+w
+and
+h
+h
+denote the horizontal and vertical resolution of the LiDAR. This model assumes a constant elevation angle spacing between subsequent beams.
+However, for manufacturing reasons, most LiDARs have an irregular spacing which causes empty pixels in the spherical image
+[
+7
+]
+. While we still use
+eq.
+1
+to calculate the Jacobian in
+eq.
+8
+, we directly use laser beam and encoder value to create the image. We compensate the horizontal offset similar to
+[
+7
+]
+, but use a constant value for all beams. We keep a list of all beam-elevation angles
+Θ
+L
+=
+{
+θ
+1
+,
+…
+,
+θ
+h
+}
+\Theta_{L}=\{\theta_{1},...,\theta_{h}\}
+from the calibration of the LiDAR. When we project a feature point into the image, we calculate
+θ
+f
+\theta_{f}
+and find the beams above and below in
+Θ
+L
+\Theta_{L}
+to interpolate the subpixel coordinate.
+III-D
+Image Processing
+The irregular elevation angle spacing between the beams causes horizontal line artefacts in the intensity image. They are less apparent in structure-rich scenes, but dominate the image in environments with little structure. As they occur at a regular row-frequency we design a finite impulse response filter to remove them. First, we use a highpass filter vertically with a cutoff just below the line frequency. Apart from the lines, the highpass signal also contains relevant image content at this frequency. We therefore apply a lowpass filter horizontally to it, which isolates the lines as relevant image signals appear at a higher horizontal frequency. Finally, we subtract the isolated signal from the intensity image.
+As intensity values depend on the reflectivity of the surface as well as the distance and incidence angle, the intensity is lower in areas that are farther away from the sensor.
+LiDARs such as the Ouster also report compensated reflectivity signals, which is used in
+[
+7
+]
+, but the influence of the incidence angle remains. We propose a different approach to achieve consistent brightness throughout the image.
+The brightness level varies smoothly throughout the image, as average distance and incidence angle are typically driven by the global structure of the scene instead of small geometric details. We thus build a brightness map
+I
+b
+​
+(
+u
+,
+v
+)
+\mathit{I}_{b}(u,v)
+by averaging the intensity values in a large window.
+To achieve consistent exposure throughout the image, we normalize the pixel values using the brightness map and scale them to values in
+[
+0,255
+]
+[0,255]
+using a constant factor
+s
+i
+s_{i}
+:
+I
+F
+​
+(
+u
+,
+v
+)
+=
+s
+i
+⋅
+I
+⁡
+(
+u
+,
+v
+)
+I
+b
+​
+(
+u
+,
+v
+)
++
+1
+\mathit{I}_{F}(u,v)=s_{i}\cdot\frac{\mathit{I}(u,v)}{\mathit{I}_{b}(u,v)+1}\vskip-4.2679pt
+(2)
+Finally, we smooth the image using a
+3
+×
+3
+3\times 3
+Gaussian kernel to reduce noise. We provide explanatory images in Figure
+4
+.
+Fig. 4:
+(1): The intensity image is over- (center) and under-exposed (sides). (2): Our filtered image has consistent brightness across the image.
+(3) & (4): Detail views from a grass field (3) and tunnel (4). The reflectivity image is under-exposed and does not show the ground markings (4). The intensity suffers from strong line artefacts that dominate the texture (3). Our filter removes the line artefacts (Intensity w/o). Our brightness compensation produces consistent exposure and shows details at larger range (ground markings in (4), grass texture in (3)).
+III-E
+Geometrically Complementary Patch Selection
+We select and track
+5
+×
+5
+5\times 5
+pixel patches which has shown better convergence compared to single pixels
+[
+27
+]
+.
+In contrast to prior works that select features randomly
+[
+7
+]
+or based on visual feature detectors
+[
+25
+,
+8
+]
+, we follow an approach inspired by
+[
+28
+]
+.
+We select candidate pixels with an image gradient magnitude above a threshold and perform a radius-based non-maximum suppression. This approach does not rely on corner features which is favourable for low-texture images.
+Candidate pixels are mostly detected on shape discontinuities in the 3D scene such as edges and corners, or on changes in surface reflectivity, e.g. from ground markings or vegetation. The information from intensity Jacobians of pixels on shape discontinuities often overlaps with the information that is already captured in the point-to-normal registration. We thus aim to select candidates that give additional information to efficiently leverage the multi-modality.
+To detect uninformative directions in the point cloud registration, we follow the information analysis presented in X-ICP
+[
+11
+]
+. We calculate the principal components of the Hessian
+𝐇
+g
+​
+e
+​
+o
+T
+​
+𝐇
+g
+​
+e
+​
+o
+{\mathbf{H}^{geo}}^{T}\mathbf{H}^{geo}
+of the point-to-plane terms. A direction is then detected as uninformative if the accumulated filtered contribution is below a threshold. We refer the reader to
+[
+11
+]
+for more details.
+We analyze the translational components and denote the set of uninformative directions
+V
+t
+\mathit{V}_{t}
+. If all directions are informative, we insert vectors along the coordinate axes to promote equally distributed gradients.
+We calculate the second image moment
+M
+M
+[
+29
+]
+and use its strongest eigenvector
+𝐯
+p
+​
+a
+​
+t
+​
+c
+​
+h
+\mathbf{v}_{patch}
+to approximate the patch gradient, which is more stable than pixel gradients. We then calculate how the projected image coordinate changes, if the point is perturbed along a direction using
+eq.
+7
+:
+𝐝
+p
+i
+=
+∂
+Π
+⁡
+(
+𝐩
+j
+L
+j
+)
+∂
+𝐩
+j
+L
+j
+⋅
+𝐯
+t
+,
+i
+∈
+ℝ
+2
+,
+∀
+𝐯
+t
+,
+i
+∈
+V
+t
+\mathbf{d}_{p_{i}}=\frac{\partial\Pi({}_{L_{j}}\mathbf{p}_{j})}{\partial{}_{L_{j}}\mathbf{p}_{j}}\cdot\mathbf{v}_{t,i}\in\mathbb{R}^{2},\,\forall\,\mathbf{v}_{t,i}\in V_{t}
+(3)
+We select features where shifting the point along an uninformative 3D direction results in a 2D coordinate shift in an informative image direction. We therefore project the projection gradient
+𝐝
+p
+i
+\mathbf{d}_{p_{i}}
+onto the informative direction
+𝐯
+p
+​
+a
+​
+t
+​
+c
+​
+h
+\mathbf{v}_{patch}
+of the patch to calculate its directional contribution
+c
+i
+c_{i}
+.
+As the magnitude of the projection gradient increases with decreasing range, which would favor the selection of points close to the sensor, we use the normalized gradient instead:
+c
+i
+=
+𝐝
+p
+i
+⋅
+𝐯
+p
+​
+a
+​
+t
+​
+c
+​
+h
+‖
+𝐝
+p
+i
+‖
+c_{i}=\frac{\mathbf{d}_{p_{i}}\cdot\mathbf{v}_{patch}}{||\mathbf{d}_{p_{i}}||}
+(4)
+For each direction in
+V
+t
+V_{t}
+, we select the patches with the strongest contribution.
+We visualize the results in Figure
+5
+.
+Fig. 5:
+Top
+: Example frame
+Bottom
+: Features are colored by contribution strength in the uninformative axis along the tunnel (increases from red to green). Uninformative features along the tunnel edges are correctly marked in red, while features with strong gradients along the tunnel show up green.
+III-F
+Feature Management
+We initialize each point in a patch separately at its global position using the current pose estimate. Different from visual odometry approaches
+[
+27
+]
+, where one position is assigned to the whole patch, this allows us to project each point in the patch separately. Using high-resolution patches we can capture fine-grained details in contrast to prior works
+[
+7
+,
+17
+]
+which only store a single value per voxel-grid cell. To reduce computational load, we limit the number of tracked patches. After each update step, we assess the feature patch validity. To detect occlusions, we compare the predicted and measured range for each point in the patch and discard all points in it if the difference is above a threshold. We also remove patches below a minimum or above a maximum range. Additionally, we calculate the normalized cross-correlation (NCC) between the tracked and measured patch and remove it if the NCC is below a threshold. We only track features over a maximum amount of frames to reduce error accumulation and to encourage the initialization of new features.
+We avoid overlapping features by enforcing a minimum distance between new and tracked features.
+III-G
+Photometric Residual & Kalman Update
+We minimize photometric errors between tracked and currently observed points. The error is computed by projecting tracked points into the current image and comparing current intensity values to the patch:
+z
+p
+​
+h
+​
+o
+=
+I
+c
+​
+(
+Π
+⁡
+(
+𝐩
+f
+L
+j
+)
+)
+−
+i
+f
+z^{pho}=I_{c}(\Pi({}_{L_{j}}\mathbf{p}_{f}))-i_{f}\vskip-2.84526pt
+(5)
+As rotating LiDARs record individual points sequentially, the pixels inside the intensity image are measured at different times and different poses. For the projection we therefore need to calculate the position of the tracked point in the distorted LiDAR frame
+L
+j
+L_{j}
+:
+𝐩
+f
+L
+j
+=
+𝐓
+L
+j
+​
+I
+j
+​
+𝐓
+I
+j
+​
+I
+k
+​
+𝐓
+I
+k
+​
+G
+​
+𝐩
+f
+G
+{}_{L_{j}}\mathbf{p}_{f}=\mathbf{T}_{L_{j}I_{j}}\mathbf{T}_{I_{j}I_{k}}\mathbf{T}_{I_{k}G}{}_{G}\mathbf{p}_{f}
+(6)
+However, this is dependent on
+𝐓
+I
+j
+​
+I
+k
+\mathbf{T}_{I_{j}I_{k}}
+, which in turn depends on the unknown time
+t
+j
+t_{j}
+itself. RI-LIO solves this by using a kNN-search in a kD-tree. However, this is only computationally feasible at a low resolution. We thus propose a projection-based solution.
+Given the undistorted point cloud, we can approximate which volumetric slices of the environment were captured at which timestamp. Therefore, we build an undistortion map by projecting the undistorted point cloud into an image and assign each pixel the index of the corresponding point:
+𝒰
+⁡
+(
+Π
+⁡
+(
+𝐩
+j
+L
+k
+)
+)
+=
+j
+\mathcal{U}(\Pi({}_{L_{k}}\mathbf{p}_{j}))=j
+.
+To find the corresponding index for the feature point, we project it to the undistortion map, which is drastically cheaper than kD-tree-search and thus applicable to the full resolution point cloud. Given the index, we find the respective timestamp and
+𝐓
+I
+j
+​
+I
+k
+\mathbf{T}_{I_{j}I_{k}}
+to calculate
+eq.
+6
+and
+eq.
+5
+.
+The resulting Jacobian
+𝐇
+p
+​
+h
+​
+o
+\mathbf{H}^{pho}
+is calculated as:
+𝐇
+j
+p
+​
+h
+​
+o
+=
+∂
+ℐ
+⁡
+[
+𝐩
+j
+C
+]
+∂
+𝐩
+j
+C
+⋅
+∂
+Π
+⁡
+(
+𝐩
+j
+L
+j
+)
+∂
+𝐩
+j
+L
+j
+⋅
+∂
+𝐩
+j
+L
+j
+∂
+𝐱
+~
+{\mathbf{H}^{pho}_{j}}=\frac{\partial\mathcal{I}[{}_{C}\mathbf{p}_{j}]}{\partial{}_{C}\mathbf{p}_{j}}\cdot\frac{\partial\Pi({}_{L_{j}}\mathbf{p}_{j})}{\partial{}_{L_{j}}\mathbf{p}_{j}}\cdot\frac{\partial{}_{L_{j}}\mathbf{p}_{j}}{\partial\tilde{\mathbf{x}}}
+(7)
+∂
+Π
+⁡
+(
+𝐩
+j
+L
+j
+)
+∂
+𝐩
+j
+L
+j
+=
+[
+−
+f
+x
+​
+y
+x
+2
++
+y
+2
+f
+x
+​
+x
+x
+2
++
+y
+2
+0
+−
+f
+y
+​
+x
+​
+z
+L
+​
+R
+2
+−
+f
+y
+​
+y
+​
+z
+L
+​
+R
+2
+f
+y
+​
+L
+R
+2
+]
+\frac{\partial\Pi({}_{L_{j}}\mathbf{p}_{j})}{\partial{}_{L_{j}}\mathbf{p}_{j}}=\begin{bmatrix}\frac{-f_{x}y}{x^{2}+y^{2}}&\frac{f_{x}x}{x^{2}+y^{2}}&0\\
+-\frac{f_{y}xz}{LR^{2}}&-\frac{f_{y}yz}{LR^{2}}&\frac{f_{y}L}{R^{2}}\end{bmatrix}
+(8)
+∂
+𝐩
+j
+L
+j
+∂
+𝐱
+~
+=
+(
+𝐑
+L
+j
+​
+L
+k
+​
+𝐑
+L
+k
+​
+I
+)
+​
+[
+[
+𝐑
+I
+​
+G
+​
+(
+𝐩
+j
+G
+−
+𝐩
+G
+​
+I
+G
+)
+]
+×
+−
+𝐑
+I
+​
+G
+𝟎
+]
+\frac{\partial{}_{L_{j}}\mathbf{p}_{j}}{\partial\tilde{\mathbf{x}}}=(\mathbf{R}_{L_{j}L_{k}}\mathbf{R}_{L_{k}I})\begin{bmatrix}[\mathbf{R}_{IG}({}_{G}\mathbf{p}_{j}-{}_{G}\mathbf{p}_{GI})]_{\times}&-\mathbf{R}_{IG}&\mathbf{0}\end{bmatrix}
+(9)
+∂
+ℐ
+⁡
+[
+𝐩
+j
+C
+]
+∂
+𝐩
+j
+C
+\frac{\partial\mathcal{I}[{}_{C}\mathbf{p}_{j}]}{\partial{}_{C}\mathbf{p}_{j}}
+is the image gradient from neighboring pixels.
+We stack the point-to-plane (
+geo
+) and photometric (
+pho
+) terms into a combined residual vector (
+𝐳
+\mathbf{z}
+) and Jacobian (
+𝐇
+\mathbf{H}
+). The scaling factor
+σ
+\sigma
+compensates for the different error magnitudes between geometric and photometric residuals:
+𝐇
+=
+[
+𝐇
+1
+g
+​
+e
+​
+o
+T
+,
+⋯
+,
+𝐇
+m
+g
+​
+e
+​
+o
+T
+,
+λ
+⋅
+𝐇
+1
+p
+​
+h
+​
+o
+T
+,
+⋯
+,
+λ
+⋅
+𝐇
+n
+p
+​
+h
+​
+o
+T
+]
+T
+\mathbf{H}=\begin{bmatrix}{\mathbf{H}^{geo}_{1}}^{T},\cdot\cdot\cdot,{\mathbf{H}^{geo}_{m}}^{T},\lambda\cdot{\mathbf{H}^{pho}_{1}}^{T},\cdot\cdot\cdot,\lambda\cdot{\mathbf{H}^{pho}_{n}}^{T}\end{bmatrix}^{T}
+𝐳
+k
+κ
+=
+[
+z
+1
+g
+​
+e
+​
+o
+,
+⋯
+,
+z
+m
+g
+​
+e
+​
+o
+,
+λ
+⋅
+z
+1
+p
+​
+h
+​
+o
+,
+⋯
+,
+λ
+⋅
+z
+n
+p
+​
+h
+​
+o
+]
+T
+\mathbf{z}_{k}^{\kappa}=\begin{bmatrix}{z^{geo}_{1}},\cdot\cdot\cdot,{z^{geo}_{m}},\lambda\cdot{z^{pho}_{1}},\cdot\cdot\cdot,\lambda\cdot{z^{pho}_{n}}\end{bmatrix}^{T}
+𝐑
+=
+diag
+​
+[
+σ
+]
+\mathbf{R}=\text{diag}\begin{bmatrix}\sigma\end{bmatrix}\vskip 2.84526pt
+We use the formulas provided in
+[
+1
+]
+to update the state:
+𝐊
+=
+(
+𝐇
+T
+​
+𝐑
+−
+1
+​
+𝐇
++
+𝐏
+−
+1
+)
+−
+1
+​
+𝐇
+T
+​
+𝐑
+−
+1
+\mathbf{K}=(\mathbf{H}^{T}\mathbf{R}^{-1}\mathbf{H}+\mathbf{P}^{-1})^{-1}\mathbf{H}^{T}\mathbf{R}^{-1}
+(10)
+𝐱
+^
+k
+κ
++
+1
+=
+𝐱
+^
+k
+κ
+⊞
+(
+−
+𝐊𝐳
+k
+κ
+−
+(
+𝐈
+−
+𝐊𝐇
+)
+​
+(
+𝐉
+κ
+)
+−
+1
+​
+(
+𝐱
+^
+k
+κ
+⊟
+𝐱
+^
+k
+)
+)
+\widehat{\mathbf{x}}_{k}^{\kappa+1}=\widehat{\mathbf{x}}_{k}^{\kappa}\boxplus\left(-\mathbf{K}\mathbf{z}_{k}^{\kappa}-(\mathbf{I}-\mathbf{KH})\left(\mathbf{J}^{\kappa}\right)^{-1}\left(\widehat{\mathbf{x}}_{k}^{\kappa}\boxminus\widehat{\mathbf{x}}_{k}\right)\right)
+(11)
+IV
+Experimental Results
+We quantitatively compare our proposed pipeline with several state-of-the-art approaches as baselines: KISS-ICP
+[
+10
+]
+, LIO-SAM
+[
+12
+]
+and FAST-LIO2
+[
+1
+]
+represent widely used LiDAR Odometry and LIO algorithms. Similar to our approach, MD-SLAM
+[
+6
+]
+, Du and Beltrame
+[
+8
+]
+and RI-LIO
+[
+7
+]
+also use intensity or reflectivity information. We use the Newer College Dataset
+[
+30
+]
+as a public baseline. To evaluate robustness in low-structured environments, we additionally provide and evaluate on a new dataset of geometrically degenerate scenes that is presented in Section
+IV-B
+.
+We calculated the absolute translational error (ATE) and the relative translational error (RTE) over segments of 10 m using the evo library
+3
+3
+3
+https://github.com/MichaelGrupp/evo
+. We declare approaches with an RTE that is larger than
+20
+%
+20\%
+as failed (indicated by
+×
+\times
+) and do not report their ATE, as the required alignment between estimated and ground truth trajectories is not meaningful if the estimated trajectory differs too much from the ground truth.
+Apart from sensor extrinsics, calibrations, and minimum range (to adapt for narrow scenes), we used the default parameters that were provided by the baseline approaches. We slightly increased the reflectivity covariance parameter in RI-LIO, as the default value caused divergence in all tested sequences.
+IV-A
+Newer College Results
+The Newer College Dataset
+[
+30
+]
+uses a hand-held 128-beam Ouster OS0. We present the results in Table
+I
+. In the
+Cloister
+sequence, which contains large structures and slow motions, all approaches achieve a low ATE. In
+Quad-Hard
+, aggressive rotations occur. Due to the absence of accurate ego-motion compensation, the LO approaches perform worst. Our approach achieves the lowest ATE, which confirms that our computationally cheap image motion-compensation method is effective. The
+Stairs
+sequence causes most approaches to diverge. They use spatial downsampling of the point cloud to achieve real-time performance, which in the case of this narrow stairway removes too much information. While our approach uses the same downsampling for the geometric part, it achieves robust and accurate performance thanks to the photometric component. This unveils an inherent benefit of image-based intensity augmentation: fixed-size patches in the image implicitly capture different amounts of volume depending on the point distance. Thereby, projected images automatically have an adaptive resolution at a constant cost, contrary to the increased cost that would result from the required higher voxel resolution to capture the same information.
+While RI-LIO uses information from reflectivity images, its random feature selection fails to extract salient information and therefore diverges. In contrast, the dense approach in MD-SLAM does not fail but is outperformed by our approach. We perform slightly better than FAST-LIO2 on the longest and geometry-rich
+Park
+dataset, showing that the intensity features can also improve performance in non-degenerate scenarios.
+We also evaluate our runtime on the
+Park
+sequence. On average, our approach consumes 29.7 ms per frame (33 Hz) on an Intel i7-11800H mobile CPU, of which only 6.2 ms are spent on the photometric components, which shows that the main computational cost results from the conventional geometric approach.
+TABLE I:
+Newer College Dataset
+Absolute Trajectory Error (RMSE) (
+m
+) / Relative Error (
+%
+)
+\adjustbox
+max width=
+Method
+Quad-Hard
+Cloister
+Stairs
+Park
+Length
+(m)
+234.81
+234.81
+428.79
+428.79
+57.04
+57.04
+2396.20
+2396.20
+KISS-ICP
+[
+10
+]
+0.324
+0.324
+/
+1.88
+1.88
+0.297
+0.297
+/
+2.07
+2.07
+×
+\times
+/
+32.48
+32.48
+2.871
+2.871
+/
+1.06
+1.06
+MD-SLAM
+[
+6
+]
+19.639
+19.639
+/
+12.36
+12.36
+0.360
+0.360
+/
+2.73
+2.73
+0.340
+0.340
+/
+6.21
+6.21
+96.797
+96.797
+/
+23.03
+23.03
+Du and Beltrame
+[
+8
+]
+18.506
+18.506
+/
+16.432
+16.432
+59.544
+59.544
+/
+19.274
+19.274
+×
+\times
+/
+26.121
+26.121
+×
+\times
+/
+42.717
+42.717
+LIO-SAM
+[
+12
+]
+0.299
+0.299
+/
+2.380
+2.380
+0.145
+0.145
+/
+1.032
+1.032
+×
+\times
+/
+5122.320
+5122.320
+1.566
+1.566
+/
+2.064
+2.064
+FAST-LIO2
+[
+1
+]
+0.049
+0.049
+/
+0.26
+\mathbf{0.26}
+0.078
+\mathbf{0.078}
+/
+0.23
+\mathbf{0.23}
+×
+\times
+/
+3497.22
+3497.22
+0.310
+0.310
+/
+0.59
+0.59
+RI-LIO
+[
+7
+]
+0.237
+0.237
+/
+1.04
+1.04
+0.285
+0.285
+/
+1.33
+1.33
+×
+\times
+/
+16877.28
+16877.28
+89.289
+89.289
+/
+5.00
+5.00
+Ours
+0.046
+\mathbf{0.046}
+/
+0.29
+0.29
+0.078
+\mathbf{0.078}
+/
+0.28
+0.28
+0.102
+\mathbf{0.102}
+/
+0.74
+\mathbf{0.74}
+0.287
+\mathbf{0.287}
+/
+0.54
+\mathbf{0.54}
+IV-B
+ENWIDE Dataset
+As geometrically degenerate environments are barely represented in existing open-sourced datasets, we created a new dataset with long segments of real-world geometric degeneracy (Fig.
+6
+). Using a hand-held Ouster OS0 128 beam LiDAR with integrated IMU, we recorded five distinct environments:
+Tunnel
+(urban, indoor),
+Intersection
+(urban, outdoor),
+Runway
+(outdoor, urban),
+Field
+(outdoor, nature),
+Katzensee
+(outdoor, nature). All sequences contain long sections of geometric degeneracy but start and end in well-constrained areas.
+Tunnel/Intersection/Runway
+sequences contain strong intensity features,
+Katzensee/Field
+contain few salient features. For each environment, we provide one smooth (walking, slow motions) and one dynamic (running, aggressive motions) sequence. Ground truth positions were recorded from a Leica MS60 station with approximately 3 cm accuracy.
+IV-C
+ENWIDE Results
+TABLE II:
+ENWIDE Dataset - Absolute Trajectory Error (RMSE) (
+m
+) / Relative Error (
+%
+)
+\adjustbox
+max width=
+Method
+TunnelS
+TunnelD
+IntersectionS
+IntersectionD
+RunwayS
+RunwayD
+FieldS
+FieldD
+KatzenseeS
+KatzenseeD
+Length
+(m)
+251.58
+251.58
+179.71
+179.71
+279.28
+279.28
+388.47
+388.47
+333.57
+333.57
+357.14
+357.14
+232.70
+232.70
+287.91
+287.91
+242.88
+242.88
+177.20
+177.20
+KISS-ICP
+[
+10
+]
+×
+\times
+/
+144.41
+144.41
+×
+\times
+/
+68.11
+68.11
+×
+\times
+/
+65.69
+65.69
+×
+\times
+/
+64.84
+64.84
+×
+\times
+/
+113.45
+113.45
+×
+\times
+/
+124.64
+124.64
+×
+\times
+/
+54.84
+54.84
+×
+\times
+/
+70.70
+70.70
+×
+\times
+/
+66.23
+66.23
+×
+\times
+/
+76.80
+76.80
+MD-SLAM
+[
+6
+]
+×
+\times
+/
+88.16
+88.16
+×
+\times
+/
+80.76
+80.76
+×
+\times
+/
+90.87
+90.87
+×
+\times
+/
+87.89
+87.89
+×
+\times
+/
+97.73
+97.73
+×
+\times
+/
+91.13
+91.13
+×
+\times
+/
+96.03
+96.03
+×
+\times
+/
+84.86
+84.86
+×
+\times
+/
+93.92
+93.92
+×
+\times
+/
+91.29
+91.29
+Du and Beltrame
+[
+8
+]
+×
+\times
+/
+58.084
+58.084
+×
+\times
+/
+56.086
+56.086
+×
+\times
+/
+60.812
+60.812
+×
+\times
+/
+57.449
+57.449
+×
+\times
+/
+67.906
+67.906
+×
+\times
+/
+63.978
+63.978
+×
+\times
+/
+72.548
+72.548
+×
+\times
+/
+69.480
+69.480
+×
+\times
+/
+93.92
+93.92
+×
+\times
+/
+74.207
+74.207
+LIO-SAM
+[
+12
+]
+×
+\times
+/
+2565.621
+2565.621
+×
+\times
+/
+2662.983
+2662.983
+×
+\times
+/
+2022.878
+2022.878
+×
+\times
+/
+2362.314
+2362.314
+×
+\times
+/
+2334.174
+2334.174
+×
+\times
+/
+3984.588
+3984.588
+×
+\times
+/
+2196.344
+2196.344
+×
+\times
+/
+1999.968
+1999.968
+5.588
+5.588
+/
+2.673
+2.673
+×
+\times
+/
+1485.377
+1485.377
+FAST-LIO2
+[
+1
+]
+×
+\times
+/
+316.12
+316.12
+×
+\times
+/
+81.31
+81.31
+12.473
+12.473
+/
+29.28
+29.28
+23.800
+23.800
+/
+28.11
+28.11
+×
+\times
+/
+53.64
+53.64
+×
+\times
+/
+59.84
+59.84
+0.163
+\mathbf{0.163}
+/
+0.57
+\mathbf{0.57}
+9.209
+9.209
+/
+16.08
+16.08
+1.122
+1.122
+/
+4.31
+4.31
+1.02
+1.02
+/
+2.38
+2.38
+RI-LIO
+[
+7
+]
+×
+\times
+/
+70.32
+70.32
+×
+\times
+/
+63.02
+63.02
+×
+\times
+/
+49.94
+49.94
+×
+\times
+/
+188.83
+188.83
+×
+\times
+/
+52.18
+52.18
+×
+\times
+/
+79.16
+79.16
+1.721
+1.721
+/
+2.44
+2.44
+24.851
+24.851
+/
+25.89
+25.89
+×
+\times
+/
+49.34
+49.34
+×
+\times
+/
+154.19
+154.19
+Ours
+0.743
+\mathbf{0.743}
+/
+1.60
+\mathbf{1.60}
+0.487
+\mathbf{0.487}
+/
+1.59
+\mathbf{1.59}
+0.466
+\mathbf{0.466}
+/
+1.25
+\mathbf{1.25}
+1.912
+\mathbf{1.912}
+/
+1.69
+\mathbf{1.69}
+1.033
+\mathbf{1.033}
+/
+1.89
+\mathbf{1.89}
+2.437
+\mathbf{2.437}
+/
+2.98
+\mathbf{2.98}
+0.232
+0.232
+/
+0.85
+0.85
+0.581
+\mathbf{0.581}
+/
+1.83
+\mathbf{1.83}
+0.412
+\mathbf{0.412}
+/
+0.99
+\mathbf{0.99}
+0.592
+\mathbf{0.592}
+/
+1.61
+\mathbf{1.61}
+While our approach showed improved accuracy in Table
+I
+, the main motivation behind this work is to leverage intensity to improve robustness of LIO in challenging scenarios. We therefore evaluate on the challenging ENWIDE Dataset, presented in Table
+II
+. It is plausible, that KISS-ICP fails in all sequences as it only operates on the (degenerate) point cloud geometry. However, we observe that MD-SLAM and Du, which also leverage the intensity channel, diverge in all sequences too. Both do not use the IMU, unlike LIO approaches, which impacts their ability to handle segments of geometric degeneracy or fast rotations. Additionally, Du only uses the images for geometric feature selection, and cannot benefit from additional texture information in the optimization.
+Due to noise in the IMU measurements and drifting biases, LIO approaches can still fail in longer segments of geometric degeneracy. This is evident in LIO-SAM, which uses curvature-based point cloud features
+[
+9
+]
+. FAST-LIO2, which operates on points directly, avoids divergence where the present vegetation still offers some weak information (
+Intersection
+,
+Field
+,
+Katzensee
+) but exhibits large drift. However, we observe divergence in environments where the geometry is effectively perfectly degenerate (
+Tunnel
+,
+Runway
+). Despite using reflectivity, RI-LIO also diverges in most sequences. By leveraging the complementary information provided by the photometric error minimization, our approach achieves robust performance in all tested sequences, While our main improvement is the increased robustness in difficult scenarios where other approaches fail, we also note higher accuracy than FAST-LIO2 on most successful sequences.
+Fig. 6:
+Resulting maps from COIN-LIO on the ENWIDE dataset. Top to bottom: FieldS, IntersectionS, KatzenseeS, RunwayS. Despite long degenerate sections, COIN-LIO produces consistent, sharp maps.
+IV-D
+Ablation study
+We show the effects of our image processing and feature selection in Table
+III
+.
+We compare the proposed
+Filtered
+image with
+Intensity
+and
+Reflectivity
+images. We also evaluate different feature selection policies by comparing
+Random
+(similar to RI-LIO
+[
+7
+]
+) as well as
+Strongest
+image gradient selection with the proposed geometrically
+Complementary
+selection.
+We note lower error from (
+Intensity, Strongest
+) than (
+Reflectivity, Strongest
+). This seems surprising at first, as the reflectivity value compensates the range dependency of the signal. However, we observed that the reflectivity image contains stronger noise and artefacts and has less consistent brightness across the image. Our proposed image processing (
+Filtered, Strongest
+) improves performance in low-textured environments (
+TunnelD, KatzenseeD
+), where the line artefacts are more dominant than the actual features from the environment. Additionally, the brightness decreases drastically with increasing range. In contrast, the brightness compensation and line removal of our filtered image allow us to use more fine-grained details, e.g. from vegetation or gravel. We note that (
+Intensity, Strongest
+) marginally outperforms (
+Filtered, Strongest
+) on
+IntersectionS
+. In this scene, strong image features from road cracks are consistently found at short range. We believe that the slightly lower ATE results from the filtered image having lower contrast than the intensity image at short range in this scene, which results in weaker gradients.
+Selecting features based on strong image gradients (
+Filtered, Strong
+) results in better performance compared to random patches (
+Filtered, Random
+), as they provide richer information. Our proposed feature selection scheme (
+Filtered, Complementary
+) achieves the best performance, as it reduces redundant information along uninformative geometric directions and specifically selects informative image patches. The impact is strongest in
+TunnelD
+, where most gradients are in the geometrically degenerate direction along the tunnel (see Figure
+5
+), while they are more randomly oriented in the other scenes. Overall, the ablation experiments confirm that COIN-LIO is able to effectively leverage the additional information provided by the multi-modality of the approach.
+TABLE III:
+Ablation Study - Absolute Trajectory Error (RMSE) (
+m
+)
+Image
+Features
+TunnelD
+IntersectionS
+KatzenseeD
+Intensity
+Strongest
+13.928
+13.928
+0.472
+0.472
+0.948
+0.948
+Reflectivity
+Strongest
+×
+\times
+0.699
+0.699
+0.874
+0.874
+Filtered
+Strongest
+0.814
+0.814
+0.489
+0.489
+0.701
+0.701
+Filtered
+Random
+1.913
+1.913
+0.580
+0.580
+1.073
+1.073
+Filtered
+Complementary
+0.487
+\mathbf{0.487}
+0.466
+\mathbf{0.466}
+0.592
+\mathbf{0.592}
+V
+Conclusion
+We proposed COIN-LIO, a LiDAR-inertial odometry framework that fuses photometric error minimization on LiDAR intensity images with geometric registration to improve robustness in geometrically degenerate environments. We presented a filtering pipeline to produce brightness-compensated intensity images that provide more details and consistent illumination across different scenes. Our novel feature selection scheme effectively leverages the multi-modality by providing additional instead of redundant information. While COIN-LIO requires high-resolution LiDARs for dense intensity images, it slightly outperforms baseline approaches on the geometry-rich Newer College Dataset and shows drastically increased robustness in our new, geometrically degenerate ENWIDE dataset, which enables benchmarking in previously underrepresented scenarios.
+We believe that this dataset as well as our work serve as a motivation for a new line of research that shifts from chasing even higher accuracy in geometrically simple cases to improving robustness in challenging environments. We also hope it motivates the industry to further improve the imaging capabilities of LiDAR.
+References
+[1]
+Wei Xu et al.
+“Fast-lio2: Fast direct lidar-inertial odometry”, 2022, pp. 2053–2073
+[2]
+Ji Zhang and Sanjiv Singh
+“Laser–visual–inertial odometry and mapping with high robustness and low drift”
+In
+Journal of field robotics
+35.8
+Wiley Online Library, 2018, pp. 1242–1264
+[3]
+Xingxing Zuo et al.
+“Lic-fusion 2.0: Lidar-inertial-camera odometry with sliding-window plane-feature tracking”
+In
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 5112–5119
+IEEE
+[4]
+David Wisth, Marco Camurri and Maurice Fallon
+“VILENS: Visual, inertial, lidar, and leg odometry for all-terrain legged robots”
+In
+IEEE Transactions on Robotics
+IEEE, 2022
+[5]
+Jiarong Lin and Fu Zhang
+“R3LIVE: A Robust, Real-time, RGB-colored, LiDAR-Inertial-Visual tightly-coupled state Estimation and mapping package”
+In
+2022 International Conference on Robotics and Automation (ICRA)
+, 2022, pp. 10672–10678
+[6]
+Luca Di et al.
+“MD-SLAM: Multi-cue Direct SLAM”
+In
+2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2022, pp. 11047–11054
+[7]
+Yanfeng Zhang et al.
+“RI-LIO: Reflectivity Image Assisted Tightly-Coupled LiDAR-Inertial Odometry”
+In
+IEEE Robotics and Automation Letters
+8.3
+, 2023, pp. 1802–1809
+[8]
+Wenqiang Du and Giovanni Beltrame
+“Real-Time Simultaneous Localization and Mapping with LiDAR Intensity”
+In
+2023 IEEE International Conference on Robotics and Automation (ICRA)
+, 2023, pp. 4164–4170
+[9]
+Ji Zhang and Sanjiv Singh
+“LOAM: Lidar odometry and mapping in real-time.”
+In
+Robotics: Science and systems
+2.9
+, 2014, pp. 1–9
+Berkeley, CA
+[10]
+Ignacio Vizzo et al.
+“KISS-ICP: In Defense of Point-to-Point ICP – Simple, Accurate, and Robust Registration If Done the Right Way”
+In
+IEEE Robotics and Automation Letters
+8.2
+, 2023, pp. 1029–1036
+[11]
+Turcan Tuna et al.
+“X-icp: Localizability-aware lidar registration for robust localization in extreme environments”
+In
+IEEE Transactions on Robotics
+IEEE, 2023
+[12]
+Tixiao Shan et al.
+“LIO-SAM: Tightly-coupled Lidar Inertial Odometry via Smoothing and Mapping”
+In
+2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+, 2020, pp. 5135–5142
+[13]
+Michael Kaess et al.
+“iSAM2: Incremental smoothing and mapping with fluid relinearization and incremental variable reordering”
+In
+2011 IEEE International Conference on Robotics and Automation
+, 2011, pp. 3281–3288
+[14]
+Frank Dellaert and Michael Kaess
+“Factor Graphs for Robot Perception”
+In
+Found. Trends Robotics
+6
+, 2017, pp. 1–139
+[15]
+Wei Xu and Fu Zhang
+“FAST-LIO: A Fast, Robust LiDAR-Inertial Odometry Package by Tightly-Coupled Iterated Kalman Filter”
+In
+IEEE Robotics and Automation Letters
+6.2
+, 2021, pp. 3317–3324
+[16]
+Yeong Park, Hyesu Jang and Ayoung Kim
+“I-LOAM: Intensity Enhanced LiDAR Odometry and Mapping”
+In
+2020 17th International Conference on Ubiquitous Robots (UR)
+, 2020, pp. 455–458
+[17]
+H. Wang, C. Wang and L. Xie
+“Intensity-SLAM: Intensity Assisted Localization and Mapping for Large Scale Environment”
+In
+IEEE Robotics and Automation Letters
+6.2
+, 2021, pp. 1715–1721
+[18]
+Haisong Li, Bailing Tian, Hongming Shen and Junjie Lu
+“An Intensity-Augmented LiDAR-Inertial SLAM for Solid-State LiDARs in Degenerated Environments”
+In
+IEEE Transactions on Instrumentation and Measurement
+71
+, 2022, pp. 1–10
+[19]
+Shuaixin Li et al.
+“InTEn-LOAM: Intensity and Temporal Enhanced LiDAR Odometry and Mapping”
+In
+Remote Sensing
+15.1
+, 2023
+[20]
+Yue Pan et al.
+“MULLS: Versatile LiDAR SLAM via Multi-metric Linear Least Square”
+In
+2021 IEEE International Conference on Robotics and Automation (ICRA)
+, 2021, pp. 11633–11640
+[21]
+Colin McManus, Paul Furgale and Timothy Barfoot
+“Towards lighting-invariant visual navigation: An appearance-based approach using scanning laser-rangefinders”
+In
+Robotics and Autonomous Systems
+61.8
+Elsevier, 2013, pp. 836–852
+[22]
+Timothy Barfoot et al.
+“Into darkness: Visual navigation based on a lidar-intensity-image pipeline”
+In
+Robotics Research: The 16th International Symposium ISRR
+, 2016, pp. 487–504
+Springer
+[23]
+Colin McManus, Paul Furgale and Timothy. Barfoot
+“Towards appearance-based methods for lidar sensors”
+In
+2011 IEEE International Conference on Robotics and Automation
+, 2011, pp. 1930–1935
+DOI:
+10.1109/ICRA.2011.5980098
+[24]
+Hang Dong and Timothy Barfoot
+“Lighting-invariant visual odometry using lidar intensity imagery and pose interpolation”
+In
+Field and Service Robotics: Results of the 8th International Conference
+, 2013, pp. 327–342
+Springer
+[25]
+Tiziano Guadagnino et al.
+“Fast Sparse LiDAR Odometry Using Self-Supervised Feature Selection on Intensity Images”
+In
+IEEE Robotics and Automation Letters
+7.3
+, 2022, pp. 7597–7604
+[26]
+Dongjiao He, Wei Xu and Fu Zhang
+“Kalman filters on differentiable manifolds”
+In
+arXiv preprint arXiv:2102.03804
+, 2021
+[27]
+Christian Forster et al.
+“SVO: Semidirect Visual Odometry for Monocular and Multicamera Systems”
+In
+IEEE Transactions on Robotics
+33.2
+, 2017, pp. 249–265
+[28]
+Jakob Engel, Vladlen Koltun and Daniel Cremers
+“Direct sparse odometry”
+In
+IEEE transactions on pattern analysis and machine intelligence
+40.3
+IEEE, 2017, pp. 611–625
+[29]
+Chris Harris and Mike Stephens
+“A combined corner and edge detector”
+In
+Alvey vision conference
+15.50
+, 1988, pp. 10–5244
+Citeseer
+[30]
+Lintong Zhang, Marco Camurri, David Wisth and Maurice Fallon
+“Multi-camera lidar inertial extension to the newer college dataset”
+In
+arXiv preprint arXiv:2112.08854
+, 2021
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

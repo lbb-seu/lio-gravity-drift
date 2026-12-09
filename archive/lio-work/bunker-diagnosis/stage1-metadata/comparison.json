@@ -1,0 +1,122 @@
+{
+  "status": "metadata_missing",
+  "device_model": null,
+  "device_serial": null,
+  "recording_driver_version": null,
+  "imu_profile": null,
+  "timestamp_mode": null,
+  "imu_to_sensor_transform": null,
+  "lidar_to_sensor_transform": null,
+  "metadata_translation_units": null,
+  "factory_comparison_status": "unavailable; cannot establish agreement or disagreement",
+  "assumption": "User hypothesis only: internal IMU and lidar/sensor coincident; not measured calibration",
+  "algorithms": {
+    "dlio": {
+      "current_config": "algorithms/dlio/config/bunker.yaml",
+      "archived_config": "results/bunker/20261110T122250+0800-dlio-20260720_151037/bunker.yaml",
+      "archived_rosparams": "results/bunker/20261110T122250+0800-dlio-20260720_151037/rosparams.yaml",
+      "current_sha256": "e5bf52aeca465904dccdea3fe948ad39e59c1fbf25f8381f95d57e00e0c76a34",
+      "archived_sha256": "e5bf52aeca465904dccdea3fe948ad39e59c1fbf25f8381f95d57e00e0c76a34",
+      "config_byte_identical": true,
+      "R": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_m": [
+        0,
+        0,
+        0
+      ],
+      "direction": "baselink2imu maps IMU coordinates to base; baselink2lidar maps lidar coordinates to base; T_imu_sensor=inverse(T_base_imu)*T_base_sensor=I",
+      "computeTimeOffset": true,
+      "computeTimeOffset_meaning": "align point sweep reference timestamps, not measured IMU-lidar time offset",
+      "online_extrinsic_field": null
+    },
+    "fastlio2": {
+      "current_config": "algorithms/fastlio2/config/bunker.yaml",
+      "archived_config": "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/bunker.yaml",
+      "archived_rosparams": "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/rosparams.yaml",
+      "current_sha256": "090c9588dfd9b9c77ce281bd85a078d2d37d53e081d155a511c8bd83be17593d",
+      "archived_sha256": "090c9588dfd9b9c77ce281bd85a078d2d37d53e081d155a511c8bd83be17593d",
+      "config_byte_identical": true,
+      "R": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_m": [
+        0,
+        0,
+        0
+      ],
+      "direction": "T_imu_sensor: p_imu=R*p_sensor+t",
+      "time_sync_en": false,
+      "time_offset_lidar_to_imu_s": 0,
+      "online_extrinsic_estimation": false
+    },
+    "bievr-lio": {
+      "current_config": "algorithms/bievr-lio/config/bunker.yaml",
+      "archived_config": "results/bunker/20261110T125355+0800-bievr-lio-20260720_151037/bunker.yaml",
+      "archived_rosparams": "results/bunker/20261110T125355+0800-bievr-lio-20260720_151037/rosparams.yaml",
+      "current_sha256": "a12a3cfd42f6fd30ef28605477dccb2a2fac0677f8f99519af75dcdc4cd05ab3",
+      "archived_sha256": "a12a3cfd42f6fd30ef28605477dccb2a2fac0677f8f99519af75dcdc4cd05ab3",
+      "config_byte_identical": true,
+      "R": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ],
+      "translation_m": [
+        0,
+        0,
+        0
+      ],
+      "direction": "T_I_L: lidar to IMU",
+      "time_sync_field": null,
+      "time_offset_field": null,
+      "online_extrinsic_field": null,
+      "configuration_note": "YAML file loaded directly; ROS rosparams dump does not contain algorithm calibration, archived bunker.yaml is required"
+    }
+  },
+  "bag_evidence_source": "results/bunker/input-audit.json",
+  "bag_evidence_scope": "existing index + beginning/middle/end 0.5s windows; no reread of bag payload",
+  "frames": {
+    "pointcloud": "os_sensor",
+    "imu": "os_imu",
+    "meaning_limit": "names do not prove transform applied by recording driver"
+  },
+  "not_inferred": [
+    "model from 64 rings",
+    "driver version from topic name/schema",
+    "factory transform from Newer College",
+    "recording driver version from local software"
+  ],
+  "local_runtime": {
+    "ouster_paths_found": [],
+    "ouster_or_rosmaster_process_found": false,
+    "search_scope": "container /opt/ros/noetic/share and /workspace maxdepth4; process argv check"
+  },
+  "next_evidence": [
+    "Bunker device sensor_info/metadata export including imu_intrinsics.imu_to_sensor_transform and lidar_intrinsics.lidar_to_sensor_transform with serial and units",
+    "recording ouster driver package version/git commit, launch/config and IMU/UDP profile, timestamp_mode and pointcloud frame/transform settings"
+  ]
+}

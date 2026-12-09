@@ -1,0 +1,4779 @@
+{
+  "protocol": {
+    "windows": 90,
+    "full_covered": 89,
+    "partial_offset0": true,
+    "shared_start_offset_s": 3.2920448780059814,
+    "shared_end_offset_s": 903.4915602207184,
+    "excluded_full_coverage_offsets": [
+      0
+    ],
+    "yaw_primary": "KISS small-interval body Z reference",
+    "yaw_sensitivity": "raw gyro Z minus first3s mean",
+    "a_long": "cached +/-1s quadratic RTK ENU horizontal v dot a / |v|, valid fits only; low speed direction unstable",
+    "bootstrap": "500 moving blocks length3, exploratory percentile not causal confidence",
+    "holdout": "offset<450 train, >=450 test; all coefficients estimated on train only"
+  },
+  "speed_predictor_correlation": {
+    "names": [
+      "speed_mps",
+      "yaw_kiss",
+      "hf_acc2",
+      "along_acc"
+    ],
+    "matrix": [
+      [
+        0.9999999999999999,
+        0.03248264457838728,
+        0.43732360792964775,
+        -0.048291492833258336
+      ],
+      [
+        0.032482644578387274,
+        1.0,
+        0.012867969717927042,
+        -0.06721264186765531
+      ],
+      [
+        0.43732360792964775,
+        0.012867969717927042,
+        1.0,
+        0.017872962504325393
+      ],
+      [
+        -0.04829149283325834,
+        -0.0672126418676553,
+        0.017872962504325393,
+        1.0
+      ]
+    ]
+  },
+  "statistics": {
+    "fastlio2": {
+      "low": [
+        {
+          "algorithm": "fastlio2",
+          "width_s": 0.5,
+          "offset_s": 0,
+          "start_header": 1784535042.4004846,
+          "end_header": 1784535049.1084397,
+          "duration_s": 6.7079551219940186,
+          "full_10s": false,
+          "label": "low",
+          "speed_mps": 0.04960405463560088,
+          "hf_acc2": 0.10870004526016765,
+          "hf_acc2_original90": 0.1071243939843579,
+          "along_acc": 0.07469706617131343,
+          "raw_y": -0.12058696642384115,
+          "bg_y": -0.1199145987806844,
+          "kiss_y": -8.279088915091269e-05,
+          "residual_y": -0.0005895767540058305,
+          "yaw_kiss": -0.0027119092517681174,
+          "yaw_raw_init": -0.002608456030115784
+        },
+        {
+          "algorithm": "fastlio2",
+          "width_s": 0.5,
+          "offset_s": 890,
+          "start_header": 1784535929.1084397,
+          "end_header": 1784535939.1084397,
+          "duration_s": 10.0,
+          "full_10s": true,
+          "label": "low",
+          "speed_mps": 0.028461081709725437,
+          "hf_acc2": 0.10554717046634327,
+          "hf_acc2_original90": 0.10554717046634327,
+          "along_acc": -2.7209851021073662e-05,
+          "raw_y": -0.11952736231393998,
+          "bg_y": -0.11931866112764596,
+          "kiss_y": 0.00010852949697944163,
+          "residual_y": -0.0003172306832734691,
+          "yaw_kiss": -4.213585294896926e-05,
+          "yaw_raw_init": 0.00013273329171638835
+        }
+      ],
+      "moving_residual_quantiles": [
+        -0.001959134829227543,
+        -0.001119469126321992,
+        -0.0008132113785811215,
+        -0.00042362354726770287,
+        0.0003863794819327028
+      ],
+      "moving_abs_residual_quantiles": [
+        0.00042362354726770287,
+        0.0008132113785811215,
+        0.001119469126321992
+      ],
+      "first_half_residual_median": -0.0009084512166364356,
+      "second_half_residual_median": -0.0006303731667675443
+    },
+    "dlio": {
+      "low": [
+        {
+          "algorithm": "dlio",
+          "width_s": 0.5,
+          "offset_s": 0,
+          "start_header": 1784535042.4004846,
+          "end_header": 1784535049.1084397,
+          "duration_s": 6.7079551219940186,
+          "full_10s": false,
+          "label": "low",
+          "speed_mps": 0.04960405463560088,
+          "hf_acc2": 0.10870004526016765,
+          "hf_acc2_original90": 0.1071243939843579,
+          "along_acc": 0.07469706617131343,
+          "raw_y": -0.12058696642384115,
+          "bg_y": -0.1205630101112327,
+          "kiss_y": -8.279088915091269e-05,
+          "residual_y": 5.883457654246802e-05,
+          "yaw_kiss": -0.0027119092517681174,
+          "yaw_raw_init": -0.002608456030115784
+        },
+        {
+          "algorithm": "dlio",
+          "width_s": 0.5,
+          "offset_s": 890,
+          "start_header": 1784535929.1084397,
+          "end_header": 1784535939.1084397,
+          "duration_s": 10.0,
+          "full_10s": true,
+          "label": "low",
+          "speed_mps": 0.028461081709725437,
+          "hf_acc2": 0.10554717046634327,
+          "hf_acc2_original90": 0.10554717046634327,
+          "along_acc": -2.7209851021073662e-05,
+          "raw_y": -0.11952736231393998,
+          "bg_y": -0.11994157793519378,
+          "kiss_y": 0.00010852949697944163,
+          "residual_y": 0.0003056861242743523,
+          "yaw_kiss": -4.213585294896926e-05,
+          "yaw_raw_init": 0.00013273329171638835
+        }
+      ],
+      "moving_residual_quantiles": [
+        -0.0029692951140303262,
+        -0.001376718189236954,
+        -0.0010449223707994532,
+        -0.0004628613672763224,
+        0.0025723092190784325
+      ],
+      "moving_abs_residual_quantiles": [
+        0.0006687284733612812,
+        0.001064311777850374,
+        0.0013985377005054046
+      ],
+      "first_half_residual_median": -0.001083813702690976,
+      "second_half_residual_median": -0.0007576034156327694
+    }
+  },
+  "models": [
+    {
+      "intercept_radps": -0.0007544280523157198,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.000503476726476393,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005802284817528352,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008950324961110656
+        ],
+        [
+          -0.0006278452818155922
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.000751343776128627,
+      "coef_original": [
+        0.0025230038734586784
+      ],
+      "coef_per_predictor_sd": [
+        0.0001735453098098766
+      ],
+      "R2": 0.11881382089200432,
+      "adjusted_R2": 0.10868524412064795,
+      "rmse_radps": 0.00047262124322376643,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005363665981641796,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008857163362948256,
+          0.0014224662076508013
+        ],
+        [
+          -0.0006259825690280586,
+          0.0037308019010044357
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005064648929936636,
+      "coef_original": [
+        -0.0002735728361958916
+      ],
+      "coef_per_predictor_sd": [
+        -0.00011945810663496867
+      ],
+      "R2": 0.0562953410440884,
+      "adjusted_R2": 0.0454481610560894,
+      "rmse_radps": 0.0004890997596222811,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005485340112696779,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007429015403399724,
+          -0.0005381093695802483
+        ],
+        [
+          -0.00023713196903252408,
+          -4.372273067340702e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007543995128069955,
+      "coef_original": [
+        4.872843562679917e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.023002280497426e-06
+      ],
+      "R2": 0.00032117618460547614,
+      "adjusted_R2": -0.011169385008674926,
+      "rmse_radps": 0.0005033958676163629,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006026650383777779,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008950938848351782,
+          -0.0005184993499313599
+        ],
+        [
+          -0.0006254877369685527,
+          0.000624070053922491
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004976769435568902,
+      "coef_original": [
+        0.00256840668759748,
+        -0.0002797238077035465,
+        0.00012464509136407112
+      ],
+      "coef_per_predictor_sd": [
+        0.0001766683511689677,
+        -0.00012214398517644768,
+        2.3080423764153992e-05
+      ],
+      "R2": 0.1793345707198155,
+      "adjusted_R2": 0.1503699085099266,
+      "rmse_radps": 0.0004561025174715429,
+      "standardized_condition": 1.073432571880265,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005167341492511425,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007383278277932257,
+          0.0011958722359333928,
+          -0.000501468849372009,
+          -0.00046514783585960783
+        ],
+        [
+          -0.00029887716658565875,
+          0.003755312112514073,
+          -6.821501406682421e-05,
+          0.0006185343282663051
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007544280523157198,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.000503476726476393,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005802284817528352,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0009046051083159073
+        ],
+        [
+          -0.0006512567663327113
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007520174331807625,
+      "coef_original": [
+        0.002522227577120822
+      ],
+      "coef_per_predictor_sd": [
+        0.00017320329833614138
+      ],
+      "R2": 0.11834598169796662,
+      "adjusted_R2": 0.1082120274646099,
+      "rmse_radps": 0.0004727466885646755,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005366628358035883,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008995557877883814,
+          0.0013200125553995135
+        ],
+        [
+          -0.0006255927787178709,
+          0.0036960065751408676
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005064648929936636,
+      "coef_original": [
+        -0.0002735728361958916
+      ],
+      "coef_per_predictor_sd": [
+        -0.00011945810663496867
+      ],
+      "R2": 0.0562953410440884,
+      "adjusted_R2": 0.0454481610560894,
+      "rmse_radps": 0.0004890997596222811,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005485340112696779,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007617092232884046,
+          -0.0005280345262060584
+        ],
+        [
+          -0.0002487784864927276,
+          -4.916909255368508e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007543995128069955,
+      "coef_original": [
+        4.872843562679917e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.023002280497426e-06
+      ],
+      "R2": 0.00032117618460547614,
+      "adjusted_R2": -0.011169385008674926,
+      "rmse_radps": 0.0005033958676163629,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006026650383777779,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008964410825112058,
+          -0.0005408244843906386
+        ],
+        [
+          -0.0006313270468250609,
+          0.0005877508407882893
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004979090532305967,
+      "coef_original": [
+        0.0025699341042439766,
+        -0.000280221954077374,
+        0.00012454458738840664
+      ],
+      "coef_per_predictor_sd": [
+        0.00017647934207019858,
+        -0.00012236150539326443,
+        2.306181352990463e-05
+      ],
+      "R2": 0.17906890625790794,
+      "adjusted_R2": 0.15009486765524582,
+      "rmse_radps": 0.0004561763358760266,
+      "standardized_condition": 1.0736126711318934,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005169532199899319,
+      "holdout_constant_train_rmse_radps": 0.0005802284817528352,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007459435357846081,
+          0.001381176353157854,
+          -0.0005255179560456824,
+          -0.00043571841458915465
+        ],
+        [
+          -0.00028427976357666367,
+          0.003712646877031676,
+          -4.067544723707225e-05,
+          0.000653279956514648
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007525963712233873,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 1.1102230246251565e-16,
+      "adjusted_R2": 1.1102230246251565e-16,
+      "rmse_radps": 0.0005009699309090265,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.000577307277647469,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008881945397077228
+        ],
+        [
+          -0.0006260311909451409
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007494710715121557,
+      "coef_original": [
+        0.0025224141184153693
+      ],
+      "coef_per_predictor_sd": [
+        0.00017253858507299842
+      ],
+      "R2": 0.11861760347050831,
+      "adjusted_R2": 0.10860189441903678,
+      "rmse_radps": 0.0004703204315527898,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005333235197523428,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008749399671701596,
+          0.0012128545902212627
+        ],
+        [
+          -0.0006342272135045465,
+          0.0036874515296959776
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005092051463545405,
+      "coef_original": [
+        -0.0002711804751557183
+      ],
+      "coef_per_predictor_sd": [
+        -0.00011991704689788343
+      ],
+      "R2": 0.057297877003556597,
+      "adjusted_R2": 0.046585352878597,
+      "rmse_radps": 0.000486405976051164,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005474729659974223,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.000748743701636234,
+          -0.0005206889558279018
+        ],
+        [
+          -0.00025451143321250896,
+          -5.61138951489719e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007526095761804656,
+      "coef_original": [
+        5.26534189875414e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.704370463094631e-06
+      ],
+      "R2": 0.0003752419771126947,
+      "adjusted_R2": -0.010984130273147263,
+      "rmse_radps": 0.0005008759296162171,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006002850070867609,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008899278612308709,
+          -0.00040074418975102975
+        ],
+        [
+          -0.000638228244258709,
+          0.0005219415476714033
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005009607508205723,
+      "coef_original": [
+        0.002568092790075547,
+        -0.00027685536077512484,
+        0.00012301774481700633
+      ],
+      "coef_per_predictor_sd": [
+        0.00017566310507894113,
+        -0.00012242650309885706,
+        2.2672977219601686e-05
+      ],
+      "R2": 0.18013929258884687,
+      "adjusted_R2": 0.1515395004698532,
+      "rmse_radps": 0.0004536090347326153,
+      "standardized_condition": 1.071778122017866,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.000515787015510122,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007482228594504633,
+          0.0013271095642671525,
+          -0.0004992112010233071,
+          -0.0003875652680918459
+        ],
+        [
+          -0.0002798413539514639,
+          0.003577532978943295,
+          -3.4582470408189766e-05,
+          0.0006705468548099623
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007525963712233873,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 1.1102230246251565e-16,
+      "adjusted_R2": 1.1102230246251565e-16,
+      "rmse_radps": 0.0005009699309090265,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.000577307277647469,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008887640527035985
+        ],
+        [
+          -0.0006377499051459822
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007501400765562497,
+      "coef_original": [
+        0.0025215693980049805
+      ],
+      "coef_per_predictor_sd": [
+        0.0001721939781853022
+      ],
+      "R2": 0.11814425285846653,
+      "adjusted_R2": 0.10812316482276718,
+      "rmse_radps": 0.0004704467085140616,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.000533623627744628,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008835965709794594,
+          0.0012872783421383272
+        ],
+        [
+          -0.0006314132239520607,
+          0.0036235263178000694
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005092051463545405,
+      "coef_original": [
+        -0.0002711804751557183
+      ],
+      "coef_per_predictor_sd": [
+        -0.00011991704689788343
+      ],
+      "R2": 0.057297877003556597,
+      "adjusted_R2": 0.046585352878597,
+      "rmse_radps": 0.000486405976051164,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005474729659974223,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007553274353299099,
+          -0.000525049299305588
+        ],
+        [
+          -0.00024961575888838325,
+          -6.0218707408800034e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007526095761804656,
+      "coef_original": [
+        5.26534189875414e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.704370463094631e-06
+      ],
+      "R2": 0.0003752419771126947,
+      "adjusted_R2": -0.010984130273147263,
+      "rmse_radps": 0.0005008759296162171,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006002850070867609,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008793193287724766,
+          -0.0004415050569954728
+        ],
+        [
+          -0.0006417178760339463,
+          0.0005808380811726012
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005011911808144528,
+      "coef_original": [
+        0.0025696213078150337,
+        -0.00027735488836245256,
+        0.00012291809795676923
+      ],
+      "coef_per_predictor_sd": [
+        0.00017547536695696988,
+        -0.00012264739611514804,
+        2.2654611649695313e-05
+      ],
+      "R2": 0.1798741164843073,
+      "adjusted_R2": 0.15126507403608536,
+      "rmse_radps": 0.00045368238655380775,
+      "standardized_condition": 1.0720020000356645,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005160016120895113,
+      "holdout_constant_train_rmse_radps": 0.000577307277647469,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007260694831237306,
+          0.0012138449262786384,
+          -0.0004938505210534145,
+          -0.0003762491057398396
+        ],
+        [
+          -0.00028136377873742564,
+          0.003530836637306787,
+          -7.001618101101239e-05,
+          0.0006616455516965862
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007437505197639865,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0005348758342137072,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006343567356667803,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008857693362473147
+        ],
+        [
+          -0.0006096402317618838
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007395906650096022,
+      "coef_original": [
+        0.003392554839268863
+      ],
+      "coef_per_predictor_sd": [
+        0.00023335170528568694
+      ],
+      "R2": 0.19033383765389955,
+      "adjusted_R2": 0.1810273300407259,
+      "rmse_radps": 0.0004812890396280296,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005699512912280373,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008816910300387872,
+          0.0016154375419587124
+        ],
+        [
+          -0.0006122359398013815,
+          0.004981367072844829
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005307115036841077,
+      "coef_original": [
+        -0.00023504172155532972
+      ],
+      "coef_per_predictor_sd": [
+        -0.0001026331394141713
+      ],
+      "R2": 0.03681876979325838,
+      "adjusted_R2": 0.025747721170192417,
+      "rmse_radps": 0.0005249367549713017,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006097611791837678,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007946127037292126,
+          -0.0005396526066870709
+        ],
+        [
+          -0.0002721264595490016,
+          3.2719758567169334e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007437409277256567,
+      "coef_original": [
+        1.6377472604639887e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.0326024375627312e-06
+      ],
+      "R2": 3.214585680288984e-05,
+      "adjusted_R2": -0.011461737524153248,
+      "rmse_radps": 0.0005348672371236295,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006542395826064217,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008860098093359165,
+          -0.0005551463141892615
+        ],
+        [
+          -0.0006246803617550227,
+          0.0006104497241033317
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005193781604104051,
+      "coef_original": [
+        0.0034326372209919197,
+        -0.00024282931493715956,
+        0.00011227671951476978
+      ],
+      "coef_per_predictor_sd": [
+        0.000236108710719681,
+        -0.00010603366401877888,
+        2.0790183046044226e-05
+      ],
+      "R2": 0.23084165227241993,
+      "adjusted_R2": 0.20369488705850525,
+      "rmse_radps": 0.00046909505600139205,
+      "standardized_condition": 1.073394556099192,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005530622992917024,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007505269058304782,
+          0.0012461454902256744,
+          -0.0005208555855314601,
+          -0.0004942209969246316
+        ],
+        [
+          -0.000273741643311629,
+          0.004923015106785653,
+          -4.278526203431016e-06,
+          0.0006271107078001876
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007437505197639865,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0005348758342137072,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006343567356667803,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008882295295798759
+        ],
+        [
+          -0.0006118356637774985
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.000740509179074272,
+      "coef_original": [
+        0.0033914104289172724
+      ],
+      "coef_per_predictor_sd": [
+        0.00023289075007680056
+      ],
+      "R2": 0.18958262206698395,
+      "adjusted_R2": 0.18026747979189184,
+      "rmse_radps": 0.0004815122600250947,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.000570233864034434,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008794569441169579,
+          0.0012932019346659392
+        ],
+        [
+          -0.0006268897309838221,
+          0.0047157232837844
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005307115036841077,
+      "coef_original": [
+        -0.00023504172155532972
+      ],
+      "coef_per_predictor_sd": [
+        -0.0001026331394141713
+      ],
+      "R2": 0.03681876979325838,
+      "adjusted_R2": 0.025747721170192417,
+      "rmse_radps": 0.0005249367549713017,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006097611791837678,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007701935014603326,
+          -0.0005470566363724107
+        ],
+        [
+          -0.00027395903657862554,
+          2.384570665117932e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007437409277256567,
+      "coef_original": [
+        1.6377472604639887e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.0326024375627312e-06
+      ],
+      "R2": 3.214585680288984e-05,
+      "adjusted_R2": -0.011461737524153248,
+      "rmse_radps": 0.0005348672371236295,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006542395826064217,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008814616151251281,
+          -0.0005711659566962433
+        ],
+        [
+          -0.0006004015373830972,
+          0.0005657037943068025
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005196848126421762,
+      "coef_original": [
+        0.0034335786068956683,
+        -0.0002435142071933243,
+        0.00011215599929610767
+      ],
+      "coef_per_predictor_sd": [
+        0.00023578647113581017,
+        -0.00010633272855057986,
+        2.0767829387563727e-05
+      ],
+      "R2": 0.2303059646901655,
+      "adjusted_R2": 0.2031402928557008,
+      "rmse_radps": 0.00046925838040612973,
+      "standardized_condition": 1.0736126711318934,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005532454663222603,
+      "holdout_constant_train_rmse_radps": 0.0006343567356667802,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007618562221013899,
+          0.0013989981442502242,
+          -0.0005111706429998606,
+          -0.0005324343418414616
+        ],
+        [
+          -0.0003045680339304335,
+          0.00502092221288703,
+          -2.3477525807286823e-05,
+          0.0006307779104619926
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007420378225924748,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0005321413560159396,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006314522851818319,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008793579888319323
+        ],
+        [
+          -0.0006038137488238006
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007378226530534276,
+      "coef_original": [
+        0.0033919994126304755
+      ],
+      "coef_per_predictor_sd": [
+        0.00023201429572661863
+      ],
+      "R2": 0.1900970888986966,
+      "adjusted_R2": 0.18089364672709085,
+      "rmse_radps": 0.0004788985167663021,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005667444185113427,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.000887318781372808,
+          0.0012299191994339458
+        ],
+        [
+          -0.0006146581121671331,
+          0.004841067596031604
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005324235548881029,
+      "coef_original": [
+        -0.00023354702597071838
+      ],
+      "coef_per_predictor_sd": [
+        -0.00010327539123201979
+      ],
+      "R2": 0.03766514761228834,
+      "adjusted_R2": 0.026729524289700657,
+      "rmse_radps": 0.0005220235783452278,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006088770986572463,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007724044042546486,
+          -0.0005500003803135716
+        ],
+        [
+          -0.00026393611669508967,
+          3.786079866741949e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007420428637238888,
+      "coef_original": [
+        2.0100997143794452e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.7047456121917625e-06
+      ],
+      "R2": 4.8468855047612e-05,
+      "adjusted_R2": -0.011314616726145088,
+      "rmse_radps": 0.0005321284597185457,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006518457219757351,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.000879872641346056,
+          -0.0006061722287452209
+        ],
+        [
+          -0.0006296654589805749,
+          0.0005624273977771518
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005215854889118038,
+      "coef_original": [
+        0.003432426433560231,
+        -0.00024090118657116178,
+        0.00011118284756754548
+      ],
+      "coef_per_predictor_sd": [
+        0.00023477952226363285,
+        -0.00010652742927462421,
+        2.0491728033701654e-05
+      ],
+      "R2": 0.2314820082962693,
+      "adjusted_R2": 0.20467324114381358,
+      "rmse_radps": 0.00046650256022733353,
+      "standardized_condition": 1.0717384962987195,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005521846224478963,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007670338718600992,
+          0.0010855134901496702,
+          -0.0005096343627039228,
+          -0.00049585401817965
+        ],
+        [
+          -0.0002919253916363775,
+          0.00480218581330989,
+          -5.364499952985563e-07,
+          0.000668182969639375
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007420378225924748,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0005321413560159396,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006314522851818319,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008850480816245429
+        ],
+        [
+          -0.000608551866389631
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007387348100468266,
+      "coef_original": [
+        0.00339078835603969
+      ],
+      "coef_per_predictor_sd": [
+        0.00023155156335289638
+      ],
+      "R2": 0.1893395807585172,
+      "adjusted_R2": 0.18012753053986397,
+      "rmse_radps": 0.0004791224230729684,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005670416199290485,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008610541957217679,
+          0.0012260993521037576
+        ],
+        [
+          -0.0006268231344342214,
+          0.004835245442517978
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005324235548881029,
+      "coef_original": [
+        -0.00023354702597071838
+      ],
+      "coef_per_predictor_sd": [
+        -0.00010327539123201979
+      ],
+      "R2": 0.03766514761228834,
+      "adjusted_R2": 0.026729524289700657,
+      "rmse_radps": 0.0005220235783452278,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006088770986572463,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007728380310804931,
+          -0.0005254044792782603
+        ],
+        [
+          -0.00026639550020358135,
+          7.921556587928957e-06
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0007420428637238888,
+      "coef_original": [
+        2.0100997143794452e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.7047456121917625e-06
+      ],
+      "R2": 4.8468855047612e-05,
+      "adjusted_R2": -0.011314616726145088,
+      "rmse_radps": 0.0005321284597185457,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0006518457219757351,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0008864223476731831,
+          -0.0005343624567697924
+        ],
+        [
+          -0.0006177597024323993,
+          0.0005444417501341799
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0005218901945212414,
+      "coef_original": [
+        0.0034333684275048293,
+        -0.0002415877206042967,
+        0.00011106310140369691
+      ],
+      "coef_per_predictor_sd": [
+        0.00023445928895537147,
+        -0.00010683101725897728,
+        2.046965803031221e-05
+      ],
+      "R2": 0.23094693453075765,
+      "adjusted_R2": 0.20411950201438878,
+      "rmse_radps": 0.0004666649310836971,
+      "standardized_condition": 1.0720020000356645,
+      "rank": 4,
+      "algorithm": "fastlio2",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0005523657159291448,
+      "holdout_constant_train_rmse_radps": 0.0006314522851818317,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0007605923822801583,
+          0.001353456533622362,
+          -0.000485777905146072,
+          -0.0005443802238330809
+        ],
+        [
+          -0.0003065084540450616,
+          0.00482001286528689,
+          4.133089799176756e-07,
+          0.0006411670318532624
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008958817523067985,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.00084460386919402,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011262049984428772,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001147574261838646
+        ],
+        [
+          -0.0006597362679731164
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008953699916578055,
+      "coef_original": [
+        0.0004186311540764692
+      ],
+      "coef_per_predictor_sd": [
+        2.879562496694554e-05
+      ],
+      "R2": 0.0011623766685427972,
+      "adjusted_R2": -0.010318515553657814,
+      "rmse_radps": 0.0008441128525501033,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011308658337968037,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011676332448604292,
+          -0.0027833124815014017
+        ],
+        [
+          -0.0006434753691151162,
+          0.0034187891126005454
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004191102731866918,
+      "coef_original": [
+        -0.0005260125178143593
+      ],
+      "coef_per_predictor_sd": [
+        -0.0002296882260613115
+      ],
+      "R2": 0.0739556458265529,
+      "adjusted_R2": 0.06331145784754777,
+      "rmse_radps": 0.0008127724248929198,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010622361207273628,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010496218855210143,
+          -0.0011281226130813807
+        ],
+        [
+          0.00024486880933211557,
+          6.588373010950931e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008958531787055987,
+      "coef_original": [
+        4.87866452133506e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.033780899294526e-06
+      ],
+      "R2": 0.00011440183040567486,
+      "adjusted_R2": -0.011378536079589718,
+      "rmse_radps": 0.0008445555556978906,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011697273785103665,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011850292485035652,
+          -0.000974180746012679
+        ],
+        [
+          -0.0006813050136775822,
+          0.0007868359657996859
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00041703333538869964,
+      "coef_original": [
+        0.00047673473286809437,
+        -0.0005276073961603357,
+        8.292685227606721e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.279229088114883e-05,
+        -0.00023038464442715772,
+        1.535549351372801e-05
+      ],
+      "R2": 0.07569804696008242,
+      "adjusted_R2": 0.04307562508808538,
+      "rmse_radps": 0.0008120074278559557,
+      "standardized_condition": 1.073432571880265,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012867969717927042,
+          -0.06721264186765531
+        ],
+        [
+          0.012867969717927042,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.0672126418676553,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047378882529552,
+        1.0005185538670647,
+        1.0048925247571838
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011035988174573205,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0009998703495774854,
+          -0.003256445892199811,
+          -0.001067336687170268,
+          -0.0006871549894352986
+        ],
+        [
+          0.00010725783653796862,
+          0.0032943536323677765,
+          2.613959658468475e-05,
+          0.0007338231891733113
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008958817523067985,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.00084460386919402,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011262049984428772,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011542251448857705
+        ],
+        [
+          -0.0006613530626222233
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008955025679017836,
+      "coef_original": [
+        0.00039674013587370755
+      ],
+      "coef_per_predictor_sd": [
+        2.724444881143384e-05
+      ],
+      "R2": 0.0010405187697373197,
+      "adjusted_R2": -0.010441774117966762,
+      "rmse_radps": 0.000844164341740677,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011307307104161705,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011562125910046686,
+          -0.002452549802757585
+        ],
+        [
+          -0.0006501868696668588,
+          0.0034900485615360953
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004191102731866918,
+      "coef_original": [
+        -0.0005260125178143593
+      ],
+      "coef_per_predictor_sd": [
+        -0.0002296882260613115
+      ],
+      "R2": 0.0739556458265529,
+      "adjusted_R2": 0.06331145784754777,
+      "rmse_radps": 0.0008127724248929198,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010622361207273628,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010454937517429255,
+          -0.0010293126296695143
+        ],
+        [
+          6.034022589471389e-05,
+          6.376215102716731e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008958531787055987,
+      "coef_original": [
+        4.87866452133506e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.033780899294526e-06
+      ],
+      "R2": 0.00011440183040567486,
+      "adjusted_R2": -0.011378536079589718,
+      "rmse_radps": 0.0008445555556978906,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011697273785103665,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011659189662682398,
+          -0.0009472843664102257
+        ],
+        [
+          -0.0006511737186539902,
+          0.0007946769616068727
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00041713314243311454,
+      "coef_original": [
+        0.0004590353941359436,
+        -0.0005276565298864466,
+        8.245849887252297e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.1522311879618106e-05,
+        -0.0002304060991226412,
+        1.5268768919065785e-05
+      ],
+      "R2": 0.07558404764934457,
+      "adjusted_R2": 0.04295760227226253,
+      "rmse_radps": 0.0008120575010126339,
+      "standardized_condition": 1.0736126711318934,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011035149301655929,
+      "holdout_constant_train_rmse_radps": 0.0011262049984428774,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010298824531055795,
+          -0.002994554041011719,
+          -0.0011138715361273602,
+          -0.0007425663331648764
+        ],
+        [
+          0.00011628272487793309,
+          0.0033613879544468622,
+          7.43513355144552e-05,
+          0.0008308055826963243
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008852737930973622,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008458395737570565,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011129665142042512,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011732305423476392
+        ],
+        [
+          -0.0006645075307235462
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008847592445698038,
+      "coef_original": [
+        0.0004152896011410075
+      ],
+      "coef_per_predictor_sd": [
+        2.8406707547852392e-05
+      ],
+      "R2": 0.0011278875417516376,
+      "adjusted_R2": -0.010222931918001166,
+      "rmse_radps": 0.0008453624332201012,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011172777508467724,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001158265492405777,
+          -0.0028597582876805656
+        ],
+        [
+          -0.0006676632138508896,
+          0.003100150458394765
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00039163701232937257,
+      "coef_original": [
+        -0.0005499978761976178
+      ],
+      "coef_per_predictor_sd": [
+        -0.00024321117173297074
+      ],
+      "R2": 0.08267820504126444,
+      "adjusted_R2": 0.0722540937349152,
+      "rmse_radps": 0.0008101190717899404,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010493695130294365,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010396100039515499,
+          -0.0009722739374784545
+        ],
+        [
+          5.870760091436881e-05,
+          5.6179640833659635e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.000885291836347193,
+      "coef_original": [
+        7.194561766491537e-05
+      ],
+      "coef_per_predictor_sd": [
+        1.3260049213170862e-05
+      ],
+      "R2": 0.00024576173883583685,
+      "adjusted_R2": -0.011115081877768329,
+      "rmse_radps": 0.0008457356298680951,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011584164219153015,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011591357835385313,
+          -0.0008492800000064506
+        ],
+        [
+          -0.000670905055594029,
+          0.0008928608953944412
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0003898573454249205,
+      "coef_original": [
+        0.00047933247238833674,
+        -0.0005513459650466863,
+        9.639437636607855e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.278737855201254e-05,
+        -0.00024380730179596085,
+        1.7766115796521036e-05
+      ],
+      "R2": 0.08451195508013987,
+      "adjusted_R2": 0.0525763256061913,
+      "rmse_radps": 0.0008093089422112503,
+      "standardized_condition": 1.071778122017866,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013067390974568166,
+          -0.0672485580315684
+        ],
+        [
+          0.013067390974568166,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.0672485580315684,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004732423530652,
+        1.0002777622636918,
+        1.0046503573140633
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010860497364983126,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001032220817660863,
+          -0.003189700488407609,
+          -0.0011165465771160522,
+          -0.0008010736087224873
+        ],
+        [
+          0.00018520967637479632,
+          0.003132217882797596,
+          1.378629343429708e-05,
+          0.0008431821346449773
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008852737930973622,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008458395737570565,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011129665142042512,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011399585975879047
+        ],
+        [
+          -0.0006556885422297298
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.000884890947197865,
+      "coef_original": [
+        0.0003930198266680198
+      ],
+      "coef_per_predictor_sd": [
+        2.683870113319426e-05
+      ],
+      "R2": 0.0010068087649116597,
+      "adjusted_R2": -0.01034538659003248,
+      "rmse_radps": 0.0008454136671801575,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011171869916918869,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011707028521584406,
+          -0.0028143183909517763
+        ],
+        [
+          -0.0006555591116441913,
+          0.0033070563499898115
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00039163701232937257,
+      "coef_original": [
+        -0.0005499978761976178
+      ],
+      "coef_per_predictor_sd": [
+        -0.00024321117173297074
+      ],
+      "R2": 0.08267820504126444,
+      "adjusted_R2": 0.0722540937349152,
+      "rmse_radps": 0.0008101190717899404,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010493695130294365,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010784245309433406,
+          -0.0011054817185754328
+        ],
+        [
+          0.00019436465573944455,
+          4.575017849724143e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.000885291836347193,
+      "coef_original": [
+        7.194561766491537e-05
+      ],
+      "coef_per_predictor_sd": [
+        1.3260049213170862e-05
+      ],
+      "R2": 0.00024576173883583685,
+      "adjusted_R2": -0.011115081877768329,
+      "rmse_radps": 0.0008457356298680951,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011584164219153015,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001133164570770879,
+          -0.0008783248764209966
+        ],
+        [
+          -0.0006584959014856316,
+          0.0009742125881506491
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0003899551175922967,
+      "coef_original": [
+        0.0004616255399784484,
+        -0.0005513975884618853,
+        9.592682667116921e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.152367657369162e-05,
+        -0.0002438301298682912,
+        1.7679943321180342e-05
+      ],
+      "R2": 0.08439885400928115,
+      "adjusted_R2": 0.052459279149139726,
+      "rmse_radps": 0.0008093589324222868,
+      "standardized_condition": 1.0720020000356645,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 0.5,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010860063156013873,
+      "holdout_constant_train_rmse_radps": 0.0011129665142042512,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010782984843960273,
+          -0.0027777743244721893,
+          -0.0010384629423925993,
+          -0.0007665078282850059
+        ],
+        [
+          0.00011229870637901481,
+          0.00295842201052567,
+          7.659592022650059e-05,
+          0.0007636738462982371
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008852042197550655,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008696458848017829,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.001167900995226006,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011712793693280346
+        ],
+        [
+          -0.0006217205768078388
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008836239458683657,
+      "coef_original": [
+        0.001288786781808492
+      ],
+      "coef_per_predictor_sd": [
+        8.864723122632778e-05
+      ],
+      "R2": 0.010390715615113844,
+      "adjusted_R2": -0.000984103745631959,
+      "rmse_radps": 0.0008651159652604857,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011756903780197044,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011767550640504059,
+          -0.0024869287230292574
+        ],
+        [
+          -0.0006624592533917624,
+          0.004936063613921804
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004433568838771364,
+      "coef_original": [
+        -0.0004874814031737972
+      ],
+      "coef_per_predictor_sd": [
+        -0.00021286325884051406
+      ],
+      "R2": 0.059912372949807335,
+      "adjusted_R2": 0.04910676804118441,
+      "rmse_radps": 0.0008431922663239221,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011107889431436985,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010758381114315155,
+          -0.0010264387184738817
+        ],
+        [
+          8.849296763018905e-05,
+          0.00011057645176100871
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008851945936242602,
+      "coef_original": [
+        1.6435682191189946e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.043381056359579e-06
+      ],
+      "R2": 1.2246945173322032e-05,
+      "adjusted_R2": -0.011481865158905036,
+      "rmse_radps": 0.0008696405595327426,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0012091243432245091,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011570132883894964,
+          -0.0010201679604707615
+        ],
+        [
+          -0.0006349431041918188,
+          0.0007791118184326696
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00043872846998786014,
+      "coef_original": [
+        0.0013415198549276753,
+        -0.0004907273994558114,
+        7.059742220272e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.227439515449237e-05,
+        -0.00021428065310883938,
+        1.3072463610591492e-05
+      ],
+      "R2": 0.07117978795469004,
+      "adjusted_R2": 0.038397898117796814,
+      "rmse_radps": 0.0008381239960136042,
+      "standardized_condition": 1.073394556099192,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.012828592529835207,
+          -0.06718280261209914
+        ],
+        [
+          0.012828592529835207,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06718280261209915,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047327074864008,
+        1.0005174253837419,
+        1.0048883601653311
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011503322865413768,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010480144935482317,
+          -0.0029151345091741696,
+          -0.0010833843093620535,
+          -0.00073222768059666
+        ],
+        [
+          0.00013609190907155872,
+          0.0050667403816475574,
+          8.971983378133586e-05,
+          0.0007495882014296427
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008852042197550655,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008696458848017829,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.001167900995226006,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011516787096906755
+        ],
+        [
+          -0.000640088894797214
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008839943137952934,
+      "coef_original": [
+        0.0012659229876701564
+      ],
+      "coef_per_predictor_sd": [
+        8.69319005520929e-05
+      ],
+      "R2": 0.009992483886752557,
+      "adjusted_R2": -0.0013869128501813321,
+      "rmse_radps": 0.0008652900147459676,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.001175563329357848,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011784354258473379,
+          -0.002457493869091192
+        ],
+        [
+          -0.0006311290565975359,
+          0.004826249679712348
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004433568838771364,
+      "coef_original": [
+        -0.0004874814031737972
+      ],
+      "coef_per_predictor_sd": [
+        -0.00021286325884051406
+      ],
+      "R2": 0.059912372949807335,
+      "adjusted_R2": 0.04910676804118441,
+      "rmse_radps": 0.0008431922663239221,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011107889431436985,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001096658673137284,
+          -0.001069183229703861
+        ],
+        [
+          8.317715769999048e-05,
+          0.00017692115935817091
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008851945936242602,
+      "coef_original": [
+        1.6435682191189946e-05
+      ],
+      "coef_per_predictor_sd": [
+        3.043381056359579e-06
+      ],
+      "R2": 1.2246945173322032e-05,
+      "adjusted_R2": -0.011481865158905036,
+      "rmse_radps": 0.0008696405595327426,
+      "standardized_condition": 1.0000000000000007,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0012091243432245091,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011971164402095858,
+          -0.0010122293636317928
+        ],
+        [
+          -0.0006462527498011379,
+          0.0007557255060199605
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004389089018446952,
+      "coef_original": [
+        0.0013226798967876316,
+        -0.0004909487830023962,
+        7.006991078022374e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.082944094522945e-05,
+        -0.00021437732227995627,
+        1.2974784776724835e-05
+      ],
+      "R2": 0.07083122354315619,
+      "adjusted_R2": 0.03803703143291459,
+      "rmse_radps": 0.000838281245387852,
+      "standardized_condition": 1.0736126711318934,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": false,
+      "N": 89,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014116189467678784,
+          -0.06715714435758854
+        ],
+        [
+          0.014116189467678784,
+          1.0,
+          0.017872962504325393
+        ],
+        [
+          -0.06715714435758854,
+          0.017872962504325393,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047673717588592,
+        1.0005554086928363,
+        1.0048881592507362
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.001150229204939029,
+      "holdout_constant_train_rmse_radps": 0.0011679009952260057,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011495559934176927,
+          -0.0030743136636850934,
+          -0.0010479971945689458,
+          -0.0007407268857469769
+        ],
+        [
+          0.0001011617890939597,
+          0.00492665008811469,
+          0.00013139675956162094,
+          0.0008353121438236483
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008747152444664499,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008704438324317069,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011546129954477906,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011658756354084078
+        ],
+        [
+          -0.0006169374420022411
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008731177965344972,
+      "coef_original": [
+        0.0012854862412286965
+      ],
+      "coef_per_predictor_sd": [
+        8.79278409702442e-05
+      ],
+      "R2": 0.010204020299746985,
+      "adjusted_R2": -0.0010436612877560147,
+      "rmse_radps": 0.0008659914319441669,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011619186591401605,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001155323805901705,
+          -0.002420844841254175
+        ],
+        [
+          -0.000615500468097796,
+          0.004795356071072791
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00041485542086293554,
+      "coef_original": [
+        -0.0005123644270126174
+      ],
+      "coef_per_predictor_sd": [
+        -0.00022656951606710691
+      ],
+      "R2": 0.06775189538204485,
+      "adjusted_R2": 0.05715816692047715,
+      "rmse_radps": 0.0008404395991429213,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010990360303154562,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010551048403055333,
+          -0.0010225191847573235
+        ],
+        [
+          0.00010251210493939857,
+          8.198297263187276e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008747251238906163,
+      "coef_original": [
+        3.939319582116817e-05
+      ],
+      "coef_per_predictor_sd": [
+        7.260424362267947e-06
+      ],
+      "R2": 6.957328440215793e-05,
+      "adjusted_R2": -0.011293272473729576,
+      "rmse_radps": 0.000870413552086867,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011977272651364115,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011617969593753002,
+          -0.000945168675926216
+        ],
+        [
+          -0.0006305435065806944,
+          0.0008963551232583244
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0004104763201745567,
+      "coef_original": [
+        0.0013442177760097037,
+        -0.00051540599687388,
+        8.459816296692105e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.194510454299686e-05,
+        -0.00022791450993322793,
+        1.559199629795188e-05
+      ],
+      "R2": 0.07897372808345127,
+      "adjusted_R2": 0.04684490464450197,
+      "rmse_radps": 0.000835365935478654,
+      "standardized_condition": 1.0717384962987195,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_kiss",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.013027660564477099,
+          -0.06721850618711755
+        ],
+        [
+          0.013027660564477099,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06721850618711755,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.0047272387967312,
+        1.0002766609649307,
+        1.0046462147645787
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011336128295394469,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010627988020054,
+          -0.0030310487511745515,
+          -0.0010802724092281585,
+          -0.0007234863485418045
+        ],
+        [
+          0.000125985327420342,
+          0.004567991181618219,
+          5.803290051743207e-05,
+          0.0008155755332287553
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008747152444664499,
+      "coef_original": [],
+      "coef_per_predictor_sd": [],
+      "R2": 0.0,
+      "adjusted_R2": 0.0,
+      "rmse_radps": 0.0008704438324317069,
+      "standardized_condition": 1.0,
+      "rank": 1,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011546129954477906,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.001157959049123552
+        ],
+        [
+          -0.0006155989052327245
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008734856806884422,
+      "coef_original": [
+        0.0012622387847027287
+      ],
+      "coef_per_predictor_sd": [
+        8.619628630078843e-05
+      ],
+      "R2": 0.009806083909812968,
+      "adjusted_R2": -0.0014461196821209388,
+      "rmse_radps": 0.0008661654955297802,
+      "standardized_condition": 1.0000000000000002,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011618585258433886,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011420741354283685,
+          -0.002674758472108048
+        ],
+        [
+          -0.0006235145457858138,
+          0.0046844484217879526
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00041485542086293554,
+      "coef_original": [
+        -0.0005123644270126174
+      ],
+      "coef_per_predictor_sd": [
+        -0.00022656951606710691
+      ],
+      "R2": 0.06775189538204485,
+      "adjusted_R2": 0.05715816692047715,
+      "rmse_radps": 0.0008404395991429213,
+      "standardized_condition": 1.0000000000000004,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "hf_acc2"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0010990360303154562,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010834072553503951,
+          -0.0011042984564948255
+        ],
+        [
+          0.00011938270844044437,
+          9.189744578728341e-05
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.0008747251238906163,
+      "coef_original": [
+        3.939319582116817e-05
+      ],
+      "coef_per_predictor_sd": [
+        7.260424362267947e-06
+      ],
+      "R2": 6.957328440215793e-05,
+      "adjusted_R2": -0.011293272473729576,
+      "rmse_radps": 0.000870413552086867,
+      "standardized_condition": 1.0,
+      "rank": 2,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011977272651364115,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0011485262634107645,
+          -0.0008518572788707266
+        ],
+        [
+          -0.000618484972560717,
+          0.0008198002535706775
+        ]
+      ]
+    },
+    {
+      "intercept_radps": -0.00041065413129908574,
+      "coef_original": [
+        0.0013253726596682439,
+        -0.0005156304207037291,
+        8.407183011809638e-05
+      ],
+      "coef_per_predictor_sd": [
+        9.050759857209321e-05,
+        -0.00022801375101212033,
+        1.549498970179714e-05
+      ],
+      "R2": 0.07862880997028865,
+      "adjusted_R2": 0.0464879545041359,
+      "rmse_radps": 0.0008355223402849825,
+      "standardized_condition": 1.0720020000356645,
+      "rank": 4,
+      "algorithm": "dlio",
+      "width_s": 1.0,
+      "include_partial": true,
+      "N": 90,
+      "features": [
+        "yaw_raw_init",
+        "hf_acc2",
+        "along_acc"
+      ],
+      "predictor_correlation": [
+        [
+          1.0,
+          0.014341185753248295,
+          -0.06720396294450184
+        ],
+        [
+          0.014341185753248295,
+          1.0,
+          0.009438448467872883
+        ],
+        [
+          -0.06720396294450184,
+          0.009438448467872881,
+          1.0
+        ]
+      ],
+      "VIF": [
+        1.004763238708307,
+        1.0003144658353555,
+        1.0046460876490468
+      ],
+      "identifiability": "no severe linear collinearity by VIF>5 rule",
+      "holdout_N": 45,
+      "holdout_rmse_radps": 0.0011335607225628085,
+      "holdout_constant_train_rmse_radps": 0.0011546129954477903,
+      "exploratory_block30s_bootstrap_percentile95": [
+        [
+          -0.0010152934471988095,
+          -0.0029230892206102603,
+          -0.001063142243283575,
+          -0.0006663039116497657
+        ],
+        [
+          9.906674299169275e-05,
+          0.00479052124415587,
+          4.154947911930195e-05,
+          0.0007673394811548364
+        ]
+      ]
+    }
+  ],
+  "validation": {
+    "synthetic_coefficient_recovery": true,
+    "geometry_sign": true,
+    "finite_inputs": true,
+    "time_monotonic": true,
+    "source_hashes_before_after_equal": {
+      "work/bunker-diagnosis/stage3-residual-integral/analyze.py": "b6e7c62a46b74ce792055267bb461f958bee41a5f4f73b4b89eb33a525e145b9",
+      "work/bunker-diagnosis/stage1-leveling/imu-raw.npz": "9ee2d2930e5948859fd7e758e40caaa10f9c22f9ca9b81c3d72cf81e2857e5a9",
+      "results/kiss-icp/20261111T125919-20260720_151037/trajectory.tum": "5b2b3b6f8faa3f59b8cf48c4c539225891f280dee0260b4c7638f32fc4f69be4",
+      "work/bunker-diagnosis/motion-bias/source-mat_pre.txt": "be29d46fabb4309c01745101de269fc4ae2a05f19193ade87e853ee863322d2f",
+      "work/bunker-diagnosis/motion-bias/dlio-bias.csv": "27956444b3bfd090d188bb12063802fbb1ca499005c352f80b10a0b647ed15f7",
+      "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/trajectory.tum": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+      "work/bunker-diagnosis/ground-vibration/diagnostics.json": "a3b32f207d66a7c077ef706347cd27161460718985a08b4fe74eab97d2869ca2",
+      "work/bunker-diagnosis/stage1-leveling/rtk-derivatives.csv": "1d9ba59d6d4ec9f6f032ba0c82577e2eac87dc2e69181c9fe955d33c270ad391"
+    }
+  }
+}

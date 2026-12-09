@@ -1,0 +1,52 @@
+{
+  "file": "/workspace/datasets/newer-college/2021-ouster-os0-128-alphasense/collection 1 - newer college/2021-07-01-10-40-50_0-stairs.bag",
+  "duration_seconds": 118.99764060974121,
+  "message_count": 139209,
+  "topics": {
+    "/alphasense_driver_ros/cam0/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "count": 3570,
+      "frequency": 30.045803276574713
+    },
+    "/alphasense_driver_ros/cam1/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "count": 3569,
+      "frequency": 30.040531007044045
+    },
+    "/alphasense_driver_ros/cam3/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "count": 3570,
+      "frequency": 30.024295439415305
+    },
+    "/alphasense_driver_ros/cam4/compressed": {
+      "type": "sensor_msgs/CompressedImage",
+      "count": 3571,
+      "frequency": 30.03289487816579
+    },
+    "/alphasense_driver_ros/imu": {
+      "type": "sensor_msgs/Imu",
+      "count": 23775,
+      "frequency": 41120.62745098039
+    },
+    "/os_cloud_node/imu": {
+      "type": "sensor_msgs/Imu",
+      "count": 11899,
+      "frequency": 99.87508185400817
+    },
+    "/os_cloud_node/points": {
+      "type": "sensor_msgs/PointCloud2",
+      "count": 1190,
+      "frequency": 9.975393909124422
+    },
+    "/os_node/imu_packets": {
+      "type": "ouster_ros/PacketMsg",
+      "count": 11899,
+      "frequency": 99.78004305884312
+    },
+    "/os_node/lidar_packets": {
+      "type": "ouster_ros/PacketMsg",
+      "count": 76166,
+      "frequency": 723.2805656147611
+    }
+  }
+}

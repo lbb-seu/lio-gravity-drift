@@ -1,0 +1,41 @@
+dlio:
+  version: 1.1.1
+  adaptive: true
+
+  pointcloud:
+    deskew: true
+    voxelize: true
+
+  imu:
+    calibration: true
+    intrinsics:
+      accel:
+        bias: [ 0.0, 0.0, 0.0 ]
+        sm:   [ 1.,  0.,  0.,
+                0.,  1.,  0.,
+                0.,  0.,  1. ]
+      gyro:
+        bias: [ 0.0, 0.0, 0.0 ]
+
+  extrinsics:
+    baselink2imu:
+      t: [ 0.0, 0.0, 0.0 ]
+      R: [ 1.,  0.,  0.,
+           0.,  1.,  0.,
+           0.,  0.,  1. ]
+    baselink2lidar:
+      t: [ 0.0, 0.0, 0.0 ]
+      R: [ 1.,  0.,  0.,
+           0.,  1.,  0.,
+           0.,  0.,  1. ]
+
+  vag:
+    enable: true
+    vel_comp_enable: true
+    auto_bias_enable: false
+    auto_bias_prior: 4.0
+    auto_bias_max_norm: 0.45
+    gyro_comp_alpha: 0.15
+    norm_gate_sigma: 0.6
+    tilt_gain: 0.30
+    abias_max: 0.05

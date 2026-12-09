@@ -1,0 +1,69 @@
+{
+  "start": 1625132069.000386,
+  "end": 1625132267.9996402,
+  "connections": [
+    {
+      "topic": "/os_cloud_node/points",
+      "header": {
+        "topic": "b'/os_cloud_node/points'",
+        "type": "b'sensor_msgs/PointCloud2'",
+        "md5sum": "b'1158d486dd51d683ce2f1be655c3c181'",
+        "message_definition": "b'# This message holds a collection of N-dimensional points, which may\\n# contain additional information such as normals, intensity, etc. The\\n# point data is stored as a binary blob, its layout described by the\\n# contents of the \"fields\" array.\\n\\n# The point cloud data may be organized 2d (image-like) or 1d\\n# (unordered). Point clouds organized as 2d images may be produced by\\n# camera depth sensors such as stereo or time-of-flight.\\n\\n# Time of sensor data acquisition, and the coordinate frame ID (for 3d\\n# points).\\nHeader header\\n\\n# 2D structure of the point cloud. If the cloud is unordered, height is\\n# 1 and width is the length of the point cloud.\\nuint32 height\\nuint32 width\\n\\n# Describes the channels and their layout in the binary data blob.\\nPointField[] fields\\n\\nbool    is_bigendian # Is this data bigendian?\\nuint32  point_step   # Length of a point in bytes\\nuint32  row_step     # Length of a row in bytes\\nuint8[] data         # Actual point data, size is (row_step*height)\\n\\nbool is_dense        # True if there are no invalid points\\n\\n================================================================================\\nMSG: std_msgs/Header\\n# Standard metadata for higher-level stamped data types.\\n# This is generally used to communicate timestamped data \\n# in a particular coordinate frame.\\n# \\n# sequence ID: consecutively increasing ID \\nuint32 seq\\n#Two-integer timestamp that is expressed as:\\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called \\'secs\\')\\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called \\'nsecs\\')\\n# time-handling sugar is provided by the client library\\ntime stamp\\n#Frame this data is associated with\\nstring frame_id\\n\\n================================================================================\\nMSG: sensor_msgs/PointField\\n# This message holds the description of one point entry in the\\n# PointCloud2 message format.\\nuint8 INT8    = 1\\nuint8 UINT8   = 2\\nuint8 INT16   = 3\\nuint8 UINT16  = 4\\nuint8 INT32   = 5\\nuint8 UINT32  = 6\\nuint8 FLOAT32 = 7\\nuint8 FLOAT64 = 8\\n\\nstring name      # Name of field\\nuint32 offset    # Offset from start of point struct\\nuint8  datatype  # Datatype enumeration, see above\\nuint32 count     # How many elements in the field\\n'"
+      }
+    },
+    {
+      "topic": "/os_cloud_node/imu",
+      "header": {
+        "topic": "b'/os_cloud_node/imu'",
+        "type": "b'sensor_msgs/Imu'",
+        "md5sum": "b'6a62c6daae103f4ff57a132d6f95cec2'",
+        "message_definition": "b'# This is a message to hold data from an IMU (Inertial Measurement Unit)\\n#\\n# Accelerations should be in m/s^2 (not in g\\'s), and rotational velocity should be in rad/sec\\n#\\n# If the covariance of the measurement is known, it should be filled in (if all you know is the \\n# variance of each measurement, e.g. from the datasheet, just put those along the diagonal)\\n# A covariance matrix of all zeros will be interpreted as \"covariance unknown\", and to use the\\n# data a covariance will have to be assumed or gotten from some other source\\n#\\n# If you have no estimate for one of the data elements (e.g. your IMU doesn\\'t produce an orientation \\n# estimate), please set element 0 of the associated covariance matrix to -1\\n# If you are interpreting this message, please check for a value of -1 in the first element of each \\n# covariance matrix, and disregard the associated estimate.\\n\\nHeader header\\n\\ngeometry_msgs/Quaternion orientation\\nfloat64[9] orientation_covariance # Row major about x, y, z axes\\n\\ngeometry_msgs/Vector3 angular_velocity\\nfloat64[9] angular_velocity_covariance # Row major about x, y, z axes\\n\\ngeometry_msgs/Vector3 linear_acceleration\\nfloat64[9] linear_acceleration_covariance # Row major x, y z \\n\\n================================================================================\\nMSG: std_msgs/Header\\n# Standard metadata for higher-level stamped data types.\\n# This is generally used to communicate timestamped data \\n# in a particular coordinate frame.\\n# \\n# sequence ID: consecutively increasing ID \\nuint32 seq\\n#Two-integer timestamp that is expressed as:\\n# * stamp.sec: seconds (stamp_secs) since epoch (in Python the variable is called \\'secs\\')\\n# * stamp.nsec: nanoseconds since stamp_secs (in Python the variable is called \\'nsecs\\')\\n# time-handling sugar is provided by the client library\\ntime stamp\\n#Frame this data is associated with\\nstring frame_id\\n\\n================================================================================\\nMSG: geometry_msgs/Quaternion\\n# This represents an orientation in free space in quaternion form.\\n\\nfloat64 x\\nfloat64 y\\nfloat64 z\\nfloat64 w\\n\\n================================================================================\\nMSG: geometry_msgs/Vector3\\n# This represents a vector in free space. \\n# It is only meant to represent a direction. Therefore, it does not\\n# make sense to apply a translation to it (e.g., when applying a \\n# generic rigid transformation to a Vector3, tf2 will only apply the\\n# rotation). If you want your data to be translatable too, use the\\n# geometry_msgs/Point message instead.\\n\\nfloat64 x\\nfloat64 y\\nfloat64 z\\n'"
+      }
+    }
+  ]
+}
+{
+  "clouds": [
+    {
+      "stamp": 1625132068.858555,
+      "frame": "os_sensor",
+      "t_min": 0,
+      "t_max": 99841024
+    },
+    {
+      "stamp": 1625132068.9584932,
+      "frame": "os_sensor",
+      "t_min": 0,
+      "t_max": 100060928
+    }
+  ],
+  "imu_count": 603,
+  "imu_first": [
+    1625132068.9734714,
+    -0.5291185668945312,
+    0.028730419921875,
+    9.797073193359374,
+    0.021305288720633905,
+    -0.007456851052221866,
+    0.00972053797878922
+  ],
+  "imu_mean": [
+    1625132071.983582,
+    -0.09989736943537525,
+    0.2596894852114753,
+    9.61325568082439,
+    0.00034448849921422963,
+    -0.01129613121077225,
+    0.10836239064321253
+  ],
+  "imu_std": [
+    1.7407122777906068,
+    0.3512464834338343,
+    0.3405519816307637,
+    0.6547476761154527,
+    0.07150490584412754,
+    0.06944007438489797,
+    0.22340095854793898
+  ],
+  "imu_dt_median": 0.009999990463256836
+}

@@ -1,0 +1,595 @@
+{
+  "reference": "User-confirmed RTK local ENU, no antenna lever correction",
+  "protocol": "Unique <=0.05 s, no scale or time offset fit; early yaw fit uses only first 180 s",
+  "source": {
+    "/workspace/algorithms/akf-lio/src/akf_lio/src/laser_mapping.cc": "ae223edfda08189e30ce55d15d08f941eabfea06280c1c9ff102359fb329a1e8",
+    "/workspace/work/akf-diagnosis/catkin/src/akf_lio/src/laser_mapping.cc": "b06fb23f7234c41ced1bca2c012350926e9a43766d29f3870f046265a4f26410",
+    "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625"
+  },
+  "runs": {
+    "original": {
+      "run_dir": "/workspace/results/akf-lio/20261112T154542+0800-akf-lio-20260720_151037",
+      "frames": 9046,
+      "matched_gt": 9046,
+      "ate_rmse_m": 46790.20892618593,
+      "yaw_horizontal_rmse_m": 10901.49991619449,
+      "yaw_vertical_rmse_m": 46111.55682873148,
+      "warnings": 6498,
+      "first_warning_elapsed_s": 700.3475224971771,
+      "trajectory_sha256": "30915d775dfba067c1a3b69b1227ac26ada9be0dbd9e64389260e84d7dd873f8",
+      "bins": [
+        {
+          "start_s": 0,
+          "frames": 296,
+          "median_effective_matches": 1150.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1987.0,
+          "map_grids_end": 102388,
+          "median_early_aligned_position_error_m": 27.24043788256386
+        },
+        {
+          "start_s": 30,
+          "frames": 300,
+          "median_effective_matches": 1345.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2031.0,
+          "map_grids_end": 266292,
+          "median_early_aligned_position_error_m": 29.86087540759603
+        },
+        {
+          "start_s": 60,
+          "frames": 300,
+          "median_effective_matches": 1330.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2050.0,
+          "map_grids_end": 458966,
+          "median_early_aligned_position_error_m": 17.46804935166155
+        },
+        {
+          "start_s": 90,
+          "frames": 300,
+          "median_effective_matches": 1345.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2007.5,
+          "map_grids_end": 630203,
+          "median_early_aligned_position_error_m": 20.677757520423093
+        },
+        {
+          "start_s": 120,
+          "frames": 300,
+          "median_effective_matches": 1281.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2039.0,
+          "map_grids_end": 813127,
+          "median_early_aligned_position_error_m": 25.093822620950235
+        },
+        {
+          "start_s": 150,
+          "frames": 300,
+          "median_effective_matches": 1444.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2079.0,
+          "map_grids_end": 959716,
+          "median_early_aligned_position_error_m": 63.662255691107745
+        },
+        {
+          "start_s": 180,
+          "frames": 300,
+          "median_effective_matches": 1357.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2017.0,
+          "map_grids_end": 1130665,
+          "median_early_aligned_position_error_m": 78.99409550773879
+        },
+        {
+          "start_s": 210,
+          "frames": 300,
+          "median_effective_matches": 1364.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2049.5,
+          "map_grids_end": 1299592,
+          "median_early_aligned_position_error_m": 139.6887655689158
+        },
+        {
+          "start_s": 240,
+          "frames": 300,
+          "median_effective_matches": 1414.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1999.5,
+          "map_grids_end": 1466838,
+          "median_early_aligned_position_error_m": 176.30735054201358
+        },
+        {
+          "start_s": 270,
+          "frames": 300,
+          "median_effective_matches": 1379.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2078.0,
+          "map_grids_end": 1630320,
+          "median_early_aligned_position_error_m": 247.04476399680027
+        },
+        {
+          "start_s": 300,
+          "frames": 300,
+          "median_effective_matches": 1438.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2046.5,
+          "map_grids_end": 1752287,
+          "median_early_aligned_position_error_m": 307.340249465487
+        },
+        {
+          "start_s": 330,
+          "frames": 300,
+          "median_effective_matches": 1324.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2058.5,
+          "map_grids_end": 1904397,
+          "median_early_aligned_position_error_m": 406.25097850950885
+        },
+        {
+          "start_s": 360,
+          "frames": 300,
+          "median_effective_matches": 1133.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2025.0,
+          "map_grids_end": 2117332,
+          "median_early_aligned_position_error_m": 560.1190311885272
+        },
+        {
+          "start_s": 390,
+          "frames": 300,
+          "median_effective_matches": 1467.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2023.5,
+          "map_grids_end": 2239215,
+          "median_early_aligned_position_error_m": 689.9042502706577
+        },
+        {
+          "start_s": 420,
+          "frames": 300,
+          "median_effective_matches": 1379.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2128.5,
+          "map_grids_end": 2390041,
+          "median_early_aligned_position_error_m": 763.4194016472593
+        },
+        {
+          "start_s": 450,
+          "frames": 300,
+          "median_effective_matches": 1409.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2083.0,
+          "map_grids_end": 2532558,
+          "median_early_aligned_position_error_m": 910.9519926166677
+        },
+        {
+          "start_s": 480,
+          "frames": 300,
+          "median_effective_matches": 1347.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2026.0,
+          "map_grids_end": 2671221,
+          "median_early_aligned_position_error_m": 1061.7561899426287
+        },
+        {
+          "start_s": 510,
+          "frames": 300,
+          "median_effective_matches": 1476.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2088.0,
+          "map_grids_end": 2788821,
+          "median_early_aligned_position_error_m": 1218.5413227319327
+        },
+        {
+          "start_s": 540,
+          "frames": 300,
+          "median_effective_matches": 1573.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2151.5,
+          "map_grids_end": 2880661,
+          "median_early_aligned_position_error_m": 1328.0134444026228
+        },
+        {
+          "start_s": 570,
+          "frames": 300,
+          "median_effective_matches": 1444.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2115.0,
+          "map_grids_end": 2996505,
+          "median_early_aligned_position_error_m": 1481.6542884801715
+        },
+        {
+          "start_s": 600,
+          "frames": 300,
+          "median_effective_matches": 1397.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2052.5,
+          "map_grids_end": 3162174,
+          "median_early_aligned_position_error_m": 1612.6157117509415
+        },
+        {
+          "start_s": 630,
+          "frames": 300,
+          "median_effective_matches": 373.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2069.5,
+          "map_grids_end": 3655154,
+          "median_early_aligned_position_error_m": 1418.450669062076
+        },
+        {
+          "start_s": 660,
+          "frames": 300,
+          "median_effective_matches": 167.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2049.5,
+          "map_grids_end": 4189905,
+          "median_early_aligned_position_error_m": 1154.7614690758414
+        },
+        {
+          "start_s": 690,
+          "frames": 300,
+          "median_effective_matches": 11.0,
+          "zero_match_fraction": 0.11,
+          "median_downsampled_points": 2057.5,
+          "map_grids_end": 4773746,
+          "median_early_aligned_position_error_m": 3937.1984274745882
+        },
+        {
+          "start_s": 720,
+          "frames": 300,
+          "median_effective_matches": 1.0,
+          "zero_match_fraction": 0.34,
+          "median_downsampled_points": 2102.5,
+          "map_grids_end": 5364258,
+          "median_early_aligned_position_error_m": 11592.961986075861
+        },
+        {
+          "start_s": 750,
+          "frames": 300,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 0.9166666666666666,
+          "median_downsampled_points": 2120.0,
+          "map_grids_end": 5963692,
+          "median_early_aligned_position_error_m": 25685.753288958236
+        },
+        {
+          "start_s": 780,
+          "frames": 300,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 0.9966666666666667,
+          "median_downsampled_points": 2158.0,
+          "map_grids_end": 6576772,
+          "median_early_aligned_position_error_m": 47927.85014996097
+        },
+        {
+          "start_s": 810,
+          "frames": 300,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 0.9966666666666667,
+          "median_downsampled_points": 2149.5,
+          "map_grids_end": 7196171,
+          "median_early_aligned_position_error_m": 82168.13765600075
+        },
+        {
+          "start_s": 840,
+          "frames": 300,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 1.0,
+          "median_downsampled_points": 2192.5,
+          "map_grids_end": 7832191,
+          "median_early_aligned_position_error_m": 131904.41453763138
+        },
+        {
+          "start_s": 870,
+          "frames": 300,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 1.0,
+          "median_downsampled_points": 2149.5,
+          "map_grids_end": 8463791,
+          "median_early_aligned_position_error_m": 197455.091424755
+        },
+        {
+          "start_s": 900,
+          "frames": 45,
+          "median_effective_matches": 0.0,
+          "zero_match_fraction": 1.0,
+          "median_downsampled_points": 2058.0,
+          "map_grids_end": 8554210,
+          "median_early_aligned_position_error_m": 242688.0383209608
+        }
+      ]
+    },
+    "racefix": {
+      "run_dir": "/workspace/work/akf-diagnosis/results/20261112T183124+0800-akf-lio-20260720_151037-racefix",
+      "frames": 9046,
+      "matched_gt": 9046,
+      "ate_rmse_m": 180.7298007446739,
+      "yaw_horizontal_rmse_m": 164.92192212852163,
+      "yaw_vertical_rmse_m": 546.5657356328165,
+      "warnings": 0,
+      "first_warning_elapsed_s": null,
+      "trajectory_sha256": "a840b698895ca69b6919404db1d321c980d70869b50dc5a143ec6517781f56b6",
+      "bins": [
+        {
+          "start_s": 0,
+          "frames": 296,
+          "median_effective_matches": 1059.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1918.5,
+          "map_grids_end": 102444,
+          "median_early_aligned_position_error_m": 24.96259576670569
+        },
+        {
+          "start_s": 30,
+          "frames": 300,
+          "median_effective_matches": 1300.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1980.0,
+          "map_grids_end": 266299,
+          "median_early_aligned_position_error_m": 27.138873312290222
+        },
+        {
+          "start_s": 60,
+          "frames": 300,
+          "median_effective_matches": 1280.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2012.0,
+          "map_grids_end": 458445,
+          "median_early_aligned_position_error_m": 16.37091586519781
+        },
+        {
+          "start_s": 90,
+          "frames": 300,
+          "median_effective_matches": 1313.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1970.5,
+          "map_grids_end": 630094,
+          "median_early_aligned_position_error_m": 20.185765009846655
+        },
+        {
+          "start_s": 120,
+          "frames": 300,
+          "median_effective_matches": 1219.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1982.0,
+          "map_grids_end": 812397,
+          "median_early_aligned_position_error_m": 22.450689154271434
+        },
+        {
+          "start_s": 150,
+          "frames": 300,
+          "median_effective_matches": 1378.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2021.5,
+          "map_grids_end": 959033,
+          "median_early_aligned_position_error_m": 59.022513876802236
+        },
+        {
+          "start_s": 180,
+          "frames": 300,
+          "median_effective_matches": 1293.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1938.5,
+          "map_grids_end": 1129174,
+          "median_early_aligned_position_error_m": 74.37426979957684
+        },
+        {
+          "start_s": 210,
+          "frames": 300,
+          "median_effective_matches": 1299.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1994.5,
+          "map_grids_end": 1297447,
+          "median_early_aligned_position_error_m": 133.40198557954471
+        },
+        {
+          "start_s": 240,
+          "frames": 300,
+          "median_effective_matches": 1377.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1954.0,
+          "map_grids_end": 1464932,
+          "median_early_aligned_position_error_m": 170.57943928959995
+        },
+        {
+          "start_s": 270,
+          "frames": 300,
+          "median_effective_matches": 1323.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2021.0,
+          "map_grids_end": 1627692,
+          "median_early_aligned_position_error_m": 242.51619207478706
+        },
+        {
+          "start_s": 300,
+          "frames": 300,
+          "median_effective_matches": 1372.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1969.0,
+          "map_grids_end": 1749306,
+          "median_early_aligned_position_error_m": 305.7069886107038
+        },
+        {
+          "start_s": 330,
+          "frames": 300,
+          "median_effective_matches": 1257.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1989.0,
+          "map_grids_end": 1900163,
+          "median_early_aligned_position_error_m": 405.0925673131867
+        },
+        {
+          "start_s": 360,
+          "frames": 300,
+          "median_effective_matches": 1079.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1972.0,
+          "map_grids_end": 2111834,
+          "median_early_aligned_position_error_m": 558.4888033919844
+        },
+        {
+          "start_s": 390,
+          "frames": 300,
+          "median_effective_matches": 1383.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1939.0,
+          "map_grids_end": 2233140,
+          "median_early_aligned_position_error_m": 689.0092736745687
+        },
+        {
+          "start_s": 420,
+          "frames": 300,
+          "median_effective_matches": 1326.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2060.5,
+          "map_grids_end": 2383536,
+          "median_early_aligned_position_error_m": 764.1766374256238
+        },
+        {
+          "start_s": 450,
+          "frames": 300,
+          "median_effective_matches": 1343.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2019.0,
+          "map_grids_end": 2526196,
+          "median_early_aligned_position_error_m": 912.9528806038661
+        },
+        {
+          "start_s": 480,
+          "frames": 300,
+          "median_effective_matches": 1279.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1960.0,
+          "map_grids_end": 2663813,
+          "median_early_aligned_position_error_m": 1063.816293933038
+        },
+        {
+          "start_s": 510,
+          "frames": 300,
+          "median_effective_matches": 1397.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2024.5,
+          "map_grids_end": 2780909,
+          "median_early_aligned_position_error_m": 1220.5620719964527
+        },
+        {
+          "start_s": 540,
+          "frames": 300,
+          "median_effective_matches": 1493.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2080.0,
+          "map_grids_end": 2872420,
+          "median_early_aligned_position_error_m": 1330.4767395441306
+        },
+        {
+          "start_s": 570,
+          "frames": 300,
+          "median_effective_matches": 1366.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2052.0,
+          "map_grids_end": 2987711,
+          "median_early_aligned_position_error_m": 1484.0858825061255
+        },
+        {
+          "start_s": 600,
+          "frames": 300,
+          "median_effective_matches": 1347.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1968.5,
+          "map_grids_end": 3148894,
+          "median_early_aligned_position_error_m": 1614.7971153942967
+        },
+        {
+          "start_s": 630,
+          "frames": 300,
+          "median_effective_matches": 1289.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1994.0,
+          "map_grids_end": 3326018,
+          "median_early_aligned_position_error_m": 1545.6888388360421
+        },
+        {
+          "start_s": 660,
+          "frames": 300,
+          "median_effective_matches": 1368.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1974.5,
+          "map_grids_end": 3471128,
+          "median_early_aligned_position_error_m": 1617.9705109491333
+        },
+        {
+          "start_s": 690,
+          "frames": 300,
+          "median_effective_matches": 1256.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1980.0,
+          "map_grids_end": 3641524,
+          "median_early_aligned_position_error_m": 1747.1560821992275
+        },
+        {
+          "start_s": 720,
+          "frames": 300,
+          "median_effective_matches": 1455.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1935.5,
+          "map_grids_end": 3756093,
+          "median_early_aligned_position_error_m": 1866.6342261494822
+        },
+        {
+          "start_s": 750,
+          "frames": 300,
+          "median_effective_matches": 1410.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2014.0,
+          "map_grids_end": 3857175,
+          "median_early_aligned_position_error_m": 1882.4249639001225
+        },
+        {
+          "start_s": 780,
+          "frames": 300,
+          "median_effective_matches": 1309.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2010.5,
+          "map_grids_end": 3994726,
+          "median_early_aligned_position_error_m": 1939.1627783874637
+        },
+        {
+          "start_s": 810,
+          "frames": 300,
+          "median_effective_matches": 1348.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1966.0,
+          "map_grids_end": 4077417,
+          "median_early_aligned_position_error_m": 2020.3915618008664
+        },
+        {
+          "start_s": 840,
+          "frames": 300,
+          "median_effective_matches": 1663.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 2001.5,
+          "map_grids_end": 4102388,
+          "median_early_aligned_position_error_m": 2042.5468284188773
+        },
+        {
+          "start_s": 870,
+          "frames": 300,
+          "median_effective_matches": 1702.5,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1985.0,
+          "map_grids_end": 4108422,
+          "median_early_aligned_position_error_m": 2054.1353355931797
+        },
+        {
+          "start_s": 900,
+          "frames": 45,
+          "median_effective_matches": 1611.0,
+          "zero_match_fraction": 0.0,
+          "median_downsampled_points": 1971.0,
+          "map_grids_end": 4108566,
+          "median_early_aligned_position_error_m": 2057.350843858161
+        }
+      ]
+    }
+  }
+}

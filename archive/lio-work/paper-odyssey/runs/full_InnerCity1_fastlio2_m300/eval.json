@@ -1,0 +1,64 @@
+{
+  "seq": "InnerCity1",
+  "algo": "fastlio2",
+  "run_dir": "/workspace/work/paper-odyssey/runs/full_InnerCity1_fastlio2_m300",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2944,
+  "n_gt": 2948,
+  "coverage_pct": 99.9,
+  "dist_3d_m": 1260.0,
+  "gt_z_span_m": 4.49,
+  "se3_ate_rmse_m": 1.771,
+  "se3_z_rmse_m": 1.693,
+  "yaw4dof_xy_rmse_m": 0.488,
+  "yaw4dof_z_rmse_m": 3.06,
+  "yaw4dof_z_max_m": 7.148,
+  "yaw4dof_z_end_err_m": 1.413,
+  "t0_z_rmse_m": 12.146,
+  "t0_z_end_err_m": -27.603,
+  "tilt_abs_rms_deg": 1.292,
+  "tilt_abs_end_deg": 2.265,
+  "tilt_drift_rms_deg": 2.104,
+  "tilt_drift_max_deg": 3.682,
+  "tilt_drift_end_deg": 3.671,
+  "roll_drift_end_deg": 0.558,
+  "pitch_drift_end_deg": 3.63,
+  "yaw_drift_end_deg": 0.328,
+  "reint_m300_3s_z_rmse_m": 1.001,
+  "reint_m300_3s_z_end_err_m": 0.791,
+  "reint_vcomp_1s_z_rmse_m": 0.186,
+  "reint_vcomp_1s_z_end_err_m": 0.483,
+  "state_info": {
+    "n_states": 2941,
+    "g_col": 51,
+    "g_init": [
+      -0.1347,
+      0.018,
+      -9.8081
+    ],
+    "g_end": [
+      0.0096,
+      -0.0009,
+      -9.809
+    ],
+    "g_tilt_drift_end_deg": 0.85,
+    "g_tilt_drift_max_deg": 1.538,
+    "ba_init": [
+      -0.0,
+      0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.3322,
+      -0.0745,
+      0.2323
+    ],
+    "ba_max_norm": 0.4121,
+    "ba_end_norm": 0.4121,
+    "bg_end_deg_s": [
+      0.0146,
+      0.0565,
+      0.0035
+    ]
+  }
+}

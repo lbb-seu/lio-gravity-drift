@@ -1,0 +1,2722 @@
+Direct LiDAR-Inertial Odometry: Lightweight LIO with Continuous-Time Motion Correction
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Work
+III
+Method
+III-A
+System Overview
+III-B
+Notation
+III-C
+Preprocessing
+III-D
+Continuous-Time Motion Correction with Joint Prior
+III-E
+Scan-to-Map Registration
+III-F
+Geometric Observer
+IV
+Results
+IV-A
+Ablation Study and Comparison of Motion Correction
+IV-B
+Benchmark Results
+IV-B
+1
+Newer College Dataset
+IV-B
+2
+UCLA Campus Dataset
+V
+Conclusion
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2203.03749v4 [cs.RO] 07 Mar 2023
+Direct LiDAR-Inertial Odometry:
+Lightweight LIO with Continuous-Time Motion Correction
+Kenny Chen
+Affiliation:
+Kenny Chen and Ryan Nemiroff are with the Department of Electrical and Computer Engineering, University of California Los Angeles, Los Angeles, CA, USA.
+{kennyjchen, ryguyn}@ucla.edu
+Ryan Nemiroff
+Affiliation:
+Kenny Chen and Ryan Nemiroff are with the Department of Electrical and Computer Engineering, University of California Los Angeles, Los Angeles, CA, USA.
+{kennyjchen, ryguyn}@ucla.edu
+Brett T. Lopez
+†
+†
+thanks:
+All authors are with the Verifiable and Control-Theoretic Robotics Laboratory, University of California Los Angeles, Los Angeles,
+CA, USA.
+Affiliation:
+Brett T. Lopez is with the Department of Mechanical and Aerospace Engineering, University of California Los Angeles, Los Angeles, CA, USA.
+btlopez@ucla.edu
+Abstract
+Aggressive motions from agile flights or traversing irregular terrain induce motion distortion in LiDAR scans that can degrade state estimation and mapping. Some methods exist to mitigate this effect, but they are still too simplistic or computationally costly for resource-constrained mobile robots. To this end, this paper presents Direct LiDAR-Inertial Odometry (DLIO), a lightweight LiDAR-inertial odometry algorithm with a new coarse-to-fine approach in constructing continuous-time trajectories for precise motion correction. The key to our method lies in the construction of a set of analytical equations which are parameterized solely by time, enabling fast and parallelizable point-wise deskewing. This method is feasible only because of the strong convergence properties in our nonlinear geometric observer, which provides provably correct state estimates for initializing the sensitive IMU integration step. Moreover, by simultaneously performing motion correction and prior generation, and by directly registering each scan to the map and bypassing scan-to-scan, DLIO’s condensed architecture is nearly 20% more computationally efficient than the current state-of-the-art with a 12% increase in accuracy. We demonstrate DLIO’s superior localization accuracy, map quality, and lower computational overhead as compared to four state-of-the-art algorithms through extensive tests using multiple public benchmark and self-collected datasets.
+†
+†
+aftertitle:
+I
+Introduction
+Accurate real-time state estimation and mapping are necessary capabilities for mobile robots to perceive, plan, and navigate through unknown environments. LiDAR-based localization has recently become a viable option for many mobile platforms, such as drones, due to more compact and accurate sensors. As a result, researchers have developed several new LiDAR odometry (LO) and LiDAR-inertial odometry (LIO) algorithms which often outperform vision-based approaches due to the superior range and depth measurement accuracy of a LiDAR. However, there are still fundamental challenges in developing reliable and accurate LiDAR-centric algorithms
+[
+1
+]
+, especially for robots that execute agile maneuvers or traverse uneven terrain. In particular, such aggressive movements can induce significant distortion in the point cloud which corrupts the scan-matching process, resulting in severe or catastrophic localization error and map deformation.
+Existing algorithms which attempt to compensate for this effect may work well in structured environments for non-holonomic systems (e.g., autonomous driving), but their performance can degrade under irregular conditions due to simplistic motion models, loss in precision from discretization, and/or computational inefficiencies. For instance, works such as
+[
+2
+,
+3
+,
+4
+]
+assume constant velocity during scan acquisition which may work well for simple, predictable trajectories, but this quickly breaks down under significant acceleration. On the other hand,
+[
+5
+]
+and
+[
+6
+]
+use a back-propagation technique to mitigate distortion for each point, but their method may induce a loss in precision from accumulating integration error over time. More recently, continuous-time methods attempt to fit a smooth trajectory over a set of control points
+[
+7
+,
+8
+]
+or augment scan-matching optimization with additional free variables
+[
+9
+]
+, but such methods still hold strong assumptions on the trajectory (i.e., smooth movement) or may be too computationally costly for weight-limited platforms.
+Fig. 1:
+Real-time Localization and Dense Mapping.
+DLIO generates detailed maps by reliably estimating robot pose, velocity, and sensor biases in real-time. (A) Our custom aerial vehicle next to UCLA’s Royce Hall. (B) A bird’s eye view of Royce Hall and its surroundings generated by DLIO. (C) A close-up of a tree, showcasing the fine detail that DLIO is able to capture in its output map. Color denotes intensity of point return.
+Fig. 2:
+System Architecture.
+DLIO’s lightweight architecture combines motion correction and prior construction into a single step, in addition to removing the scan-to-scan module previously required for LiDAR-based odometry. Point-wise continuous-time integration in
+𝒲
+\mathcal{W}
+ensures maximum fidelity of the corrected cloud and is registered onto the robot’s map by a custom GICP-based scan-matcher. The system’s state is subsequently updated by a nonlinear geometric observer with strong convergence properties
+[
+10
+]
+, and these estimates of pose, velocity, and bias then initialize the next iteration.
+To this end, we present Direct LiDAR-Inertial Odometry (DLIO), a fast and reliable odometry algorithm that provides accurate localization and detailed 3D mapping (Fig.
+1
+) with four main contributions. First, we propose a new coarse-to-fine technique for constructing continuous-time trajectories, in which a set of analytical equations with a constant jerk and angular acceleration motion model is derived for fast and parallelizable point-wise motion correction. Second, a novel condensed architecture is presented which combines motion correction and prior construction into one step and directly performs scan-to-map registration, significantly reducing overall computational overhead of the algorithm.
+Third, we leverage a new nonlinear geometric observer
+[
+10
+]
+that possesses strong performance guarantees—critical for achieving the first two contributions—in the pipeline to robustly generate accurate estimates of the robot’s full state with minimal computational complexity.
+Finally, the efficacy of our approach is verified through extensive experimental results using multiple datasets against the state-of-the-art.
+II
+Related Work
+Geometric LiDAR odometry algorithms rely on aligning point clouds by solving a nonlinear least-squares problem that minimizes the error across corresponding points and/or planes. To find point/plane correspondences, methods such as the iterative closest point (ICP) algorithm
+[
+11
+,
+12
+]
+or Generalized-ICP (GICP)
+[
+13
+]
+recursively match entities until alignment converges to a local minimum.
+Slow convergence time is often observed when determining correspondences for a large set of points, so
+feature
+-based methods
+[
+2
+,
+3
+,
+4
+,
+14
+,
+15
+,
+5
+,
+16
+,
+17
+]
+attempt to extract only the most salient data points, e.g., corners and edges, in a scan to decrease computation time. However, useful points are often discarded as the efficacy of feature extraction is highly dependent on specific implementation. Conversely,
+dense
+methods
+[
+18
+,
+19
+,
+20
+,
+6
+,
+21
+]
+directly align acquired scans but often rely heavily on aggressive voxelization—a process that can alter important data correspondences—to achieve real-time performance.
+LiDAR odometry approaches can also be broadly classified according to their method of incorporating other sensing modalities into the estimation pipeline.
+Loosely
+-coupled methods
+[
+2
+,
+3
+,
+18
+,
+19
+,
+20
+]
+process data sequentially.
+For example, IMU measurements are used to augment LiDAR scan registration by providing an optimization prior.
+These methods are often quite robust due to the precision of LiDAR measurements, but localization results can be less accurate as only a subset of all available data is used for estimation.
+Tightly
+-coupled methods
+[
+4
+,
+6
+,
+17
+,
+16
+]
+, on the otherhand, can offer improved accuracy by jointly considering measurements from all sensing modalities.
+These methods commonly employ either graph-based optimization
+[
+4
+,
+17
+,
+16
+,
+22
+]
+or a stochastic filtering framework, e.g., Kalman filter
+[
+5
+,
+6
+]
+. However, compared to geometric observers
+[
+23
+,
+24
+]
+, these approaches possess minimal convergence guarantees even in the most ideal settings which can result in significant localization error from inconsistent sensor fusion and map deformation from incorrect scan placement.
+Incorporating additional sensors can also aid in correcting motion-induced point cloud distortion.
+For example, LOAM
+[
+2
+]
+compensates for spin distortion by iteratively estimating sensor pose via scan-matching and a loosely-coupled IMU using a constant velocity assumption. Similarly, LIO-SAM
+[
+4
+]
+formulates LiDAR-inertial odometry atop a factor graph to jointly optimize for body velocity, and in their implementation, points were subsequently deskewed by linearly interpolating rotational motion. FAST-LIO
+[
+5
+]
+and FAST-LIO2
+[
+6
+]
+instead employ a back-propagation step on point timestamps after a forward-propagation of IMU measurements to produce relative transformations to the scan-end time. However, these methods (and others
+[
+25
+,
+26
+]
+) all operate in
+discrete
+-time which may induce a loss in precision, leading to a high interest in
+continuous
+-time methods. Elastic LiDAR Fusion
+[
+7
+]
+, for example, handles scan deformation by optimizing for a continuous linear trajectory, whereas Wildcat
+[
+8
+]
+and
+[
+27
+]
+instead iteratively fit a cubic B-spline to remove distortion from surfel maps. More recently, CT-ICP
+[
+9
+]
+and ElasticLiDAR++
+[
+28
+]
+use a LiDAR-only approach to define a continuous-time trajectory parameterized by two poses per scan, which allows for elastic registration of the scan during optimization. However, these methods can still be too simplistic in modeling the trajectory under highly dynamical movements or may be too computationally costly to work reliably in real-time.
+To this end, DLIO proposes a fast, coarse-to-fine approach to construct each inter-sweep trajectory for accurate motion correction. A discrete set of poses is first computed via numerical integration on IMU measurements, and smooth trajectories between measurement samples are subsequently built via analytical, continuous-time equations to query each unique per-point deskewing transform. Our approach is fast in that we solve a set of analytical equations rather than an optimization problem (e.g., spline-fitting), parameterized solely by the timestamp of the point which can be easily parallelized. Our approach is also accurate in that we use a higher-order motion model to represent the underlying system dynamics which can capture high-frequency movements that may otherwise be lost in methods that attempt to fit a smooth trajectory to a set of control points. This approach is built into a simplified LIO architecture which performs motion correction and GICP prior construction in one shot, in addition to performing scan-to-map alignment directly without the intermediary scan-to-scan; this is all possible through the strong convergence guarantees of our novel geometric observer with provably correct state estimates.
+III
+Method
+III-A
+System Overview
+DLIO is a lightweight LIO algorithm that generates robot state estimates and geometric maps through a unique architecture that contains two main components with three innovations (Fig.
+2
+). The first is a fast scan-matcher which registers dense, motion-corrected point clouds onto the robot’s map by performing alignment with an extracted local submap. Point-wise continuous-time integration in
+𝒲
+\mathcal{W}
+ensures maximum image fidelity of the corrected cloud while simultaneously building in a prior for GICP optimization. In the second, a nonlinear geometric observer
+[
+10
+]
+updates the system’s state with the first component’s pose output to provide high-rate and provably correct estimates of pose, velocity, and sensor biases which converge globally. These estimates then initialize the next iteration of motion correction, scan-matching, and state update.
+III-B
+Notation
+Let the point cloud for a single LiDAR sweep initiated at time
+t
+k
+t_{k}
+be denoted as
+𝒫
+k
+\mathcal{P}_{k}
+and indexed by
+k
+k
+.
+The point cloud
+𝒫
+k
+\mathcal{P}_{k}
+is composed of points
+p
+k
+n
+∈
+ℝ
+3
+p^{n}_{k}\in\mathbb{R}^{3}
+that are measured at a time
+Δ
+​
+t
+k
+n
+\Delta t^{n}_{k}
+relative to the start of the scan and indexed by
+n
+=
+1
+,
+…
+,
+N
+{n=1,\ldots,N}
+where
+N
+N
+is the total number of points in the scan.
+The world frame is denoted as
+𝒲
+\mathcal{W}
+and the robot frame as
+ℛ
+\mathcal{R}
+located at its center of gravity, with the convention that
+x
+x
+points forward,
+y
+y
+left, and
+z
+z
+up. The IMU’s coordinate system is denoted as
+ℬ
+\mathcal{B}
+and the LiDAR’s as
+ℒ
+\mathcal{L}
+, and the robot’s state vector
+X
+k
+\textbf{X}_{k}
+at index
+k
+k
+is defined as the tuple
+X
+k
+=
+[
+p
+k
+𝒲
+,
+q
+k
+𝒲
+,
+v
+k
+𝒲
+,
+b
+k
+𝒂
+,
+b
+k
+𝝎
+]
+⊤
+,
+\textbf{X}_{k}=\left[\,\textbf{p}^{\mathcal{W}}_{k},\,\textbf{q}^{\mathcal{W}}_{k},\,\textbf{v}^{\mathcal{W}}_{k},\,\textbf{b}^{\boldsymbol{a}}_{k},\,\textbf{b}^{\boldsymbol{\omega}}_{k}\,\right]^{\top}\,,
+(1)
+where
+p
+𝒲
+∈
+ℝ
+3
+\textbf{p}^{\mathcal{W}}\in\mathbb{R}^{3}
+is the robot’s position,
+q
+𝒲
+\textbf{q}^{\mathcal{W}}
+is the orientation encoded by a four vector quaternion on
+𝕊
+3
+\mathbb{S}^{3}
+under Hamilton notation,
+v
+𝒲
+∈
+ℝ
+3
+\textbf{v}^{\mathcal{W}}\in\mathbb{R}^{3}
+is the robot’s velocity,
+b
+𝒂
+∈
+ℝ
+3
+\textbf{b}^{\boldsymbol{a}}\in\mathbb{R}^{3}
+is the accelerometer’s bias, and
+b
+𝝎
+∈
+ℝ
+3
+\textbf{b}^{\boldsymbol{\omega}}\in\mathbb{R}^{3}
+is the gyroscope’s bias. Measurements
+𝒂
+^
+\hat{\boldsymbol{a}}
+and
+𝝎
+^
+\hat{\boldsymbol{\omega}}
+from an IMU are modeled as
+𝒂
+^
+i
+\displaystyle\hat{\boldsymbol{a}}_{i}
+=
+(
+𝒂
+i
+−
+𝒈
+)
++
+b
+i
+𝒂
++
+n
+i
+𝒂
+,
+\displaystyle=(\boldsymbol{a}_{i}-\boldsymbol{g})+\textbf{b}_{i}^{\boldsymbol{a}}+\textbf{n}_{i}^{\boldsymbol{a}}\,,
+(2)
+𝝎
+^
+i
+\displaystyle\hat{\boldsymbol{\omega}}_{i}
+=
+𝝎
+i
++
+b
+i
+𝝎
++
+n
+i
+𝝎
+,
+\displaystyle=\boldsymbol{\omega}_{i}+\textbf{b}_{i}^{\boldsymbol{\omega}}+\textbf{n}_{i}^{\boldsymbol{\omega}}\,,
+(3)
+and indexed by
+i
+=
+1
+,
+…
+,
+M
+{i=1,\ldots,M}
+for
+M
+M
+measurements between clock times
+t
+k
+​
+-
+​
+1
+t_{k\text{-}1}
+and
+t
+k
+t_{k}
+. With some abuse of notation, indices
+k
+k
+and
+i
+i
+occur at LiDAR and IMU rate, respectively, and will be written this way for simplicity unless otherwise stated. Raw sensor measurements
+𝒂
+i
+\boldsymbol{a}_{i}
+and
+𝝎
+i
+\boldsymbol{\omega}_{i}
+contain bias
+b
+i
+\textbf{b}_{i}
+and white noise
+n
+i
+\textbf{n}_{i}
+, and
+𝒈
+\boldsymbol{g}
+is the rotated gravity vector. In this work, we address the following problem: given an accumulated point cloud
+𝒫
+k
+\mathcal{P}_{k}
+from a LiDAR and measurements
+𝒂
+i
+\boldsymbol{a}_{i}
+and
+𝝎
+i
+\boldsymbol{\omega}_{i}
+sampled between each received scan by an IMU, estimate the robot’s state
+X
+^
+i
+𝒲
+\hat{\textbf{X}}_{i}^{\mathcal{W}}
+and the geometric map
+ℳ
+^
+k
+𝒲
+\hat{\mathcal{M}}_{k}^{\mathcal{W}}
+.
+Algorithm 1
+Direct LiDAR-Inertial Odometry
+1
+input:
+X
+^
+k
+​
+-
+​
+1
+𝒲
+\hat{\textbf{X}}_{k\text{-}1}^{\mathcal{W}}
+,
+𝒫
+k
+ℒ
+\mathcal{P}_{k}^{\mathcal{L}}
+,
+𝒂
+k
+ℬ
+\boldsymbol{a}_{k}^{\mathcal{B}}
+,
+𝝎
+k
+ℬ
+\boldsymbol{\omega}_{k}^{\mathcal{B}}
+;
+output:
+X
+^
+i
+𝒲
+\hat{\textbf{X}}_{i}^{\mathcal{W}}
+,
+ℳ
+^
+k
+𝒲
+\hat{\mathcal{M}}_{k}^{\mathcal{W}}
+//
+LiDAR Callback Thread
+2
+while
+𝒫
+k
+ℒ
+≠
+∅
+\mathcal{P}_{k}^{\mathcal{L}}\neq\emptyset
+do
+//
+initialize points and transform to
+ℛ
+\mathcal{R}
+3
+𝒫
+~
+k
+ℛ
+\mathcal{\tilde{P}}_{k}^{\mathcal{R}}
+←
+\leftarrow
+initializePointCloud
+(
+𝒫
+k
+ℒ
+)
+(\,\mathcal{P}_{k}^{\mathcal{L}}\,)
+(Sec.
+III-C
+);
+//
+continuous-time motion correction
+4
+for
+𝐚
+^
+i
+ℛ
+,
+𝛚
+^
+i
+ℛ
+\hat{\boldsymbol{a}}_{i}^{\mathcal{R}},\hat{\boldsymbol{\omega}}_{i}^{\mathcal{R}}
+between
+t
+k
+​
+-
+​
+1
+t_{k\text{-}1}
+and
+t
+k
+t_{k}
+do
+5
+p
+^
+i
+,
+v
+^
+i
+,
+q
+^
+i
+←
+\hat{\textbf{p}}_{i},\hat{\textbf{v}}_{i},\hat{\textbf{q}}_{i}\leftarrow
+discreteInt
+(
+X
+^
+k
+​
+-
+​
+1
+𝒲
+,
+𝒂
+^
+i
+​
+-
+​
+1
+ℛ
+,
+𝝎
+^
+i
+​
+-
+​
+1
+ℛ
+)
+​
+(
+4
+)
+(\,\hat{\textbf{X}}_{k\text{-}1}^{\mathcal{W}},\,\hat{\boldsymbol{a}}_{i\text{-}1}^{\mathcal{R}},\,\hat{\boldsymbol{\omega}}_{i\text{-}1}^{\mathcal{R}}\,)\,(\ref{eq:deskew})
+;
+6
+T
+^
+i
+𝒲
+=
+[
+R
+^
+​
+(
+q
+^
+i
+)
+|
+p
+^
+i
+]
+\hat{\textbf{T}}_{i}^{\mathcal{W}}=[\,\hat{\textbf{R}}(\hat{\textbf{q}}_{i})\,|\,\hat{\textbf{p}}_{i}\,]
+;
+7
+end for
+8
+for
+p
+k
+n
+∈
+𝒫
+~
+k
+ℛ
+p_{k}^{n}\in\mathcal{\tilde{P}}_{k}^{\mathcal{R}}
+do
+9
+T
+^
+𝒲
+∗
+n
+←
+\hat{\textbf{T}}^{\mathcal{W}*}_{n}\leftarrow
+continuousInt
+(
+T
+^
+i
+𝒲
+∗
+,
+t
+n
+)
+(
+5
+)
+(\,\hat{\textbf{T}}^{\mathcal{W}*}_{i},\,t_{n}\,)\,\,(\ref{eq:deskew_timestamp})
+;
+10
+p
+^
+k
+n
+=
+T
+^
+𝒲
+∗
+n
+⊗
+p
+k
+n
+\hat{p}_{k}^{n}=\hat{\textbf{T}}^{\mathcal{W}*}_{n}\otimes p_{k}^{n}\,
+;
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+.append
+(
+p
+^
+k
+n
+)
+(\,\hat{p}_{k}^{n}\,)
+;
+11
+end for
+//
+scan-to-map registration
+12
+𝒮
+^
+k
+𝒲
+←
+\hat{\mathcal{S}}_{k}^{\mathcal{W}}\leftarrow
+generateSubmap
+(
+ℳ
+^
+k
+𝒲
+)
+(\,\hat{\mathcal{M}}_{k}^{\mathcal{W}}\,)
+[
+20
+]
+13
+T
+^
+k
+𝒲
+←
+\hat{\textbf{T}}_{k}^{\mathcal{W}}\leftarrow
+GICP
+(
+𝒫
+^
+k
+𝒲
+,
+𝒮
+^
+k
+𝒲
+)
+(\,\hat{\mathcal{P}}_{k}^{\mathcal{W}},\,\hat{\mathcal{S}}_{k}^{\mathcal{W}}\,)\,
+(
+6
+);
+//
+geometric observer: state update
+14
+X
+^
+k
+𝒲
+←
+\hat{\textbf{X}}_{k}^{\mathcal{W}}\leftarrow
+update
+(
+T
+^
+k
+𝒲
+,
+Δ
+​
+t
+k
++
+)
+(\,\hat{\textbf{T}}_{k}^{\mathcal{W}},\,\Delta t^{+}_{k}\,)\,
+(Sec.
+III-F
+);
+//
+update keyframe map
+15
+if
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+is a keyframe
+then
+ℳ
+^
+k
+𝒲
+←
+ℳ
+^
+k
+​
+-
+​
+1
+𝒲
+⊕
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{M}}_{k}^{\mathcal{W}}\leftarrow\hat{\mathcal{M}}_{k\text{-}1}^{\mathcal{W}}\oplus\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+;
+16
+return
+X
+^
+k
+𝒲
+,
+ℳ
+^
+k
+𝒲
+\hat{\textbf{X}}_{k}^{\mathcal{W}},\,\hat{\mathcal{M}}_{k}^{\mathcal{W}}
+17
+end while
+//
+IMU Callback Thread
+18
+while
+𝐚
+i
+ℬ
+≠
+∅
+\boldsymbol{a}_{i}^{\mathcal{B}}\neq\emptyset
+and
+𝛚
+i
+ℬ
+≠
+∅
+\boldsymbol{\omega}_{i}^{\mathcal{B}}\neq\emptyset
+do
+//
+apply biases and transform to
+ℛ
+\mathcal{R}
+19
+𝒂
+^
+i
+ℛ
+,
+𝝎
+^
+i
+ℛ
+\hat{\boldsymbol{a}}_{i}^{\mathcal{R}},\,\hat{\boldsymbol{\omega}}_{i}^{\mathcal{R}}
+←
+\leftarrow
+initializeImu
+(
+𝒂
+i
+ℬ
+,
+𝝎
+i
+ℬ
+)
+(\,\boldsymbol{a}_{i}^{\mathcal{B}},\,\boldsymbol{\omega}_{i}^{\mathcal{B}}\,)
+(Sec.
+III-C
+);
+//
+geometric observer: state propagation
+20
+X
+^
+i
+𝒲
+←
+\hat{\textbf{X}}_{i}^{\mathcal{W}}\leftarrow
+propagate
+(
+X
+^
+k
+𝒲
+,
+𝒂
+^
+i
+ℛ
+,
+𝝎
+^
+i
+ℛ
+,
+Δ
+​
+t
+i
++
+)
+(\,\hat{\textbf{X}}_{k}^{\mathcal{W}},\,\hat{\boldsymbol{a}}_{i}^{\mathcal{R}},\,\hat{\boldsymbol{\omega}}_{i}^{\mathcal{R}},\,\Delta t^{+}_{i}\,)
+(Sec.
+III-F
+);
+21
+return
+X
+^
+i
+𝒲
+\hat{\textbf{X}}_{i}^{\mathcal{W}}
+22
+end while
+III-C
+Preprocessing
+The inputs to DLIO are a dense 3D point cloud collected by a modern 360
+∘
+mechanical LiDAR, such as an Ouster or a Velodyne (10-20Hz), in addition to time-synchronized linear acceleration and angular velocity measurements from a 6-axis IMU at a much higher rate (100-500Hz). Prior to downstream tasks, all sensor data is transformed to be in
+ℛ
+\mathcal{R}
+located at the robot’s center of gravity via extrinsic calibration. For IMU, effects of displacing linear acceleration measurements on a rigid body must be considered if the sensor is not coincident with the center of gravity; this is done by considering all contributions of linear acceleration at
+ℛ
+\mathcal{R}
+via the cross product between angular velocity and the offset of the IMU. To minimize information loss, we do not preprocess the point cloud except for a box filter of size 1m
+3
+around the origin to remove points that may be from the robot itself, and a light voxel filter for higher resolution clouds. This distinguishes our work from others that either attempt to detect features (e.g., corners, edges, or surfels) or heavily downsamples the cloud through a voxel filter.
+III-D
+Continuous-Time Motion Correction with Joint Prior
+Fig. 3:
+Coarse-to-Fine Point Cloud Deskewing.
+A distorted point
+p
+ℒ
+0
+p^{\mathcal{L}_{0}}
+(A) is deskewed through a two-step process which first integrates IMU measurements between scans, then solves for a unique transform in continuous-time (C) for the original point which deskews
+p
+ℒ
+0
+p^{\mathcal{L}_{0}}
+to
+p
+∗
+p^{*}
+(B).
+Point clouds from spinning LiDAR sensors suffer from motion distortion during movement due to the rotating laser array collecting points at different instances during a sweep. Rather than assuming simple motion (i.e., constant velocity) during sweep that may not accurately capture fine movement, we instead use a more accurate constant jerk and angular acceleration model to compute a unique transform for each point via a two-step coarse-to-fine propagation scheme. This strategy aims to minimize the errors that arise due to the sampling rate of the IMU and the time offset between IMU and LiDAR point measurements. Trajectory throughout a sweep is first coarsely constructed through numerical IMU integration
+[
+29
+]
+, which is subsequently refined by solving a set of analytical continuous-time equations in
+𝒲
+\mathcal{W}
+(Fig.
+3
+).
+Let
+t
+k
+t_{k}
+be the clock time of the received point cloud
+𝒫
+k
+ℛ
+\mathcal{P}_{k}^{\mathcal{R}}
+with
+N
+N
+number of accumulated points within the time period, and let
+t
+k
++
+Δ
+​
+t
+k
+n
+t_{k}+\Delta t_{k}^{n}
+be the timestamp of a point
+p
+k
+n
+p_{k}^{n}
+in the cloud. To approximate each point’s location in
+𝒲
+\mathcal{W}
+, we first integrate IMU measurements between
+t
+k
+​
+-
+​
+1
+t_{k\text{-}1}
+and
+t
+k
++
+Δ
+​
+t
+k
+N
+t_{k}+\Delta t_{k}^{N}
+via
+p
+^
+i
+\displaystyle\hat{\textbf{p}}_{i}
+=
+p
+^
+i
+​
+-
+​
+1
+\displaystyle=\hat{\textbf{p}}_{i\text{-}1}
++
+v
+^
+i
+​
+-
+​
+1
+​
+Δ
+​
+t
+i
++
+1
+2
+​
+R
+^
+​
+(
+q
+^
+i
+​
+-
+​
+1
+)
+​
+𝒂
+^
+i
+​
+-
+​
+1
+​
+Δ
+​
+t
+i
+2
++
+1
+6
+​
+𝒋
+^
+i
+​
+Δ
+​
+t
+i
+3
+,
+\displaystyle+\hat{\textbf{v}}_{i\text{-}1}\Delta t_{i}+\tfrac{1}{2}\hat{\textbf{R}}(\hat{\textbf{q}}_{i\text{-}1})\hat{\boldsymbol{a}}_{i\text{-}1}\Delta t_{i}^{2}+\tfrac{1}{6}\hat{\boldsymbol{j}}_{i}\Delta t_{i}^{3}\,,
+(4)
+v
+^
+i
+\displaystyle\hat{\textbf{v}}_{i}
+=
+v
+^
+i
+​
+-
+​
+1
+\displaystyle=\hat{\textbf{v}}_{i\text{-}1}
++
+R
+^
+​
+(
+q
+^
+i
+​
+-
+​
+1
+)
+​
+𝒂
+^
+i
+​
+-
+​
+1
+​
+Δ
+​
+t
+i
+,
+\displaystyle+\hat{\textbf{R}}(\hat{\textbf{q}}_{i\text{-}1})\hat{\boldsymbol{a}}_{i\text{-}1}\Delta t_{i}\,,
+q
+^
+i
+\displaystyle\hat{\textbf{q}}_{i}
+=
+q
+^
+i
+​
+-
+​
+1
+\displaystyle=\hat{\textbf{q}}_{i\text{-}1}
++
+1
+2
+​
+(
+q
+^
+i
+​
+-
+​
+1
+⊗
+𝝎
+^
+i
+​
+-
+​
+1
+)
+​
+Δ
+​
+t
+i
++
+1
+4
+​
+(
+q
+^
+i
+​
+-
+​
+1
+⊗
+𝜶
+i
+^
+)
+​
+Δ
+​
+t
+i
+2
+,
+\displaystyle+\tfrac{1}{2}(\hat{\textbf{q}}_{i\text{-}1}\otimes\hat{\boldsymbol{\omega}}_{i\text{-}1})\Delta t_{i}+\tfrac{1}{4}(\hat{\textbf{q}}_{i\text{-}1}\otimes\hat{\boldsymbol{\alpha}_{i}})\Delta t_{i}^{2}\,,
+for
+i
+=
+1
+,
+…
+,
+M
+i=1,\ldots,M
+for
+M
+M
+number of IMU measurements between two scans, where
+𝒋
+^
+i
+=
+1
+Δ
+​
+t
+i
+​
+(
+R
+^
+​
+(
+q
+^
+i
+)
+​
+𝒂
+^
+i
+−
+R
+^
+​
+(
+q
+^
+i
+​
+-
+​
+1
+)
+​
+𝒂
+^
+i
+​
+-
+​
+1
+)
+\hat{\boldsymbol{j}}_{i}=\tfrac{1}{\Delta t_{i}}{(\hat{\textbf{R}}(\hat{\textbf{q}}_{i})\hat{\boldsymbol{a}}_{i}-\hat{\textbf{R}}(\hat{\textbf{q}}_{i\text{-}1})\hat{\boldsymbol{a}}_{i\text{-}1})}
+and
+𝜶
+^
+i
+=
+1
+Δ
+​
+t
+i
+​
+(
+𝝎
+^
+i
+−
+𝝎
+^
+i
+​
+-
+​
+1
+)
+\hat{\boldsymbol{\alpha}}_{i}=\tfrac{1}{\Delta t_{i}}{(\hat{\boldsymbol{\omega}}_{i}-\hat{\boldsymbol{\omega}}_{i\text{-}1})}
+are the estimated linear jerk and angular acceleration, respectively. The set of homogeneous transformations
+T
+^
+i
+𝒲
+∈
+𝕊
+​
+𝔼
+​
+(
+3
+)
+\hat{\textbf{T}}_{i}^{\mathcal{W}}\in\mathbb{SE}(3)
+that correspond to
+p
+^
+i
+\hat{\textbf{p}}_{i}
+and
+q
+^
+i
+\hat{\textbf{q}}_{i}
+then define the coarse,
+discrete
+-time trajectory during a sweep. Then, an analytical,
+continuous
+-time solution from the nearest preceding transformation to each point
+p
+k
+n
+p_{k}^{n}
+recovers the point-specific deskewing transform
+T
+^
+𝒲
+∗
+n
+\hat{\textbf{T}}^{\mathcal{W}*}_{n}
+, such that
+p
+^
+∗
+​
+(
+t
+)
+\displaystyle\hat{\textbf{p}}^{*}(t)
+=
+p
+^
+i
+​
+-
+​
+1
+\displaystyle=\hat{\textbf{p}}_{i\text{-}1}
++
+v
+^
+i
+​
+-
+​
+1
+​
+t
++
+1
+2
+​
+R
+^
+​
+(
+q
+^
+i
+​
+-
+​
+1
+)
+​
+𝒂
+^
+i
+​
+-
+​
+1
+​
+t
+2
++
+1
+6
+​
+𝒋
+^
+i
+​
+t
+3
+,
+\displaystyle+\hat{\textbf{v}}_{i\text{-}1}t+\tfrac{1}{2}\hat{\textbf{R}}(\hat{\textbf{q}}_{i\text{-}1})\hat{\boldsymbol{a}}_{i\text{-}1}t^{2}+\tfrac{1}{6}\hat{\boldsymbol{j}}_{i}t^{3}\,,
+(5)
+q
+^
+∗
+​
+(
+t
+)
+\displaystyle\hat{\textbf{q}}^{*}(t)
+=
+q
+^
+i
+​
+-
+​
+1
+\displaystyle=\hat{\textbf{q}}_{i\text{-}1}
++
+1
+2
+​
+(
+q
+^
+i
+​
+-
+​
+1
+⊗
+𝝎
+^
+i
+​
+-
+​
+1
+)
+​
+t
++
+1
+4
+​
+(
+q
+^
+i
+​
+-
+​
+1
+⊗
+𝜶
+i
+^
+)
+​
+t
+2
+,
+\displaystyle+\tfrac{1}{2}(\hat{\textbf{q}}_{i\text{-}1}\otimes\hat{\boldsymbol{\omega}}_{i\text{-}1})t+\tfrac{1}{4}(\hat{\textbf{q}}_{i\text{-}1}\otimes\hat{\boldsymbol{\alpha}_{i}})t^{2}\,,
+where
+i
+−
+1
+{i{-}1}
+and
+i
+i
+correspond to the closest preceding and successive IMU measurements, respectively,
+t
+t
+is the timestamp between point
+p
+k
+n
+p_{k}^{n}
+and the closest preceding IMU, and
+T
+^
+𝒲
+∗
+n
+\hat{\textbf{T}}^{\mathcal{W}*}_{n}
+is the transformation corresponding to
+p
+^
+∗
+\hat{\textbf{p}}^{*}
+and
+q
+^
+∗
+\hat{\textbf{q}}^{*}
+for
+p
+k
+n
+p_{k}^{n}
+(Fig.
+4
+). Note that (
+5
+) is parameterized only by
+t
+t
+and therefore a transform can be queried for any desired time to construct a continuous-time trajectory.
+The result of this two-step procedure is a motion-corrected point cloud that is also approximately aligned with the map in
+𝒲
+\mathcal{W}
+, which therefore inherently incorporates the optimization prior used for GICP (Sec.
+III-E
+). Importantly, (
+4
+) and (
+5
+) depend on the accuracy of
+v
+^
+0
+𝒲
+\hat{\textbf{v}}^{\mathcal{W}}_{0}
+, the initial estimate of velocity,
+b
+k
+a
+\textbf{b}_{k}^{a}
+and
+b
+k
+ω
+\textbf{b}_{k}^{\omega}
+, the estimated IMU biases, in addition to an accurate initial body orientation
+q
+^
+0
+\hat{\textbf{q}}_{0}
+(to properly compensate for the gravity vector) at the time of motion correction. We therefore emphasize that, a key to the reliability of our approach is the
+guaranteed global convergence
+of these terms by leveraging DLIO’s nonlinear geometric observer
+[
+10
+]
+, provided that scan-matching returns an accurate solution.
+Fig. 4:
+Continuous-Time Motion Correction.
+For each point in a cloud, a unique transform is computed by solving a set of closed-form motion equations initialized at the closest preceeding IMU measurement. This provides accurate and parallelizable continuous-time motion correction.
+TABLE I:
+Comparison with Newer College Dataset
+Algorithm
+Type
+Absolute Trajectory Error (RMSE) [m]
+Avg Comp. [ms]
+Short (
+1609.40
+1609.40
+m)
+Long (
+3063.42
+3063.42
+m)
+Quad (
+479.04
+479.04
+m)
+Dynamic (
+97.20
+97.20
+m)
+Park (
+695.68
+695.68
+m)
+DLO
+[
+20
+]
+LO
+0.4633
+0.4125
+0.1059
+0.1954
+0.1846
+48.10
+CT-ICP
+[
+9
+]
+LO
+0.5552
+0.5761
+0.0981
+0.1426
+0.1802
+412.27
+LIO-SAM
+[
+4
+]
+LIO
+0.3957
+0.4092
+0.0950
+0.0973
+0.1761
+179.33
+FAST-LIO2
+[
+6
+]
+LIO
+0.3775
+0.3324
+0.0879
+0.0771
+0.1483
+42.86
+DLIO (None)
+LIO
+0.4299
+0.3988
+0.1117
+0.1959
+0.1821
+34.88
+DLIO (Discrete)
+LIO
+0.3803
+0.3629
+0.0943
+0.0798
+0.1537
+34.61
+DLIO (Continuous)
+LIO
+0.3606
+0.3268
+0.0837
+0.0612
+0.1196
+35.74
+III-E
+Scan-to-Map Registration
+By simultaneously correcting for motion distortion and incorporating the GICP optimization prior into the point cloud, DLIO can directly perform scan-to-map registration and bypass the scan-to-scan procedure required in previous methods. This registration is cast as a nonlinear optimization problem which minimizes the distance of corresponding points/planes between the current scan and an extracted submap. Let
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+be the corrected cloud in
+𝒲
+\mathcal{W}
+and
+𝒮
+^
+k
+𝒲
+\hat{\mathcal{S}}_{k}^{\mathcal{W}}
+be the extracted keyframe-based submap via
+[
+20
+]
+. Then, the objective of scan-to-map optimization is to find a transformation
+Δ
+​
+T
+^
+k
+\Delta\hat{\textbf{T}}_{k}
+which better aligns the point cloud such that
+Δ
+​
+T
+^
+k
+=
+arg
+​
+min
+Δ
+​
+T
+k
+⁡
+ℰ
+​
+(
+Δ
+​
+T
+k
+​
+𝒫
+^
+k
+𝒲
+,
+𝒮
+^
+k
+𝒲
+)
+,
+\Delta\hat{\textbf{T}}_{k}=\argmin_{\Delta\textbf{T}_{k}}\,\mathcal{E}\left(\Delta\textbf{T}_{k}\hat{\mathcal{P}}_{k}^{\mathcal{W}},\,\hat{\mathcal{S}}_{k}^{\mathcal{W}}\right)\,,
+(6)
+where the GICP residual error
+ℰ
+\mathcal{E}
+is defined as
+ℰ
+⁡
+(
+Δ
+​
+T
+k
+​
+𝒫
+^
+k
+𝒲
+,
+𝒮
+^
+k
+𝒲
+)
+=
+∑
+c
+∈
+𝒞
+d
+c
+⊤
+​
+(
+C
+k
+,
+c
+𝒮
++
+Δ
+​
+T
+k
+​
+C
+k
+,
+c
+𝒫
+​
+Δ
+​
+T
+k
+⊤
+)
+−
+1
+​
+d
+c
+,
+\vskip-5.69054pt\mathcal{E}\left(\Delta\textbf{T}_{k}\hat{\mathcal{P}}_{k}^{\mathcal{W}},\hat{\mathcal{S}}_{k}^{\mathcal{W}}\right)=\sum_{c\in\mathcal{C}}d_{c}^{\top}\left(C_{k,c}^{\mathcal{S}}+\Delta\textbf{T}_{k}C_{k,c}^{\mathcal{P}}\Delta\textbf{T}^{\top}_{k}\right)^{-1}d_{c}\,,
+for a set of
+𝒞
+\mathcal{C}
+corresponding points between
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+and
+𝒮
+^
+k
+𝒲
+\hat{\mathcal{S}}_{k}^{\mathcal{W}}
+at timestep
+k
+k
+,
+d
+c
+=
+s
+^
+k
+c
+−
+Δ
+​
+T
+k
+​
+p
+^
+k
+c
+d_{c}=\hat{s}_{k}^{c}-\Delta\textbf{T}_{k}\hat{p}_{k}^{c}
+,
+p
+^
+k
+c
+∈
+𝒫
+^
+k
+𝒲
+\hat{p}_{k}^{c}\in\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+,
+s
+^
+k
+c
+∈
+𝒮
+^
+k
+𝒲
+\hat{s}_{k}^{c}\in\hat{\mathcal{S}}_{k}^{\mathcal{W}}
+,
+∀
+c
+∈
+𝒞
+\forall c\in\mathcal{C}
+, and
+C
+k
+,
+c
+𝒫
+C_{k,c}^{\mathcal{P}}
+and
+C
+k
+,
+c
+𝒮
+C_{k,c}^{\mathcal{S}}
+are the estimated covariance matrices for point cloud
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+and submap
+𝒮
+^
+k
+𝒲
+\hat{\mathcal{S}}_{k}^{\mathcal{W}}
+, respectively. Then, following
+[
+13
+]
+, this point-to-plane formulation is converted into a plane-to-plane optimization by regularizing covariance matrices
+C
+k
+,
+c
+𝒫
+C_{k,c}^{\mathcal{P}}
+and
+C
+k
+,
+c
+𝒮
+C_{k,c}^{\mathcal{S}}
+with
+(
+1
+,
+1
+,
+ϵ
+)
+(1,1,\epsilon)
+eigenvalues, where
+ϵ
+\epsilon
+represents the low uncertainty in the surface normal direction.
+The resulting
+Δ
+​
+T
+^
+k
+\Delta\hat{\textbf{T}}_{k}
+represents an optimal correction transform which better globally aligns the prior-transformed scan
+𝒫
+^
+k
+𝒲
+\hat{\mathcal{P}}_{k}^{\mathcal{W}}
+to the submap
+𝒮
+^
+k
+𝒲
+\hat{\mathcal{S}}_{k}^{\mathcal{W}}
+, so that
+T
+^
+k
+𝒲
+=
+Δ
+​
+T
+^
+k
+​
+T
+^
+M
+𝒲
+\hat{\textbf{T}}^{\mathcal{W}}_{k}=\Delta\hat{\textbf{T}}_{k}\hat{\textbf{T}}_{M}^{\mathcal{W}}
+(where
+T
+^
+M
+𝒲
+\hat{\textbf{T}}_{M}^{\mathcal{W}}
+is the last point’s IMU integration) is the globally-refined robot pose which is used for map construction and as the update signal for the nonlinear geometric observer.
+III-F
+Geometric Observer
+The transformation
+T
+^
+k
+𝒲
+\hat{\textbf{T}}^{\mathcal{W}}_{k}
+computed by scan-to-map alignment is fused with IMU measurements to generate a full state estimate
+X
+^
+k
+\hat{\textbf{X}}_{k}
+via a novel hierarchical nonlinear geometric observer.
+A full analysis of the observer can be found in
+[
+10
+]
+, but in summary, one can show that
+X
+^
+\hat{\textbf{X}}
+will globally converge to
+X
+in the deterministic setting with minimal computation.
+The proof utilizes contraction theory to first prove that the quaternion estimate converges exponentially to a region near the true quaternion.
+The orientation estimate then serves as an input to another contracting observer that estimates translation states.
+This architecture forms a contracting hierarchy that guarantees the estimates converge to their true values.
+This strong convergence result is the main advantage over other fusion schemes, e.g., filtering or pose graph optimization, which possess minimal convergence guarantees even in the most ideal setting.
+Additionally, the inherent smoothness of the observer’s state estimate makes it suitable for control.
+The observer used in this work is a special case of the one in
+[
+10
+]
+.
+Fig. 5:
+Trajectory of Long Experiment.
+DLIO’s generated trajectory for the Newer College - Long Experiment. Color indicates absolute pose error.
+Let
+γ
+ℓ
+∈
+{
+1
+,
+…
+,
+5
+}
+\gamma_{\ell\in\{1,\dots,5\}}
+be positive constants and
+Δ
+​
+t
+k
++
+\Delta t^{+}_{k}
+be the time between GICP poses.
+If
+q
+e
+≔
+(
+q
+e
+∘
+,
+q
+→
+e
+)
+=
+q
+^
+i
+∗
+⊗
+q
+^
+k
+\textbf{q}_{e}\coloneqq(q_{e}^{\circ},~\vec{q}_{e})=\hat{\textbf{q}}^{*}_{i}\otimes\hat{\textbf{q}}_{k}
+and
+p
+e
+=
+p
+^
+k
+−
+p
+^
+i
+\textbf{p}_{e}=\hat{\textbf{p}}_{k}-\hat{\textbf{p}}_{i}
+(errors between propagated and measured poses) then the state correction takes the form
+\displaystyle
+q
+^
+i
+\displaystyle\hat{\textbf{q}}_{i}
+←
+q
+^
+i
+\displaystyle\leftarrow\hat{\textbf{q}}_{i}
++
+Δ
+t
++
+k
+γ
+1
+q
+^
+i
+⊗
+[
+1
+−
+|
+q
+e
+∘
+|
+sgn
+⁡
+(
+q
+e
+∘
+)
+​
+q
+→
+e
+]
+,
+\displaystyle+\Delta t^{+}_{k}\,\gamma_{1}\,\hat{\textbf{q}}_{i}\otimes\left[\begin{array}[]{c}1-|q_{e}^{\circ}|\\
+\mathrm{sgn}(q_{e}^{\circ})\,\vec{q}_{e}\end{array}\right]\,,
+(7)
+b
+^
+i
+𝝎
+\displaystyle\hat{\textbf{b}}^{\boldsymbol{\omega}}_{i}
+←
+b
+^
+i
+𝝎
+\displaystyle\leftarrow\hat{\textbf{b}}^{\boldsymbol{\omega}}_{i}
+−
+Δ
+​
+t
+k
++
+​
+γ
+2
+​
+q
+e
+∘
+​
+q
+→
+e
+,
+\displaystyle-\Delta t^{+}_{k}\,\gamma_{2}\,q_{e}^{\circ}\vec{q}_{e}\,,
+p
+^
+i
+\displaystyle\hat{\textbf{p}}_{i}
+←
+p
+^
+i
+\displaystyle\leftarrow\hat{\textbf{p}}_{i}
++
+Δ
+​
+t
+k
++
+​
+γ
+3
+​
+p
+e
+,
+\displaystyle+\Delta t^{+}_{k}\,\gamma_{3}\,\textbf{p}_{e}\,,
+v
+^
+i
+\displaystyle\hat{\textbf{v}}_{i}
+←
+v
+^
+i
+\displaystyle\leftarrow\hat{\textbf{v}}_{i}
++
+Δ
+​
+t
+k
++
+​
+γ
+4
+​
+p
+e
+,
+\displaystyle+\Delta t^{+}_{k}\,\gamma_{4}\,\textbf{p}_{e}\,,
+b
+^
+i
+𝒂
+\displaystyle\hat{\textbf{b}}^{\boldsymbol{a}}_{i}
+←
+b
+^
+i
+𝒂
+\displaystyle\leftarrow\hat{\textbf{b}}^{\boldsymbol{a}}_{i}
+−
+Δ
+​
+t
+k
++
+​
+γ
+5
+​
+R
+^
+​
+(
+q
+^
+i
+)
+⊤
+​
+p
+e
+.
+\displaystyle-\Delta t^{+}_{k}\,\gamma_{5}\,\hat{\textbf{R}}(\hat{\textbf{q}}_{i})^{\top}\textbf{p}_{e}\,.
+Note (
+7
+) is hierarchical as the attitude update (first two eqs.) is completely decoupled from the translation update (last three eqs.).
+Also, (
+7
+) is a fully nonlinear update which allows one to guarantee the state estimates are accurate enough to directly perform scan-to-map registration solely with an IMU prior without the need for scan-to-scan.
+TABLE II:
+Comparison with UCLA Campus Dataset
+Algorithm
+Type
+End-to-End Translational Error [m]
+Avg. Comp. [ms]
+A (
+652.66
+652.66
+m)
+B (
+526.58
+526.58
+m)
+C (
+551.38
+551.38
+m)
+D (
+530.75
+530.75
+m)
+A
+B
+C
+D
+DLO
+[
+20
+]
+LO
+0.0216
+1.2932
+0.0375
+0.0178
+20.40
+20.77
+21.18
+21.62
+CT-ICP
+[
+9
+]
+LO
+0.0387
+0.0699
+0.0966
+0.0253
+351.85
+342.76
+334.15
+370.19
+LIO-SAM
+[
+4
+]
+LIO
+0.0216
+0.0692
+0.0936
+0.0249
+33.21
+29.14
+39.04
+48.94
+FAST-LIO2
+[
+6
+]
+LIO
+0.0454
+0.0353
+0.0363
+0.0229
+15.39
+12.25
+14.84
+15.01
+DLIO
+LIO
+0.0105
+0.0233
+0.0301
+0.0082
+10.45
+8.37
+8.66
+10.96
+Fig. 6:
+Deskewing Comparison.
+Map generated from aggressive maneuvers without (A) and with (B) our motion correction method.
+Fig. 7:
+UCLA Campus.
+Detailed maps of locations around UCLA in Los Angeles, CA generated by DLIO, including (A) Royce Hall in Dickson Court, (B) Court of Sciences, (C) Bruin Plaza, and (D) the Franklin D. Murphy Sculpture Garden, with both (1) a bird’s eye view and (2) a close-up to demonstrate the level of fine detail DLIO can generate. The trajectory taken to generate these maps is shown in yellow in the first row.
+IV
+Results
+DLIO was evaluated using the Newer College benchmark dataset
+[
+30
+]
+and data self-collected around the UCLA campus. We compare accuracy and efficiency against four state-of-the-algorithms, namely DLO
+[
+20
+]
+, CT-ICP
+[
+9
+]
+, LIO-SAM
+[
+4
+]
+, and FAST-LIO2
+[
+6
+]
+. Each algorithm employs a different degree and method of motion compensation, therefore creating an exhaustive comparison to the current state-of-the-art. Aside from extrinsics, default parameters at the time of writing for each algorithm were used in all experiments unless otherwise noted. Specifically, loop-closures were enabled for LIO-SAM and online extrinsics estimation disabled for FAST-LIO2 to provide the best results of each algorithm. For CT-ICP, voxelization was slightly increased and data playback was slowed down otherwise the algorithm would fail due to significant frame drops. All tests were conducted on a 16-core Intel i7-11800H CPU.
+IV-A
+Ablation Study and Comparison of Motion Correction
+To investigate the impact of our proposed motion correction scheme, we first conducted an ablation study with varying degrees of deskewing in DLIO using the Newer College dataset
+[
+30
+]
+. This study ranged from no motion correction (None), to correction using only nearest IMU integration via (
+4
+) (Discrete), and finally to full continuous-time motion correction via both (
+4
+) and (
+5
+) (Continuous) (Table
+I
+). Particularly of note is the Dynamic dataset, which contained highly aggressive motions with rotational speeds up to 3.5 rad/s. With no correction, error was the highest among all algorithms at
+0.1959
+0.1959
+RMSE. With partial correction, error significantly reduced due to scan-matching with more accurate and representative point clouds; however, using the full proposed scheme, we observed an error of only
+0.0612
+0.0612
+RMSE—the lowest among all tested algorithms. With similar trends for all other datasets, the superior tracking accuracy granted by better motion correction is clear: constructing a unique transform in continuous-time creates a more authentic point cloud than previous methods, which ultimately affects scan-matching and therefore trajectory accuracy. Fig.
+6
+showcases this empirically: DLIO can capture minute detail that is otherwise lost with simple or no motion correction.
+IV-B
+Benchmark Results
+IV-B
+1
+Newer College Dataset
+Trajectory accuracy and average per-scan time of all algorithms were also compared using the original Newer College benchmark dataset
+[
+30
+]
+via evo
+[
+31
+]
+. For these tests, we used data from the Ouster’s IMU (100Hz) alongside LiDAR data (10Hz) to ensure accurate time synchronization between sensors. For certain Newer College datasets, the first 100 poses were excluded from computing FAST-LIO2’s RMSE due to slippage at the start in order to provide a fair comparison. We also compared using the recent extension of the Newer College dataset
+[
+32
+]
+and observed similar results, but those results have been omitted due to space constraints. The results are shown in Table
+I
+, in which we observed DLIO to produce the lowest trajectory RMSE and lowest overall per-scan computational time (averaged across all five datasets) as compared to the state-of-the-art.
+Fig.
+5
+illustrates DLIO’s low trajectory error compared to ground truth for the Newer College - Long Experiment dataset even after over three kilometers of travel.
+IV-B
+2
+UCLA Campus Dataset
+We additionally collected four large-scale datasets at UCLA for additional comparison (Fig.
+7
+). These datasets were gathered by hand-carrying our aerial platform (Fig.
+1
+) over 2261.37m of total trajectory. Our sensor suite included an Ouster OS1 (10Hz, 32 channels recorded with a 512 horizontal resolution) and a 6-axis InvenSense MPU-6050 IMU located approximately 0.1m below it. We note here that this IMU can be purchased for approximately $10, demonstrating that LIO algorithms need not require high-grade IMU sensors that previous works have used. Note that a comparison of absolute trajectory error was not possible due to the absence of ground truth, so as is common practice, we compute end-to-end translational error as a proxy metric (Table
+II
+). In these experiments, DLIO outperformed all others across the board in both end-to-end translational error and per-scan efficiency. DLIO’s resulting maps can capture fine detail in the environment which ultimately provides more intricate information cues for autonomous mobile robots such as terrain traversability.
+V
+Conclusion
+This work presents Direct LiDAR-Inertial Odometry (DLIO), a highly reliable LIO algorithm that yields accurate state estimates and detailed maps in real-time for resource-contrained mobile robots. The key innovation that distinguishes DLIO from others is its fast and parallelizable coarse-to-fine approach in constructing continuous-time trajectories for point-wise motion correction. This approach is built into a simplified LIO architecture which performs motion correction and prior construction in one shot, in addition directly performing scan-to-map alignment for reduced computational overhead. This is all feasible due to our observer’s strong convergence guarantees which reliably initializes pose, velocity, and biases for accurate IMU integration. Our experimental results demonstrate DLIO’s improved localization accuracy, map clarity, and algorithmic efficiency as compared to the state-of-the-art, and future work includes closed-loop flight tests and adding loop closures.
+Acknowledgements:
+The authors would like to thank Helene Levy and David Thorne for their help with data collection.
+References
+[1]
+C. Cadena, L. Carlone, H. Carrillo, Y. Latif, D. Scaramuzza, J. Neira, I. Reid,
+and J. J. Leonard, “Past, present, and future of simultaneous localization
+and mapping: Toward the robust-perception age,”
+IEEE Transactions on
+Robotics
+, vol. 32, no. 6, pp. 1309–1332, 2016.
+[2]
+J. Zhang and S. Singh, “Loam: Lidar odometry and mapping in real-time.” in
+Robotics: Science and Systems
+, vol. 2, no. 9, 2014, pp. 1–9.
+[3]
+T. Shan and B. Englot, “Lego-loam: Lightweight and ground-optimized lidar
+odometry and mapping on variable terrain,” in
+IEEE/RSJ International
+Conference on Intelligent Robots and Systems
+, 2018, pp. 4758–4765.
+[4]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus, “Lio-sam:
+Tightly-coupled lidar inertial odometry via smoothing and mapping,” in
+IEEE/RSJ International Conference on Intelligent Robots and Systems
+,
+2020, pp. 5135–5142.
+[5]
+W. Xu and F. Zhang, “Fast-lio: A fast, robust lidar-inertial odometry package
+by tightly-coupled iterated kalman filter,”
+IEEE Robotics and
+Automation Letters
+, vol. 6, no. 2, pp. 3317–3324, 2021.
+[6]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct
+lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, 2022.
+[7]
+C. Park, P. Moghadam, S. Kim, A. Elfes, C. Fookes, and S. Sridharan, “Elastic
+lidar fusion: Dense map-centric continuous-time slam,” in
+2018 IEEE
+International Conference on Robotics and Automation (ICRA)
+, 2018, pp.
+1206–1213.
+[8]
+M. Ramezani, K. Khosoussi, G. Catt, P. Moghadam, J. Williams, P. Borges,
+F. Pauling, and N. Kottege, “Wildcat: Online continuous-time 3d
+lidar-inertial slam,”
+arXiv:2205.12595
+, 2022.
+[9]
+P. Dellenbach, J.-E. Deschaud, B. Jacquet, and F. Goulette, “Ct-icp: Real-time
+elastic lidar odometry with loop closure,” in
+2022 International
+Conference on Robotics and Automation (ICRA)
+. IEEE, 2022, pp. 5580–5586.
+[10]
+B. T. Lopez, “A contracting hierarchical observer for pose-inertial fusion,”
+arXiv:2303.02777
+, 2023.
+[11]
+P. J. Besl and N. D. McKay, “Method for registration of 3-d shapes,” in
+Sensor fusion IV: control paradigms and data structures
+, vol. 1611,
+1992, pp. 586–606.
+[12]
+Y. Chen and G. Medioni, “Object modelling by registration of multiple range
+images,”
+Image and vision computing
+, vol. 10, no. 3, pp. 145–155,
+1992.
+[13]
+A. Segal, D. Haehnel, and S. Thrun, “Generalized-icp,” in
+Robotics:
+science and systems
+, vol. 2, no. 4, 2009, p. 435.
+[14]
+T. Shan, B. Englot, C. Ratti, and D. Rus, “Lvi-sam: Tightly-coupled
+lidar-visual-inertial odometry via smoothing and mapping,” in
+2021
+IEEE International Conference on Robotics and Automation (ICRA)
+, 2021, pp.
+5692–5698.
+[15]
+Y. Pan, P. Xiao, Y. He, Z. Shao, and Z. Li, “Mulls: Versatile lidar slam via
+multi-metric linear least square,” in
+2021 IEEE International
+Conference on Robotics and Automation (ICRA)
+, 2021, pp. 11 633–11 640.
+[16]
+T.-M. Nguyen, S. Yuan, M. Cao, L. Yang, T. H. Nguyen, and L. Xie, “Miliom:
+Tightly coupled multi-input lidar-inertia odometry and mapping,”
+IEEE
+Robotics and Automation Letters
+, vol. 6, no. 3, pp. 5573–5580, 2021.
+[17]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d lidar inertial odometry and
+mapping,” in
+International Conference on Robotics and Automation
+,
+2019, pp. 3144–3150.
+[18]
+M. Palieri, B. Morrell, A. Thakur, K. Ebadi, J. Nash, A. Chatterjee,
+C. Kanellakis, L. Carlone, C. Guaragnella, and A.-a. Agha-Mohammadi, “Locus:
+A multi-sensor lidar-centric solution for high-precision odometry and 3d
+mapping in real-time,”
+IEEE Robotics and Automation Letters
+, vol. 6,
+no. 2, 2020.
+[19]
+A. Tagliabue, J. Tordesillas, X. Cai, A. Santamaria-Navarro, J. P. How,
+L. Carlone, and A.-a. Agha-mohammadi, “Lion: Lidar-inertial
+observability-aware navigator for vision-denied environments,” in
+International Symposium on Experimental Robotics
+, 2020, pp. 380–390.
+[20]
+K. Chen, B. T. Lopez, A.-a. Agha-mohammadi, and A. Mehta, “Direct lidar
+odometry: Fast localization with dense point clouds,”
+IEEE Robotics
+and Automation Letters
+, vol. 7, no. 2, pp. 2000–2007, 2022.
+[21]
+A. Reinke, M. Palieri, B. Morrell, Y. Chang, K. Ebadi, L. Carlone, and A.-A.
+Agha-Mohammadi, “Locus 2.0: Robust and computationally efficient lidar
+odometry for real-time 3d mapping,”
+IEEE Robotics and Automation
+Letters
+, pp. 1–8, 2022.
+[22]
+J. Zhang, M. Kaess, and S. Singh, “On degeneracy of optimization-based state
+estimation problems,” in
+2016 IEEE International Conference on
+Robotics and Automation (ICRA)
+, 2016, pp. 809–816.
+[23]
+G. Baldwin, R. Mahony, J. Trumpf, T. Hamel, and T. Cheviron, “Complementary
+filter design on the special euclidean group se (3),” in
+2007 European
+Control Conference (ECC)
+. IEEE, 2007.
+[24]
+J. F. Vasconcelos, C. Silvestre, and P. Oliveira, “A nonlinear gps/imu based
+observer for rigid body attitude and position estimation,” in
+2008
+47th IEEE Conference on Decision and Control
+. IEEE, 2008, pp. 1255–1260.
+[25]
+T. Renzler, M. Stolz, M. Schratter, and D. Watzenig, “Increased accuracy for
+fast moving lidars: Correction of distorted point clouds,” in
+IEEE
+International Instrumentation and Measurement Technology Conference
+, 2020.
+[26]
+S.-P. Deschênes, D. Baril, V. Kubelka, P. Giguere, and F. Pomerleau,
+“Lidar scan registration robust to extreme motions,” in
+Conference on
+Robots and Vision
+, 2021.
+[27]
+D. Droeschel and S. Behnke, “Efficient continuous-time slam for 3d lidar-based
+online mapping,” in
+2018 IEEE International Conference on Robotics and
+Automation (ICRA)
+, 2018, pp. 5000–5007.
+[28]
+C. Park, P. Moghadam, J. L. Williams, S. Kim, S. Sridharan, and C. Fookes,
+“Elasticity meets continuous-time: Map-centric dense 3d lidar slam,”
+IEEE Transactions on Robotics
+, vol. 38, no. 2, pp. 978–997, 2022.
+[29]
+C. Forster, L. Carlone, F. Dellaert, and D. Scaramuzza, “On-manifold
+preintegration for real-time visual–inertial odometry,”
+IEEE
+Transactions on Robotics
+, vol. 33, no. 1, pp. 1–21, 2016.
+[30]
+M. Ramezani, Y. Wang, M. Camurri, D. Wisth, M. Mattamala, and M. Fallon, “The
+newer college dataset: Handheld lidar, inertial and vision with ground
+truth,” in
+2020 IEEE/RSJ International Conference on Intelligent
+Robots and Systems (IROS)
+, 2020, pp. 4353–4360.
+[31]
+M. Grupp, “evo: Python package for the evaluation of odometry and slam.”
+https://github.com/MichaelGrupp/evo
+, 2017.
+[32]
+L. Zhang, M. Camurri, and M. Fallon, “Multi-camera lidar inertial extension to
+the newer college dataset,”
+arXiv:2112.08854
+, 2021.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

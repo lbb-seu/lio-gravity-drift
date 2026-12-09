@@ -1,0 +1,5043 @@
+LOG-LIO2: A LiDAR-Inertial Odometry with Efficient Uncertainty Analysis
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+INTRODUCTION
+II
+sec:related_work
+III
+PRELIMINARY
+IV
+Point Uncertainty Model
+IV-A
+Uncertainty Factors
+IV-A
+1
+Range and bearing
+IV-A
+2
+Incident Angle
+IV-A
+3
+Roughness
+IV-B
+Fast Uncertainty Calculation
+V
+LUFA: Local Uncertainty Fast Approximation
+V-A
+Incremental Center and Covariance
+V-B
+Incremental Jacobian of Eigenvalues
+V-C
+Incremental Jacobian of Eigenvectors
+V-D
+Incremental Update of Covariance
+VI
+Integration with LIO
+VI-A
+Pre-processing
+VI-B
+Odometry
+VI-C
+Map update
+VI-C
+1
+Map stability
+VI-C
+2
+Error accumulation
+VII
+EXPERIMENTAL RESULTS
+VII-A
+Experimental Settings
+VII-B
+LUFA Experiments
+VII-B
+1
+Accuracy
+VII-B
+2
+Efficiency
+VII-C
+LIO Experiments
+VII-C
+1
+Accuracy Evaluation
+VII-C
+2
+Efficiency Evaluation
+VIII
+CONCLUSION
+A
+A-A
+Consistency of Projection Operator with
+𝕊
+2
+\mathbb{S}^{2}
+Perturbation
+A-B
+Proof of The Incremental Jacobian of Eigenvalue
+A-C
+Proof of The Incremental Jacobian of Eigenvectors
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2405.01316v2 [cs.RO] 05 Aug 2024
+LOG-LIO2: A LiDAR-Inertial Odometry with Efficient Uncertainty Analysis
+Kai Huang
+Affiliation:
+Kai Huang, Shuangfu Song and Tiantian Feng are with the School of Surveying and Geo-Informatics, Tongji University, Shanghai, China
+(e-mail: huangkai@tongji.edu.cn; songshuangfu@tongji.edu.cn; fengtiantian@tongji.edu.cn).
+Junqiao Zhao
+Affiliation:
+Junqiao Zhao, Jiaye Lin, Zhongyang Zhu and Chen Ye are with Department of Computer Science and Technology, School of Electronics and Information Engineering, Tongji University, Shanghai, China, and the MOE Key Lab of Embedded System and Service Computing, Tongji University, Shanghai, China
+(e-mail: zhaojunqiao@tongji.edu.cn; 2233057@tongji.edu.cn; 2310920@tongji.edu.cn; yechen@tongji.edu.cn).
+Affiliation:
+Institute of Intelligent Vehicles, Tongji University, Shanghai, China.
+Jiaye Lin
+Affiliation:
+Junqiao Zhao, Jiaye Lin, Zhongyang Zhu and Chen Ye are with Department of Computer Science and Technology, School of Electronics and Information Engineering, Tongji University, Shanghai, China, and the MOE Key Lab of Embedded System and Service Computing, Tongji University, Shanghai, China
+(e-mail: zhaojunqiao@tongji.edu.cn; 2233057@tongji.edu.cn; 2310920@tongji.edu.cn; yechen@tongji.edu.cn).
+Affiliation:
+Institute of Intelligent Vehicles, Tongji University, Shanghai, China.
+Zhongyang Zhu
+Affiliation:
+Junqiao Zhao, Jiaye Lin, Zhongyang Zhu and Chen Ye are with Department of Computer Science and Technology, School of Electronics and Information Engineering, Tongji University, Shanghai, China, and the MOE Key Lab of Embedded System and Service Computing, Tongji University, Shanghai, China
+(e-mail: zhaojunqiao@tongji.edu.cn; 2233057@tongji.edu.cn; 2310920@tongji.edu.cn; yechen@tongji.edu.cn).
+Affiliation:
+Institute of Intelligent Vehicles, Tongji University, Shanghai, China.
+Shuangfu Song
+Affiliation:
+Kai Huang, Shuangfu Song and Tiantian Feng are with the School of Surveying and Geo-Informatics, Tongji University, Shanghai, China
+(e-mail: huangkai@tongji.edu.cn; songshuangfu@tongji.edu.cn; fengtiantian@tongji.edu.cn).
+Chen Ye
+Affiliation:
+Junqiao Zhao, Jiaye Lin, Zhongyang Zhu and Chen Ye are with Department of Computer Science and Technology, School of Electronics and Information Engineering, Tongji University, Shanghai, China, and the MOE Key Lab of Embedded System and Service Computing, Tongji University, Shanghai, China
+(e-mail: zhaojunqiao@tongji.edu.cn; 2233057@tongji.edu.cn; 2310920@tongji.edu.cn; yechen@tongji.edu.cn).
+Tiantian Feng
+†
+†
+thanks:
+Digital Object Identifier (DOI): see top of this page.
+Affiliation:
+Kai Huang, Shuangfu Song and Tiantian Feng are with the School of Surveying and Geo-Informatics, Tongji University, Shanghai, China
+(e-mail: huangkai@tongji.edu.cn; songshuangfu@tongji.edu.cn; fengtiantian@tongji.edu.cn).
+Abstract
+Uncertainty in LiDAR measurements, stemming from factors such as range sensing,
+is crucial for LIO (LiDAR-Inertial Odometry) systems as it affects the accurate weighting in the loss function.
+While recent LIO systems address uncertainty related to range sensing, the impact of incident angle on uncertainty is often overlooked by the community.
+Moreover, the existing uncertainty propagation methods suffer from computational inefficiency.
+This paper proposes a comprehensive point uncertainty model that accounts for both the uncertainties from LiDAR measurements and surface characteristics, along with an efficient local uncertainty analytical method for LiDAR-based state estimation problem.
+We employ a projection operator that separates the uncertainty into the ray direction and its orthogonal plane.
+Then, we derive incremental Jacobian matrices of eigenvalues and eigenvectors w.r.t. points, which enables a fast approximation of uncertainty propagation.
+This approach eliminates the requirement for redundant traversal of points, significantly reducing the time complexity of uncertainty propagation from
+𝒪
+⁡
+(
+n
+)
+\mathcal{O}(n)
+to
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+when a new point is added.
+Simulations and experiments on public datasets are conducted to validate the accuracy and efficiency of our formulations.
+The proposed methods have been integrated into a LIO system, which is available at
+https://github.com/tiev-tongji/LOG-LIO2
+.
+I
+INTRODUCTION
+Uncertainty stemming from sensor limitations, measurement noises, and unpredictable physical environments plays a crucial role in robotic state estimation, as it affects the accurate weighting of distance metrics in the loss function
+[
+1
+]
+.
+One common approach is to model the measurement uncertainty using zero-mean Gaussian noise with respect to point coordinates and integrate these noises into the state estimation.
+However, such uncertainty modeling of LiDAR measurements lacks sufficient accuracy.
+To address this issue,
+[
+2
+]
+develops a point uncertainty model that incorporates both range and bearing, while
+[
+3
+]
+further includes surface roughness.
+These uncertainties are then propagated to the geometric elements such as planes, which are utilized for weighting the point-to-element distance in scan-to-map registration, thereby enhancing the accuracy and reliability of the system
+[
+2
+,
+4
+,
+5
+]
+.
+However, range uncertainty is also influenced by the incident angle
+[
+6
+,
+7
+]
+, a factor often overlooked by existing studies.
+Additionally, continuous propagation of uncertainty from numerous points, which exhibits linear time complexity
+𝒪
+⁡
+(
+n
+)
+\mathcal{O}(n)
+, can be computationally expensive, particularly for dense point cloud and real-time applications.
+Therefore, an efficient uncertainty propagation method is highly desirable.
+In this paper, we present a comprehensive point uncertainty model that incorporates all relevant factors affecting LiDAR measurements, including range, bearing, incident angle, and surface roughness.
+This model leverages the projection operator
+[
+7
+]
+to separate the uncertainty into the ray direction and its orthogonal plane.
+To accelerate the propagation of uncertainty from points to the geometric elements,
+we derive the incremental Jacobian matrices for eigenvalues and eigenvectors corresponding to specified points from Welford’s formulation
+[
+8
+]
+.
+The parametric uncertainty of the geometric elements is then updated incrementally by fast approximations.
+We validate the efficiency and accuracy of the fast uncertainty approximation through simulation experiments.
+Subsequently, we integrate these methods into a LIO system named LOG-LIO2.
+By comparing the performance of LOG-LIO2 with state-of-the-art LIO systems, i.e. VoxelMap
+[
+5
+]
+, LOG-LIO
+[
+9
+]
+, and FastLIO2
+[
+10
+]
+, we demonstrate the performance improvement achieved by the proposed techniques.
+The main contributions of this work are as follows:
+•
+A comprehensive point uncertainty model with a fast calculation method,
+incorporating the uncertainty of range and bearing measurements from LiDAR,
+as well as incident angle and roughness concerning the target surface.
+•
+A fast approximation of uncertainty propagation from points to eigenvalues and eigenvectors by leveraging the incremental Jacobian matrices,
+reducing the time complexity from
+𝒪
+⁡
+(
+n
+)
+\mathcal{O}(n)
+to
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+by eliminating the need for repetitive calculations when a new point is added.
+•
+We demonstrate the efficiency and accuracy of our methods from both simulation and public datasets.
+The methods proposed in this paper are incorporated into a LIO system which is available at
+https://github.com/tiev-tongji/LOG-LIO2
+.
+II
+RELATED WORKS
+The integration of IMU has significantly improved the practical robustness of LIO systems
+[
+10
+]
+.
+However, a critical limitation persists in these systems: the uncertainty of each point is treated homogeneously, neglecting potential spatial and environmental variations that can significantly impact accuracy.
+[
+2
+]
+investigates the physical measuring principles of LiDAR and derives the uncertainty model for each laser beam encompassing range and bearing uncertainties.
+Specifically, the bearing uncertainty is modeled as a
+𝕊
+2
+\mathbb{S}^{2}
+perturbation
+[
+11
+]
+in the tangent plane of the ray.
+However, the calculation of
+𝕊
+2
+\mathbb{S}^{2}
+perturbation requires the construction of two bases in the tangent plane, leading to increased computational cost.
+[
+4
+]
+introduces a novel adaptive voxelization method that iteratively divides voxels until the point distribution matches the line or plane geometry.
+The paper derives the Jacobian and Hessian matrices of eigenvalues and eigenvectors w.r.t. the points within the voxel, leveraging these matrices for LiDAR bundle adjustment.
+Building on these prior works, VoxelMap
+[
+5
+]
+integrates the point uncertainty model and adaptive voxelization technique into a LiDAR-based odometry system.
+The uncertainty associated with each point is then propagated to the plane parameters to apply weights to the point-to-plane distance in the state estimation.
+However, the traversing of all points during propagation reduces the real-time performance of the system.
+In addition to inherent laser range and bearing uncertainties, the geometrical properties of the target surface also contribute significantly to observed point uncertainty.
+[
+6
+]
+and
+[
+7
+]
+analyze the geometrical relationship between the laser beam and the surface normal, incorporating the uncertainty arising from the incident angle into the ray direction.
+While they obtain a closed-form approximation of this uncertainty, it is overlooked by the SLAM community.
+Distinct from prior works,
+[
+3
+]
+introduces a principled uncertainty model for LiDAR scan-to-map registration.
+This model incorporates the roughness of the measured uneven planes, thereby enhancing robustness but also introducing complexity in estimation.
+Having the above, our focus is on developing a comprehensive point uncertainty model and deriving efficient uncertainty propagation methods, aiming to strike a balance between accuracy and computational efficiency.
+III
+PRELIMINARY
+In this paper, we assume the transformation between LiDAR and IMU is calibrated in advance.
+We denote the statistics of point cloud
+𝒫
+=
+{
+𝐩
+i
+,
+i
+=
+1
+,
+…
+,
+k
+}
+\mathcal{P}=\{\mathbf{p}_{i},i=1,...,k\}
+by
+(
+⋅
+)
+k
+(\cdot)_{k}
+, where the subscript
+k
+k
+indicates the point cloud with
+k
+k
+points.
+For simplicity, the parentheses "()" may be omitted when there is no ambiguity.
+The sum of the outer products of all points deviating from the center
+𝐦
+\mathbf{m}
+is denoted by
+𝐒
+\mathbf{S}
+, which is normalized to obtain the covariance matrix,
+𝐀
+\mathbf{A}
+.
+𝐦
+k
+=
+1
+k
+​
+∑
+i
+=
+1
+k
+𝐩
+i
+;
+𝐀
+k
+=
+1
+k
+​
+𝐒
+k
+=
+1
+k
+​
+∑
+i
+=
+1
+k
+(
+𝐩
+i
+−
+𝐦
+k
+)
+​
+(
+𝐩
+i
+−
+𝐦
+k
+)
+T
+.
+\mathbf{m}_{k}=\frac{1}{k}\sum_{i=1}^{k}\mathbf{p}_{i};\mathbf{A}_{k}=\frac{1}{k}\mathbf{S}_{k}=\frac{1}{k}\sum_{i=1}^{k}(\mathbf{p}_{i}-\mathbf{m}_{k})(\mathbf{p}_{i}-\mathbf{m}_{k})^{T}.
+(1)
+For the symmetric matrix
+𝐀
+\mathbf{A}
+, eigenvalue decomposition is performed as follows:
+𝐀
+=
+𝐕
+​
+𝚲
+​
+𝐕
+T
+,
+𝐕
+=
+[
+𝐯
+1
+𝐯
+2
+𝐯
+3
+]
+,
+𝚲
+=
+d
+​
+i
+​
+a
+​
+g
+​
+(
+λ
+1
+,
+λ
+2
+,
+λ
+3
+)
+\mathbf{A}=\mathbf{V}\mathbf{\Lambda}\mathbf{V}^{T},\mathbf{V}=\begin{bmatrix}\mathbf{v}_{1}&\mathbf{v}_{2}&\mathbf{v}_{3}\end{bmatrix},\mathbf{\Lambda}=diag(\lambda_{1},\lambda_{2},\lambda_{3})
+(2)
+where
+𝐯
+i
+\mathbf{v}_{i}
+is the eigenvector corresponding to the eigenvalue
+λ
+i
+\lambda_{i}
+with
+λ
+1
+<
+λ
+2
+<
+λ
+3
+\lambda_{1}<\lambda_{2}<\lambda_{3}
+.
+IV
+Point Uncertainty Model
+The point-wise uncertainty model quantifies the reliability of each input point, allowing SLAM systems to handle real-world complexities more effectively.
+Modeling the point uncertainty derived from the range and bearing measurements as
+[
+2
+,
+4
+,
+5
+]
+is natural since the coordinate is obtained from the relative position w.r.t. the LiDAR.
+However, the geometric properties of the target surface, i.e. incident angle and roughness, also contribute to the uncertainty of the LiDAR measurements
+[
+3
+,
+6
+,
+7
+]
+.
+Our uncertainty model takes into account both the properties of the sensor itself and the observed geometry.
+We assume the point-wise uncertainty follows a Gaussian distribution.
+Inspired by
+[
+7
+]
+and as shown in Figure
+1(a)
+, we denote the magnitude of uncertainty along the ray
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+direction as
+σ
+r
+i
+2
+\sigma_{r_{i}}^{2}
+while the magnitude of uncertainty on the plane orthogonal to
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+is denoted as
+σ
+ϕ
+i
+2
+\sigma_{\phi_{i}}^{2}
+.
+Note that the orientation of
+σ
+ϕ
+i
+2
+\sigma_{\phi_{i}}^{2}
+is not specified in order to simplify the calculations, as further explained in Section
+IV-B
+.
+(a)
+point uncertainty model
+(b)
+incident angle and roughness
+Fig. 1:
+Illustrations of geometric relationship for the point uncertainty model.
+IV-A
+Uncertainty Factors
+IV-A
+1
+Range and bearing
+Similar to
+[
+2
+,
+5
+]
+, but with a different calculation approach,
+we assume that the magnitude of the range and bearing uncertainty to each laser beam are both constant factors,
+σ
+d
+2
+\sigma_{d}^{2}
+and
+σ
+ω
+2
+\sigma_{\omega}^{2}
+, respectively.
+In a 3D space, the
+σ
+d
+2
+\sigma_{d}^{2}
+extends in the
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+direction, while
+σ
+ω
+2
+\sigma_{\omega}^{2}
+is isotropic in the orthogonal plane of the
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+.
+IV-A
+2
+Incident Angle
+As illustrated in Figure
+1(b)
+, the incident angle
+α
+\alpha
+between the laser beam and the surface normal plays a pivotal role in the range sensing
+[
+6
+,
+7
+]
+.
+As
+α
+\alpha
+increases from 0 to
+π
+/
+2
+\pi/2
+, the range uncertainty also rises.
+We adopt the uncertainty model caused by the incident angle
+σ
+i
+​
+n
+i
+\sigma_{in_{i}}
+along the ray direction from
+[
+6
+,
+7
+]
+:
+σ
+i
+​
+n
+i
+\displaystyle\sigma_{in_{i}}
+=
+d
+i
+σ
+ω
+tan
+α
+i
+\displaystyle=d_{i}\sigma_{\omega}\tan\alpha_{i}
+(3)
+where
+d
+i
+d_{i}
+is the distance from
+𝐩
+i
+\mathbf{p}_{i}
+to the LiDAR.
+IV-A
+3
+Roughness
+We account for the impact of surface roughness on the point in a simpler and faster manner compared to
+[
+3
+]
+.
+To achieve this, we estimate the normal of the target surface by analyzing two different neighborhood scales.
+As shown in Figure
+1(b)
+, the angle
+β
+\beta
+formed between these two normals serves as a metric for quantifying the uncertainty introduced by the roughness:
+σ
+o
+=
+η
+​
+sin
+⁡
+β
+,
+β
+=
+arccos
+⁡
+(
+𝐧
+r
+,
+𝐧
+v
+)
+\sigma_{o}=\eta\sin\beta,\beta=\arccos(\mathbf{n}_{r},\mathbf{n}_{v})
+(4)
+where
+η
+\eta
+is a preset value,
+𝐧
+r
+\mathbf{n}_{r}
+and
+𝐧
+v
+\mathbf{n}_{v}
+are normals estimated under different neighborhood scales.
+IV-B
+Fast Uncertainty Calculation
+Assuming the roughness is isotropic in 3D space,
+we integrate the aforementioned three factors to compute the covariance of the point
+𝐩
+i
+\mathbf{p}_{i}
+as follows:
+𝐀
+𝐩
+i
+=
+σ
+r
+i
+2
+​
+𝐯
+r
+i
+​
+𝐯
+r
+i
+T
++
+σ
+ϕ
+i
+2
+​
+(
+𝐈
+3
+×
+3
+−
+𝐯
+r
+i
+​
+𝐯
+r
+i
+T
+)
++
+σ
+o
+2
+​
+𝐈
+3
+×
+3
+\mathbf{A}_{\mathbf{p}_{i}}=\sigma_{r_{i}}^{2}\mathbf{v}_{r_{i}}\mathbf{v}_{r_{i}}^{T}+\sigma_{\phi_{i}}^{2}(\mathbf{I}_{3\times 3}-\mathbf{v}_{r_{i}}\mathbf{v}_{r_{i}}^{T})+\sigma_{o}^{2}\mathbf{I}_{3\times 3}
+(5)
+where
+σ
+r
+i
+2
+=
+σ
+d
+2
++
+σ
+i
+​
+n
+i
+2
+\sigma_{r_{i}}^{2}=\sigma_{d}^{2}+\sigma_{in_{i}}^{2}
+,
+σ
+ϕ
+i
+=
+d
+i
+​
+σ
+ω
+\sigma_{\phi_{i}}=d_{i}\sigma_{\omega}
+, and
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+is the unit vector in ray direction.
+The first term captures the uncertainty arising from the range measurement and incident angle.
+We use the projection operator
+(
+𝐈
+−
+𝐯
+r
+​
+𝐯
+r
+T
+)
+(\mathbf{I}-\mathbf{v}_{r}\mathbf{v}_{r}^{T})
+from
+[
+7
+]
+to isotropically project bearing uncertainty onto the 2D plane orthogonal to
+𝐯
+r
+i
+\mathbf{v}_{r_{i}}
+.
+Note that considering only the uncertainty of range and bearing, our method aligns with
+[
+2
+,
+4
+,
+5
+]
+, which is proved in Appendix
+A-A
+.
+We present a more comprehensive point uncertainty model accompanied by an efficient method that offers greater geometric interpretability.
+V
+LUFA: Local Uncertainty Fast Approximation
+LiDAR SLAM systems maintain statistics of localized map regions, such as mean position, eigenvalues, and eigenvectors, which are crucial for state estimation.
+Deriving Jacobian matrices for these statistics is vital for uncertainty propagation using linear Gaussian principles
+[
+1
+]
+.
+As outlined in BALM
+[
+4
+]
+and VoxelMap
+[
+5
+]
+, computing these Jacobian matrices involves traversing all points in
+𝒫
+\mathcal{P}
+, resulting in
+𝒪
+⁡
+(
+n
+)
+\mathcal{O}(n)
+time complexity, which can impact real-time performance.
+To relieve this computation burden, we propose an incremental update approach for computing these statistics in
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+time complexity when adding a new point.
+This ensures real-time performance, ideal for SLAM applications.
+V-A
+Incremental Center and Covariance
+Using Welford’s formula
+[
+8
+]
+, we incrementally update the center
+𝐦
+\mathbf{m}
+and covariance
+𝐒
+\mathbf{S}
+of
+𝒫
+\mathcal{P}
+as follows:
+𝐦
+k
+=
+(
+k
+−
+1
+)
+k
+​
+𝐦
+k
+−
+1
++
+1
+k
+​
+𝐩
+k
+\mathbf{m}_{k}=\frac{(k-1)}{k}\mathbf{m}_{k-1}+\frac{1}{k}\mathbf{p}_{k}
+(6)
+𝐒
+k
+=
+𝐒
+k
+−
+1
++
+k
+−
+1
+k
+​
+(
+𝐩
+k
+−
+𝐦
+k
+−
+1
+)
+​
+(
+𝐩
+k
+−
+𝐦
+k
+−
+1
+)
+T
+\mathbf{S}_{k}=\mathbf{S}_{k-1}+\frac{k-1}{k}(\mathbf{p}_{k}-\mathbf{m}_{k-1})(\mathbf{p}_{k}-\mathbf{m}_{k-1})^{T}
+(7)
+where
+𝐦
+k
+\mathbf{m}_{k}
+and
+𝐒
+k
+\mathbf{S}_{k}
+are updated from
+𝐦
+k
+−
+1
+\mathbf{m}_{k-1}
+and
+𝐒
+k
+−
+1
+\mathbf{S}_{k-1}
+,
+𝐩
+k
+\mathbf{p}_{k}
+is the newly added point.
+Define
+𝐃
+=
+(
+𝐩
+k
+−
+𝐦
+k
+−
+1
+)
+​
+(
+𝐩
+k
+−
+𝐦
+k
+−
+1
+)
+T
+\mathbf{D}=(\mathbf{p}_{k}-\mathbf{m}_{k-1})(\mathbf{p}_{k}-\mathbf{m}_{k-1})^{T}
+and combine (
+1
+),
+the normalized covariance
+𝐀
+\mathbf{A}
+can be updated incrementally as follows:
+𝐀
+k
+\displaystyle\mathbf{A}_{k}
+=
+k
+−
+1
+k
+​
+𝐀
+k
+−
+1
++
+k
+−
+1
+k
+2
+​
+𝐃
+\displaystyle=\frac{k-1}{k}\mathbf{A}_{k-1}+\frac{k-1}{k^{2}}\mathbf{D}
+(8)
+The updated covariance
+𝐀
+k
+\mathbf{A}_{k}
+decomposes into two terms:
+the former scales the existing point cloud’s covariance, while the latter captures the contribution from the new point
+𝐩
+k
+\mathbf{p}_{k}
+.
+V-B
+Incremental Jacobian of Eigenvalues
+Deducing from (
+8
+),
+the partial derivative of the
+j
+j
+-th eigenvalue
+λ
+j
+\lambda_{j}
+w.r.t. the point
+𝐩
+i
+,
+i
+<
+k
+\mathbf{p}_{i},i<k
+, can be updated incrementally as follows:
+∂
+λ
+j
+,
+k
+∂
+𝐩
+i
+\displaystyle\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{i}}
+=
+k
+−
+1
+k
+​
+∂
+λ
+j
+,
+k
+−
+1
+∂
+𝐩
+i
+\displaystyle=\frac{k-1}{k}\frac{\partial\lambda_{j,k-1}}{\partial\mathbf{p}_{i}}
+(9)
+−
+d
+u
+k
+2
+cos
+θ
+j
+​
+(
+cos
+⁡
+φ
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
++
+cos
+⁡
+φ
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+)
+\displaystyle-\frac{d_{u}}{k^{2}\cos\theta_{j}}(\cos\varphi_{j,k-1}\mathbf{v}_{j,k}^{T}+\cos\varphi_{j,k}\mathbf{v}_{j,k-1}^{T})
+where
+d
+u
+d_{u}
+is the distance between
+𝐩
+k
+\mathbf{p}_{k}
+and
+𝐦
+k
+−
+1
+\mathbf{m}_{k-1}
+,
+θ
+j
+\theta_{j}
+is the angle between
+𝐯
+j
+,
+k
+\mathbf{v}_{j,k}
+and
+𝐯
+j
+,
+k
+−
+1
+\mathbf{v}_{j,k-1}
+.
+Define
+𝐯
+u
+=
+(
+𝐩
+k
+−
+𝐦
+k
+−
+1
+)
+\mathbf{v}_{u}=(\mathbf{p}_{k}-\mathbf{m}_{k-1})
+,
+then
+φ
+j
+,
+k
+\varphi_{j,k}
+and
+φ
+j
+,
+k
+−
+1
+\varphi_{j,k-1}
+are the angles from the direction of
+𝐯
+u
+\mathbf{v}_{u}
+to the
+j
+j
+-th eigenvector
+𝐯
+j
+,
+k
+\mathbf{v}_{j,k}
+derived from
+k
+k
+points and the
+j
+j
+-th eigenvector
+𝐯
+j
+,
+k
+−
+1
+\mathbf{v}_{j,k-1}
+derived from
+k
+−
+1
+k-1
+points, respectively.
+The proof of (
+9
+) is provided in Appendix
+A-B
+.
+Fig. 2:
+An illustration of geometric relationship for the
+𝐦
+k
+−
+1
+\mathbf{m}_{k-1}
+local frame.
+Figure
+2
+visually depicts the geometric relationships involved in (
+9
+).
+To clarify the geometric meaning, let’s consider
+𝐯
+1
+\mathbf{v}_{1}
+, the normal of a plane, as an example, which determines the direction for calculating the point-to-plane distance.
+Suppose we have sampled a sufficiently large number of points from the plane and
+𝐩
+k
+\mathbf{p}_{k}
+lies on it, then,
+θ
+1
+≈
+0
+\theta_{1}\approx 0
+and
+φ
+1
+,
+k
+−
+1
+=
+φ
+1
+,
+k
+≈
+π
+/
+2
+\varphi_{1,k-1}=\varphi_{1,k}\approx\pi/2
+.
+Consequently, the second term of
+∂
+λ
+1
+,
+k
+/
+∂
+𝐩
+i
+{\partial\lambda_{1,k}}/{\partial\mathbf{p}_{i}}
+is approximately equal to
+0
+.
+Furthermore, the second term (incremental terms) of (
+9
+) are identical for the first
+k
+−
+1
+k-1
+points.
+This characteristic allows for their efficient computation without the need to traverse
+𝒫
+\mathcal{P}
+.
+We take the magnitude of the second term of (
+9
+) to determine the updated form of the Jacobian matrix of the eigenvalues.
+If the magnitude is smaller than a threshold, we approximately update the Jacobian of eigenvalues as follows:
+𝐉
+λ
+j
+,
+𝐩
+i
+,
+k
+=
+∂
+λ
+j
+,
+k
+∂
+𝐩
+i
+≈
+k
+−
+1
+k
+​
+∂
+λ
+j
+,
+k
+−
+1
+∂
+𝐩
+i
+,
+i
+<
+k
+.
+\mathbf{J}_{\lambda_{j},\mathbf{p}_{i},k}=\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{i}}\approx\frac{k-1}{k}\frac{\partial\lambda_{j,k-1}}{\partial\mathbf{p}_{i}},i<k.
+(10)
+Otherwise, the Jacobian is updated as in BALM
+[
+4
+]
+:
+∂
+λ
+j
+,
+k
+∂
+𝐩
+i
+\displaystyle\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{i}}
+=
+2
+k
+​
+(
+𝐩
+i
+−
+𝐦
+k
+)
+T
+​
+𝐯
+j
+,
+k
+​
+𝐯
+j
+,
+k
+T
+.
+\displaystyle=\frac{2}{k}(\mathbf{p}_{i}-\mathbf{m}_{k})^{T}\mathbf{v}_{j,k}\mathbf{v}_{j,k}^{T}.
+(11)
+Considering that
+𝐩
+k
+\mathbf{p}_{k}
+is independent of
+𝐀
+k
+−
+1
+\mathbf{A}_{k-1}
+, the Jacobian matrix of eigenvalue w.r.t.
+𝐩
+k
+\mathbf{p}_{k}
+can be simplified as:
+∂
+λ
+j
+,
+k
+∂
+𝐩
+k
+\displaystyle\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{k}}
+=
+d
+u
+​
+(
+k
+−
+1
+)
+k
+2
+cos
+θ
+j
+​
+(
+cos
+⁡
+φ
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
++
+cos
+⁡
+φ
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+)
+,
+\displaystyle=\frac{d_{u}(k-1)}{k^{2}\cos\theta_{j}}(\cos\varphi_{j,k-1}\mathbf{v}_{j,k}^{T}+\cos\varphi_{j,k}\mathbf{v}_{j,k-1}^{T}),
+(12)
+which is proved in Appendix
+A-B
+.
+V-C
+Incremental Jacobian of Eigenvectors
+According to BALM
+[
+4
+]
+, the Jacobian matrix of the eigenvector
+𝐯
+j
+\mathbf{v}_{j}
+w.r.t.
+𝐩
+i
+\mathbf{p}_{i}
+can be represented as
+𝐉
+𝐯
+j
+,
+𝐩
+i
+=
+∂
+𝐯
+j
+/
+∂
+𝐩
+i
+=
+𝐕𝐂
+\mathbf{J}_{\mathbf{v}_{j},\mathbf{p}_{i}}={\partial\mathbf{v}_{j}}/{\partial\mathbf{p}_{i}}=\mathbf{V}\mathbf{C}
+,
+where
+𝐕
+\mathbf{V}
+is the eigenmatrix as shown in (
+2
+).
+For the elements in
+m
+m
+-th row and
+n
+n
+-th column in
+𝐂
+\mathbf{C}
+:
+𝐂
+m
+,
+n
+𝐩
+i
+\displaystyle\mathbf{C}^{\mathbf{p}_{i}}_{m,n}
+=
+{
+(
+𝐩
+i
+−
+𝐦
+k
+)
+T
+k
+⁡
+(
+λ
+n
+−
+λ
+m
+)
+​
+(
+𝐯
+m
+​
+𝐯
+n
+T
++
+𝐯
+n
+​
+𝐯
+m
+T
+)
+,
+m
+≠
+n
+𝟎
+,
+m
+=
+n
+.
+\displaystyle=\left\{\begin{aligned} \frac{(\mathbf{p}_{i}-\mathbf{m}_{k})^{T}}{k(\lambda_{n}-\lambda_{m})}(\mathbf{v}_{m}\mathbf{v}_{n}^{T}+\mathbf{v}_{n}\mathbf{v}_{m}^{T}),m\neq n\\
+\mathbf{0}\qquad\qquad\qquad,m=n.\end{aligned}\right.
+(13)
+And (
+13
+) can be further simplified as
+𝐂
+m
+,
+n
+𝐩
+i
+=
+[
+𝐂
+m
+,
+n
+x
+i
+𝐂
+m
+,
+n
+y
+i
+𝐂
+m
+,
+n
+z
+i
+]
+∈
+ℝ
+1
+×
+3
+,
+m
+,
+n
+∈
+{
+1
+,
+2
+,
+3
+}
+\mathbf{C}_{m,n}^{\mathbf{p}_{i}}=\begin{bmatrix}\mathbf{C}^{x_{i}}_{m,n}&\mathbf{C}^{y_{i}}_{m,n}&\mathbf{C}^{z_{i}}_{m,n}\end{bmatrix}\in\mathbb{R}^{1\times 3},m,n\in\{1,2,3\}
+,
+where the subscripts
+x
+i
+,
+y
+i
+x_{i},y_{i}
+, and
+z
+i
+z_{i}
+are elements of
+𝐩
+i
+\mathbf{p}_{i}
+.
+Since diagonal elements in
+𝐂
+\mathbf{C}
+are equal to 0,
+the rest of this section only specifies the form of the off-diagonal elements.
+Analogous to the Jacobian matrix of the eigenvalues, the above matrix
+𝐂
+\mathbf{C}
+w.r.t
+𝐩
+i
+,
+i
+<
+k
+,
+\mathbf{p}_{i},i<k,
+can be incrementally updated,
+which is also divided into scale and increment parts:
+(
+𝐂
+m
+,
+n
+𝐩
+i
+)
+k
+\displaystyle(\mathbf{C}^{\mathbf{p}_{i}}_{m,n})_{k}
+=
+[
+(
+𝐂
+m
+,
+n
+x
+i
+)
+k
+(
+𝐂
+m
+,
+n
+y
+i
+)
+k
+(
+𝐂
+m
+,
+n
+z
+i
+)
+k
+]
+1
+×
+3
+\displaystyle=\begin{bmatrix}(\mathbf{C}^{x_{i}}_{m,n})_{k}&(\mathbf{C}^{y_{i}}_{m,n})_{k}&(\mathbf{C}^{z_{i}}_{m,n})_{k}\end{bmatrix}_{1\times 3}
+(14)
+=
+𝐖
+m
+,
+n
+𝐩
+i
+​
+(
+𝐂
+m
+,
+n
+𝐩
+i
+)
+k
+−
+1
+\displaystyle={\mathbf{W}^{\mathbf{p}_{i}}_{m,n}}(\mathbf{C}^{\mathbf{p}_{i}}_{m,n})_{k-1}
+−
+d
+u
+k
+2
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+(
+cos
+⁡
+φ
+m
+​
+𝐯
+n
+T
++
+cos
+⁡
+φ
+n
+​
+𝐯
+m
+T
+)
+k
+\displaystyle-\frac{d_{u}}{k^{2}(\lambda_{n}-\lambda_{m})_{k}}(\cos\varphi_{m}\mathbf{v}_{n}^{T}+\cos\varphi_{n}\mathbf{v}_{m}^{T})_{k}
+where
+φ
+m
+\varphi_{m}
+and
+φ
+n
+\varphi_{n}
+are angles from
+𝐯
+u
+\mathbf{v}_{u}
+to the
+m
+m
+-th eigenvector
+𝐯
+m
+\mathbf{v}_{m}
+and the
+n
+n
+-th eigenvector
+𝐯
+n
+\mathbf{v}_{n}
+, respectively.
+We specify the form of
+𝐖
+m
+,
+n
+𝐩
+i
+\mathbf{W}^{\mathbf{p}_{i}}_{m,n}
+and prove (
+14
+) in Appendix
+A-C
+.
+With the assumption that a sufficiently large number of points are already sampled from the surface, the second term of (
+14
+) is approximately equal to
+0
+.
+Take
+𝐯
+1
+\mathbf{v}_{1}
+, i.e. normal
+𝐧
+\mathbf{n}
+, of the surface as an example,
+the partial derivative of the updated
+𝐧
+\mathbf{n}
+w.r.t.
+𝐩
+i
+\mathbf{p}_{i}
+can be approximately updated as follows:
+𝐉
+𝐧
+,
+𝐩
+i
+,
+k
+=
+𝐕
+k
+​
+(
+𝐂
+𝐧
+,
+𝐩
+i
+)
+k
+\displaystyle\mathbf{J}_{\mathbf{n},\mathbf{p}_{i},k}=\mathbf{V}_{k}(\mathbf{C}_{\mathbf{n},\mathbf{p}_{i}})_{k}
+≈
+𝐕
+k
+​
+𝐖
+​
+(
+𝐂
+𝐧
+,
+𝐩
+i
+)
+k
+−
+1
+\displaystyle\approx\mathbf{V}_{k}\mathbf{W}(\mathbf{C}_{\mathbf{n},\mathbf{p}_{i}})_{k-1}
+(15)
+=
+𝐕
+k
+​
+𝐖𝐕
+k
+−
+1
+T
+​
+𝐕
+k
+−
+1
+​
+(
+𝐂
+𝐧
+,
+𝐩
+i
+)
+k
+−
+1
+\displaystyle=\mathbf{V}_{k}\mathbf{W}\mathbf{V}_{k-1}^{T}\mathbf{V}_{k-1}(\mathbf{C}_{\mathbf{n},\mathbf{p}_{i}})_{k-1}
+=
+𝐕
+k
+​
+𝐖𝐕
+k
+−
+1
+T
+⏞
+𝐐
+​
+𝐉
+𝐧
+,
+𝐩
+i
+,
+k
+−
+1
+\displaystyle=\overbrace{\mathbf{V}_{k}\mathbf{W}\mathbf{V}_{k-1}^{T}}^{{\mathbf{Q}}}\mathbf{J}_{\mathbf{n},\mathbf{p}_{i},k-1}
+where we omit some of the subscripts to simplify the representation.
+Considering that
+𝐩
+k
+\mathbf{p}_{k}
+is independent of
+𝐀
+k
+−
+1
+\mathbf{A}_{k-1}
+, the matrix
+𝐂
+\mathbf{C}
+w.r.t.
+𝐩
+k
+\mathbf{p}_{k}
+can be simplified as:
+(
+𝐂
+CLOSE
+\displaystyle(\mathbf{C}
+p
+k
+m
+,
+n
+)
+k
+=
+[
+(
+𝐂
+m
+,
+n
+x
+k
+)
+k
+(
+𝐂
+m
+,
+n
+y
+k
+)
+k
+(
+𝐂
+m
+,
+n
+z
+k
+)
+k
+]
+1
+×
+3
+\displaystyle{}^{p_{k}}_{m,n})_{k}=\begin{bmatrix}(\mathbf{C}^{x_{k}}_{m,n})_{k}&(\mathbf{C}^{y_{k}}_{m,n})_{k}&(\mathbf{C}^{z_{k}}_{m,n})_{k}\end{bmatrix}_{1\times 3}
+(16)
+=
+d
+u
+​
+(
+k
+−
+1
+)
+k
+2
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+(
+cos
+⁡
+φ
+m
+​
+𝐯
+n
+T
++
+cos
+⁡
+φ
+n
+​
+𝐯
+m
+T
+)
+k
+.
+\displaystyle=\frac{d_{u}(k-1)}{k^{2}(\lambda_{n}-\lambda_{m})_{k}}(\cos\varphi_{m}\mathbf{v}_{n}^{T}+\cos\varphi_{n}\mathbf{v}_{m}^{T})_{k}.
+We prove (
+16
+) in Appendix
+A-C
+and define
+𝐉
+𝐯
+j
+,
+𝐩
+i
+,
+k
+=
+∂
+𝐯
+j
+,
+k
+/
+∂
+𝐩
+i
+\mathbf{J}_{\mathbf{v}_{j},\mathbf{p}_{i},k}={\partial\mathbf{v}_{j,k}}/{\partial\mathbf{p}_{i}}
+to simplify the representation.
+V-D
+Incremental Update of Covariance
+Using the above incremental Jacobian matrix of the eigenvalues (
+10
+) and the eigenvectors (
+15
+), their covariance can be updated in an approximate form.
+We simply divide the covariance of the eigenvalues corresponding to specified points into scale and increment parts as follows:
+𝐀
+λ
+j
+,
+k
+\displaystyle\mathbf{A}_{\lambda_{j},k}
+=
+∑
+i
+k
+−
+1
+𝐉
+λ
+j
+,
+𝐩
+i
+,
+k
+​
+𝐀
+𝐩
+i
+​
+𝐉
+λ
+j
+,
+𝐩
+i
+,
+k
+T
++
+𝐉
+λ
+j
+,
+𝐩
+k
+,
+k
+​
+𝐀
+𝐩
+k
+​
+𝐉
+λ
+j
+,
+𝐩
+k
+,
+k
+T
+\displaystyle=\sum_{i}^{k-1}\mathbf{J}_{\lambda_{j},\mathbf{p}_{i},k}\mathbf{A}_{\mathbf{p}_{i}}\mathbf{J}_{\lambda_{j},\mathbf{p}_{i},k}^{T}+\mathbf{J}_{\lambda_{j},\mathbf{p}_{k},k}\mathbf{A}_{\mathbf{p}_{k}}\mathbf{J}_{\lambda_{j},\mathbf{p}_{k},k}^{T}
+(17)
+=
+(
+k
+−
+1
+)
+2
+k
+2
+​
+𝐀
+λ
+j
+,
+k
+−
+1
++
+𝐉
+λ
+j
+,
+𝐩
+k
+,
+k
+​
+𝐀
+𝐩
+k
+​
+𝐉
+λ
+j
+,
+𝐩
+k
+,
+k
+T
+\displaystyle=\frac{(k-1)^{2}}{k^{2}}\mathbf{A}_{\lambda_{j},k-1}+\mathbf{J}_{\lambda_{j},\mathbf{p}_{k},k}\mathbf{A}_{\mathbf{p}_{k}}\mathbf{J}_{\lambda_{j},\mathbf{p}_{k},k}^{T}
+Similarly, the covariance of the eigenvector can be updated as follows:
+𝐀
+𝐯
+j
+,
+k
+\displaystyle\mathbf{A}_{\mathbf{v}_{j},k}
+=
+𝐐𝐀
+𝐯
+j
+,
+k
+−
+1
+​
+𝐐
+T
++
+𝐉
+𝐯
+j
+,
+𝐩
+k
+,
+k
+​
+𝐀
+𝐩
+k
+​
+𝐉
+𝐯
+j
+,
+𝐩
+k
+,
+k
+T
+\displaystyle=\mathbf{Q}\mathbf{A}_{\mathbf{v}_{j},k-1}\mathbf{Q}^{T}+\mathbf{J}_{\mathbf{v}_{j},\mathbf{p}_{k},k}\mathbf{A}_{\mathbf{p}_{k}}\mathbf{J}_{\mathbf{v}_{j},\mathbf{p}_{k},k}^{T}
+(18)
+where we omit some of the subscripts to simplify the representation.
+This fast covariance approximation method can be seamlessly integrated with other statistical metrics that share similar scaling properties.
+Derived from (
+6
+), we get the Jacobian matrix of the center
+𝐦
+k
+\mathbf{m}_{k}
+w.r.t
+𝐩
+i
+\mathbf{p}_{i}
+as
+𝐉
+𝐦
+,
+𝐩
+i
+,
+k
+=
+∂
+𝐦
+k
+∂
+𝐩
+i
+=
+1
+k
+​
+𝐈
+3x3
+\mathbf{J}_{\mathbf{m},\mathbf{p}_{i},k}=\frac{\partial\mathbf{m}_{k}}{\partial\mathbf{p}_{i}}=\frac{1}{k}\mathbf{I}_{\text{3x3}}
+easily.
+Furthermore,
+𝐉
+𝐦
+,
+𝐩
+i
+\mathbf{J}_{\mathbf{m},\mathbf{p}_{i}}
+can be incrementally updated as follows:
+𝐉
+𝐦
+,
+𝐩
+i
+,
+k
+=
+k
+−
+1
+k
+​
+𝐉
+𝐦
+,
+𝐩
+i
+,
+k
+−
+1
+.
+\displaystyle\mathbf{J}_{\mathbf{m},\mathbf{p}_{i},k}=\frac{k-1}{k}\mathbf{J}_{\mathbf{m},\mathbf{p}_{i},k-1}.
+(19)
+Combining (
+18
+) and (
+19
+), the covariance of
+the normal
+𝐧
+\mathbf{n}
+and the center
+𝐦
+\mathbf{m}
+can be fast approximated as follows:
+𝐀
+𝐧
+,
+𝐦
+,
+k
+=
+\displaystyle\mathbf{A}_{\mathbf{n,m},k}=
+[
+𝐐𝐀
+𝐧
+,
+k
+−
+1
+​
+𝐐
+T
+k
+−
+1
+k
+​
+𝐐𝐀
+𝐧𝐦
+,
+k
+−
+1
+k
+−
+1
+k
+​
+𝐀
+𝐦𝐧
+,
+k
+−
+1
+​
+𝐐
+T
+(
+k
+−
+1
+k
+)
+2
+​
+𝐀
+𝐦
+,
+k
+−
+1
+]
+\displaystyle\begin{bmatrix}\mathbf{Q}\mathbf{A}_{\mathbf{n},k-1}\mathbf{Q}^{T}&\frac{k-1}{k}\mathbf{Q}\mathbf{A}_{\mathbf{n}\mathbf{m},k-1}\\
+\frac{k-1}{k}\mathbf{A}_{\mathbf{m}\mathbf{n},k-1}\mathbf{Q}^{T}&(\frac{k-1}{k})^{2}\mathbf{A}_{\mathbf{m},k-1}\end{bmatrix}
+(20)
++
+[
+𝐉
+𝐧
+,
+𝐩
+k
+,
+k
+​
+𝐀
+𝐩
+k
+​
+𝐉
+𝐧
+,
+𝐩
+k
+,
+k
+T
+1
+k
+​
+𝐉
+𝐧
+,
+𝐩
+k
+,
+k
+​
+𝐀
+𝐩
+k
+1
+k
+​
+𝐀
+𝐩
+k
+​
+𝐉
+𝐧
+,
+𝐩
+k
+,
+k
+T
+1
+k
+2
+​
+𝐀
+𝐩
+k
+]
+\displaystyle+\begin{bmatrix}\mathbf{J}_{\mathbf{n},\mathbf{p}_{k},k}\mathbf{A}_{\mathbf{p}_{k}}\mathbf{J}_{\mathbf{n},\mathbf{p}_{k},k}^{T}&\frac{1}{k}\mathbf{J}_{\mathbf{n},\mathbf{p}_{k},k}\mathbf{A}_{\mathbf{p}_{k}}\\
+\frac{1}{k}\mathbf{A}_{\mathbf{p}_{k}}\mathbf{J}_{\mathbf{n},\mathbf{p}_{k},k}^{T}&\frac{1}{k^{2}}\mathbf{A}_{\mathbf{p}_{k}}\end{bmatrix}
+In contrast to methods like VoxelMap
+[
+5
+]
+, (
+20
+) offers a significant computational advantage by achieving a constant time complexity of
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+.
+This translates to faster execution, making it well-suited for real-time applications.
+VI
+Integration with LIO
+In this section, we integrate the proposed point uncertainty model along with LUFA into our prior work
+[
+9
+]
+, namely LOG-LIO2.
+The system state
+𝐱
+\mathbf{x}
+is as follows:
+𝐱
+=
+[
+𝐑
+ℐ
+T
+𝒲
+​
+𝐩
+ℐ
+T
+𝒲
+​
+𝐯
+ℐ
+T
+𝒲
+​
+𝐛
+ω
+T
+​
+𝐛
+a
+T
+​
+𝐠
+T
+𝒲
+]
+\mathbf{x}=\left[{}^{\mathcal{W}}\mathbf{R}^{T}_{\mathcal{I}}\ {}^{\mathcal{W}}\mathbf{p}^{T}_{\mathcal{I}}\ {}^{\mathcal{W}}\mathbf{v}^{T}_{\mathcal{I}}\ \mathbf{b}^{T}_{\omega}\ \mathbf{b}^{T}_{a}\ {}^{\mathcal{W}}\mathbf{g}^{T}\right]
+(21)
+where
+𝐑
+ℐ
+T
+𝒲
+{}^{\mathcal{W}}\mathbf{R}^{T}_{\mathcal{I}}
+,
+𝐩
+ℐ
+T
+𝒲
+{}^{\mathcal{W}}\mathbf{p}^{T}_{\mathcal{I}}
+, and
+𝐯
+ℐ
+T
+𝒲
+{}^{\mathcal{W}}\mathbf{v}^{T}_{\mathcal{I}}
+are the orientation, position, and velocity of IMU in the world frame.
+𝐛
+ω
+T
+\mathbf{b}^{T}_{\omega}
+and
+𝐛
+a
+T
+\mathbf{b}^{T}_{a}
+are gyroscope and accelerometer bias respectively.
+𝐠
+T
+𝒲
+{}^{\mathcal{W}}\mathbf{g}^{T}
+is the known gravity vector in the world frame.
+Fig. 3:
+System overview of LOG-LIO2 with enhancements marked in red.
+The system structure is depicted in Figure
+3
+.
+It comprises three modules: pre-processing, odometry, and map update.
+We employ adaptive voxelization from VoxelMap
+[
+5
+]
+for map management, leveraging its efficient data association and incorporating the computation of within-voxel covariance.
+VI-A
+Pre-processing
+For a point
+𝐩
+i
+\mathbf{p}_{i}
+within the new input scan, we first estimate its normal
+𝐧
+r
+i
+\mathbf{n}_{r_{i}}
+using Ring FALS
+[
+9
+]
+.
+Subsequently, point cloud undistortion is performed to compensate for LiDAR motion based on IMU measurements
+[
+10
+]
+.
+VI-B
+Odometry
+By incorporating the IMU measurements from the previous scan as a prediction
+𝐱
+^
+t
+\widehat{\mathbf{x}}_{t}
+for the current scan, we transform each point into the world frame.
+Each point is then assigned to the voxel it resides in if the points within that voxel satisfy planar geometry (indicated by the minimum eigenvalue below a threshold).
+Suppose
+𝐩
+i
+\mathbf{p}_{i}
+associates with the
+l
+l
+-th voxel
+v
+l
+v_{l}
+, we compute the point-to-plane distance as:
+𝐳
+i
+=
+𝐧
+v
+l
+T
+​
+(
+𝐩
+i
+−
+𝐦
+v
+l
+)
+.
+\mathbf{z}_{i}=\mathbf{n}^{T}_{v_{l}}(\mathbf{p}_{i}-\mathbf{m}_{v_{l}}).
+(22)
+where
+𝐦
+v
+l
+\mathbf{m}_{v_{l}}
+and
+𝐧
+v
+l
+\mathbf{n}_{v_{l}}
+denote the center and normal of
+v
+l
+v_{l}
+, respectively.
+Notably,
+𝐧
+v
+l
+\mathbf{n}_{v_{l}}
+differs from
+𝐧
+r
+i
+\mathbf{n}_{r_{i}}
+in that it incorporates geometric information from all map points within
+v
+l
+v_{l}
+, making it more suitable for the incident angle calculation (
+3
+),
+whereas
+𝐧
+r
+i
+\mathbf{n}_{r_{i}}
+focuses on the local geometry of individual points in the scan.
+Both
+𝐧
+v
+l
+\mathbf{n}_{v_{l}}
+and
+𝐧
+r
+i
+\mathbf{n}_{r_{i}}
+contribute to roughness estimation (
+4
+).
+We denote the propagated state and covariance by
+𝐱
+^
+t
+\widehat{\mathbf{x}}_{t}
+and
+𝐏
+^
+t
+\widehat{\mathbf{P}}_{t}
+respectively.
+By incorporating the prior distribution and stacking all the point-to-plane associations,
+we obtain the maximum a-posterior estimate (MAP) as follows
+[
+10
+]
+:
+m
+​
+i
+​
+n
+𝐱
+~
+t
+κ
+​
+(
+‖
+𝐱
+t
+⊟
+𝐱
+^
+t
+‖
+𝐏
+^
+t
+−
+1
+2
++
+∑
+i
+∈
+p
+​
+l
+​
+a
+​
+n
+​
+e
+‖
+𝐳
+i
+κ
++
+𝐇
+i
+κ
+​
+𝐱
+~
+t
+κ
+‖
+𝐀
+𝐩
+i
+,
+𝐧
+v
+l
+,
+𝐦
+v
+l
+−
+1
+2
+)
+\displaystyle\underset{\widetilde{\mathbf{x}}_{t}^{\kappa}}{min}(\|\mathbf{x}_{t}\boxminus\widehat{\mathbf{x}}_{t}\|^{2}_{\widehat{\mathbf{P}}_{t}^{-1}}+\sum_{i\in plane}\|\mathbf{z}_{i}^{\kappa}+\mathbf{H}_{i}^{\kappa}\widetilde{\mathbf{x}}_{t}^{\kappa}\|_{\mathbf{A}_{\mathbf{p}_{i},\mathbf{n}_{v_{l}},\mathbf{m}_{v_{l}}}^{-1}}^{2})
+(23)
+where
+⊟
+\boxminus
+computes the difference between
+𝐱
+t
+\mathbf{x}_{t}
+and
+𝐱
+^
+t
+\widehat{\mathbf{x}}_{t}
+in the local tangent space of
+𝐱
+t
+\mathbf{x}_{t}
+,
+𝐱
+~
+t
+κ
+\widetilde{\mathbf{x}}_{t}^{\kappa}
+is the error of the
+κ
+\kappa
+-th iterate update at time
+t
+t
+,
+𝐇
+i
+κ
+\mathbf{H}_{i}^{\kappa}
+is the Jacobian matrix w.r.t.
+𝐱
+~
+t
+κ
+\widetilde{\mathbf{x}}_{t}^{\kappa}
+.
+The point-to-plane distance is weighted by
+𝐀
+𝐩
+i
+,
+𝐧
+v
+l
+,
+𝐦
+v
+l
+−
+1
+{\mathbf{A}_{\mathbf{p}_{i},\mathbf{n}_{v_{l}},\mathbf{m}_{v_{l}}}^{-1}}
+,
+which incorporates point, normal, and center uncertainties.
+We initialize the point-wise uncertainty in the LiDAR frame as detailed in Section
+IV
+and then transform it to the world frame.
+Normal and center uncertainties are estimated by LUFA using map points in the corresponding voxel.
+We employ iEKF
+[
+10
+]
+to optimize the system state.
+VI-C
+Map update
+After optimization, each point is assigned to the corresponding voxel with the updated state.
+A crucial aspect of this module lies in propagating the uncertainty from the scan points to the voxel center, as well as its eigenvalues and eigenvectors.
+The uncertainty of points is first recalculated based on the updated state.
+Apart from increment magnitude checks (see Section
+V
+),
+we employ LUFA considering two additional factors:
+VI-C
+1
+Map stability
+To strike a balance between initial map instability and computational efficiency,
+we employ LUFA after points within a voxel exceed a predefined threshold
+n
+m
+​
+i
+​
+n
+n_{min}
+.
+VI-C
+2
+Error accumulation
+The fast approximation introduces small errors with each iteration.
+To alleviate the accumulation of these errors, we limit the continuous application of LUFA to a maximum of
+n
+c
+​
+t
+=
+100
+n_{ct}=100
+iterations.
+Beyond the above conditions, the rigorous update forms (
+11
+) and (
+13
+) are employed.
+Additionally, once the point count reaches
+n
+m
+​
+a
+​
+x
+n_{max}
+, we fix the voxel update using rigorous forms to ensure the accuracy of the local geometric information.
+This adaptive strategy effectively balances stability and efficiency during map updates.
+VII
+EXPERIMENTAL RESULTS
+VII-A
+Experimental Settings
+The experiment focuses on the following two research questions:
+•
+Can LUFA approximate the uncertainty computed in rigorous form?
+•
+Can LOG-LIO2 improve accuracy and efficiency by incorporating our point uncertainty model and LUFA?
+We first validate LUFA in a simulation environment and then further test the performance of LOG-LIO2 on real-world datasets.
+Our workstation runs with Ubuntu 18.04, equipped with an Intel Core Xeon(R) Gold 6248R 3.00GHz processor and 32GB RAM.
+VII-B
+LUFA Experiments
+Fig. 4:
+Illustration of the simulation environment.
+To assess the accuracy and efficiency of LUFA, we benchmark it against BALM
+[
+4
+]
+.
+Figure
+4
+illustrates the validation environment, simulating a
+20
+​
+m
+×
+20
+​
+m
+20m\times 20m
+plane with 20 LiDARs, each LiDAR captures 50 points on the plane.
+All LiDARs are positioned on the same side of the plane and remain within a 100m radius of its center.
+The center and normal of the plane, the poses of the LiDARs, and the coordinates of the sampled points on the plane are all randomly generated.
+To mimic real-world scenarios, we corrupt all these parameters with Gaussian noise, accounting for factors such as the plane’s unevenness, inaccuracies in the LiDAR poses, and measurement errors.
+The point uncertainty is calculated as detailed in Section
+IV
+.
+We set
+n
+m
+​
+i
+​
+n
+=
+200
+n_{min}=200
+to define when LUFA is triggered.
+VII-B
+1
+Accuracy
+Figure
+5
+illustrates the covariance of the
+λ
+j
+\lambda_{j}
+and the covariance trace of
+𝐯
+1
+\mathbf{v}_{1}
+computed by LUFA and BALM.
+As the covariance of the eigenvectors involves matrices, we compare the trace of the covariance matrices in our experiments, which provides a measure of the overall magnitude of the covariance.
+The results indicate that the covariance computed by LUFA is close to that of BALM.
+This closeness in covariance values demonstrates the effectiveness of LUFA in approximating the uncertainty propagation while maintaining a reasonable level of accuracy.
+Fig. 5:
+Comparison of covariance calculated by LUFA and BALM.
+Fig. 6:
+Time consumption for computing the covariance.
+𝐧
+\mathbf{n}
+,
+𝐦
+\mathbf{m}
+represent the covariance of the normal and the center.
+VII-B
+2
+Efficiency
+We further plot the processing time w.r.t the number of points for better evaluation in Figure
+6
+.
+As expected, BALM exhibits linear time complexity
+𝒪
+⁡
+(
+n
+)
+\mathcal{O}(n)
+, resulting in processing time increases proportionally with the number of points.
+In contrast, the processing time of LUFA remains nearly constant, adhering to
+𝒪
+⁡
+(
+1
+)
+\mathcal{O}(1)
+time complexity.
+The observed peaks in LUFA’s processing time occur at intervals of 100 points, which stems from our imposed limitation on the maximum number of consecutive LUFA executions.
+Utilizing the incremental center (
+6
+) and covariance (
+7
+) ensures that even at peak processing times, LUFA remains computationally more efficient than BALM.
+By comparing the results obtained using LUFA with those from BALM, we demonstrate that LUFA achieves comparable accuracy while significantly improving computational efficiency.
+VII-C
+LIO Experiments
+To evaluate the efficacy of LOG-LIO2 in real-world scenarios, we employ the M2DGR dataset
+[
+12
+]
+.
+This dataset collects data on a ground platform equipped with Velodyne-32 LiDAR and presents significant challenges for our previous method, LOG-LIO.
+To isolate the impact of specific components within LOG-LIO2, we introduce LOG2-i.
+LOG2-i differs from LOG-LIO2 in its map uncertainty update mechanism, employing the formulation outlined in BALM instead of the LUFA approach.
+We compare the performance of LOG-LIO2 against two leading LIO methods: FAST-LIO2
+[
+10
+]
+and PV-LIO
+1
+1
+1
+https://github.com/HViktorTsoi/PV-LIO
+.
+PV-LIO is the reimplementation of VoxelMap
+[
+5
+]
+integrating IMU, showing promising results in practice.
+Both PV-LIO and VoxelMap use BALM’s formulation for uncertainty propagation.
+To ensure a fair comparison, LOG-LIO2, LOG2-i, and PV-LIO use identical parameters across all dataset sequences: maximum voxel size of 1.6m and maximum octree layer of 3, resulting in a minimum voxel size of 0.2m.
+FAST-LIO2 and LOG-LIO are run with a map resolution of 0.4m using ikd-tree.
+Additionally, we set
+n
+m
+​
+i
+​
+n
+n_{min}
+and
+n
+m
+​
+a
+​
+x
+n_{max}
+to 200 and 1000 respectively, defining the thresholds for when LUFA is triggered and when it is no longer necessary.
+Due to the instability in the RTK signal, the first and last 100 seconds of sequences
+street_07
+and
+street_10
+are excluded from the evaluation.
+Note that all the LIO systems above perform scan-to-map registration by minimizing point-to-plane distances and loop closure was disabled for all experiments.
+VII-C
+1
+Accuracy Evaluation
+Table
+I
+reports the root-mean-square-error (RMSE) of absolute trajectory error (ATE).
+LOG-LIO2 and LOG2-i stand out as the most accurate LIO systems, exhibiting comparable performance, with LOG-LIO and PV-LIO following behind.
+The advantages of LOG-LIO2, LOG2-i, and PV-LIO stem from a combination of an adaptive voxel map and uncertainty-weighted point-to-plane distance for scan-to-map registration.
+This approach offers a more accurate geometric representation, leading to minimal registration errors.
+Conversely, LOG-LIO and FAST-LIO2 depend on a fixed-scale tree structure for map management and implement isotropic noise-weighted point-to-plane distance.
+Notably, LOG-LIO distinguishes itself from FAST-LIO2 by incrementally maintaining normal and point distribution within map nodes, thereby enabling the capture of geometric complexities.
+TABLE I:
+The Translation RMSE(m) Results of Pose Estimation Comparison on the M2DGR Dataset
+LOG-LIO2
+LOG2-i
+LOG-LIO
+PV-LIO
+FAST-LIO2
+walk_01
+0.131
+0.132
+0.117
+0.135
+0.112
+door_01
+0.264
+0.262
+0.266
+0.262
+0.271
+door_02
+0.197
+0.197
+0.196
+0.194
+0.200
+street_01
+0.343
+0.303
+0.291
+0.439
+0.272
+street_02
+2.625
+2.541
+3.252
+3.540
+2.754
+street_03
+0.104
+0.104
+0.092
+0.093
+0.106
+street_04
+1.032
+1.079
+0.697
+1.081
+0.552
+street_05
+0.426
+0.370
+0.306
+0.543
+0.377
+street_06
+0.355
+0.338
+0.355
+0.494
+0.434
+street_07
+0.358
+0.339
+0.422
+0.651
+3.512
+street_08
+0.166
+0.156
+0.140
+0.138
+0.170
+street_09
+1.822
+1.861
+2.380
+1.678
+3.648
+street_10
+0.314
+0.369
+0.349
+0.464
+0.956
+mean
+0.626
+0.619
+0.682
+0.747
+1.028
+•
+The best and second-best results are bolded and underlined respectively.
+LOG2-i and LOG-LIO2 outperform PV-LIO in most sequences due to our comprehensive point uncertainty model.
+PV-LIO’s model suffers from limitations: constant uncertainty in the ray direction
+and neglecting surface geometry.
+In contrast, our model considers incident angle and surface roughness, providing a more precise environmental representation.
+This advantage is evident in large outdoor environments like the
+street
+sequences.
+In smaller indoor spaces like
+door
+sequences, all systems achieve comparable performance due to lower point uncertainty and well-defined structural planes.
+Figure
+7
+compares the trajectories in the
+street_07
+sequence, highlighting the performance difference.
+Fig. 7:
+Localization estimates in sequence
+street_07
+of the M2DGR dataset.
+VII-C
+2
+Efficiency Evaluation
+Table
+II
+details the processing times of LOG-LIO2, LOG2-i, and PV-LIO for the
+street
+sequence,
+highlighting map update and runtime behavior across different thread configurations.
+Note that Ring FALS introduces an additional 6ms overhead within the pre-processing module of LOG-LIO2 and LOG2-i.
+Despite this overhead, comparing the average time consumption with 4 threads, LOG2-i exhibits a slightly shorter duration than PV-LIO,
+mainly benefiting from the fast uncertainty calculation (
+IV-B
+), increment center, and covariance (
+V-A
+).
+LOG-LIO2 stands out for its efficiency with LUFA,
+significantly reducing map update times compared to PV-LIO, operating nearly half the time of PV-LIO with a single thread and two-thirds the time with four threads.
+TABLE II:
+The Average Time Consumption(ms) of street Sequence in The Experiments
+LOG-LIO2
+LOG2-i
+PV-LIO
+thread(s)
+1
+4
+1
+4
+1
+4
+map update
+19.13
+9.29
+28.67
+11.92
+37.98
+14.56
+total
+59.20
+50.77
+68.68
+52.83
+80.27
+59.47
+•
+The best and second-best results are bolded and underlined respectively.
+VIII
+CONCLUSION
+This paper presents a comprehensive point uncertainty model alongside a fast calculation method utilizing the projection operator.
+This model incorporates not only the range and bearing uncertainty of LiDAR but also the uncertainty arising from incident angle and surface roughness.
+Furthermore, we derive the incremental Jacobian matrices of the eigenvalues and eigenvectors, enabling the application of the local uncertainty fast approximation (LUFA).
+The accuracy and efficiency of our formulations are first demonstrated through simulation experiments, benchmarking against the rigorous form derived by BALM.
+Subsequently, we integrate all aforementioned methods into the LIO system LOG-LIO2.
+Ablation experiments conducted on a public dataset validate the accuracy and efficiency of LOG-LIO2 compared to state-of-the-art LIO systems.
+Appendix A
+A-A
+Consistency of Projection Operator with
+𝕊
+2
+\mathbb{S}^{2}
+Perturbation
+In
+[
+2
+,
+4
+,
+5
+]
+, the point uncertainty model considering range and bearing is derived from the perturbation of the true range
+d
+i
+gt
+d_{i}^{\text{gt}}
+and true bearing
+𝝎
+i
+gt
+\bm{\omega}_{i}^{\text{gt}}
+as:
+𝐩
+i
+gt
+=
+d
+i
+gt
+𝝎
+i
+gt
+=
+(
+d
+i
++
+σ
+d
+i
+)
+(
+𝝎
+i
+⊞
+𝕊
+2
+𝝈
+𝝎
+i
+)
+\begin{split}\mathbf{p}_{i}^{\text{gt}}&=d_{i}^{\text{gt}}\bm{\omega}_{i}^{\text{gt}}=\left(d_{i}+\sigma_{d_{i}}\right)\left(\bm{\omega}_{i}\boxplus_{\mathbb{S}^{2}}\bm{\sigma}_{\bm{\omega}_{i}}\right)\end{split}
+(24)
+where
+d
+i
+d_{i}
+and
+𝝎
+i
+\bm{\omega}_{i}
+is range and bearing measurements respectively,
+⊞
+\boxplus
+-operation encapsulated in
+𝕊
+2
+\mathbb{S}^{2}
+[
+11
+]
+,
+σ
+d
+i
+∼
+𝒩
+⁡
+(
+0
+,
+Σ
+d
+i
+)
+\sigma_{d_{i}}\sim\mathcal{N}(0,\Sigma_{d_{i}})
+and
+𝝈
+𝝎
+i
+∼
+𝒩
+⁡
+(
+𝟎
+2
+×
+1
+,
+𝚺
+𝝎
+i
+)
+\bm{\sigma}_{\bm{\omega}_{i}}\sim\mathcal{N}(\mathbf{0}_{2\times 1},\bm{\Sigma}_{\bm{\omega}_{i}})
+are range and bearing noise, respectively.
+The Jacobian matrix of
+𝐩
+i
+\mathbf{p}_{i}
+w.r.t.
+d
+i
+d_{i}
+and
+𝝈
+𝝎
+i
+\bm{\sigma}_{\bm{\omega}_{i}}
+can be further obtained as
+𝐉
+d
+i
+,
+𝝎
+i
+=
+[
+𝝎
+i
+−
+d
+i
+​
+⌊
+𝝎
+i
+⌋
+×
+​
+𝐍
+​
+(
+𝝎
+i
+)
+]
+\mathbf{J}_{d_{i},\bm{\omega}_{i}}=\begin{bmatrix}\bm{\omega}_{i}&-d_{i}\left\lfloor\bm{\omega}_{i}\right\rfloor_{\times}\mathbf{N}(\bm{\omega}_{i})\end{bmatrix}
+,
+where
+⌊
+⌋
+×
+\lfloor\ \rfloor_{\times}
+denotes the skew-symmetric matrix mapping the cross product,
+and
+𝐍
+⁡
+(
+𝝎
+i
+)
+=
+[
+𝐍
+1
+​
+𝐍
+2
+]
+∈
+ℝ
+3
+×
+2
+\mathbf{N}(\bm{\omega}_{i})=[\mathbf{N}_{1}\ \mathbf{N}_{2}]\in\mathbb{R}^{3\times 2}
+is the orthogonal basis of the tangent plane at
+𝝎
+i
+\bm{\omega}_{i}
+.
+Then the covariance of the point leads to:
+𝐀
+ω
+i
+\displaystyle\mathbf{A}_{\omega_{i}}
+=
+𝐉
+d
+i
+,
+𝝎
+i
+​
+[
+σ
+d
+i
+2
+𝟎
+1x2
+𝟎
+2x1
+𝚺
+𝝎
+i
+2
+]
+​
+𝐉
+d
+i
+,
+𝝎
+i
+T
+\displaystyle=\mathbf{J}_{d_{i},\bm{\omega}_{i}}\begin{bmatrix}\sigma_{d_{i}}^{2}&\mathbf{0}_{\text{1x2}}\\
+\mathbf{0}_{\text{2x1}}&\bm{\Sigma}_{\bm{\omega}_{i}}^{2}\end{bmatrix}\mathbf{J}_{d_{i},\bm{\omega}_{i}}^{T}
+(25)
+Despite constructing
+𝐍
+⁡
+(
+𝝎
+i
+)
+\mathbf{N}(\bm{\omega}_{i})
+arbitrarily in the tangent plane of
+𝝎
+i
+\bm{\omega}_{i}
+is feasible, this approach incurs a computational cost.
+We show that utilization of the projection operator simplifies the computation while maintaining consistency:
+𝐀
+ω
+i
+\displaystyle\mathbf{A}_{\omega_{i}}
+=
+σ
+d
+i
+2
+​
+𝝎
+i
+​
+𝝎
+i
+T
++
+d
+i
+2
+​
+σ
+ω
+2
+​
+⌊
+𝝎
+i
+⌋
+×
+​
+𝐍
+​
+(
+𝝎
+i
+)
+​
+𝐈
+2x2
+​
+𝐍
+​
+(
+𝝎
+i
+)
+T
+​
+⌊
+𝝎
+i
+⌋
+×
+T
+\displaystyle=\sigma_{d_{i}}^{2}\bm{\omega}_{i}\bm{\omega}_{i}^{T}+d_{i}^{2}\sigma_{\omega}^{2}\left\lfloor\bm{\omega}_{i}\right\rfloor_{\times}\mathbf{N}(\bm{\omega}_{i})\mathbf{I}_{\text{2x2}}\mathbf{N}(\bm{\omega}_{i})^{T}\left\lfloor\bm{\omega}_{i}\right\rfloor_{\times}^{T}
+(26)
+=
+σ
+d
+i
+2
+​
+𝝎
+i
+​
+𝝎
+i
+T
++
+d
+i
+2
+​
+σ
+ω
+2
+​
+⌊
+𝝎
+i
+⌋
+×
+​
+(
+−
+⌊
+𝝎
+i
+⌋
+×
+)
+\displaystyle=\sigma_{d_{i}}^{2}\bm{\omega}_{i}\bm{\omega}_{i}^{T}+d_{i}^{2}\sigma_{\omega}^{2}\left\lfloor\bm{\omega}_{i}\right\rfloor_{\times}(-\left\lfloor\bm{\omega}_{i}\right\rfloor_{\times})
+=
+σ
+d
+i
+2
+​
+𝝎
+i
+​
+𝝎
+i
+T
++
+d
+i
+2
+​
+σ
+ω
+2
+​
+(
+𝐈
+3
+×
+3
+−
+𝝎
+i
+​
+𝝎
+i
+T
+)
+.
+\displaystyle=\sigma_{d_{i}}^{2}\bm{\omega}_{i}\bm{\omega}_{i}^{T}+d_{i}^{2}\sigma_{\omega}^{2}(\mathbf{I}_{3\times 3}-\bm{\omega}_{i}\bm{\omega}_{i}^{T}).
+Therefore, by eliminating the need for constructing
+𝐍
+⁡
+(
+𝝎
+i
+)
+\mathbf{N}(\bm{\omega}_{i})
+, our approach results in a more efficient method.
+A-B
+Proof of The Incremental Jacobian of Eigenvalue
+Similar to BALM
+[
+4
+]
+, in this section, eigenvectors are viewed as constant.
+Multiplying (
+8
+) by
+𝐯
+j
+,
+k
+−
+1
+T
+\mathbf{v}_{j,k-1}^{T}
+on the left and
+𝐯
+j
+,
+k
+\mathbf{v}_{j,k}
+on the right, and combine with (
+2
+), we get:
+λ
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐯
+j
+,
+k
+\displaystyle\lambda_{j,k}\mathbf{v}_{j,k-1}^{T}\mathbf{v}_{j,k}
+=
+k
+−
+1
+k
+​
+(
+λ
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐯
+j
+,
+k
++
+1
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐃𝐯
+j
+,
+k
+)
+\displaystyle=\frac{k-1}{k}(\lambda_{j,k-1}\mathbf{v}_{j,k-1}^{T}\mathbf{v}_{j,k}+\frac{1}{k}\mathbf{v}_{j,k-1}^{T}\mathbf{D}\mathbf{v}_{j,k})
+(27)
+λ
+j
+,
+k
+\displaystyle\lambda_{j,k}
+=
+k
+−
+1
+k
+​
+λ
+j
+,
+k
+−
+1
++
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐃𝐯
+j
+,
+k
+,
+\displaystyle=\frac{k-1}{k}\lambda_{j,k-1}+\frac{k-1}{k^{2}\cos\theta_{j}}\mathbf{v}_{j,k-1}^{T}\mathbf{D}\mathbf{v}_{j,k},
+where
+θ
+j
+\theta_{j}
+is the angle between
+𝐯
+j
+,
+k
+\mathbf{v}_{j,k}
+and
+𝐯
+j
+,
+k
+−
+1
+\mathbf{v}_{j,k-1}
+.
+Then the partial derivative of the updated eigenvalue
+λ
+j
+,
+k
+\lambda_{j,k}
+w.r.t.
+𝐩
+i
+\mathbf{p}_{i}
+is given by:
+∂
+λ
+j
+,
+k
+∂
+𝐩
+i
+=
+k
+−
+1
+k
+​
+∂
+λ
+j
+,
+k
+−
+1
+∂
+𝐩
+i
++
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+∂
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐃𝐯
+j
+,
+k
+∂
+𝐩
+i
+.
+\displaystyle\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{i}}=\frac{k-1}{k}\frac{\partial\lambda_{j,k-1}}{\partial\mathbf{p}_{i}}+\frac{k-1}{k^{2}\cos\theta_{j}}\frac{\partial\mathbf{v}_{j,k-1}^{T}\mathbf{D}\mathbf{v}_{j,k}}{\partial\mathbf{p}_{i}}.
+(28)
+Given the value of
+∂
+λ
+j
+,
+k
+−
+1
+/
+∂
+𝐩
+i
+{\partial\lambda_{j,k-1}}/{\partial\mathbf{p}_{i}}
+in the last update, only the second term of the above equation needs to be solved.
+For
+i
+=
+1
+,
+…
+,
+k
+−
+1
+i=1,...,k-1
+, the second term of (
+28
+) is:
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+∂
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐃𝐯
+j
+,
+k
+∂
+𝐩
+i
+\displaystyle\frac{k-1}{k^{2}\cos\theta_{j}}\frac{\partial\mathbf{v}_{j,k-1}^{T}\mathbf{D}\mathbf{v}_{j,k}}{\partial\mathbf{p}_{i}}
+(29)
+=
+\displaystyle=
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+[
+−
+𝐯
+u
+T
+​
+𝐯
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
+(
+k
+−
+1
+)
+−
+𝐯
+u
+T
+​
+𝐯
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+(
+k
+−
+1
+)
+]
+\displaystyle\frac{k-1}{k^{2}\cos\theta_{j}}[-\frac{\mathbf{v}_{u}^{T}\mathbf{v}_{j,k-1}\mathbf{v}_{j,k}^{T}}{(k-1)}-\frac{\mathbf{v}_{u}^{T}\mathbf{v}_{j,k}\mathbf{v}_{j,k-1}^{T}}{(k-1)}]
+=
+\displaystyle=
+−
+d
+u
+k
+2
+cos
+θ
+j
+​
+(
+cos
+⁡
+φ
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
++
+cos
+⁡
+φ
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+)
+\displaystyle-\frac{d_{u}}{k^{2}\cos\theta_{j}}(\cos\varphi_{j,k-1}\mathbf{v}_{j,k}^{T}+\cos\varphi_{j,k}\mathbf{v}_{j,k-1}^{T})
+where
+d
+u
+d_{u}
+is the distance between
+𝐩
+k
+\mathbf{p}_{k}
+and
+𝐦
+k
+−
+1
+\mathbf{m}_{k-1}
+.
+φ
+j
+,
+k
+\varphi_{j,k}
+and
+φ
+j
+,
+k
+−
+1
+\varphi_{j,k-1}
+are the angles from the direction of
+𝐯
+u
+\mathbf{v}_{u}
+to the
+j
+j
+-th eigenvector
+𝐯
+j
+,
+k
+\mathbf{v}_{j,k}
+derived from
+k
+k
+points and the
+j
+j
+-th eigenvector
+𝐯
+j
+,
+k
+−
+1
+\mathbf{v}_{j,k-1}
+derived from
+k
+−
+1
+k-1
+points, respectively.
+For
+𝐩
+k
+\mathbf{p}_{k}
+, which is independent of
+λ
+j
+,
+k
+−
+1
+\lambda_{j,k-1}
+, (
+28
+) simplifies to:
+∂
+λ
+j
+,
+k
+∂
+𝐩
+k
+\displaystyle\frac{\partial\lambda_{j,k}}{\partial\mathbf{p}_{k}}
+=
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+∂
+𝐯
+j
+,
+k
+−
+1
+T
+​
+𝐃𝐯
+j
+,
+k
+∂
+𝐩
+k
+\displaystyle=\frac{k-1}{k^{2}\cos\theta_{j}}\frac{\partial\mathbf{v}_{j,k-1}^{T}\mathbf{D}\mathbf{v}_{j,k}}{\partial\mathbf{p}_{k}}
+(30)
+=
+k
+−
+1
+k
+2
+cos
+θ
+j
+​
+(
+𝐯
+u
+T
+​
+𝐯
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
++
+𝐯
+u
+T
+​
+𝐯
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+)
+\displaystyle=\frac{k-1}{k^{2}\cos\theta_{j}}(\mathbf{v}_{u}^{T}\mathbf{v}_{j,k-1}\mathbf{v}_{j,k}^{T}+\mathbf{v}_{u}^{T}\mathbf{v}_{j,k}\mathbf{v}_{j,k-1}^{T})
+=
+d
+u
+​
+(
+k
+−
+1
+)
+k
+2
+cos
+θ
+j
+​
+(
+cos
+⁡
+φ
+j
+,
+k
+−
+1
+​
+𝐯
+j
+,
+k
+T
++
+cos
+⁡
+φ
+j
+,
+k
+​
+𝐯
+j
+,
+k
+−
+1
+T
+)
+.
+\displaystyle=\frac{d_{u}(k-1)}{k^{2}\cos\theta_{j}}(\cos\varphi_{j,k-1}\mathbf{v}_{j,k}^{T}+\cos\varphi_{j,k}\mathbf{v}_{j,k-1}^{T}).
+A-C
+Proof of The Incremental Jacobian of Eigenvectors
+We first revisit the derivations of BALM
+[
+4
+]
+from (
+31
+) to (
+34
+).
+Reformulating (
+2
+), we get:
+𝚲
+=
+𝐕
+T
+𝐀𝐕
+;
+𝐕
+𝚲
+=
+𝐀𝐕
+;
+𝚲
+𝐕
+T
+=
+𝐕
+T
+𝐀
+.
+\displaystyle\mathbf{\Lambda}=\mathbf{V}^{T}\mathbf{A}\mathbf{V};\mathbf{V}\mathbf{\Lambda}=\mathbf{A}\mathbf{V};\mathbf{\Lambda}\mathbf{V}^{T}=\mathbf{V}^{T}\mathbf{A}.
+(31)
+Utilizing the orthogonality property
+𝐕
+T
+​
+𝐕
+=
+𝐈
+\mathbf{V}^{T}\mathbf{V}=\mathbf{I}
+, we can further obtain:
+𝐕
+T
+​
+∂
+𝐕
+∂
+q
+i
++
+(
+∂
+𝐕
+∂
+q
+i
+)
+T
+​
+𝐕
+=
+𝟎
+.
+\displaystyle\mathbf{V}^{T}\frac{\partial\mathbf{V}}{\partial q_{i}}+\left(\frac{\partial\mathbf{V}}{\partial q_{i}}\right)^{T}\mathbf{V}=\mathbf{0}.
+(32)
+Denoting an element of
+𝐩
+i
+\mathbf{p}_{i}
+by
+q
+i
+q_{i}
+and combining (
+31
+), the derivative of
+𝚲
+k
+\mathbf{\Lambda}_{k}
+w.r.t.
+q
+i
+q_{i}
+leads to:
+∂
+𝚲
+k
+∂
+q
+i
+=
+𝐕
+k
+T
+​
+∂
+𝐀
+k
+∂
+q
+i
+​
+𝐕
+k
++
+(
+∂
+𝐕
+k
+∂
+q
+i
+)
+T
+​
+𝐀
+k
+​
+𝐕
+k
++
+𝐕
+k
+T
+​
+𝐀
+k
+​
+∂
+𝐕
+k
+∂
+q
+i
+\displaystyle\frac{\partial\mathbf{\Lambda}_{k}}{\partial q_{i}}=\mathbf{V}_{k}^{T}\frac{\partial\mathbf{A}_{k}}{\partial q_{i}}\mathbf{V}_{k}+(\frac{\partial\mathbf{V}_{k}}{\partial q_{i}})^{T}{\mathbf{A}_{k}}\mathbf{V}_{k}+\mathbf{V}_{k}^{T}{\mathbf{A}_{k}}\frac{\partial\mathbf{V}_{k}}{\partial q_{i}}
+(33)
+=
+𝐕
+k
+T
+​
+∂
+𝐀
+k
+∂
+q
+i
+​
+𝐕
+k
++
+𝚲
+k
+​
+𝐕
+k
+T
+​
+∂
+𝐕
+k
+∂
+q
+i
+⏟
+(
+𝐂
+q
+)
+k
++
+(
+∂
+𝐕
+k
+∂
+q
+i
+)
+T
+​
+𝐕
+k
+⏟
+(
+𝐂
+q
+)
+k
+T
+​
+𝚲
+k
+.
+\displaystyle=\mathbf{V}_{k}^{T}\frac{\partial\mathbf{A}_{k}}{\partial q_{i}}\mathbf{V}_{k}+{\mathbf{\Lambda}_{k}}\underbrace{\mathbf{V}_{k}^{T}\frac{\partial\mathbf{V}_{k}}{\partial q_{i}}}_{(\mathbf{C}^{q})_{k}}+\underbrace{\left(\frac{\partial\mathbf{V}_{k}}{\partial q_{i}}\right)^{T}\mathbf{V}_{k}}_{(\mathbf{C}^{q})^{T}_{k}}\mathbf{\Lambda}_{k}.
+Given that
+𝚲
+\mathbf{\Lambda}
+is diagonal, the off-diagonal elements in (
+33
+) can be combined with (
+32
+) to yield:
+0
+=
+𝐯
+m
+,
+k
+T
+​
+∂
+𝐀
+k
+∂
+q
+​
+𝐯
+n
+,
+k
++
+λ
+m
+,
+k
+​
+(
+𝐂
+m
+,
+n
+q
+)
+k
+−
+(
+𝐂
+m
+,
+n
+q
+)
+k
+​
+λ
+n
+,
+k
+.
+\displaystyle 0=\mathbf{v}_{m,k}^{T}\frac{\partial\mathbf{A}_{k}}{\partial q}\mathbf{v}_{n,k}+\lambda_{m,k}(\mathbf{C}^{q}_{m,n})_{k}-(\mathbf{C}^{q}_{m,n})_{k}\lambda_{n,k}.
+Here,
+(
+𝐂
+m
+,
+n
+q
+)
+k
+(\mathbf{C}^{q}_{m,n})_{k}
+represents the element at the
+m
+m
+-th row and
+n
+n
+-th column of
+(
+𝐂
+q
+)
+k
+(\mathbf{C}^{q})_{k}
+, defined as:
+(
+𝐂
+m
+,
+n
+q
+)
+k
+\displaystyle(\mathbf{C}^{q}_{m,n})_{k}
+=
+{
+1
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+𝐯
+m
+,
+k
+T
+​
+∂
+𝐀
+k
+∂
+q
+​
+𝐯
+n
+,
+k
+,
+m
+≠
+n
+0
+,
+m
+=
+n
+\displaystyle=\left\{\begin{aligned} \frac{1}{(\lambda_{n}-\lambda_{m})_{k}}\mathbf{v}_{m,k}^{T}\frac{\partial\mathbf{A}_{k}}{\partial q}\mathbf{v}_{n,k},m\neq n\\
+0\qquad\qquad,m=n\end{aligned}\right.
+(34)
+To derive the incremental form of the matrix
+𝐂
+\mathbf{C}
+as described above, we derive the partial derivatives in (
+34
+) using (
+8
+):
+∂
+𝐀
+k
+∂
+q
+=
+k
+−
+1
+k
+​
+∂
+𝐀
+k
+−
+1
+∂
+q
++
+k
+−
+1
+k
+2
+​
+∂
+𝐃
+∂
+q
+.
+\displaystyle\frac{\partial\mathbf{A}_{k}}{\partial q}=\frac{k-1}{k}\frac{\partial\mathbf{A}_{k-1}}{\partial q}+\frac{k-1}{k^{2}}\frac{\partial\mathbf{D}}{\partial q}.
+(35)
+The specific form of
+(
+𝐂
+m
+,
+n
+q
+)
+k
+−
+1
+(\mathbf{C}^{q}_{m,n})_{k-1}
+,
+m
+≠
+n
+m\neq n
+, derived from BALM is given by:
+(
+𝐂
+m
+,
+n
+q
+)
+k
+−
+1
+=
+1
+(
+λ
+n
+−
+λ
+m
+)
+k
+−
+1
+​
+𝐯
+m
+,
+k
+−
+1
+T
+​
+∂
+𝐀
+k
+−
+1
+∂
+q
+​
+𝐯
+n
+,
+k
+−
+1
+.
+\displaystyle(\mathbf{C}^{q}_{m,n})_{k-1}=\frac{1}{(\lambda_{n}-\lambda_{m})_{k-1}}\mathbf{v}_{m,k-1}^{T}\frac{\partial\mathbf{A}_{k-1}}{\partial q}\mathbf{v}_{n,k-1}.
+(36)
+Similar to (
+29
+), for
+j
+=
+1
+,
+…
+,
+k
+−
+1
+j=1,...,k-1
+, we can further obtain:
+𝐯
+m
+,
+k
+T
+​
+∂
+𝐃
+∂
+𝐩
+j
+​
+𝐯
+n
+,
+k
+=
+−
+d
+u
+k
+−
+1
+​
+(
+cos
+⁡
+φ
+m
+​
+𝐯
+n
+T
++
+cos
+⁡
+φ
+n
+​
+𝐯
+m
+T
+)
+k
+\displaystyle\mathbf{v}_{m,k}^{T}\frac{\partial\mathbf{D}}{\partial\mathbf{p}_{j}}\mathbf{v}_{n,k}=-\frac{d_{u}}{k-1}(\cos\varphi_{m}\mathbf{v}_{n}^{T}+\cos\varphi_{n}\mathbf{v}_{m}^{T})_{k}
+(37)
+where
+φ
+m
+\varphi_{m}
+and
+φ
+n
+\varphi_{n}
+denote angles from the direction of
+𝐯
+u
+\mathbf{v}_{u}
+to
+𝐯
+m
+\mathbf{v}_{m}
+and
+𝐯
+n
+\mathbf{v}_{n}
+, respectively.
+Substituting (
+35
+), (
+36
+) and (
+37
+) into (
+34
+) yields:
+(
+𝐂
+m
+,
+n
+𝐩
+i
+)
+k
+=
+[
+(
+𝐂
+m
+,
+n
+x
+i
+)
+k
+(
+𝐂
+m
+,
+n
+y
+i
+)
+k
+(
+𝐂
+m
+,
+n
+z
+i
+)
+k
+]
+1
+×
+3
+\displaystyle(\mathbf{C}^{{\mathbf{p}_{i}}}_{m,n})_{k}=\begin{bmatrix}(\mathbf{C}^{x_{i}}_{m,n})_{k}&(\mathbf{C}^{y_{i}}_{m,n})_{k}&(\mathbf{C}^{z_{i}}_{m,n})_{k}\end{bmatrix}_{1\times 3}
+(38)
+=
+(
+k
+−
+1
+)
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+−
+1
+k
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+cos
+θ
+m
+cos
+θ
+n
+⏞
+𝐖
+m
+,
+n
+𝐩
+i
+​
+(
+𝐂
+m
+,
+n
+𝐩
+i
+)
+k
+−
+1
+\displaystyle=\overbrace{\frac{(k-1)(\lambda_{n}-\lambda_{m})_{k-1}}{k(\lambda_{n}-\lambda_{m})_{k}}\cos\theta_{m}\cos\theta_{n}}^{\mathbf{W}^{\mathbf{p}_{i}}_{m,n}}(\mathbf{C}^{\mathbf{p}_{i}}_{m,n})_{k-1}
+−
+d
+u
+k
+2
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+(
+cos
+⁡
+φ
+m
+​
+𝐯
+n
+T
++
+cos
+⁡
+φ
+n
+​
+𝐯
+m
+T
+)
+k
+\displaystyle-\frac{d_{u}}{k^{2}(\lambda_{n}-\lambda_{m})_{k}}(\cos\varphi_{m}\mathbf{v}_{n}^{T}+\cos\varphi_{n}\mathbf{v}_{m}^{T})_{k}
+where
+θ
+m
+\theta_{m}
+denotes the angle between
+𝐯
+m
+,
+k
+\mathbf{v}_{m,k}
+and
+𝐯
+m
+,
+k
+−
+1
+\mathbf{v}_{m,k-1}
+.
+For
+𝐩
+k
+\mathbf{p}_{k}
+, which is independent of
+𝐀
+k
+−
+1
+\mathbf{A}_{k-1}
+, (
+34
+) simplifies to:
+(
+𝐂
+m
+,
+n
+𝐩
+k
+)
+k
+=
+[
+(
+𝐂
+m
+,
+n
+x
+k
+)
+k
+(
+𝐂
+m
+,
+n
+y
+k
+)
+k
+(
+𝐂
+m
+,
+n
+z
+k
+)
+k
+]
+1
+×
+3
+\displaystyle(\mathbf{C}^{\mathbf{p}_{k}}_{m,n})_{k}=\begin{bmatrix}(\mathbf{C}^{x_{k}}_{m,n})_{k}&(\mathbf{C}^{y_{k}}_{m,n})_{k}&(\mathbf{C}^{z_{k}}_{m,n})_{k}\end{bmatrix}_{1\times 3}
+(39)
+=
+k
+−
+1
+k
+2
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+𝐯
+m
+,
+k
+T
+​
+∂
+𝐃
+∂
+𝐩
+​
+𝐯
+n
+,
+k
+\displaystyle=\frac{k-1}{k^{2}(\lambda_{n}-\lambda_{m})_{k}}\mathbf{v}_{m,k}^{T}\frac{\partial\mathbf{D}}{\partial\mathbf{p}}\mathbf{v}_{n,k}
+=
+d
+u
+​
+(
+k
+−
+1
+)
+k
+2
+​
+(
+λ
+n
+−
+λ
+m
+)
+k
+​
+(
+cos
+⁡
+φ
+m
+​
+𝐯
+n
+T
++
+cos
+⁡
+φ
+n
+​
+𝐯
+m
+T
+)
+k
+.
+\displaystyle=\frac{d_{u}(k-1)}{k^{2}(\lambda_{n}-\lambda_{m})_{k}}(\cos\varphi_{m}\mathbf{v}_{n}^{T}+\cos\varphi_{n}\mathbf{v}_{m}^{T})_{k}.
+References
+[1]
+T. D. Barfoot,
+State estimation for robotics
+. Cambridge University Press, 2024.
+[2]
+C. Yuan, X. Liu, X. Hong, and F. Zhang, “Pixel-level extrinsic self calibration of high resolution lidar and camera in targetless environments,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 4, pp. 7517–7524, 2021.
+[3]
+B. Jiang and S. Shen, “A lidar-inertial odometry with principled uncertainty modeling,” in
+2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2022, pp. 13 292–13 299.
+[4]
+Z. Liu and F. Zhang, “Balm: Bundle adjustment for lidar mapping,”
+IEEE Robotics and Automation Letters
+, vol. 6, no. 2, pp. 3184–3191, 2021.
+[5]
+C. Yuan, W. Xu, X. Liu, X. Hong, and F. Zhang, “Efficient and probabilistic adaptive voxel mapping for accurate online lidar odometry,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 3, pp. 8518–8525, 2022.
+[6]
+T. Tasdizen and R. Whitaker, “Cramer-rao bounds for nonparametric surface reconstruction from range data,” in
+Fourth International Conference on 3-D Digital Imaging and Modeling, 2003. 3DIM 2003. Proceedings.
+IEEE, 2003, pp. 70–77.
+[7]
+K.-H. Bae, D. Belton, and D. D. Lichti, “A closed-form expression of the positional uncertainty for 3d point clouds,”
+IEEE transactions on pattern analysis and machine intelligence
+, vol. 31, no. 4, pp. 577–590, 2008.
+[8]
+B. Welford, “Note on a method for calculating corrected sums of squares and products,”
+Technometrics
+, vol. 4, no. 3, pp. 419–420, 1962.
+[9]
+K. Huang, J. Zhao, Z. Zhu, C. Ye, and T. Feng, “Log-lio: A lidar-inertial odometry with efficient local geometric information estimation,”
+IEEE Robotics and Automation Letters
+, vol. 9, no. 1, pp. 459–466, 2023.
+[10]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, vol. 38, no. 4, pp. 2053–2073, 2022.
+[11]
+D. He, W. Xu, and F. Zhang, “Kalman filters on differentiable manifolds,”
+arXiv preprint arXiv:2102.03804
+, 2021.
+[12]
+J. Yin, A. Li, T. Li, W. Yu, and D. Zou, “M2dgr: A multi-sensor and multi-scenario slam dataset for ground robots,”
+IEEE Robotics and Automation Letters
+, vol. 7, no. 2, pp. 2266–2273, 2021.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

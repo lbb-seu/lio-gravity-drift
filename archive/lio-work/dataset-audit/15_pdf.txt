@@ -1,0 +1,667 @@
+                                                                                                                                                                                                  1
+
+
+
+
+                                                  A Consistency-Improved LiDAR-Inertial Bundle Adjustment
+                                        Xinran Li, Shuaikang Zheng˚, Pengcheng Zheng, Xinyang Wang, Jiacheng Li, Zhitian Li and Xudong Zou˚
+
+
+
+                                           Abstract—Simultaneous Localization and Mapping (SLAM)                           resulting in suboptimal estimation. Recent efforts have ad-
+                                        using 3D LiDAR has emerged as a cornerstone for autonomous                         dressed this by introducing bundle adjustment (BA) methods
+                                        navigation in robotics. While feature-based SLAM systems have                      [11]–[16]. Notably, methods like BALM2 [11] and π-LSAM
+                                        achieved impressive results by leveraging edge and planar struc-
+                                        tures, they often suffer from the inconsistent estimator associated                [12] perform bundle adjustment to jointly optimize both fea-
+                                        with feature parameterization and estimated covariance. In this                    ture geometry and sensor poses, signiﬁcantly reducing drift in
+                                        work, we present a consistency-improved LiDAR-inertial bundle                      mapping and localization.
+                                        adjustment (BA) with tailored parameterization and estima-                            Preserving estimator consistency and the correct observ-
+                                        tor. First, we propose a stereographic-projection representation                   ability properties is essential [17]; however, achieving both
+arXiv:2602.06380v1 [cs.RO] 6 Feb 2026
+
+
+
+
+                                        parameterizing the planar and edge features, and conduct a
+                                        comprehensive observability analysis to support its integrability                  in LiDAR-based BA remains challenging. First, conventional
+                                        with consistent estimator. Second, we implement a LiDAR-inertial                   parameterizations of planes and lines (e.g. Plücker coordinates
+                                        BA with Maximum a Posteriori (MAP) formulation and First-                          [13]) can exhibit singularities and violate the observability
+                                        Estimate Jacobians (FEJ) to preserve the accurate estimated                        properties of the system, especially when features pass near the
+                                        covariance and observability properties of the system. Last, we                    origin (e.g. ground features), which may result in bad numeri-
+                                        apply our proposed BA method to a LiDAR-inertial odometry.
+                                           Index terms: Bundle adjustment, Observability analysis, Con-                    cal stability and suboptional estimation. Second, approximated
+                                        sistent estimator, LiDAR-inertial odometry, SLAM                                   covariance and discrepant Jacobian linearization points may
+                                                                                                                           introduce spurious constraints (e.g. violating unobservable
+                                                                                                                           directions), allowing the estimator to gain spurious information
+                                                                   I. I NTRODUCTION                                        and leading to inconsistency in ﬁlter-based and optimization-
+                                             IMULTANEOUS Localization and Mapping (SLAM) us-                               based systems [18]-[21].
+                                        S    ing 3D LiDAR has become essential in autonomous
+                                        systems such as unmanned ground vehicles, aerial robots,
+                                                                                                                              To address these issues, we propose a LiDAR-inertial bundle
+                                                                                                                           adjustment reducing estimator inconsistency by preserving the
+                                        and mobile mapping platforms. High-resolution LiDAR sen-                           accurate observability properties and estimated covariance, and
+                                        sors provide dense and accurate geometric information across                       apply the BA to a real-time odometry system.
+                                        diverse environments, enabling precise pose estimation and
+                                        detailed map construction [1]–[4]. Drift over long trajectories                                            II. P RELIMINARIES
+                                        is an inherent problem in SLAM. To reduce the cumulative
+                                        drift , modern LiDAR SLAM systems commonly construct                               A. States, Propagation Model and Observation Model
+                                        local submaps to support scan-to-map registration [2]–[6].                            The states are composed of feature parameters and IMU
+                                           A prevalent approach, as demonstrated by LOAM [2] and                           states: pose, biases, velocity. In ordinate LIO system,
+                                        its variants [6]–[10], represents environments via point clouds
+                                        of extracted edge and planar features. However, many such                                                                                          ‰T
+                                                                                                                                  xt “ q T , bTg , v T , bTa , pT |E1 , ...Em , S1 , ...Sn
+                                                                                                                                      “
+                                                                                                                                                                                                (1)
+                                        systems overlook feature uncertainty induced by pose drift,
+                                                                                                                           where xt is the state vector at time t, qt is the unit quaternion
+                                           © 2026 IEEE. Personal use of this material is permitted. Permission from
+                                        IEEE must be obtained for all other uses, in any current or future media,          representing the orientation of the global frame in the IMU
+                                        including reprinting/republishing this material for advertising or promotional     frame; bgt and bat are the biases of gyroscope and accelerom-
+                                        purposes, creating new collective works, for resale or redistribution to servers   eter measurements; vt and pt are velocity and position of
+                                        or lists, or reuse of any copyrighted component of this work in other works.
+                                           This work was partly supported by Shandong Provincial Natural Sci-              IMU in the global frame; Ek represents the k-th edge feature
+                                        ence Foundation under Grant No. ZR2024ZD08. (Corresponding authors:                parameter (e.g. Plücker coordinates rqek , τk s); Sk corresponds
+                                        Shuaikang Zheng; Xudong Zou)                                                       the k-th suface feature (e.g. CP representation Πk “ OAk nk
+                                           Xinran Li, Xinyang Wang, Jiacheng Li and Pengcheng Zheng are with
+                                        the Aerospace Information Research Institute, Chinese Academy of Sciences,         [13]).
+                                        Beijing 100190, China, and also with the School of Electronic, Electrical and         Observability analysis needs minimal representation to
+                                        Communication Engineering, University of Chinese Academy of Sciences,              avoid singularity, thus following [25], we rewrite (1) as a (15
+                                        Beijing 100049, China (email: lixinran19@mails.ucas.ac.cn)
+                                           Zhitian Li is with the Aerospace Information Research Institute, Chinese        + 4m + 3n) vector
+                                        Academy of Sciences, Beijing 100190, China (e-mail: ztli@mail.ie.ac.cn).                                                                              ‰T
+                                                                                                                                  xt “ sT , bTg , v T , bTa , pT |Ē1 , ...Ēm , S̄1 , ...S̄n
+                                                                                                                                       “
+                                           Shuaikang Zheng are with the Aerospace Information Technology Univer-                                                                                 (2)
+                                        sity, Jinan 250100, China.(email: zhengshuaikang18@mails.ucas.ac.cn)
+                                           Xudong Zou is with the Aerospace Information Research Institute, Chinese
+                                        Academy of Sciences, Beijing 100190, China, also with the School of
+                                                                                                                           where s is the Cayley-Gibbs-Rodriguez(CGR) parameteriza-
+                                        Electronic, Electrical and Communication Engineering, also with University         tion [32]; S̄k P R3 and Ēk P R4 .
+                                        of Chinese Academy of Sciences, Beijing 100049, China, also with the QiLu             The propagation model of (2) can be expressed as
+                                        Aerospace Information Research Institute, Chinese Academy of Sciences,
+                                        Jinan 250100, China, and also with the Aerospace Information Technology                                 d
+                                        University, Jinan 250100, China (e-mail: zouxd@aircas.ac.cn).                                              xt “ f0 ` f1 ω ` f2 a                        (3)
+                                                                                                                                                dt
+                                                                                                                                                                                                      2
+
+
+
+where
+    ”                                                                                           ıT
+        Bs
+f0 “ p´ Bθ bg qT             0T        pg ´ C T ba qT         0T        vT    0Tp4m`3nqˆ1
+                  ”                                                             ıT
+                      Bs T
+       f1 “           Bθ       0T       0T     0T        0T         0Tp4m`3nqˆ1
+             ”                                                                 ıT
+         f2 “ 0T               0T       C     0T     0T            0Tp4m`3nqˆ1
+                                                                                                (4)                            Fig. 1: Stereographic Projection of Ēk
+   where
+                             Bs  1                                                                           III. C ONSISTENCY-I MPROVED L I DAR-I NERTIAL BA
+                                “ pI ` ssT ` rsˆsq                                              (5)
+                             Bθ  2
+                                                                                                            In this section, we propose a stereographic-projection fea-
+g is the gravity; ω and a are the angular velocity and linear                                            ture parameterization. An observability analysis supports its
+acceleration; C is the rotation matrix corresponding to s. We                                            integrability with consistent estimator. Next, we develop a
+apply (2) to our BA despite the rotations (we use Lie group                                              consistency-improved LiDAR-inertial BA with built upon
+and Lie algebra to represent rotations).                                                                 MAP and FEJ, and we integrate it into the LIO back-end
+   The measurements of the k-th planar feature and edge                                                  optimization.
+feature can be represented by
+          „                                „              
+  E                 Clk             S            Cnk                                                     A. Stereographic-Projection (SP) Representation
+    hk “                              hk “ T
+            Cdk τk ` C rlk ˆs p              p nk ` OAk                                                     Inspired by [27, Section 0.4], we apply a stereographic
+                                                            (6)
+                                                                                                         projection for the feature parameterization-a diffeomorphism
+where lk and τk dk are direction and origin moment of the
+                                                                                                         from R2 to S 2 zN -which resolves the unit-vector parameteri-
+k-th edge feature, nk and OAk are the norm and intercept of
+                                                                                                         zation. The partial derivatives of the diffeomorphism furnish
+the k-th planar feature.
+                                                                                                         tangent vectors, enabling an analytic expression for the origin
+                                                                                                         moments of edge features. Following the notations deﬁned in
+B. Singular Feature Representation                                                                       (6), denote S̄k “ rusk , OAk s is the stereographic projection
+                                                                                                         coordinate of planes, where
+   Taking commonly used closest-point and Plücker [13] (CPP)                                                           ”                                                                            ı
+representations as case studies, we show that singularities                                                                    2uskx          2usky
+                                                                                                         nk “                             ,
+                                                                                                                            1`u2skx `u2sky 1`u2skx `u2sky
+                                                                                                                                                          , 1 ´ 1`u2 2`u2
+degrade observability properties and numerical stability.                                                                                                          skx  sky
+                                                                                                                                                                                                   (9)
+   Edge features parameterized by Plücker coordinates may
+                                                                                                         Ēk “ rulk , Λk s such that
+violate the observability properties. When the lines pass by
+the origin (i.e. τk “ 0), the unobservable directions along the                                                     ”                                                                              ıT
+                                                                                                                             2ulkx          2ulky
+global translation vanish because of the lock along the rlˆsd                                            lk “                           ,
+                                                                                                                          1`u2lkx `u2lky 1`u2lkx `u2lky
+                                                                                                                                                        , 1 ´ 1`u2 2`u2
+                                                                                                                                                                 lkx  lky
+. Speciﬁcally, if rankprd1 , ...dm sq “ 3, the unobservable                                              Tlk ,1 “
+                                                                                                                    ”
+                                                                                                                        1`u2lky ´u2lkx ´2ulkx ulky
+                                                                                                                                      ,              ,   2ulkx
+                                                                                                                                                                       ıT          “        ‰T
+                                                                                                                                                                           “ rlk ˆs 0 1 ulky ﬁ rlk ˆsγ1
+                                                                                                                        1`u2lkx `u2lky 1`u2lkx `u2lky 1`u2lkx `u2lky
+distribution is                                                                                                     ”
+                                                                                                                         ´2ulkx ulky    1`u2lkx ´u2lky   2ulky
+                                                                                                                                                                       ıT           “       ‰T
+                                               (                                                         Tlk ,2 “                     ,                ,
+                                                                                                                        1`u2lky `u2lkx 1`u2lky `u2lkx 1`u2lkx `u2lky
+                                                                                                                                                                          “ ´rlk ˆs 1 0 ulkx ﬁ rlk ˆsγ2
+                 △ “ span nRI , nl1 , ...nlm                                                                                           τk dk “ Λkx Tlk ,1 ` Λky Tlk ,2
+     ”                                                                                              ıT
+        Bs                                                    Bs                    Bs
+nRI “ p Bθ CgqT       0T   ´prvˆsgqT    0T   ´prtˆsgqT   ´p Bθll1 gqT    0 . . . ´p Bθllm gqT   0                                                                      (10)
+                                                                   1                     m
+           ”                                                  ıT
+                                                   Bs                                                    Taking (10) as example, the geometric intuition is given in
+nRlk “         0T15ˆ1
+                   0    0 ... T
+                                                 p Bθllk lk qT
+                                             0 ... 0        0                            T
+                                                       k
+                                                             (7)                                         Fig. 1. We restrict }usk }2 ď 1 ` δ, }ulk }2 ď 1 ` δ pδ ą 0q
+which can be veriﬁed in the same way as in the Appendix.                                                 after each iteration to maintain numerical stability because the
+The unobservable dimension is m + 1, corresponding to the                                                pairs rnk , OAk s and rlk , τk dk s are equivalent to ´rnk , OAk s
+global rotation about the direction of gravity and self-rotation                                         and ´rlk , τk dk s. Thereby the derivatives  ? }▽nk }F , }▽lk }F
+about the direction of each edge feature. Global translations                                            and }▽Tlk ,i }F are all bounded with 9 ` 8δ ` 4δ 2 . Our
+are erroneously observable, which can make the estimator gain                                            representation avoids any singularity,   ( because the( equiva-
+information in the unobservable subspace [26].                                                           lent but not equal states Ēα , Ēβ and S̄α , S̄β can be
+                                                                                                         sepreated by open balls (i.e. BpĒα , 41 q X BpĒβ , 41 q “ H,
+    Planar features parameterized by closest-point are prone to
+                                                                                                         BpS̄α , 14 q X BpS̄β , 41 q “ H, where Bpx, rq is the open ball
+ill-conditioned Jacobians. Suppose that G pscan is the position
+                                                                                                         centered at x with radius r).
+of a point,
+                                                                                                            Parameterizing the states through (2), closed-form unob-
+BpnT G pscan `OAq   p}Π}22 I´ΠΠT qG pscan    Π                                                           servable distribution will be shown in the Appendix B. See
+       BΠ         “          }Π}32
+                                          ` }Π}                                                          proof in Appendix C.
+                                                2
+                                                          (8)                                               Deﬁne r(S) = rankprn1 , n2 , ...nn sq and r(E) =
+The elements tend to inﬁnite when OA tends to 0.                                                         rankprl1 , l2 , ...lm sq. Suppose that D is a declaration,
+   The above-mentioned issues are unfavorable in scenes rich                                             the indicator function of D is represented as
+in ground features, resulting in either suboptimal estimation                                                                          "
+or bad optimization. Therefore, the parameterization should                                                                             1 D is true
+                                                                                                                                  1D “                                 (11)
+avoid singularities.                                                                                                                    0 otherwise
+                                                                                                                                        3
+
+
+
+             TABLE I: U NOBSERVABLE DIMENSION
+         r(S) z r(E)          0                    1     ě2
+         0                    z              5 + 1D2      4
+         1              7 + 1D1    4 + 1D3 p1 ` 1D2 q     4
+         2              5 + 1D1    4 + 1D3 p1 ` 1D2 q     4
+         3                    4                    4      4
+
+  Deﬁne D1 is g P span tn1 , ...nn u; D2 is l1T g “ 0; D3 is
+l1T nk
+     “ 0p@1 ď k ď nq. The unobservable dimensions are
+shown in Table I.                                                                           Fig. 2: System Overview
+
+
+B. MAP-Based Joint BA
+   The keyframe IMU states and parameters of features take
+part in bundle adjustment.
+   In our graph-based system, direct distances from local points
+I
+  pscan to the planar and edge features are optimized:
+                                                                                           Fig. 3: Joint Optimization
+              rSk “ nTk pC T I pscan ` pq ` OAk
+                                                                            2). Stereographic projection parameters enables the FEJ
+             dEk “ τk dk ` rlk ˆs pC T I pscan ` pq               (12)
+                         “             ‰T                                to correctly preserve estimator consistency and improves the
+                  r E k “ d k lk ˆ d k d E k                             accuracy of the prior constraint covariance.
+   We adopt the same assumption as [11] that the additive                   3). The Frobenius norms of the partial derivatives in (9) and
+noise of LiDAR points in the IMU frame follow a Gaussian                 (10) are bounded, which has numerical stability in Levenberg-
+distribution N p0, σIq, the covariances of feature residuals in          Marquardt algorithm.
+(12) are
+              EprS2 k q “ nTk C T σCnk “ σ                               C. LIO System Integrating Our BA
+                               T
+                       EprEk rE  k
+                                   q“                                       A system overview (Fig. 2) and optimization strategy (Fig.
+“          ‰T           T
+                                    “        ‰
+ dk lk ˆ dk rlk ˆs C σC rlk ˆs dk lk ˆ dk “ σI2ˆ2                        3) of our LIO are shown.
+                                               (13)                         1) Front End: Candidate feature points, representing por-
+  The MAP of the LiDAR feature residuals are                             tions of planes and edges, are extracted from raw LiDAR
+                                                2
+                                               rS
+                                                    k                    scans. A local feature map is maintained using recent frames,
+                                    1
+              pprSk | Sk , p, qq “ ?2πσ e´ 2σ                            enabling reliable relative pose estimation via scan-to-map
+                                    T r
+                                   rE                   dT
+                                                                  (14)
+                                       E                 Ek dEk
+                         1
+   pprEk | Ek , p, qq “ 2πσ e     ´ k2σ k      1
+                                            “ 2πσ e´       2σ
+                                                                         registration. Then coplanar and collinear feature candidates are
+                                                                         further processed to merge fragmented segments into coherent
+  The optimal states in sliding window from N to N + W are               planar or linear features.
+obtained by minimizing                                                      2) Back End: The back end operates at a lower frequency
+  ›     ›2           `W ´1 ›
+                  n“Nÿ                   ÿ`W ›
+                                       n“N                               in parallel with the front end. Relative poses from scan-to-map
+                             ›rIt ›2 `       ›rLt ›2 (15)
+                                  ›               ›
+              `                                                          alignment assist feature association and provide more accurate
+  ›     ›
+  ›rPtN ›                        n Σ  I          n σI
+         ΣP
+                       n“N                   n“N                         initialization than pure IMU integration. Scans containing
+where rPtN is the prior items from marginalization with FEJ;             new features may be selected as keyframes and inserted
+rItn is the residual of the IMU constraints [5]; rLtn is the             into a sliding-window joint optimization. To ensure real-time
+residual of LiDAR constraints int the form of (12).                      performance, keyframes are selected at most once every three
+   To preserve the consistency of the system, the FEJ meathod            frames.
+proposed in [21] is employed. Suppose that δ is an IMU                      Loop closure is detected by identifying nearby historical
+state or feature parameter in the sliding window, δ0 is the              frames. When a potential loop is found, ICP is applied between
+                                                        Br               the current scan and the historical local map to conﬁrm
+linearization point of the Jacobian Jδ , i.e. Jδ “ Bδ      |δ0 ,
+where r is introduced in (15). δ0 is updated if it is not the            closure. Upon conﬁrmation, global pose graph optimization
+marginalization term. Otherwise δ0 remains the same during               is performed.
+all subsequent optimization and marginalization steps. When
+variables are removed by marginalization using the Schur                                      APPENDIX A
+complement,                                                                                   P RELIMINARIES
+                                                                            If we have a set of smooth vector ﬁelds tfi uiPI and
+                  H “ J T W J,       b “ ´J T W r                 (16)   a C 8 function h on a manifold X with local coordinate
+                                                                         x1 , x2 , ..., xN .
+all set the linearization point at the initial values of the states
+                                                                            We compute the Lie derivatives
+moved into the marginalization term.
+   The proposed BA optimization offers the following advan-                      L0 h “ h    Lk`1
+                                                                                              fi ..fi     h “ ▽Lkfi ..fi h fik`1
+tages:
+                                                                                                1   k`1
+                                                                                                           Bλ
+                                                                                                                    1
+                                                                                                                       Bλ
+                                                                                                                         k          (17)
+                                                                                                    ▽λ “ r Bx   , ... Bx   s
+   1). As shown in (14), the covariance of the LiDAR con-                                                     1          N
+
+
+straints in (15) does not account for higher-order loss.                 for any k P N and C 1 function λ.
+                                                                                                                                                                                                      4
+
+
+
+   Deﬁne a standard basis of R3 as e1 , e2 , e3 .
+   According to local observability theorem in [31], unobserv-                                            nSj ,4 “ nSj ,5 “ nSj ,6 “ 0
+                                                                                                                                                                                                (25)
+able directions span the annihilator of observability codistri-                                    nSj ,7 “ r´pHn`j rnj ˆsgqT , pT rnj ˆsgsT
+bution
+           !                                                           )         @1 ď j ď n, where Hn`j “ pHnTj Hnj q´1 HnTj .
+    O “ ω P T ˚ X | ω “ ▽Lkfi1 ..fi h, 0 ď j ď k, ij P I                           When 1D1 “ 1, u “ 8,
+                                                k
+                                                                        (18)                                      Bs
+                                                                                       rnI,6 , nI,7 , nI,8 s “ rp Bθ CqT 0T rvˆs 0T 0T sT
+   In LIO system with plane and edge feature observa-                            rnSj ,6 , nSj ,7 , nSj ,8 s “ r´pHn`j rnj ˆsqT , ppT rnj ˆsqT sT
+tion model, denote the unobservable direction as n “                                                                                         (26)
+rnTs , nTbg , nTv , nTba , nTp |nTE1 , ...nTEm , nTS1 , ...nTSn sT such that     where n4 and n5 are same as (24) and (25).
+n P OK .                                                                           4) r(E) = 0, r(S) = 2: Suppose that
+   In Appendix B, we will give the unobservable distribution
+△. In Appendix C, our proof is divided into 3 steps:                                                      span tn1 , ...nn u “ span tn1 , n2 u                                                  (27)
+   1) Prove that nbg “ nba “ 0.
+                                                                                     When 1D1 “ 0, u “ 5
+   2) The unobservable distribution △ Ď OK by calculating
+the bases introduced in [25].                                                                        nI,4 “ r0T 0T prn1 ˆsn2 qT 0T 0T sT
+                                                                                                                                                                                                (28)
+   3) OK Ď △ by selecting ﬁnite Lie derivatives.                                                               Bs
+                                                                                                     nI,5 “ rp Bθ CgqT 0T VN ´1 0T 0T sT
+
+                            APPENDIX B                                           where N            “     rn1 , n2 , rn1 ˆsn2 s                                            and         V            “
+                  U NOBSERVABLE D ISTRIBUTION                                    rv T rn1 ˆsg, v T rn2 ˆsg, 0s
+  The declaration Dk is deﬁned as: D1 is g P                                                                      nSj ,4 “ 0
+span tn1 , ...nn u; D2 is l1T g “ 0; D3 is l1T nk “ 0p@1 ď                                                                                                                                      (29)
+                                                                                                   nSj ,5 “ r´pHn`j rnj ˆsgqT , pT rnj ˆsgsT
+k ď nq. Deﬁne r(S) = rankprn1 , n2 , ...nn sq and r(E) =
+rankprl1 , l2 , ...lm sq. Suppose that D is a declaration, the                       When 1D1 “ 1, u “ 6, nI,v pv ď 4q are same as above.
+indicator function of D is represented as                                                                        Bs
+                                                                                                       nI,5 “ rp Bθ Cn1 qT 0T U1T 0T 0T sT
+                               "                                                                                 Bs                                                                             (30)
+                                  1 D is true                                                          nI,6 “ rp Bθ Cn2 qT 0T U2T 0T 0T sT
+                         1D “                                   (19)
+                                  0 otherwise
+                                                                                                                   v T rn2 ˆsn1
+.                                                                                where U1 “                     nT
+                                                                                                                                  rn1 ˆsrn1 ˆsn2                                  and U2 “
+                                                                                                                 2 rn1 ˆsrn1 ˆsn2
+  Deﬁne the derivatives of stereographic projection coordinate                      v T rn1 ˆsn2
+                                                                                 nT
+                                                                                                   rn2 ˆsrn2 ˆsn1 .
+                                                                                  1 rn2 ˆsrn2 ˆsn1
+rxpux , uy q, ypux , uy q, zpux , uy qs P S 2 zN as a 3 ˆ 2 matrix
+                                                                            ﬁT            nSj ,5 “ r´pHn`j rnj ˆsn1 qT , ppT rnj ˆsn1 qT sT
+                            1`u2y ´u2x                                                                                                                                                          (31)
+                           »
+                                              ´2ux uy
+           Brx,y,zsT       p1`u 2 `u2 q2    p1`u2y `u2x q2
+                                                                 2ux
+                                                             p1`u2y `u2x q2 ﬂ             nSj ,6 “ r´pHn`j rnj ˆsn2 qT , ppT rnj ˆsn2 qT sT
+Hrx,y,zs “ Brux ,uy s “ 2 – ´2u y    x
+                                             1`u2x ´u2y
+                                  x uy                           2uy
+                           p1`u2y `u2x q2   p1`u2y `u2x q2   p1`u2y `u2x q2      n4 is same as (28) and (29).
+                                                          (20)                      5) r(S) = 3 or r(E) ě 2: The LIO system preserves at least
+it is trivial to check rankpHrx,y,zs q “ 2 and left null space                   4 unobservable directions corresponding the global translations
+of Hrx,y,zs is [x, y ,z].                                                        and global rotation about gravity.
+   Denote the unobservable distribution as
+                                                                                                Bs
+                          “                  ‰(                                       nI,4 “ rp Bθ CgqT 0T ´ prvˆsgqT 0T ´ prpˆsgqT sT
+                 △ “ col n1 n2 . . . nu                   (21)
+                                                                                                                                     „                 T
+                                                                                                                                      0     0 ´Λjy
+                                                                                 nEj ,4 “ r´pHl`j rlj ˆsgqT , 1`u2 1`u2 pHl`j rlj ˆsp                       Hl`j rlˆs ´ rpΛjx γj1 ` Λjy γj2 qˆsqgqT sT
+                                                                                                                 l1x  l1y             0     0 Λjx
+
+where u “ dimp△q. @0 ď v ď u, nv has the form                                                                nSj ,4 “ r´pHn`j rnj ˆsgqT , 0sT
+                                                                                                                                          (32)
+  “ T                                               ‰T
+   nI,v nTE1 ,v . . . nTEm ,v nTS1 ,v . . . nTSn ,v                     (22)       6) r(E) = 1: In addition to the directions declared in (23)
+                                                                                 and (32), 1D3 “ 1 and 1D2 1D3 “ 1 introduce 2 more
+and denote Hl`j “ pHlTj Hlj q´1 HlTj                                             unobservable directions
+                                                                                           Bs
+                                                                                 nI,5 “ rp Bθ CLG qT 0T ´ prvˆsLG qT 0T ´ prpˆsLG qT sT
+      “
+       nI,1“ , nI,2 , nI,3 “ r0T‰ 0T 0T 0T I3ˆ3 sT
+                              ‰
+
+            nSj ,1 , n‰Sj ,2 , nSj ,3 “ r0, ´nj sT                                              nI,6 “ r0T „0T l1T 0 T 0T sT
+                                                                                                                                                       T
+                                                                                                                                          0 0   ´Λjy
+ nEj ,1 , nEj ,2 , nEj ,3 “ r0, ´p1 ` u2ljx ` u2ljy qpHl`j rlj ˆsqT sT
+“
+                                                                                 nEj ,5 “ r´pHl`j rlj ˆsLG qT , 1`u2 1`u2 pHl`j rlj ˆsp                     Hl`j rlˆs ´ rpΛjx γj1 ` Λjy γj2 qˆsqLG qT sT
+                                                                                                                  l1x   l1y               0 0   Λjx
+                                                                        (23)                               nSj ,5 “ r´pHn`j rnj ˆsLG qT , 0sT
+   3) r(E) = 0 , r(S) = 1: When 1D1 “ 0, u “ 7                                                                           nEj ,6 “ nSj ,6 “ 0
+                                                                                                                                                                                                (33)
+            nI,4 “ r0T 0T pnK     T  T T T
+                               1 q1 0 0 s                                        where LG “ rlˆsg.
+                               K T
+            nI,5 “ r0 0 pn2 q1 0 0T sT
+                        T T          T
+                     Bs                                                 (24)
+           nI,6 “ rp Bθ Cn1 qT 0T 0T 0T 0T sT                                                                           APPENDIX C
+                Bs
+      nI,7 “ rp Bθ Cgq 0T v T rn1 ˆsgnT1 0T 0T sT
+                       T
+                                                                                                                    S KETCH OF THE P ROOF
+where pnK            K
+          1 q1 and pn1 q2 are two orthogonal unit vectors such                     In this section, we will use Einstein summation convention
+       K T
+that pn1 qi n1 “ 0.                                                              for simplifying expressions of summation.
+                                                                                                                                                                                                                                                                                                                  5
+
+
+
+   1) Subsystem with Only One Feature: Deﬁne functions F                                                  then rnbg ˆsrek ˆsCl1 “ 0p@k “ 1, 2, 3q. We deduce that
+and G from the state  “ space of LIO system‰Tto its subspace                                              rnbg ˆsrCl1 ˆs “ 0. By Lemma C, nbg “ 0.
+such that F pxq “ sT , bTg , v T , bTa , pT |Ē1 and Gpxq “                                                                                                                                    „
+                                                                                                                                                                                                                    0
+                                                                                                                                                                                                                                                                                                                 
+“ T T T T T             ‰T                                                                                λE0 “ L2f0 f0 h ` big L2f i f0 “
+ s , bg , v , ba , p |S1 . The observability codistributions                                                                                                              1                      rbg ˆsC rl1 ˆs v„` Crl1 ˆsg ` 
+                                                                                                                                                                                                                               rba ˆsCl1
+of these two subsystem are OE and OS . The sets of Lie                                                                                                                                                                                       0
+                                                                                                                                      λkE2 “ L2f0 f k h ` big L2f i f k “
+derivatives corresponding to the plane and edge observation                                                                                                                   2                                1     2                  ´rek ˆsCl1
+S
+  h1 and E h1 can be expressed as                                                                                                                                                                                                                                                                        (42)
+                                                                                                                 „
+                                                                                                                                                         ▽λE0 ` bka ▽ λkE2 ` blg ▽ λlE1                                                                                                                           
+                                                                                                                               0                                        0        0                                          0     0                                     0                                     0
+  F ˚ OE “ tF ˚ ω|ω P OE u , G˚ OS “ tG˚ ω|ω P OS u (34)                                                  “
+                                                                                                                       rC rl1 ˆs gˆs Bθ
+                                                                                                                                     Bs                           ´rC rl1 ˆs vˆs 0                                       ´rCl1 ˆs 0                                 ´CrgˆsHl1                                 0
+                              K                                                                                                                                                                                                                                                                          (43)
+   If any vector ﬁeld nsub P OE   and OSK satisﬁes that nbg “
+                          K                                                                               multiplying n
+nba “ 0, then @n P O , nbg “ nba “ 0. It is because
+@n P OK and ω P OE or µ P OS , ωpF˚ nq “ µpG˚ nq “                                                                                                 0 “ ´rCl1 ˆsnba ` ▽pCrl1 ˆsgqn                                                                                                                        (44)
+F ˚ ωpnq “ G˚ µpnq “ 0
+                                                                                                          multiplying f1h , L1f h λE0 ` bka L1f h λkE2 ` blg L1f h λlE1 “
+   Now we will focus on the observability of the subsystem.                                               „                  1                1                1
+
+   Lemma C : If rxˆsryˆs “ 0 and y ‰ 0, then x “ 0.                                                                0
+                                                                                                                             . Taking derivatives and multiplying n,
+                                                                                                           ´reh ˆsCrl1 ˆsg
+   proof. If x ‰ 0, rxˆsrxˆsy “ ´rxˆsryˆsx “ 0. The
+solution is that x “ kypk ‰ 0q. Then kryˆsryˆs “ 0, which                                                                            rnba ˆsrehˆsCl1 “ ´reh ˆs ▽ pCrl1 ˆsgqn                                                                                                                             (45)
+is contrast to k ‰ 0.                                       
+                         k      2         i 2                                                               Combining         (44)-(45)      by       Jacobi     identity,
+   (1.1) Plane: Deﬁne λS1 “ Lf0 f k h ` bg Lf i f k h “ 0
+                                                           1               1   1                          rCl1 ˆsrnba ˆseh “ 0 p@hq. By Lemma C that nba “ 0.
+                                                                                                            2) Basis Function Calculation: The basis functions are
+0 “ ▽λkS1 “ ▽L2f0 f k h ` big ▽ L2f i f k h ` L2f i f k h ▽ big                                           variables in the observability codistribution. Besides ▽bg and
+                                     1                           1   1             1       1
+                                                                                                   (35)   ▽ba , deﬁne a ﬁnite generated codistribution
+    Therefore, @n P OK                                                                                                 »
+                                                                                                                          ▽pCnk q
+                                                                                                                                      ﬁ
+                                                                                                                                          »
+                                                                                                                                              rCnk ˆs Bθ
+                                                                                                                                                      Bs      0      0        0     0| . . .                              0                                                  0               . . . CHnk      0 ...
+                                                                                                                                                                                                                                                                                                                    ﬁ
+                                                                                                                                          —        0          0      0        0    nTk | . . .                            0                                                  0               . . . pT Hnk    1 . . .ﬃ
+                                                                                                                      —▽ppT nk ` OAk qﬃ —
+                                                                                                                                                                    nTk                                                                                                                      . . . v T Hnk
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                      —               ﬃ —          0          0               0     0| . . .                              0                                                  0                               0 . . .ﬃ
+                                                                                                                      —   ▽pnkT vq    ﬃ —
+                                                                                                                                                   0          0      0        0     0| . . .                              0                                                  0               . . . g T Hnk   0
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                                                                                                                                                                                                               . . .ﬃ
+
+                                 pL2f i f k h ▽ big q n “ 0
+                                                                                                          „          —        T
+                                                                                                                                      ﬃ —
+                                                                                                          ŌSk        —   ▽pnk gq     ﬃ “ — rClk ˆs Bθ
+                                                                                                                                      ﬃ —
+                                                                                                                                                              0      0        0     0| . . .                             CHlk                                                0               ...       0     0
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                                                                                                                                                                                                               . . .ﬃ
+                                                                                                   (36)   ŌEk
+                                                                                                                     “—
+                                                                                                                      —
+                                                                                                                      —
+                                                                                                                      —
+                                                                                                                      —
+                                                                                                                          ▽pClk q
+                                                                                                                           ▽dEk
+                                                                                                                                      ﬃ
+                                                                                                                                      ﬃ —
+                                                                                                                                      ﬃ —
+                                                                                                                      – ▽pCrlk ˆsvq ﬂ —
+                                                                                                                                          —
+                                                                                                                                      ﬃ — rd ˆs Bθ
+                                                                                                                                                Ek
+                                                                                                                                                     Bs
+
+                                                                                                                                                     Bs       0      0        0 C rlk ˆs | . . . ´CrpΛkx γk1 ` Λky γk2 ` pqˆsHlk ` Crlk ˆs
+                                                                                                                                                                                                                                             „
+                                                                                                                                                                                                                                              0
+                                                                                                                                                                                                                                              0
+                                                                                                                                                                                                                                                  0
+                                                                                                                                                                                                                                                  0
+                                                                                                                                                                                                                                                      ´Λky
+                                                                                                                                                                                                                                                      Λkx
+                                                                                                                                                                                                                                                             T
+                                                                                                                                                                                                                                                                  p1 ` u2lkx ` u2lky qCHlk   ...     0
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                                                                                                                                                                                                             0 . . .ﬃ
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                     1   1                                                                              ▽pCrlk ˆsgq
+                                                                                                                                          –rCrl ˆsvˆs Bθ
+                                                                                                                                                k        Bs   0   C rlk ˆs    0     0| . . .                          ´CrvˆsHlk                                              0               ...     0
+                                                                                                                                                                                                                                                                                                                    ﬃ
+                                                                                                                                                                                                                                                                                                             0 . . .ﬂ
+                                                                                                                                                         Bθ
+                                                                                                                                            rCrlk ˆsgˆs Bs    0      0        0     0| . . .                          ´CrgˆsHlk                                              0               ...     0       0 ...
+
+
+then rnbg ˆsrek ˆsCn1 “ 0p@k “ 1, 2, 3q. We deduce that                                                                                                                           (46)
+rnbg ˆsrCn1ˆs “ 0. By Lemma C, nba “„ 0.                                                                  It is trivial to verify the unobservable vectors annihilating (46).
+                                                            0
+                                                                                                         Because all 1-form in O is the linear combination of the basis
+  Denote λS0 “ L2f0 f0 h ` big L2f i f0 h “                                                               functions, △ Ď OK .
+                                         1          nT1pg ´ C T ba q
+                                           „
+                                                0                                                             3) Rank Calculation: Basis functions in (46) can be ob-
+and λkS2 “ L2f0 f k h ` big L2f i f k h “               . Then                                            tained by ﬁnite linear combination of the Lie derivatives
+                 2             1 2          nT1 C T ek
+                                                                                                          ▽bg , ▽ba and ▽Llfj ...fj E hk , ▽Llfi ...fi S hk pl ď 2q.
+                       „                                                                                                             1     l              1   l
+                        0           0        0 0 0          0      0                                          The last issue is the rank calculation. Denote a
+▽λS0 ` bka ▽ λkS2 “
+                        0 ´nT1 C T 0 0 0 g T Hn1 0                                                        p6`12m`6nqˆp15`4m`3nq observability matrix as Of “
+                                                                                                                                                                          ‰T
+                                                                  (37)
+                                                                                                          “ T                 T
+                                                                                                           ŌE1 . . . ŌE        m
+                                                                                                                                     ŌST1 . . . ŌSTn ▽bTg ▽bTa ,
+              1             k 1       k
+  Therefore Lf l λS0 ` ba Lf l λS2 “ 0 and                                                                where ŌSk and ŌEk are deﬁned in (46). The right null space
+                         1                     1
+                                                                                                          of Of is the unobervable distribution. Deﬁne the left null
+                        L2f l f m λS0 ` bka L2f l f m λkS2 “ 0                                     (38)   vector of Of as
+                             1 1                       1 1
+
+                                                                                                              LN E 1 . . . LN E m LN S 1 . . . LN S n 0T3 0T3
+                                                                                                             “                                                                      ‰
+    (38) can be rewrite as
+                                                                                                                                                                                  (47)
+L4f0 f0 f l f m h ` big L4f i f0 f l f m h ` bka L4f0 f k f l f m h ` bka big L4f i f k f l f m h “ 0     where LN E k “ rLN E k ,1 , LN E k ,2 , LN E k ,3 , LN E k ,4 s
+         1 1                 1    1 1                  2   1 1                     1   2   1   1
+
+                                     „                                                            (39)   and LN S k “ rLN S k ,1 , LN S k ,2 , LN S k ,3 , LN S k ,4 s.
+                                     0                                                                    LN TE k ,i , LN TS k ,1 P R3 and LN S k ,j P R pj ‰ 1q.
+where L4f0 f k f l f m h “                                                   .
+            2 1 1         ´eTk rel ˆsrCn1 ˆsem                                                                Using Einstein summation convention, the equations are
+    Take the derivative of (39) and multiply n,
+                                                                                                          $
+                                                                                                                                        LN S k ,2 “ 0 piq
+                    ´eTk rel ˆsrCn1 ˆsem ▽ bka n “ 0                                               (40)
+                                                                                                          ’
+                                                                                                          ’                           T
+                                                                                                                          LN    S ,3 k ` LN E r ,3 Crlr ˆs “ 0
+                                                                                                                                    n                                piiq
+                                                                                                          ’
+                                                                                                          ’
+                                                                                                          ’                      k
+                                                                                                          ’
+                                                                                                                                 LN E k ,2 CHlk “ 0 p@kq piiiq
+                                                                                                          &
+it can be concluded that nTba rel ˆsrCn1ˆsem “ 0 p@l, m P                                                                         T T              T  T             T T
+t1, 2, 3uq. By Lemma C, nba “ 0.                                                                          ’LN S k ,1 “ kS k ,1 nk C ´ LN S k ,3 v C ´ LN S k ,4 g C p@kq pivq
+                                                                                                          ’
+                                                                                                          ’                                   T      T
+                                                                                                          ’  LN    “k   l C ´ LN
+                                                                                                                           E k ,1   rCpΛ γ ` Λ γ ` pqˆs ` LN
+                                                                                                                                       E k ,1 k              rCvˆs ` LN
+                                                                                                                                                                   E k ,2 rCgˆs p@kq pvq
+                                                                                                                                                                                      kx k1            ky k2                             E k ,3                              E k ,4
+   (1.2) Edge: Deﬁne dEk “ C rl       „ k ˆs pΛkx γk1 `Λky
+                                                          γk2 `pq,
+                                                                                                          ’
+                                                                                                          ’
+                                                                                                          %
+                                                                                                                 LN S k ,1 rCnk ˆs ` LN E r ,1 rClr ˆs ` LN E r ,2 rdEr ˆs ` LN E r ,3 rCrlr ˆsvˆs ` LN E r ,4 rCrlr ˆsgˆs “ 0                                                                               pviq
+                                                0
+λkE1 “ L2f0 f k h ` big L2f i f k h “                                                                                                                                                                                                                                                                    (48)
+             1             1 1         ´rek ˆsC rl1 ˆs v                                                  Combining equation piiiq ´ pviq by Jacobi identity,
+„ 
+  0                                                                                                       0 “ LN S k ,4 g T C T rCnk ˆs ` LN E r ,4 rClr ˆsrCgˆs ` LN E r ,2 rClr ˆsrCpΛrxγr1 ` Λry γr2 ` pqˆs ` pLN S k ,3 nTk C T ` LN E r ,3 rClr ˆsqrCvˆs
+      “ ▽λkE1 “ ▽L2f0 f k h ` big ▽ L2f i f k h ` L2f i f k h ▽ big
+  ˚                           1               1 1       1 1                                                   “ ´LN S k ,4 nTk C T rCgˆs ` LN E r ,4 rClr ˆsrCgˆs                                                                                                                                  pvi1 q
+                                                               (41)                                                                                                                                                                                                                                 (49)
+                                                                                                                                                             6
+
+
+
+the second equation is based on equation piq ´ piiiq.                          [16] P. Geneva, K. Eckenhoff, Y. Yang, and G. Huang, “LIPS: LiDAR-
+   When r(E) = 0, piiq has ´rpSq ` n additional degrees of                          Inertial 3D Plane SLAM,” in Proc. IEEE/RSJ Int. Conf. In-
+                                                                                    tell. Robots Syst. (IROS), Madrid, Spain, 2018, pp. 123–130, doi:
+freedom, pivq has n additional degrees of freedom and pvi1 q                        10.1109/IROS.2018.8594463.
+has ´rpSq ` n ` 1D1 additional degrees of freedom. Hence,                      [17] C. Chen, Y. Yang, P. Geneva, and G. Huang, “FEJ2: A consistent visual-
+dimp△q = p15 ` 3nq ´ p6 ` 6n ´ 3n ´ 1D1 ` 2rpSqq “ 9 ´                              inertial state estimator design,” in Proceedings of the 2022 International
+                                                                                    Conference on Robotics and Automation (ICRA), Philadelphia, PA, USA,
+2rpSq ` 1D1 .                                                                       2022, pp. 9506–9512, doi: 10.1109/ICRA46639.2022.9811831.
+   When r(E) = 1, the degrees of freedom are as follows: piiq:                 [18] G. P. Huang, A. I. Mourikis, and S. I. Roumeliotis, “Analysis and im-
+1D3 ` n ` 3m ´ 3, piiiq: m, pivq: n, pvq: m and pvi1 q: n `                         provement of the consistency of extended Kalman ﬁlter based SLAM,”
+                                                                                    in Proc. IEEE Int. Conf. Robot. Autom. (ICRA), Pasadena, CA, USA,
+3m ´ 2 ` 1D3 1D2 . dim(△) “ p15 ` 6m ` 3nq ´ p6 ` 5 `                               2008, pp. 473–479, doi: 10.1109/ROBOT.2008.4543252.
+12m ` 6n ´ 8m ´ 3n ´ 1D3 ´ 1D3 1D2 q “ 4 ` 1D3 ` 1D3 1D2 .                     [19] M. Li and A. I. Mourikis, “High-precision, consistent EKF-based visual-
+When r(S) = 0, 1D3 “ 1.                                                             inertial odometry,” Int. J. Robot. Res., vol. 32, no. 6, pp. 690–711, 2013.
+                                                                               [20] S. Leutenegger, Unmanned Solar Airplanes: Design and Algorithms for
+   When r(E) ě 2, the degrees of freedom are as follows: piiq:                      Efﬁcient and Robust Autonomous Operation, Doctoral dissertation, 2014.
+n ` 3m ´ 3, piiiq: m, pivq: n, pvq: m and pvi1 q: n ` 3m ´ 2.                  [21] J. Engel, V. Koltun, and D. Cremers, “Direct Sparse Odometry,” IEEE
+dim(△) “ p15`6m`3nq´p6`5`12m`6n´8m´3nq “ 4.                                         Trans. Pattern Anal. Mach. Intell., vol. 40, no. 3, pp. 611–625, Mar. 1,
+                                                                                    2018, doi: 10.1109/TPAMI.2017.2658577.
+                                                                               [22] C. Chen, P. Geneva, Y. Peng, W. Lee, and G. Huang, “Optimization-
+                             R EFERENCES                                            Based VINS: Consistency, Marginalization, and FEJ,” in 2023 IEEE/RSJ
+                                                                                    International Conference on Intelligent Robots and Systems (IROS),
+ [1] C. Cadena, L. Carlone, H. Carrillo, Y. Latif, D. Scaramuzza, J. Neira,         Detroit, MI, USA, 2023, pp. 1517–1524
+     I. Reid, and J. J. Leonard, “Past, present, and future of simultaneous    [23] G. P. Huang, A. I. Mourikis, and S. I. Roumeliotis, “Observability-
+     localization and mapping: Toward the robust-perception age,” IEEE              based rules for designing consistent EKF SLAM estimators,”
+     Transactions on Robotics, vol. 32, no. 6, pp. 1309–1332, 2016.                 Int. J. Robot. Res., vol. 29, no. 5, pp. 502–528, 2009, doi:
+ [2] J. Zhang and S. Singh, “LOAM: Lidar odometry and mapping in real-              10.1177/0278364909353640.
+     time,” in Proc. Robotics: Science and Systems (RSS), 2014.                [24] G. P. Huang, N. Trawny, A. I. Mourikis, S. I. Roumeliotis, and B. An-
+ [3] T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus,                  derson, “Observability-based consistent EKF estimators for multi-robot
+     “LIO-SAM: Tightly-coupled lidar inertial odometry via smoothing and            cooperative localization,” Autonomous Robots, vol. 30, no. 1, pp. 99–
+     mapping,” in Proc. IEEE/RSJ Int. Conf. on Intelligent Robots and               122, Jan. 2011, doi: 10.1007/s10514-010-9207-y.
+     Systems (IROS), 2020, pp. 5135–5142.                                      [25] J. A. Hesch, D. G. Kottas, S. L. Bowman, and S. I. Roumeliotis,
+ [4] W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-LIO2: Fast direct            “Camera-IMU-based localization: Observability analysis and consis-
+     LiDAR-inertial odometry,” IEEE Transactions on Robotics, vol. 38, no.          tency improvement,” The International Journal of Robotics Research,
+     4, pp. 2053–2073, 2022.                                                        vol. 33, no. 1, pp. 182–201, Jan. 2013, doi: 10.1177/0278364913509675.
+ [5] H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3D lidar inertial odometry   [26] Y. Yang and G. Huang, “Observability analysis of aided INS
+     and mapping,” in Proc. IEEE International Conference on Robotics and           with heterogeneous features of points, lines, and planes,” IEEE
+     Automation (ICRA), 2019, pp. 3144–3150.                                        Transactions on Robotics, vol. PP, no. 99, pp. 1–20, 2019, doi:
+ [6] J. Lin and F. Zhang, “LOAM-Livox: A fast, robust, high-precision               10.1109/TRO.2019.2927835.
+     LiDAR odometry and mapping package for LiDARs of small FoV,”              [27] M. P. do Carmo, Riemannian Geometry, 1st ed., ser. Mathematics: The-
+     in Proc. IEEE International Conference on Robotics and Automation              ory & Applications. Boston, MA, USA: Birkhäuser Boston, Jan. 1992.
+     (ICRA), 2020, pp. 3126–3131.                                                   ISBN: 978-0-8176-3490-2.
+ [7] T. Shan and B. Englot, “LeGO-LOAM: Lightweight and ground-                [28] Y.Bar-Shalom,X.R.Li, and T.Kirubarajan, Estimation With Applications
+     optimized lidar odometry and mapping on variable terrain,” in Proc.            to Tracking and Navigation: Theory Algorithms and Software. Hoboken,
+     IEEE/RSJ Int. Conf. on Intelligent Robots and Systems (IROS), 2018,            NJ, USA: John Wiley Sons, 2004.
+     pp. 4758–4765.                                                            [29] Z. Yan, L. Sun, T. Krajnik, and Y. Ruichek, “EU Long-term Dataset
+ [8] H. Ye, Y. Chen, and M. Liu, “Tightly Coupled 3D Lidar Inertial                 with Multiple Sensors for Autonomous Driving,” in Proc. of the 2020
+     Odometry and Mapping,” in 2019 International Conference on Robotics            IEEE/RSJ Int. Conf. on Intelligent Robots and Systems (IROS), Las
+     and Automation (ICRA), Montreal, QC, Canada, 2019, pp. 3144–3150,              Vegas, NV, USA, Oct. 2020, pp. 10697–10704.
+     doi: 10.1109/ICRA.2019.8793511.                                           [30] D. He, W. Xu, N. Chen, F. Kong, C. Yuan, and F. Zhang, “Point-LIO:
+ [9] K. Li, M. Li, and U. D. Hanebeck, “Towards High-Performance Solid-             robust high-bandwidth light detection and ranging inertial odometry,”
+     State-LiDAR-Inertial Odometry and Mapping,” in IEEE Robotics and               Advanced Intelligent Systems, vol. 5, no. 2, p. 2200459, 2023. [Online].
+     Automation Letters, vol. 6, no. 3, pp. 5167–5174, July 2021, doi:              Available: https://doi.org/10.1002/aisy.202200459
+     10.1109/LRA.2021.3070251.                                                 [31] A. Isidori, Nonlinear Control Systems. Berlin, New York: Springer-
+[10] C. Qin, H. Ye, C. E. Pranata, J. Han, S. Zhang, and M. Liu,                    Verlag, 1989.
+     “LINS: A Lidar-Inertial State Estimator for Robust and Efﬁcient           [32] M. D. Shuster, “A survey of attitude representations,” Journal of the
+     Navigation,” in 2020 IEEE International Conference on Robotics                 Astronautical Sciences, vol. 41, no. 4, pp. 439–517, 1993.
+     and Automation (ICRA), Paris, France, 2020, pp. 8899–8906, doi:
+     10.1109/ICRA40945.2020.9197567.
+[11] Z.Liu, X.Liu, and F.Zhang,“Efﬁcient and consistent bundle adjustment
+     on lidar point clouds,” IEEE Transactions on Robotics, vol. 39, no. 6,
+     pp.4366–4386,2023.
+[12] L. Zhou, S. Wang, and M. Kaess, “π-LSAM: LiDAR Smoothing
+     and Mapping With Planes,” in Proc. IEEE Int. Conf. Robot.
+     Autom. (ICRA), Xi’an, China, 2021, pp. 5751–5757, doi:
+     10.1109/ICRA48506.2021.9561933.
+[13] L. Zhou, G. Huang, Y. Mao, J. Yu, S. Wang, and M. Kaess, “PLC-
+     LiSLAM: LiDAR SLAM With Planes, Lines, and Cylinders,” IEEE
+     Robot. Autom. Lett., vol. 7, no. 3, pp. 7163–7170, Jul. 2022, doi:
+     10.1109/LRA.2022.3180116.
+[14] Z. Liu and F. Zhang, “BALM: Bundle adjustment for lidar mapping,”
+     IEEE Robotics and Automation Letters, vol. 6, no. 2, pp. 3184–3191,
+     Apr. 2021, doi: 10.1109/LRA.2021.3062815.
+[15] C. Yuan, W. Xu, X. Liu, X. Hong, and F. Zhang, “Efﬁcient and
+     Probabilistic Adaptive Voxel Mapping for Accurate Online LiDAR
+     Odometry,” IEEE Robot. Autom. Lett., vol. 7, no. 3, pp. 8518–8525,
+     Jul. 2022, doi: 10.1109/LRA.2022.3187250.
+

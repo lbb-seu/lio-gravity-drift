@@ -1,0 +1,94 @@
+{
+  "bags": [
+    {
+      "file": "2021-07-01-10-37-38-quad-easy.bag",
+      "message_count": 232809,
+      "clouds": 1991,
+      "samples": {
+        "/os_cloud_node/points": {
+          "type": "sensor_msgs/PointCloud2",
+          "stamp": 1625132068.858555,
+          "bytes": 6291456
+        },
+        "/os_cloud_node/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625132068.9734714,
+          "bytes": null
+        },
+        "/alphasense_driver_ros/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625132068.9848173,
+          "bytes": null
+        }
+      }
+    },
+    {
+      "file": "2021-07-01-10-40-50_0-stairs.bag",
+      "message_count": 139209,
+      "clouds": 1190,
+      "samples": {
+        "/os_cloud_node/points": {
+          "type": "sensor_msgs/PointCloud2",
+          "stamp": 1625132454.9279726,
+          "bytes": 6291456
+        },
+        "/os_cloud_node/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625132455.002352,
+          "bytes": null
+        },
+        "/alphasense_driver_ros/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625132454.998584,
+          "bytes": null
+        }
+      }
+    },
+    {
+      "file": "2021-07-01-11-31-35_0-quad-medium.bag",
+      "message_count": 223429,
+      "clouds": 1910,
+      "samples": {
+        "/os_cloud_node/points": {
+          "type": "sensor_msgs/PointCloud2",
+          "stamp": 1625135499.8887994,
+          "bytes": 6291456
+        },
+        "/os_cloud_node/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625135500.0065355,
+          "bytes": null
+        },
+        "/alphasense_driver_ros/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625135499.9872706,
+          "bytes": null
+        }
+      }
+    },
+    {
+      "file": "2021-07-01-11-35-14_0-quad-hard.bag",
+      "message_count": 219926,
+      "clouds": 1880,
+      "samples": {
+        "/os_cloud_node/points": {
+          "type": "sensor_msgs/PointCloud2",
+          "stamp": 1625135720.976542,
+          "bytes": 6291456
+        },
+        "/os_cloud_node/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625135721.004177,
+          "bytes": null
+        },
+        "/alphasense_driver_ros/imu": {
+          "type": "sensor_msgs/Imu",
+          "stamp": 1625135720.999211,
+          "bytes": null
+        }
+      }
+    }
+  ],
+  "gt_files": 8,
+  "container_mount_read_only": true
+}

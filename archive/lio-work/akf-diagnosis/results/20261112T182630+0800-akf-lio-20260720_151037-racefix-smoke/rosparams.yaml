@@ -1,0 +1,61 @@
+adap_voxel_size_en: true
+akf_update_alpha: 1
+common:
+  imu_topic: /os_cloud_node/imu
+  lid_topic: /os_cloud_node/points
+init_uncertainty: 0.01
+ivox_grid_resolution: 0.5
+ivox_nearby_type: 26
+mapping:
+  acc_cov: 0.1
+  b_acc_cov: 0.0001
+  b_gyr_cov: 0.0001
+  extrinsic_R:
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  extrinsic_T:
+  - 0
+  - 0
+  - 0
+  gyr_cov: 0.1
+  lidar_cov: 0.001
+max_iteration: 3
+point_filter_num: 1
+preprocess:
+  blind: 1
+  lidar_type: 3
+  scan_line: 64
+  time_scale: 1.0e-09
+publish:
+  dense_publish_en: false
+  gaussian_pub_dis: 10
+  gaussian_pub_min_cnt: 5
+  gaussian_publish_en: false
+  map_publish_en: false
+  path_publish_en: false
+  scan_reg_pub_en: false
+rosdistro: 'noetic
+
+  '
+roslaunch:
+  uris:
+    host_127_0_0_1__39431: http://127.0.0.1:39431/
+    host_127_0_0_1__42387: http://127.0.0.1:42387/
+rosversion: '1.17.4
+
+  '
+run_id: 86eaa9c6-de83-11f1-8a35-a20af63ed351
+runtime_pos_log_enable: false
+t_mal: 7.82
+t_ratio_b: 1
+t_stop_pseudo_merge: 1
+target_point_size: 2000
+time_to_delete_local_map: 10000
+use_sim_time: true

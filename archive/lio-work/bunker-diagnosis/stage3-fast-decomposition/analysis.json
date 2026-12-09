@@ -1,0 +1,183 @@
+{
+  "baseline_trajectory": "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/trajectory.tum",
+  "analyzed_header_range": [
+    1784535039.4863389,
+    1784535943.5858638
+  ],
+  "consumed_imu_index_range": [
+    37,
+    90438
+  ],
+  "reference_summary": {
+    "0.5s": {
+      "N": 1808,
+      "pred_minus_kiss_rate_mean_radps": [
+        4.106320965205441e-06,
+        -0.0007563002319917458,
+        -0.0001842192760821147
+      ],
+      "pred_minus_kiss_rate_rms_radps": [
+        0.004515671296943372,
+        0.0037026813894707293,
+        0.0017143317616622516
+      ],
+      "update_dot_pred_minus_kiss_fraction_negative": 0.6133849557522124,
+      "note": "Rotation-vector transport sums approximate finite block increments; KISS is not attitude GT. Negative dot means correction opposes reference difference."
+    },
+    "1.0s": {
+      "N": 904,
+      "pred_minus_kiss_rate_mean_radps": [
+        -8.291574632956108e-06,
+        -0.0007535313684025578,
+        -0.00019085592908585946
+      ],
+      "pred_minus_kiss_rate_rms_radps": [
+        0.0028968205758754767,
+        0.002430709769338198,
+        0.001113350866560105
+      ],
+      "update_dot_pred_minus_kiss_fraction_negative": 0.6559734513274337,
+      "note": "Rotation-vector transport sums approximate finite block increments; KISS is not attitude GT. Negative dot means correction opposes reference difference."
+    }
+  },
+  "N_frames": 9042,
+  "N_intervals": 9041,
+  "imu_N": 90450,
+  "scan_indices": [
+    4,
+    9045
+  ],
+  "scan_contiguous": true,
+  "input_imu_dt": {
+    "min": 0.009999513626098633,
+    "median": 0.009999990463256836,
+    "mean": 0.01000105119383889,
+    "max": 0.010118961334228516
+  },
+  "frame_dt": {
+    "min": 0.05560135841369629,
+    "median": 0.10002470016479492,
+    "mean": 0.09999994745877923,
+    "max": 0.14481377601623535
+  },
+  "integration_dt": {
+    "min": 4.76837158203125e-07,
+    "median": 0.009999990463256836,
+    "mean": 0.009091727086893094,
+    "max": 0.010118961334228516
+  },
+  "extrapolation_dt": {
+    "min": 1.1920928955078125e-06,
+    "median": 0.0051882266998291016,
+    "mean": 0.005141272638213541,
+    "max": 0.009999513626098633
+  },
+  "integration_span_error_max_s": 0.0,
+  "composition_max_matrix_error": 2.55351295663786e-15,
+  "predict_pitch_sum_deg": -17.507141260383104,
+  "update_pitch_sum_deg": -3.4287718853313294,
+  "net_pitch_deg": -20.935913145715237,
+  "predict_local_rotvec_sum_deg": [
+    15.694262093565973,
+    -91.18692348315574,
+    -72.50267920464822
+  ],
+  "update_local_rotvec_sum_deg": [
+    -1.0594838742827248,
+    -4.455647398498634,
+    0.29736056227921626
+  ],
+  "linear_alternative_pitch_pred_sum_deg": -17.034737693505864,
+  "linear_rotation_difference_deg": {
+    "min": 9.001068553935658e-06,
+    "median": 0.003789272821090893,
+    "mean": 0.005523365385580865,
+    "max": 0.057652019168484676
+  },
+  "bg_quantum_radps": [
+    5e-08,
+    5e-07,
+    5e-09
+  ],
+  "bg_signed_halfquantum_pitch_sum_change_deg": [
+    -0.024877496312297038,
+    0.02487749631713148
+  ],
+  "quaternion_norm_abs_error": {
+    "min": 1.5765166949677223e-14,
+    "median": 2.2389640141895484e-10,
+    "mean": 2.403589494730556e-10,
+    "max": 7.240771315863981e-10
+  },
+  "quaternion_roundtrip_rotation_error_deg": {
+    "min": 0.0,
+    "median": 0.0,
+    "mean": 1.0098086588425074e-09,
+    "max": 7.574999204265638e-08
+  },
+  "quaternion_conservative_endpoint_angle_bound_deg": 2.291831180523293e-07,
+  "cached_prev_euler_error_deg": {
+    "min": 1.7462538212187154e-08,
+    "median": 0.00010816628442633103,
+    "mean": 0.00017210556667739227,
+    "max": 0.0005011660703127293
+  },
+  "segments": [
+    {
+      "start_s": 0,
+      "N": 1496,
+      "predict_pitch_deg": -0.4668751346367786,
+      "update_pitch_deg": -2.0449447178747606,
+      "net_pitch_deg": -2.511819852511539
+    },
+    {
+      "start_s": 150,
+      "N": 1500,
+      "predict_pitch_deg": 4.635220532390246,
+      "update_pitch_deg": -0.9558654017442352,
+      "net_pitch_deg": 3.6793551306460106
+    },
+    {
+      "start_s": 300,
+      "N": 1500,
+      "predict_pitch_deg": -14.282008079081697,
+      "update_pitch_deg": -1.9313294557322354,
+      "net_pitch_deg": -16.21333753481393
+    },
+    {
+      "start_s": 450,
+      "N": 1500,
+      "predict_pitch_deg": -11.255880680942235,
+      "update_pitch_deg": 0.17590156011826352,
+      "net_pitch_deg": -11.079979120823971
+    },
+    {
+      "start_s": 600,
+      "N": 1500,
+      "predict_pitch_deg": 31.80687982642946,
+      "update_pitch_deg": -1.2044912995239017,
+      "net_pitch_deg": 30.602388526905557
+    },
+    {
+      "start_s": 750,
+      "N": 1545,
+      "predict_pitch_deg": -27.944477724542097,
+      "update_pitch_deg": 2.5319574294255403,
+      "net_pitch_deg": -25.412520295116558
+    }
+  ],
+  "tests": "known bias, exp/log, noncommuting composition, nine-decimal quaternion roundtrip passed",
+  "sources_sha256": {
+    "work/bunker-diagnosis/stage1-leveling/imu-raw.npz": "9ee2d2930e5948859fd7e758e40caaa10f9c22f9ca9b81c3d72cf81e2857e5a9",
+    "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/trajectory.tum": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+    "work/bunker-diagnosis/motion-bias/source-mat_pre.txt": "be29d46fabb4309c01745101de269fc4ae2a05f19193ade87e853ee863322d2f",
+    "results/bunker/20260720_151037-scan-times.json": "f96d6dc287120f04fbab119d61dcf118356e1e593065454275b8b440ab9ccb72",
+    "work/bunker-diagnosis/stage1-leveling/rtk-derivatives.csv": "1d9ba59d6d4ec9f6f032ba0c82577e2eac87dc2e69181c9fe955d33c270ad391",
+    "results/kiss-icp/20261111T125919-20260720_151037/trajectory.tum": "5b2b3b6f8faa3f59b8cf48c4c539225891f280dee0260b4c7638f32fc4f69be4",
+    "algorithms/fastlio2/src/FAST_LIO/src/IMU_Processing.hpp": "a456016e268680555919f58ae066354fd297a27f49be197292452f4147e1e0f5",
+    "algorithms/fastlio2/src/FAST_LIO/src/laserMapping.cpp": "edba2d22e98507c86c61126dcca6c2c3ad369e418d0b82f2be9e19f3ee757ac8",
+    "algorithms/fastlio2/src/FAST_LIO/include/use-ikfom.hpp": "1ee2c078ee757ff2dffedf48da764daec152baa79876a70785d010cc2e6165ab",
+    "work/bunker-diagnosis/motion-bias/source-mat_pre-identity.json": "07db6ec1e6f1a6483b4dd55c9c03e9fc53a51efe10315075951475d2d59562e9",
+    "results/bunker/20261110T123823+0800-fastlio2-20260720_151037/rosparams.yaml": "99f99564b14b9d2872c20fa852373ed3fc789bbaaf9dac67d6b9bab244892dc4"
+  }
+}

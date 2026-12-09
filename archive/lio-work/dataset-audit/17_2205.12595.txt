@@ -1,0 +1,3402 @@
+Wildcat: Online Continuous-Time 3D Lidar-Inertial SLAM
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Reading mode hides the chrome and the empty .arxiv-html-header marker: the pinned JS reads
+     the marker's display to know which way to toggle. The marker draws no box. */
+  .arxiv-html-header { display: contents; }
+  html[data-reading-mode="enabled"] :is(.arxiv-html-site-chrome, .arxiv-html-header, .ds-site-footer) { display: none; }
+  /* The paper controls' icons are blocks, so they sit centred (the pinned JS shows the theme
+     icon by making its span a block). */
+  .arxiv-html-site-chrome .ds-site-header-tools svg { display: block; width: 18px; height: 18px; flex-shrink: 0; fill: currentColor; }
+  /* ar5iv dims every image in dark mode and puts it on a white wash, for paper figures;
+     arXiv's own render as they are (the logo on the bar, the funder logos on their white
+     chips). Important: ar5iv's dark rules are unlayered, as specific as
+     :root:not([data-theme]) img:not(.ltx_no_dark_filter). */
+  :is(.ds-site-header, .ds-site-footer) img { filter: none !important; }
+  .ds-site-header img { background-color: transparent !important; }
+
+  /* Wide (the theme's 1280px): the theme lays the body out as a grid whose full-width top rows
+     were the band's and its sticky reader bar's. The band takes the first and scrolls away; the
+     header, the paper's bar (no site navigation, the paper's controls), takes the second and
+     stays in view, the one sticky bar, with the anchor clearance that requires (DESIGN-POLICIES).
+     The controls show their names. */
+  @media (min-width: 1280px) {
+    html { scroll-padding-top: 80px; }
+    .arxiv-html-site-chrome { display: contents; }
+    .arxiv-html-site-chrome > #ds-announcement { grid-area: announce; }
+    .arxiv-html-site-chrome > .ds-site-header { grid-area: header; position: sticky; top: 0; z-index: 3; }
+    .arxiv-html-site-chrome .tool-icon { display: none; }
+  }
+  /* Narrow: the header scrolls away, and the controls show icons (names kept for screen
+     readers; Why HTML? goes). The theme's contents panel is fixed below where its old sticky
+     bar was, and hidden only once the reader has closed it, so until then it is an invisible box
+     over the header and the paper: it shows only while open, under the chrome, in its place in
+     the page. The paper's footer (build logs, reporting instructions) keeps the text's side
+     inset; the theme gives it none, so it met the screen edges. */
+  @media (max-width: 1279px) {
+    .arxiv-html-site-chrome .tool-wide { display: none; }
+    .arxiv-html-site-chrome .tool-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    html:not([data-toc-display="block"]) .ltx_page_navbar { display: none; }
+    .ltx_page_navbar { position: absolute; top: auto; }
+    .arxiv-html-footer { padding-inline: 1rem; }
+  }
+Skip to main content
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Contents
+Reading mode
+Colour theme
+Abstract
+I
+Introduction
+II
+Related work
+III
+Wildcat Overview
+IV
+Wildcat Odometry
+IV-A
+Surfel Generation
+IV-B
+Continuous-Time Trajectory Optimisation
+IV-B
+1
+Surfel Correspondence Update
+IV-B
+2
+Trajectory Update
+IV-C
+Cost Functions
+V
+Wildcat Pose-Graph Optimisation
+V-A
+Submap Generation
+V-B
+Pose Graph
+V-B
+1
+Nodes
+V-B
+2
+Edges
+V-C
+Optimisation
+VI
+Experiments
+VI-A
+Summary of Datasets
+VI-A
+1
+DARPA SubT Dataset
+VI-A
+2
+MulRan Dataset
+VI-A
+3
+QCAT Dataset
+VI-B
+Results on DARPA SubT Final Event
+VI-C
+Results on MulRan Dataset
+VI-D
+Results on QCAT Dataset
+VI-E
+Runtime and Memory Analysis
+VII
+Conclusion and Future Work
+References
+License: arXiv.org perpetual non-exclusive license
+arXiv:2205.12595v1 [cs.RO] 25 May 2022
+Wildcat: Online Continuous-Time
+3D Lidar-Inertial SLAM
+Milad Ramezani
+Kasra Khosoussi
+Gavin Catt
+Peyman Moghadam
+Jason Williams
+Paulo Borges
+Fred Pauling
+Navinda Kottege
+†
+†
+thanks:
+$ˆ1$ The authors are with the Robotics and Autonomous Systems Group, DATA61, CSIRO, Brisbane, QLD 4069, Australia.
+E-mails:
+firstname.lastname
+@csiro.au
+Abstract
+We present Wildcat, a novel online 3D lidar-inertial SLAM system with exceptional versatility and robustness. At its core, Wildcat combines a robust real-time lidar-inertial odometry module, utilising a continuous-time trajectory representation,
+with an efficient pose-graph optimisation module that seamlessly supports both the single- and multi-agent settings.
+The robustness of Wildcat was recently demonstrated in the DARPA Subterranean Challenge where it outperformed other SLAM systems across various types of sensing-degraded and perceptually challenging environments.
+In this paper, we extensively evaluate Wildcat in a diverse set of new and publicly available real-world datasets and showcase its superior robustness and versatility over two existing state-of-the-art lidar-inertial SLAM systems.
+Index Terms:
+3D Lidar-Inertial SLAM, Localisation and Mapping, Collaborative SLAM
+I
+Introduction
+(a)
+Fig. 1:
+Top
+: Wildcat can map large-scale environments, including various types of structured and unstructured areas indoors and outdoors.
+Bottom
+: Two close-up views from the challenging areas where the state-of-the-art systems struggle to converge (see Sec.
+VI-D
+).
+Simultaneous Localisation and Mapping (SLAM) is the backbone of robotics downstream tasks such as
+robot navigation in unknown GPS-denied environments. Among existing solutions to SLAM,
+lidar-inertial systems are highly popular due to their robustness, precision,
+and high-fidelity maps. Beyond robotics applications, these systems also hold
+the promise of providing scalable and low-cost alternative to conventional mapping and surveying
+systems (used in
+e.g.
+, construction) with comparable precision.
+During the last two decades and with the advent of affordable 3D lidars,
+many 3D lidar-inertial SLAM systems have been proposed; see
+[
+1
+,
+2
+,
+3
+,
+4
+,
+5
+]
+and references
+therein.
+Despite tremendous progress in recent years, designing a
+robust and versatile lidar-inertial SLAM system remains a challenge.
+In particular, designing features that can be reliably detected and matched in
+a wide range of environments
+is a difficult task.
+Additionally, lidar SLAM systems must be able to account for the effects of platform’s motion and
+the mechanical actuation within the sensor on lidar points (
+i.e.
+, motion distortion).
+Although this issue can be mitigated by incorporating data from an Inertial Measurement
+Unit (IMU), fusion of asynchronous data from lidar and IMU presents additional technical
+challenges.
+This paper presents Wildcat, a state-of-the-art online 3D lidar-inertial
+SLAM system, and showcases its exceptional versatility and robustness over prior
+state-of-the-art systems through extensive experimental evaluation and carefully
+designed case studies. At its core, Wildcat combines an
+online
+implementation of concepts from the pioneering (albeit offline) odometry system proposed in
+[
+2
+]
+with a pose-graph optimisation module, efficiently allowing to map large-scale environments as seen in Fig.
+1
+.
+Thanks to its modular design, Wildcat also seamlessly supports decentralised
+collaborative multi-agent localisation and mapping where agents exchange their submaps via peer-to-peer communication and independently optimise the
+collective pose graph.
+Wildcat has been heavily field tested (i) in various types
+of environments such as buildings, urban roads, mines,
+caves, farms and forests; and (ii) on various types of platforms including handheld, ground
+vehicles (
+e.g.
+, cars, legged robots, and tracked vehicles), and aerial robots.
+Most recently, the robustness and versatility of Wildcat were demonstrated in the
+DARPA Subterranean Challenge where it outperformed other state-of-the-art SLAM
+systems in a wide range of perceptually challenging and sensing-degraded
+subterranean environments (
+e.g.
+, due to dust and smoke). Specifically, it was
+reported by DARPA that the map produced by Wildcat using a team of four heterogeneous robots in the Final
+Event had
+‘‘0% deviation’’ and ‘‘91% coverage’’,
+1
+1
+1
+https://youtu.be/SyjeIGCHnrU?t=1932
+where deviation
+is defined as the percentage of points in the submitted
+point cloud that are farther than one meter from the points in
+the surveyed point cloud map.
+The main contributions of this paper are the following:
+•
+We present Wildcat, a highly robust and versatile state-of-the-art lidar-inertial SLAM system. This paper provides a detailed technical description of Wildcat beyond the broad non-technical overview previously presented in
+[
+6
+]
+.
+•
+We demonstrate the robustness and versatility of Wildcat through
+carefully designed experiments. This includes quantitatively
+comparisons against two
+other state-of-the-art lidar-inertial systems
+[
+3
+,
+7
+]
+on a publicly available dataset
+[
+8
+]
+and two unique new large-scale
+multi-domain datasets with over 60 accurately
+surveyed landmarks.
+Outline
+The remainder of this paper is organised as follows. We first introduce the
+necessary notation below. We then review existing lidar-based SLAM systems in
+Section
+II
+. An overview of Wildcat’s core components is presented in
+Section
+III
+. This is followed by a detailed description of
+Wildcat’s odometry and pose-graph optimisation modules in
+Sections
+IV
+and
+V
+, respectively. The results of extensive experimental
+evaluations and quantitative comparisons against the state of the art are
+presented in Section
+VI
+. Finally, we conclude the paper in
+Section
+VII
+where we discuss future research
+directions.
+Notation
+We use
+[
+n
+]
+≜
+{
+1
+,
+2
+,
+…
+,
+n
+}
+[n]\triangleq\{1,2,\ldots,n\}
+to refer to the set of natural
+numbers up to
+n
+n
+.
+Bold lower- and upper-case letters are generally reserved for
+vectors and matrices, respectively.
+The standard inner product on
+ℝ
+n
+\mathbb{R}^{n}
+is written as
+⟨
+⋅
+,
+⋅
+⟩
+\langle\cdot,\cdot\rangle
+.
+The special Euclidean and special orthogonal groups are denoted by
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+and
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+, respectively.
+We use
+𝔰
+​
+𝔬
+​
+(
+3
+)
+\mathfrak{so}(3)
+to refer to the Lie algebra associated
+to
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+.
+Matrix exponential and logarithm are denoted by
+exp
+\exp
+and
+log
+\log
+, respectively. The hat operator
+(
+⋅
+)
+∧
+:
+ℝ
+3
+→
+𝔰
+​
+𝔬
+​
+(
+3
+)
+(\cdot)^{\wedge}:\mathbb{R}^{3}\to\mathfrak{so}(3)
+gives the
+natural representation of vectors in
+ℝ
+3
+\mathbb{R}^{3}
+as
+3
+×
+3
+3\times 3
+skew-symmetric matrices.
+The inverse of hat operator is denoted by
+(
+⋅
+)
+∨
+:
+𝔰
+​
+𝔬
+​
+(
+3
+)
+→
+ℝ
+3
+(\cdot)^{\vee}:\mathfrak{so}(3)\to\mathbb{R}^{3}
+.
+Finally, the linear-interpolation operator
+𝖫𝗂𝗇𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+\mathsf{LinInterpolate}
+is defined as follows,
+𝖫𝗂𝗇𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+\displaystyle\mathsf{LinInterpolate}
+:
+ℝ
+n
+×
+ℝ
+n
+×
+[
+0
+,
+1
+]
+→
+ℝ
+n
+\displaystyle:\mathbb{R}^{n}\times\mathbb{R}^{n}\times[0,1]\to\mathbb{R}^{n}
+(
+𝐱
+,
+𝐲
+,
+α
+)
+\displaystyle(\mathbf{x},\mathbf{y},\alpha)
+↦
+α
+​
+𝐱
++
+(
+1
+−
+α
+)
+​
+𝐲
+.
+\displaystyle\mapsto\alpha\mathbf{x}+(1-\alpha)\mathbf{y}.
+(1)
+II
+Related work
+One of the most popular and influential lidar-inertial-based systems is Lidar Odometry and Mapping (LOAM)
+[
+9
+,
+10
+]
+. Assuming constant angular and linear velocity during a sweep, LOAM linearly interpolates the pose transform at a high frequency (10 Hz) but with low fidelity over the course of a sweep. By minimising the distance between corresponding edge point and planar point features extracted in one sweep and the next sweep as evolving, ego-motion is estimated iteratively until convergence. Later, at a lower rate (1 Hz), features of the frontier sweep which are deskewed by the odometry algorithm are matched with the map generated on the fly to estimate the sweep pose in the map frame. In
+[
+11
+]
+the authors propose a computationally efficient framework based on LOAM that can run at 20 Hz. It deals with lidar distortion in a non-iterative two-stage method by first computing the distortion from frame-to-frame matching and then updating it in the frame-to-map matching step once the current pose is estimated in an iterative pose optimisation. In contrast to the loosely coupled approach proposed in LOAM, LIO-Mapping
+[
+12
+]
+utilises a
+tightly-coupled
+method in which lidar and inertial measurements are fused in a joint optimisation problem.
+LeGo-LOAM
+[
+13
+]
+and LIO-SAM
+[
+3
+]
+are two popular lidar-inertial SLAM systems based on LOAM that use pose-graph optimisation. Pose-graph optimisation enables these methods to remove drift due to accumulated odometry error and create globally consistent maps by incorporating loop closures. In particular, LIO-SAM is a tightly-coupled keyframe-based online system that combines lidar odometry with IMU preintegration, loop closures, and (if available) GPS factors via pose-graph optimisation. LT-Mapper
+[
+14
+]
+builds on LIO-SAM and uses Scan Context (SC)
+[
+15
+]
+for loop closure detection.
+We compare Wildcat with LIO-SAM in Sec.
+VI
+.
+Another tightly-coupled lidar-inertial SLAM system is IN2LAMA
+[
+16
+]
+, an offline system that addresses the lidar distortion problem by interpolating IMU measurements using Gaussian Process (GP) regression.
+Filtering-based frameworks such as LINS
+[
+17
+]
+, FAST-LIO
+[
+1
+]
+, and its successor FAST-LIO2
+[
+7
+]
+tightly couple IMU and lidar measurements. In particular, FAST-LIO2
+[
+7
+]
+is an odometry and mapping system based on iterated Kalman filter in which raw lidar points are efficiently registered to the map. FAST-LIO2 uses the backward propagation step introduced in
+[
+1
+]
+to mitigate lidar distortion.
+We compare our method against FAST-LIO2 in Sec.
+VI
+.
+Another line of work explores the idea of using complex and expressive continuous-time (CT) representations of robot trajectory to address the lidar distortion problem (by querying robot pose at any desired time), and also to facilitate fusion of asynchronous measurements obtained from sensors at different rates such as IMU and lidar
+[
+2
+,
+18
+,
+19
+,
+20
+]
+; see
+[
+21
+,
+5
+]
+and references therein for a discussion of various CT-based frameworks. In particular, B-splines
+[
+22
+,
+2
+,
+23
+]
+and approaches based on GP regression
+[
+24
+]
+are two popular choices.
+For example,
+[
+25
+]
+applies a GP-based approach
+[
+24
+]
+to obtain the robot poses at measurement times in a lidar-based visual odometry system.
+Recently,
+Droeschel and Behnke [26]
+propose a CT hierarchical method for 3D lidar SLAM that, similar to our work, combines local mapping with pose-graph optimisation. The authors in
+[
+26
+]
+use Spline Fusion
+[
+23
+]
+to address the lidar distortion problem.
+More recently, Park
+et al.
+[
+21
+]
+proposed a map-centric SLAM system (ElasticLiDAR++) which uses a CT map deformation method to maintain a globally consistent map without relying on global trajectory optimisation.
+Our lidar-inertial odometry is an online implementation of the concepts introduced in the offline systems proposed by Bosse and Zlot
+[
+22
+]
+and Bosse
+et al.
+[
+2
+]
+based on cubic B-spline interpolation.
+III
+Wildcat Overview
+Fig. 2:
+Wildcat consists of two major modules: Wildcat odometry in which IMU and lidar measurements are integrated in a sliding-window fashion to continuously estimate the robot trajectory and produce submaps for pose-graph optimisation; Pose-graph optimisation where submaps are used to generate odometry edges as well as loop closures to efficiently map large-scale environments while correcting the odometry drift. Additionally, Wildcat can be used in multi-agent scenarios by sharing submaps via peer-to-peer (p2p) communication between the agents and optimising the collecting pose graph.
+Wildcat is composed of the following two main modules:
+1.
+A sliding-window lidar-inertial odometry and local
+mapping module (see Section
+IV
+), hereafter referred to as
+Wildcat odometry
+. Wildcat odometry is designed to efficiently integrate asynchronous IMU and lidar measurements using continuous-time representations of trajectory and to mitigate the distortion in map due to the motion of the sensor.
+2.
+A modern pose-graph optimisation (PGO) module. By leveraging the odometry solution and local maps (Wildcat
+submaps
+) produced by Wildcat odometry, the robot trajectory and environment map are optimised at a global scale. Wildcat merges submaps with sufficient overlap to reduce pose-graph nodes, effectively mapping large-scale environments
+(see Section
+V
+).
+Fig.
+2
+displays Wildcat’s pipeline when running on a single
+agent. In the following sections, we describe each module in
+detail.
+IV
+Wildcat Odometry
+Wildcat odometry is a real-time implementation
+of a number of concepts from
+[
+2
+]
+.
+This module processes data in a sliding-window fashion. The
+k
+k
+th time window
+𝒲
+k
+\mathcal{W}_{k}
+is a fixed-length time interval obtained by sliding the previous time
+window
+𝒲
+k
+−
+1
+\mathcal{W}_{k-1}
+forward by a fixed amount. We now describe the key steps
+taken by Wildcat odometry during the
+k
+k
+th time window
+𝒲
+k
+\mathcal{W}_{k}
+.
+IV-A
+Surfel Generation
+We denote the true pose of robot at any arbitrary time
+t
+t
+by
+𝐓
+⁡
+(
+t
+)
+=
+(
+𝐑
+⁡
+(
+t
+)
+,
+𝐭
+⁡
+(
+t
+)
+)
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathbf{T}(t)=(\mathbf{R}(t),\mathbf{t}(t))\in\mathrm{SO}(3)\times\mathbb{R}^{3}
+.
+Let
+𝒯
+k
+imu
+⊂
+𝒲
+k
+\mathcal{T}^{\text{imu}}_{k}\subset\mathcal{W}_{k}
+denote the set of timestamps of IMU measurements received within
+𝒲
+k
+\mathcal{W}_{k}
+. After sliding forward the previous time window
+𝒲
+k
+−
+1
+\mathcal{W}_{k-1}
+, we initially estimate robot
+poses at the timestamp of new IMU measurements
+i.e.
+,
+{
+𝐓
+⁡
+(
+t
+)
+:
+t
+∈
+𝒯
+k
+imu
+∩
+(
+𝒲
+k
+∖
+𝒲
+k
+−
+1
+)
+}
+\{\mathbf{T}(t):t\in\mathcal{T}^{\text{imu}}_{k}\cap(\mathcal{W}_{k}\setminus\mathcal{W}_{k-1})\}
+, by
+integrating new accelerometer and gyro measurements. We then perform linear
+interpolation between these poses on
+𝔰
+​
+𝔬
+​
+(
+3
+)
+×
+ℝ
+3
+\mathfrak{so}(3)\times\mathbb{R}^{3}
+to
+initialise
+robot poses associated to new lidar measurements (
+i.e.
+, those received in
+𝒲
+k
+∖
+𝒲
+k
+−
+1
+\mathcal{W}_{k}\setminus\mathcal{W}_{k-1}
+).
+For each new lidar measurement,
+interpolation is performed between the two closest (in time) IMU poses.
+This initial guess is then
+used to place raw lidar measurements in the world frame.
+Next, we generate surfels (surface elements) by clustering points based on their
+positions and timestamps and fitting ellipsoids to them. First, we divide the
+space into a set of cube-shaped cells (voxels) and cluster lidar points
+within each cell and with proximal timestamps together. We then
+fit an ellipsoid to each sufficiently large cluster of points based on a
+predetermined threshold. The center of each ellipsoid (position of surfel) and its
+shape are determined by the sample mean and covariance of 3D points in the
+cluster, respectively.
+Recall
+that lengths of an ellipsoid’s principal semi-axes are given by the reciprocals
+of the square root of the eigenvalues of the corresponding covariance matrix.
+Therefore, the larger the gap between the two smallest eigenvalues of the
+covariance matrix is (normalised by the trace), the “more planar” the
+corresponding ellipsoid. We thus quantify planarity of a surfel by computing a
+score based on the spectrum of its covariance matrix
+[
+22
+, Eq. 4]
+and only keep surfels that are sufficiently
+planar. Further, we use the eigenvector corresponding to the smallest
+eigenvalue of the covariance matrix to estimate the surface normal. Finally, we employ a
+multi-resolution scheme where the clustering and surfel
+extraction steps are repeated at multiple spatial resolutions (voxel sizes).
+IV-B
+Continuous-Time Trajectory Optimisation
+After generating surfels from
+new
+lidar points in
+𝒲
+k
+\mathcal{W}_{k}
+, Wildcat odometry
+performs a fixed number of
+outer
+iterations by alternating between
+(i) matching surfels given the current trajectory estimate,
+and (ii) optimising the robot’s trajectory using IMU measurements and matched
+surfels and updating surfels’ positions, which are described in Sections
+IV-B1
+and
+IV-B2
+, respectively. Fig.
+3
+depicts the procedure of trajectory optimisation in Wildcat.
+IV-B
+1
+Surfel Correspondence Update
+Each surfel is described by its estimated position in the world frame, normal
+vector and resolution.
+This information is used to
+establish correspondences between surfels. Specifically, we conduct
+k-nearest neighbour search
+in the
+7
+7
+-dimensional descriptor space for surfels created within the current time window
+𝒲
+k
+\mathcal{W}_{k}
+and keep reciprocal matches whose average timestamps are farther than a small predefined threshold. We denote the set of matched surfel pairs by
+ℳ
+\mathcal{M}
+.
+Fig. 3:
+Continuous-Time optimisation framework in Wildcat.
+Local Optimisation
+is based on multiple cost terms mainly from IMU measurements and surfel correspondences. Local optimisation estimates a set of discrete poses (
+Update Sample Poses
+), then in
+B-spline Interpolations
+, by fitting a cubic B-spline over the corrected samples and the robot poses obtained from the IMU poses at the sample times, the robot poses (
+Update IMU Poses
+) are updated at a high temporal resolution. This process is repeated iteratively to obtain an accurate estimate of robot trajectory and remove distortion from the surfel map.
+IV-B
+2
+Trajectory Update
+Step 2.1 - Updating Sample Poses:
+Let
+{
+t
+i
+}
+i
+=
+1
+n
+\{t_{i}\}_{i=1}^{n}
+be the set of
+n
+n
+equidistant timestamps sampled from
+𝒲
+k
+\mathcal{W}_{k}
+, and
+𝐓
+^
+​
+(
+t
+i
+)
+=
+(
+𝐑
+^
+​
+(
+t
+i
+)
+,
+𝐭
+^
+​
+(
+t
+i
+)
+)
+\hat{\mathbf{T}}(t_{i})=(\hat{\mathbf{R}}(t_{i}),\hat{\mathbf{t}}(t_{i}))
+denote the estimate of robot
+trajectory at the sampling time
+t
+i
+t_{i}
+.
+In this step, we first aim to compute small pose corrections
+{
+𝐓
+i
+cor
+}
+i
+=
+1
+n
+=
+{
+(
+𝐑
+i
+cor
+,
+𝐭
+i
+cor
+)
+}
+i
+=
+1
+n
+∈
+(
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+)
+n
+\{\mathbf{T}^{\text{cor}}_{i}\}_{i=1}^{n}=\{(\mathbf{R}^{\text{cor}}_{i},\mathbf{t}^{\text{cor}}_{i})\}_{i=1}^{n}\in(\mathrm{SO}(3)\times\mathbb{R}^{3})^{n}
+to update our estimate of robot’s trajectory at sampling times
+according to
+(
+𝐑
+^
+​
+(
+t
+i
+)
+,
+𝐭
+^
+​
+(
+t
+i
+)
+)
+←
+(
+𝐑
+i
+cor
+​
+𝐑
+^
+​
+(
+t
+i
+)
+,
+𝐭
+i
+cor
++
+𝐭
+^
+​
+(
+t
+i
+)
+)
+(\hat{\mathbf{R}}(t_{i}),\hat{\mathbf{t}}(t_{i}))\leftarrow(\mathbf{R}^{\text{cor}}_{i}\,\,\hat{\mathbf{R}}(t_{i}),\mathbf{t}^{\text{cor}}_{i}+\hat{\mathbf{t}}(t_{i}))
+. We obtain these correction poses
+by solving the following local optimisation problem,
+minimise
+𝐓
+i
+cor
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+i
+=
+1
+,
+…
+,
+n
+​
+∑
+t
+∈
+𝒯
+k
+imu
+f
+imu
+t
++
+∑
+(
+s
+,
+s
+′
+)
+∈
+ℳ
+f
+match
+s
+,
+s
+′
+.
+\underset{\begin{subarray}{c}\mathbf{T}^{\text{cor}}_{i}\in\mathrm{SO}(3)\times\mathbb{R}^{3}\\
+i=1,\ldots,n\end{subarray}}{\text{minimise}}\sum_{t\in\mathcal{T}^{\text{imu}}_{k}}f_{\text{imu}}^{t}+\sum_{(s,s^{\prime})\in\mathcal{M}}f_{\text{match}}^{s,s^{\prime}}.
+(2)
+The cost functions
+f
+imu
+t
+f_{\text{imu}}^{t}
+and
+f
+match
+s
+,
+s
+′
+f_{\text{match}}^{s,s^{\prime}}
+(associated to IMU measurements and matched surfel
+pairs, respectively) are functions of (small) subsets of
+{
+𝐓
+i
+cor
+}
+i
+=
+1
+n
+\{\mathbf{T}^{\text{cor}}_{i}\}_{i=1}^{n}
+and their arguments are omitted for notation simplicity.
+Before defining these cost functions in Section
+IV-C
+, we describe key steps taken by Wildcat odometry to
+update its estimate of robot’s trajectory.
+To solve (
+2
+), we use a retraction to formulate the problem as an optimisation problem over
+(
+𝔰
+​
+𝔬
+​
+(
+3
+)
+×
+ℝ
+3
+)
+n
+≅
+(
+ℝ
+6
+)
+n
+(\mathfrak{so}(3)\times\mathbb{R}^{3})^{n}\cong(\mathbb{R}^{6})^{n}
+. This allows us to
+express the constrained optimisation problem in (
+2
+) as an unconstrained
+problem whose decision variables are
+{
+(
+𝐫
+i
+cor
+,
+𝐭
+i
+cor
+)
+}
+i
+=
+1
+n
+∈
+(
+ℝ
+3
+×
+ℝ
+3
+)
+n
+\{(\mathbf{r}^{\text{cor}}_{i},\mathbf{t}^{\text{cor}}_{i})\}_{i=1}^{n}\in(\mathbb{R}^{3}\times\mathbb{R}^{3})^{n}
+such that
+𝐑
+i
+cor
+=
+exp
+⁡
+(
+(
+𝐫
+i
+cor
+)
+∧
+)
+\mathbf{R}^{\text{cor}}_{i}=\exp((\mathbf{r}^{\text{cor}}_{i})^{\wedge})
+.
+As we see shortly, this optimisation problem is a standard nonlinear least squares
+problem which we solve (approximately) using Gauss-Newton.
+Specifically, we
+linearise the residuals and
+solve the normal equations to obtain
+{
+(
+𝐫
+i
+cor
+,
+𝐭
+i
+cor
+)
+}
+i
+=
+1
+n
+\{(\mathbf{r}^{\text{cor}}_{i},\mathbf{t}^{\text{cor}}_{i})\}_{i=1}^{n}
+. We then
+update our estimate of robot pose at sampling times according to
+(
+𝐑
+^
+​
+(
+t
+i
+)
+,
+𝐭
+^
+​
+(
+t
+i
+)
+)
+←
+(
+exp
+⁡
+(
+(
+𝐫
+i
+cor
+)
+∧
+)
+​
+𝐑
+^
+​
+(
+t
+i
+)
+,
+𝐭
+i
+cor
++
+𝐭
+^
+​
+(
+t
+i
+)
+)
+(\hat{\mathbf{R}}(t_{i}),\hat{\mathbf{t}}(t_{i}))\leftarrow(\exp((\mathbf{r}^{\text{cor}}_{i})^{\wedge})\,\hat{\mathbf{R}}(t_{i}),\mathbf{t}^{\text{cor}}_{i}+\hat{\mathbf{t}}(t_{i}))
+for
+i
+∈
+[
+n
+]
+i\in[n]
+. We make this process robust to outliers using an
+iteratively reweighted least squares (IRLS) scheme based on the Cauchy
+M-estimator
+[
+27
+]
+.
+Step 2.2 - Updating IMU Poses:
+To be able to solve the above optimisation problem sufficiently fast, the number of sample
+poses
+n
+n
+is typically an order of magnitude smaller than the number of IMU
+measurements in
+𝒲
+k
+\mathcal{W}_{k}
+. However, Wildcat odometry must maintain an estimate of
+robot’s trajectory at a higher rate (say, 100 Hz) to accurately place surfels
+in the world frame (see Step 2.3) and also for defining the cost functions
+in (
+2
+) (see Section
+IV-C
+).
+We therefore use our
+corrected sample poses to update our estimate of robot’s trajectory at IMU
+timestamps,
+i.e.
+,
+{
+𝐓
+^
+​
+(
+t
+)
+:
+t
+∈
+𝒯
+k
+imu
+}
+\{\hat{\mathbf{T}}(t):t\in\mathcal{T}^{\text{imu}}_{k}\}
+. Since the timestamps of
+IMU measurements are not aligned with those of sample poses, we first use a cubic
+B-spline interpolation between corrected sample poses
+{
+𝐓
+^
+​
+(
+t
+i
+)
+}
+i
+=
+1
+n
+\{\hat{\mathbf{T}}(t_{i})\}_{i=1}^{n}
+to obtain a continuous-time estimate of robot
+trajectory
+i.e.
+,
+𝐓
+^
+sp
+:
+𝒲
+k
+→
+SE
+⁡
+(
+3
+)
+\hat{\mathbf{T}}_{\text{sp}}:\mathcal{W}_{k}\to\mathrm{SE}(3)
+such
+that
+𝐓
+^
+sp
+​
+(
+t
+)
+\hat{\mathbf{T}}_{\text{sp}}(t)
+denotes the estimated pose at time
+t
+∈
+𝒲
+k
+t\in\mathcal{W}_{k}
+.
+We then perform another
+cubic B-spline interpolation, this time between poses in
+{
+𝐓
+˘
+​
+(
+t
+i
+)
+}
+i
+=
+1
+n
+\{\breve{\mathbf{T}}(t_{i})\}_{i=1}^{n}
+where
+𝐓
+˘
+​
+(
+t
+i
+)
+\breve{\mathbf{T}}(t_{i})
+is an estimate of
+robot pose at time
+t
+i
+t_{i}
+obtained by linearly interpolating our latest estimate
+of robot pose at the two closest timestamps in
+𝒯
+k
+imu
+\mathcal{T}^{\text{imu}}_{k}
+. This gives another
+continuous-time estimate of robot’s trajectory that we denote by
+𝐓
+˘
+sp
+:
+𝒲
+k
+→
+SE
+⁡
+(
+3
+)
+\breve{\mathbf{T}}_{\text{sp}}:\mathcal{W}_{k}\to\mathrm{SE}(3)
+. We now update our
+estimate of robot’s trajectory at IMU timestamps according to
+2
+2
+2
+In
+(
+3
+),
+𝐓
+^
+​
+(
+t
+)
+\hat{\mathbf{T}}(t)
+,
+𝐓
+^
+sp
+​
+(
+t
+)
+\hat{\mathbf{T}}_{\text{sp}}(t)
+,
+and
+𝐓
+˘
+sp
+​
+(
+t
+)
+\breve{\mathbf{T}}_{\text{sp}}(t)
+are meant to be seen as
+elements of
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+(using the natural identification between
+elements of
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathrm{SO}(3)\times\mathbb{R}^{3}
+and
+SE
+⁡
+(
+3
+)
+\mathrm{SE}(3)
+).
+𝐓
+^
+​
+(
+t
+)
+←
+𝐓
+^
+sp
+​
+(
+t
+)
+⋅
+(
+𝐓
+˘
+sp
+​
+(
+t
+)
+)
+−
+1
+⋅
+𝐓
+^
+​
+(
+t
+)
+,
+∀
+t
+∈
+𝒯
+k
+imu
+.
+\displaystyle\hat{\mathbf{T}}(t)\leftarrow\hat{\mathbf{T}}_{\text{sp}}(t)\cdot({\breve{\mathbf{T}}_{\text{sp}}(t)})^{-1}\cdot\hat{\mathbf{T}}(t),\quad\forall t\in\mathcal{T}^{\text{imu}}_{k}.
+(3)
+Step 2.3 - Updating Surfel Positions:
+The surfels’ positions in the world frame are determined by the estimated
+robot trajectory. We use the updated estimate of the robot’s trajectory at IMU timestamps
+{
+𝐓
+^
+​
+(
+t
+)
+:
+t
+∈
+𝒯
+k
+imu
+}
+\{\hat{\mathbf{T}}(t):t\in\mathcal{T}^{\text{imu}}_{k}\}
+to reproject surfels generated in
+𝒲
+k
+\mathcal{W}_{k}
+in the world frame.
+Note that this step may result in a new set of surfel correspondences in
+the next correspondence step (Section
+IV-B1
+).
+IV-C
+Cost Functions
+In this section, we introduce the cost functions used in (
+2
+) for optimising
+robot’s trajectory. Recall that our optimisation variables are pose corrections
+{
+(
+𝐑
+i
+cor
+,
+𝐭
+i
+cor
+)
+}
+i
+=
+1
+n
+\{(\mathbf{R}^{\text{cor}}_{i},\mathbf{t}^{\text{cor}}_{i})\}_{i=1}^{n}
+computed to correct the estimated robot poses at
+the
+sampling
+times
+{
+t
+i
+}
+i
+=
+1
+n
+\{t_{i}\}_{i=1}^{n}
+. The sampling times, however, are not aligned with surfel or IMU timestamps. As shown in Fig.
+4
+,
+we use linear interpolation (on
+𝔰
+​
+𝔬
+​
+(
+3
+)
+×
+ℝ
+3
+\mathfrak{so}(3)\times\mathbb{R}^{3}
+) to relate the IMU measurements and estimated surfels’ positions to
+correction poses. Specifically, consider an arbitrary
+time
+τ
+∈
+𝒲
+k
+\tau\in\mathcal{W}_{k}
+where
+τ
+\tau
+is not necessarily in
+{
+t
+i
+}
+i
+=
+1
+n
+\{t_{i}\}_{i=1}^{n}
+. Let
+t
+a
+,
+t
+b
+∈
+{
+t
+i
+}
+i
+=
+1
+n
+t_{a},t_{b}\in\{t_{i}\}_{i=1}^{n}
+be the two closest sampling
+times to
+τ
+\tau
+such that
+t
+a
+≤
+τ
+≤
+t
+b
+t_{a}\leq\tau\leq t_{b}
+and define
+α
+τ
+≜
+(
+τ
+−
+t
+a
+)
+/
+(
+t
+b
+−
+t
+a
+)
+\alpha_{\tau}\triangleq(\tau-t_{a})/(t_{b}-t_{a})
+. We then denote the
+interpolated correction pose
+at time
+τ
+\tau
+by
+(
+𝐑
+¯
+τ
+cor
+,
+𝐭
+¯
+τ
+cor
+)
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+(\bar{\mathbf{R}}_{\tau}^{\text{cor}},\bar{\mathbf{t}}_{\tau}^{\text{cor}})\in\mathrm{SO}(3)\times\mathbb{R}^{3}
+where
+𝐑
+¯
+τ
+cor
+\displaystyle\bar{\mathbf{R}}_{\tau}^{\text{cor}}
+≜
+𝖱𝗈𝗍𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+⁡
+(
+𝐫
+a
+cor
+,
+𝐫
+b
+cor
+,
+α
+τ
+)
+,
+\displaystyle\triangleq\mathsf{RotInterpolate}(\mathbf{r}^{\text{cor}}_{a},\mathbf{r}^{\text{cor}}_{b},\alpha_{\tau}),
+(4)
+𝐭
+¯
+τ
+cor
+\displaystyle\bar{\mathbf{t}}_{\tau}^{\text{cor}}
+≜
+𝖫𝗂𝗇𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+⁡
+(
+𝐭
+a
+cor
+,
+𝐭
+b
+cor
+,
+α
+τ
+)
+.
+\displaystyle\triangleq\mathsf{LinInterpolate}(\mathbf{t}^{\text{cor}}_{a},\mathbf{t}^{\text{cor}}_{b},\alpha_{\tau}).
+(5)
+Here
+𝖫𝗂𝗇𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+\mathsf{LinInterpolate}
+denotes the linear interpolation operator (
+1
+), and
+𝖱𝗈𝗍𝖨𝗇𝗍𝖾𝗋𝗉𝗈𝗅𝖺𝗍𝖾
+\mathsf{RotInterpolate}
+interpolates rotations in a similar fashion.
+3
+3
+3
+Interpolating rotations can be done in multiple ways such using spherical linear interpolation (Slerp) for unit quaternions or by following a geodesic on
+SO
+⁡
+(
+3
+)
+\mathrm{SO}(3)
+between the two rotation matrices for duration of
+α
+τ
+\alpha_{\tau}
+. Our current implementation uses an approximation of Slerp.
+With this notation, we are now ready to describe the cost functions below.
+Surfel-Matching Cost Functions:
+Consider a pair of matched surfels
+(
+s
+,
+s
+′
+)
+∈
+ℳ
+(s,s^{\prime})\in\mathcal{M}
+.
+We use interpolated correction poses at surfel times
+τ
+s
+\tau_{s}
+and
+τ
+s
+′
+\tau_{s^{\prime}}
+to formulate a point-to-plane-type cost function
+[
+28
+]
+that penalises misalignment between
+s
+s
+and
+s
+′
+s^{\prime}
+after
+applying correction poses.
+The eigenvector corresponding to the smallest eigenvalue of the
+combined sample covariance matrices is used as our estimate for the normal vector
+𝐧
+s
+,
+s
+′
+{\mathbf{n}}_{s,s^{\prime}}
+to the planar patch
+captured in
+s
+s
+and
+s
+′
+s^{\prime}
+(see Section
+IV-A
+). Our point-to-plane-type
+cost function is defined as
+f
+match
+s
+,
+s
+′
+≜
+w
+s
+,
+s
+′
+​
+⟨
+𝐧
+s
+,
+s
+′
+,
+𝐑
+¯
+τ
+s
+′
+cor
+​
+𝐩
+^
+s
+′
++
+𝐭
+¯
+τ
+s
+′
+cor
+−
+𝐑
+¯
+τ
+s
+cor
+​
+𝐩
+^
+s
+−
+𝐭
+¯
+τ
+s
+cor
+⟩
+2
+,
+\displaystyle f_{\text{match}}^{s,s^{\prime}}\triangleq w_{s,s^{\prime}}\Big\langle\mathbf{n}_{s,s^{\prime}},\bar{\mathbf{R}}_{\tau_{s^{\prime}}}^{\text{cor}}\hat{\mathbf{p}}_{s^{\prime}}+\bar{\mathbf{t}}_{\tau_{s^{\prime}}}^{\text{cor}}-\bar{\mathbf{R}}_{\tau_{s}}^{\text{cor}}\hat{\mathbf{p}}_{s}-\bar{\mathbf{t}}_{\tau_{s}}^{\text{cor}}\Big\rangle^{2},
+(6)
+where,
+𝐩
+^
+s
+\hat{\mathbf{p}}_{s}
+and
+𝐩
+^
+s
+′
+\hat{\mathbf{p}}_{s^{\prime}}
+denote the current estimate of the
+positions of surfels
+s
+s
+and
+s
+′
+s^{\prime}
+, respectively, and
+w
+s
+,
+s
+′
+≜
+1
+/
+(
+σ
+2
++
+λ
+min
+s
+,
+s
+′
+)
+w_{s,s^{\prime}}\triangleq{1}/({\sigma^{2}+\lambda_{\text{min}}^{s,s^{\prime}}})
+is a scalar weight defined using the
+lidar noise variance
+σ
+2
+\sigma^{2}
+and the smallest eigenvalue
+λ
+min
+s
+,
+s
+′
+\lambda_{\text{min}}^{s,s^{\prime}}
+of the combined covariance matrix which quantifies the
+thickness of the combined surfels.
+IMU Cost Functions:
+Let
+𝐚
+τ
+{\mathbf{a}}_{\tau}
+and
+𝝎
+τ
+{\bm{\omega}}_{\tau}
+be the linear acceleration and angular velocity
+measured by IMU at time
+τ
+∈
+𝒯
+k
+imu
+\tau\in\mathcal{T}^{\text{imu}}_{k}
+. These measurements are modelled as,
+𝐚
+τ
+\displaystyle{\mathbf{a}}_{\tau}
+=
+𝐑
+​
+(
+τ
+)
+⊤
+​
+(
+𝐚
+w
+​
+(
+τ
+)
+−
+𝐠
+)
++
+𝐛
+a
+​
+(
+τ
+)
++
+ϵ
+a
+​
+(
+τ
+)
+,
+\displaystyle=\mathbf{R}(\tau)^{\top}\left({}_{\text{w}}\mathbf{a}(\tau)-\mathbf{g}\right)+\mathbf{b}_{a}(\tau)+\bm{\epsilon}_{a}(\tau),
+(7)
+𝝎
+τ
+\displaystyle{\bm{\omega}}_{\tau}
+=
+𝝎
+⁡
+(
+τ
+)
++
+𝐛
+ω
+​
+(
+τ
+)
++
+ϵ
+ω
+​
+(
+τ
+)
+,
+\displaystyle=\bm{\omega}(\tau)+\mathbf{b}_{\omega}(\tau)+\bm{\epsilon}_{\omega}(\tau),
+(8)
+where, (i)
+𝐚
+w
+​
+(
+τ
+)
+,
+𝝎
+⁡
+(
+τ
+)
+∈
+ℝ
+3
+{}_{\text{w}}\mathbf{a}(\tau),\bm{\omega}(\tau)\in\mathbb{R}^{3}
+denote the true linear acceleration of
+body in the world frame and the
+angular velocity of body relative to the world frame expresses in the body
+frame, respectively; (ii) IMU biases are denoted by
+𝐛
+a
+​
+(
+τ
+)
+,
+𝐛
+ω
+​
+(
+τ
+)
+∈
+ℝ
+3
+\mathbf{b}_{a}(\tau),\mathbf{b}_{\omega}(\tau)\in\mathbb{R}^{3}
+; (iii)
+ϵ
+a
+​
+(
+τ
+)
+\bm{\epsilon}_{a}(\tau)
+and
+ϵ
+ω
+​
+(
+τ
+)
+\bm{\epsilon}_{\omega}(\tau)
+are white
+Gaussian noises; and (iv)
+𝐠
+\mathbf{g}
+is the gravity
+vector in the world frame.
+Now consider the IMU measurement received at time
+τ
+∈
+𝒯
+k
+imu
+\tau\in\mathcal{T}^{\text{imu}}_{k}
+and let
+τ
+1
+,
+τ
+2
+\tau_{1},\tau_{2}
+be the timestamps of
+the two subsequent IMU measurements. We have
+τ
+2
+≈
+τ
+1
++
+Δ
+​
+t
+imu
+≈
+τ
++
+2
+​
+Δ
+​
+t
+imu
+\tau_{2}\approx\tau_{1}+\Delta t_{\text{imu}}\approx\tau+2\Delta t_{\text{imu}}
+where
+Δ
+​
+t
+imu
+\Delta t_{\text{imu}}
+is the (nominal) time difference between
+subsequent IMU measurements (in our case,
+Δ
+​
+t
+imu
+=
+0.01
+\Delta t_{\text{imu}}=0.01
+s).
+The IMU cost function corresponding to measurements collected at
+τ
+∈
+𝒯
+k
+imu
+\tau\in\mathcal{T}^{\text{imu}}_{k}
+can be written as
+f
+imu
+τ
+=
+f
+a
+τ
++
+f
+ω
+τ
++
+f
+bias
+τ
+f^{\tau}_{\text{imu}}=f_{a}^{\tau}+f_{\omega}^{\tau}+f^{\tau}_{\text{bias}}
+where,
+f
+a
+τ
+\displaystyle f_{a}^{\tau}
+≜
+‖
+𝝎
+τ
+−
+𝝎
+^
+​
+(
+τ
+)
+−
+𝐛
+ω
+‖
+Σ
+a
+−
+1
+2
+,
+\displaystyle\triangleq\left\|\bm{\omega}_{\tau}-\hat{\bm{\omega}}(\tau)-\mathbf{b}_{\omega}\right\|^{2}_{\Sigma_{a}^{-1}},
+(9)
+f
+ω
+τ
+\displaystyle f_{\omega}^{\tau}
+≜
+‖
+𝐑
+~
+​
+(
+τ
+)
+​
+(
+𝐚
+τ
+−
+𝐛
+a
+)
+−
+𝐚
+^
+w
+​
+(
+τ
+)
++
+𝐠
+‖
+Σ
+ω
+−
+1
+2
+,
+\displaystyle\triangleq\left\|\widetilde{\mathbf{R}}(\tau)(\mathbf{a}_{\tau}-\mathbf{b}_{a})-{}_{\text{w}}\hat{\mathbf{a}}(\tau)+\mathbf{g}\right\|^{2}_{\Sigma_{\omega}^{-1}},
+(10)
+f
+bias
+τ
+\displaystyle f_{\text{bias}}^{\tau}
+≜
+‖
+𝐛
+ω
+−
+𝐛
+^
+ω
+‖
+Σ
+b
+ω
+−
+1
+2
++
+‖
+𝐛
+a
+−
+𝐛
+^
+a
+‖
+Σ
+b
+a
+−
+1
+2
+.
+\displaystyle\triangleq\|\mathbf{b}_{\omega}-{\hat{\mathbf{b}}_{\omega}}\|^{2}_{\Sigma_{b_{\omega}}^{-1}}+\|\mathbf{b}_{a}-{\hat{\mathbf{b}}_{a}}\|^{2}_{\Sigma_{b_{a}}^{-1}}.
+(11)
+where,
+Σ
+a
+\Sigma_{a}
+,
+Σ
+ω
+\Sigma_{\omega}
+,
+Σ
+b
+a
+\Sigma_{b_{a}}
+, and
+Σ
+b
+ω
+\Sigma_{b_{\omega}}
+are measurement and biases covaraince matrices,
+𝐛
+^
+ω
+\hat{\mathbf{b}}_{\omega}
+and
+𝐛
+^
+a
+\hat{\mathbf{b}}_{a}
+are the latest estimates of IMU biases, and
+𝝎
+^
+​
+(
+τ
+)
+\hat{\bm{\omega}}(\tau)
+and
+𝐚
+^
+w
+​
+(
+τ
+)
+{}_{\text{w}}\hat{\mathbf{a}}(\tau)
+are estimates of
+𝝎
+⁡
+(
+τ
+)
+\bm{\omega}(\tau)
+and
+𝐚
+w
+​
+(
+τ
+)
+{}_{\text{w}}\mathbf{a}(\tau)
+after
+applying correction poses using the Euler’s method,
+𝝎
+^
+​
+(
+τ
+)
+\displaystyle\hat{\bm{\omega}}(\tau)
+≜
+1
+Δ
+​
+t
+imu
+​
+[
+log
+⁡
+(
+𝐑
+~
+​
+(
+τ
+)
+⊤
+​
+𝐑
+~
+​
+(
+τ
+1
+)
+)
+]
+∨
+\displaystyle\triangleq\frac{1}{\Delta t_{\text{imu}}}\left[\log\left(\widetilde{\mathbf{R}}(\tau)^{\top}\widetilde{\mathbf{R}}(\tau_{1})\right)\right]^{\vee}
+(12)
+𝐚
+^
+w
+​
+(
+τ
+)
+\displaystyle{}_{\text{w}}\hat{\mathbf{a}}(\tau)
+≜
+1
+Δ
+​
+t
+imu
+2
+​
+(
+𝐭
+~
+​
+(
+τ
+2
+)
+−
+2
+​
+𝐭
+~
+​
+(
+τ
+1
+)
++
+𝐭
+~
+​
+(
+τ
+)
+)
+,
+\displaystyle\triangleq\frac{1}{{\Delta t_{\text{imu}}}^{2}}\Big(\widetilde{\mathbf{t}}(\tau_{2})-2\widetilde{\mathbf{t}}(\tau_{1})+\widetilde{\mathbf{t}}(\tau)\Big),
+(13)
+in which,
+𝐑
+~
+​
+(
+t
+)
+=
+𝐑
+¯
+t
+cor
+​
+𝐑
+^
+​
+(
+t
+)
+\widetilde{\mathbf{R}}(t)=\bar{\mathbf{R}}_{t}^{\text{cor}}\,\hat{\mathbf{R}}(t)
+and
+𝐭
+~
+​
+(
+t
+)
+=
+𝐭
+¯
+t
+cor
++
+𝐭
+^
+​
+(
+t
+)
+\widetilde{\mathbf{t}}(t)=\bar{\mathbf{t}}_{t}^{\text{cor}}+\hat{\mathbf{t}}(t)
+for
+t
+∈
+{
+τ
+,
+τ
+1
+,
+τ
+2
+}
+t\in\{\tau,\tau_{1},\tau_{2}\}
+describe robot
+pose at time
+t
+t
+after applying the interpolated correction poses; see (
+4
+) and
+(
+5
+).
+Fig. 4:
+A schematic of Wildcat data fusion procedure. The sample poses, whose timestamps (
+t
+i
+t_{i}
+) fall between IMU timestamps, are initialised with linear interpolation between two closest IMU poses. Similarly, surfels,
+e.g.
+,
+s
+s
+, are initialised based on linear interpolation between IMU poses.
+V
+Wildcat Pose-Graph Optimisation
+In this section, we describe key components of Wildcat’s pose-graph optimisation (PGO) module.
+Wildcat’s odometry module estimates robot’s trajectory only using
+local
+information and thus inevitably suffers from accumulation of error over time.
+The PGO module addresses this issue by optimising trajectory
+using
+global
+information, albeit at a lower temporal resolution.
+V-A
+Submap Generation
+The building blocks of our PGO module are
+submaps
+. Submaps encapsulate data over a
+short
+fixed-length time window. Specifically, each submap is a six-second
+bundle of odometry estimates, accumulated local surfel
+map, and an estimate of the direction of the gravity vector in the submap’s local
+coordinate frame.
+4
+4
+4
+This estimate is obtained using accelerometer
+measurements and the trajectory estimated by odometry; see
+(
+7
+).
+Wildcat generates submaps periodically (
+e.g.
+, every five seconds) after the odometry
+module
+fully processes the corresponding time interval. The error accumulated
+within
+a submap is negligible because each submap’s internal structure is
+already optimised by the odometry’s sliding-window optimisation scheme. This allows the PGO
+module to treat each submap as a
+rigid
+block whose configuration in the
+world coordinate frame can be represented by that of its
+local
+coordinate
+frame.
+In multi-agent collaborative SLAM scenarios, each agent synchronises its database of
+submaps (containing submaps generated by itself and others) with other
+agents (
+i.e.
+, other robots or the base station) within its communication range via peer-to-peer
+communication. We refer the reader to
+[
+6
+]
+for
+additional information about our ROS-based data sharing system, Mule. The
+maximum size of each submap with a lidar range of 100 m is about 500 KB,
+whereas the
+average submap size in underground SubT events was about 100-170 KB.
+[
+6
+]
+. Therefore, Wildcat can easily share submaps between
+the agents with a modest communication bandwidth.
+V-B
+Pose Graph
+Recall that nodes in a pose graph represent (unknown) poses and edges represent relative
+noisy rigid-body transformations between the corresponding pairs of poses.
+V-B
+1
+Nodes
+The nodes in our pose graph initially correspond to Wildcat submaps. More specifically,
+each node represents the pose of a submap’s local coordinate frame with respect to the world coordinate
+frame. Upon adding a new edge to the pose graph (see below), the PGO module merges nodes whose corresponding local surfel maps have
+significant overlap and whose Mahalanobis distance is below a threshold relative to a single node. By merging redundant nodes, the computational cost of
+our PGO module grows with the size of explored environment rather than mission
+duration.
+V-B
+2
+Edges
+There are two types of edges in a pose graph, namely odometry and loop-closure edges.
+The odometry edges connect consecutive nodes and are obtained from
+the odometry module’s estimate of relative rigid-body transformation between the corresponding
+two nodes. By contrast, loop-closure edges (typically) link non-consecutive nodes and are
+computed by aligning the local maps of the corresponding pairs of nodes.
+If the overlap between the corresponding submaps is sufficient and if the uncertainty associated to their relative pose is below a threshold, we use point-to-plane Iterative Closest Point (ICP) to align the surfel submaps. Otherwise, we first obtain a rough alignment using global methods such as
+[
+29
+]
+and use that to initialise ICP.
+Potential loop closure candidates are detected either based on a Mahalanobis distance search radius or by using existing place recognition methods. The PGO modular design allows us to easily integrate place recognition techniques such as Scan Context
+[
+15
+]
+with Wildcat.
+In either case, the loop closure candidate is added to the pose graph when it
+passes a gating test based on the Mahalanobis distance.
+V-C
+Optimisation
+We denote the pose graph with
+𝒢
+=
+(
+𝒱
+,
+ℰ
+)
+\mathcal{G}=(\mathcal{V},\mathcal{E})
+where
+𝒱
+=
+[
+m
+]
+\mathcal{V}=[m]
+represents pose graph
+nodes and
+ℰ
+\mathcal{E}
+is the pose graph edge set.
+Let
+𝐓
+i
+=
+(
+𝐑
+i
+,
+𝐭
+i
+)
+∈
+SO
+⁡
+(
+3
+)
+×
+ℝ
+3
+\mathbf{T}_{i}=(\mathbf{R}_{i},\mathbf{t}_{i})\in\mathrm{SO}(3)\times\mathbb{R}^{3}
+denote the pose of
+the
+i
+i
+th pose graph node in the world coordinate frame.
+The standard cost function minimised by pose-graph optimisation methods can be written as
+f
+pgo
+​
+(
+𝐓
+1
+,
+…
+,
+𝐓
+m
+)
+=
+∑
+(
+i
+,
+j
+)
+∈
+ℰ
+f
+i
+​
+j
+​
+(
+𝐓
+i
+,
+𝐓
+j
+)
+,
+\displaystyle f_{\text{pgo}}(\mathbf{T}_{1},\ldots,\mathbf{T}_{m})=\sum_{(i,j)\in\mathcal{E}}f_{ij}(\mathbf{T}_{i},\mathbf{T}_{j}),
+(14)
+where
+f
+i
+​
+j
+​
+(
+𝐓
+i
+,
+𝐓
+j
+)
+f_{ij}(\mathbf{T}_{i},\mathbf{T}_{j})
+is the standard squared error residual for the relative
+rigid-body transformation between
+𝐓
+i
+\mathbf{T}_{i}
+and
+𝐓
+j
+\mathbf{T}_{j}
+.
+We add an extra term to the standard PGO cost
+function (
+14
+) to leverage information available about the
+vertical direction (direction of gravity in the world frame) through accelerometer
+measurements. Specifically, our
+PGO module minimises the following cost function,
+f
+pgo
+​
+(
+𝐓
+1
+,
+…
+,
+𝐓
+m
+)
++
+f
+up
+​
+(
+𝐑
+1
+,
+…
+,
+𝐑
+m
+)
+,
+\displaystyle f_{\text{pgo}}(\mathbf{T}_{1},\ldots,\mathbf{T}_{m})+f_{\text{up}}(\mathbf{R}_{1},\ldots,\mathbf{R}_{m}),
+(15)
+in which,
+f
+up
+​
+(
+𝐑
+1
+,
+…
+,
+𝐑
+m
+)
+≜
+∑
+i
+∈
+𝒱
+‖
+𝐑
+i
+​
+𝐮
+^
+i
+−
+𝐮
+w
+‖
+2
+\displaystyle f_{\text{up}}(\mathbf{R}_{1},\ldots,\mathbf{R}_{m})\triangleq\sum_{i\in\mathcal{V}}\|\mathbf{R}_{i}\hat{\mathbf{u}}_{i}-{}_{\text{w}}{\mathbf{u}}\|^{2}
+(16)
+where,
+𝐮
+^
+i
+\hat{\mathbf{u}}_{i}
+is the estimated vertical direction (
+i.e.
+,
+‖
+𝐮
+^
+i
+‖
+=
+1
+\|\hat{\mathbf{u}}_{i}\|=1
+) in the local
+frame of the
+i
+i
+th node and
+𝐮
+w
+≜
+[
+0  0  1
+]
+⊤
+{}_{\text{w}}\mathbf{u}\triangleq[0\,\,0\,\,1]^{\top}
+is the vertical
+direction in the world frame. As we mentioned earlier in
+Section
+V-A
+,
+𝐮
+^
+i
+\hat{\mathbf{u}}_{i}
+is calculated using
+(
+7
+) and odometry module’s estimated robot trajectory at
+IMU timestamps.
+Similar to the odometry module, to be robust to outliers (
+e.g.
+, false-positive
+loop closures) the PGO module minimises (
+15
+)
+using an IRLS scheme based on the Cauchy M-estimator.
+VI
+Experiments
+In this section, we experimentally evaluate Wildcat on a diverse collection of real datasets and compare its results with two state-of-the-art lidar-inertial SLAM methods, namely FAST-LIO2
+[
+7
+]
+and LIO-SAM
+[
+3
+]
+.
+VI-A
+Summary of Datasets
+The datasets used in our experimental analysis are as follows (see also Table
+I
+for a summary).
+VI-A
+1
+DARPA SubT Dataset
+This dataset was collected by Team CSIRO Data61 comprises of two Boston Dynamics Spot robots and two BIA5 ATR tracked robots at the SubT Final Event in Louisville Mega Cavern. Each robot was equipped with a spinning pack, designed and engineered at CSIRO. A picture of this pack is shown in Fig.
+6
+(right). The spinning pack (hereafter referred to as
+SpinningPack
+) is composed of a Velodyne VLP-16, with the measurement rate set to 20 Hz, a 9-DoF 3DM-CV5 IMU measuring angular velocity and linear acceleration at 100 Hz, and four RGB cameras. In the
+SpinningPack
+, the Velodyne lidar is mounted at an inclined angle on a servomotor spinning around the sensor’s
+z
+z
+axis at 0.5 Hz. The servomotor is designed in a way that the spinning Velodyne VLP-16 provides 120
+∘
+vertical Field of View (FoV).
+We use the ground truth point cloud map provided by DARPA to evaluate Wildcat’s multi-agent mapping accuracy.
+VI-A
+2
+MulRan Dataset
+We use the DCC03 sequence of the MulRan
+[
+8
+]
+dataset. This publicly available urban driving dataset was collected using an Ouster OS1-64 (at 10 Hz with a range of 120 m) on a vehicle in Daejeon, South Korea. The length of this sequence is about 5 km. Combining GPS, fiber optic gyro and SLAM, MulRan provides the vehicle motion ground truth in 6 DoF at 100 Hz.
+Fig. 5:
+Photos from the QCAT (
+SpinningPack
+) dataset indoors and outdoors. The QCAT dataset includes various types of environments. The confined areas such as through the tunnel or stair cases challenge SLAM due to the degeneracy of these areas. In some of the photos, surveyed targets can be seen.
+Fig. 6:
+FlatPack
+(left) versus
+SpinningPack
+(right).
+TABLE I:
+Description of the datasets used for experimental evaluation of Wildcat.
+Dataset
+Description
+Ground Truth
+Lidar
+Spinning
+No. of Agents
+DARPA SubT Final Event
+Subterranean Environments
+DARPA’s Pointlcoud Map
+VLP-16
+✓
+4
+MulRan DCC03
+[
+8
+]
+Urban Driving/Outdoor
+GPS/INS/SLAM
+OS1-64
+✗
+1
+QCAT (
+FlatPack
+)
+Hand-held Platform/Indoor/Outdoor
+Surveyed Targets
+VLP-16
+✗
+1
+QCAT (
+SpinningPack
+)
+Hand-held Platform/Indoor/Outdoor
+Surveyed Targets
+VLP-16
+✓
+1
+VI-A
+3
+QCAT Dataset
+This in-house dataset, including two large scale sequences named QCAT (
+FlatPack
+) and QCAT (
+SpinningPack
+), has been collected at the Queensland Centre for Advanced Technologies (QCAT) in Brisbane, Australia.
+These sequences were captured by two hand-held perception packs, a
+FlatPack
+and a
+SpinningPack
+, both designed at CSIRO. In contrast to the
+SpinningPack
+, described earlier, the FoV in the
+FlatPack
+is equal to the vertical FoV provided by VLP-16 (
+i.e.
+, 30
+∘
+).  Fig.
+6
+(left) shows a picture of the flat pack.
+For a fair comparison between
+FlatPack
+and
+SpinningPack
+, each sequence was collected roughly through the same path across QCAT with the duration of about 2 hours each at a walking speed. The traverse distance for each dataset is about 5 km. Fig.
+5
+shows several photos of the dataset across QCAT.
+The QCAT dataset is uniquely diverse and challenging and due to travelling indoors and outdoors, providing an accurate pose ground truth is not feasible in such a complex and diverse environment. Instead, we deployed and surveyed over 60 targets scattered across the site (Fig.
+12
+). This ground truth, described in Sec.
+VI-D
+, enables us to evaluate the mapping accuracy of SLAM systems.
+VI-B
+Results on DARPA SubT Final Event
+(a)
+(b)
+Fig. 7:
+Top
+: Multi-agent globally optimised Wildcat SLAM map from the robots deployed during the prize run at the DARPA Subterranean Challenge Final Event at the Louisville Mega Cavern, KY. The multi-agent map, shown in red, blue, green and yellow, was reported by DARPA to have “0% deviation” from the surveyed ground truth (in grey) and cover 91% of the course. Note that the clouds were decimated and filtered to remove noisy points caused by interference between lidar sensors at long ranges.
+Bottom
+: Point-wise comparison between the map generated on the fly and the ground truth map provided by DARPA.
+Fig. 8:
+Histogram of point-wise comparison between the Wildcat map generated on-the-fly between multiple agents and the high-resolution ground truth.
+Fig.
+7
+illustrates Wildcat results for the prize run at the DARPA SubT Challenge Final Event. In this run, four robots using
+SpinningPack
+s started from the same area and explored a perceptually challenging subterranean environment (with sensing degradation due to dust and smoke). The robots shared their submaps with other agents via peer-to-peer communication.
+As shown in the figure, Wildcat produced a globally consistent map online which precisely aligns with DARPA’s ground truth.
+According to DARPA, Wildcat’s map had “0% deviation” from the ground truth. It is worth noting that the ground truth was generated by spending 100 person-hours using a survey-grade laser scanner, according to DARPA.
+We also conduct our own point-wise comparison between the Wildcat map and the ground truth. We compare the voxelised Wildcat map (target) with a resolution of 40 cm against the ground truth map (reference) with a higher resolution of 1 cm. After a fine alignment between the two point clouds, each point in target point cloud is associated to the nearest point in reference point cloud and the distance between the corresponding points are computed.
+The average distance error between the corresponding points is 3 cm with the standard deviation of 5 cm as shown in Fig.
+7
+(bottom). The histogram, shown in Fig.
+8
+, also demonstrates that more than 95% of the corresponding points’ distances are less than 10 cm, which is consistent with DARPA’s evaluation.
+VI-C
+Results on MulRan Dataset
+We use the MulRan dataset to evaluate the accuracy of odometry and SLAM trajectory estimates as it provides 6-DoF ground truth. Our evaluation is based on Relative Pose Error (RPE) for odometry evaluation and Absolute Pose Error (APE) for the evaluation of SLAM trajectory. Both metrics are computed using evo
+[
+30
+]
+.
+To run LIO-SAM on MulRan DCC03, we used the default parameters recommended by their authors. Mainly, the voxel filter parameters
+i.e.
+,
+odometrySurfLeafSize
+,
+mappingCornerLeafSize
+,
+mappingSurfLeafSize
+were set to default as suggested for outdoor environments. For the SLAM result, the loop-closure module was enabled with the frequency set to 1 Hz to regulate loop-closure constraints. For FAST-LIO2 in which raw lidar data are used for map registration, all the parameters were set to defaults except
+cube_side_length
+which was set to 5000 to be compatible with the environment size in DCC03. Also, for a fair comparison between the SLAM trajectory results of Wildcat and LIO-SAM, we disabled the place recognition module in Wildcat so that the loop-closure detection is done based on a fixed search radius similar to LIO-SAM. That said, note that the search radius in Wildcat is based on the Mahalanobis distance, whereas LIO-SAM uses the Euclidean distance.
+(a)
+RPE w.r.t the translation part
+(b)
+RPE w.r.t the orientation part
+(c)
+APE w.r.t the translation part
+(d)
+APE w.r.t the orientation part
+Fig. 9:
+Error evaluation of odometry and SLAM trajectories over MulRan DCC03. Since FAST-LIO2 is not designed to deal with drift by detecting loop-closures, we avoided to include it’s results in APE evaluation.
+Fig.
+9
+shows the box plots related to RPE for the translation (a) and rotation (b) components as a function of trajectory length (varying from 50 m to 500 m).
+The odometry estimates for LIO-SAM are obtained by disabling loop-closure detection.
+The odometry drift of LIO-SAM is slightly smaller than Wildcat in both translation and orientation. On average, the translation drift for Wildcat and LIO-SAM odometry over this sequence is 2.9% and 2.4%, respectively. The average rotation error per meter of traversed trajectory for Wildcat and LIO-SAM odometry is 0.01 deg/m and 0.009 deg/m, respectively. FAST-LIO2’s accuracy is worse than the other two methods and its drift grows at a higher rate. On average, the translation drift of FAST-LIO2 is 6.8%, and its average rotation error per meter is 0.03 deg/m.
+Box plots in Fig.
+9
+(c) and (d) depict APE for translation and rotation, respectively. These results show that Wildcat achieves slightly higher accuracy performance than LIO-SAM after enabling loop closure.
+This can be attributed to a number of differences between the two methods such as Wildcat PGO’s gravity alignment constraints and its candidate loop-closure verification steps (see Sec.
+V
+).
+Finally, the estimated trajectory and map by Wildcat’s PGO module are shown in Fig.
+10
+.
+Fig. 10:
+Generated Wildcat Map overlaid with the estimated trajectory over MulRan dataset sequence DCC03.
+Fig. 11:
+Examples of determining the centre of targets. We select each target’s centre by casting two rays from two angles of view. The target’s centre is precisely computed via triangulation.
+Fig. 12:
+A bird’s-eye view of the QCAT map, generated from the
+FlatPack
+dataset along with the trajectory estimated by Wildcat, overlaid with the location of surveyed targets deployed across the site.
+VI-D
+Results on QCAT Dataset
+We manually identified and marked the position of the centre of a number of surveyed targets in the 3D maps generated by Wildcat, LIO-SAM, and FAST-LIO2; see Fig.
+11
+. These targets are placed across our campus, in various types of environments including indoor
+office environments, outdoor open and forested regions as shown in Fig.
+12
+. This variety enables us to compare the robustness and versatility of Wildcat with prior state-of-the-art methods. It is worth noting that the targets 11-21 are located in a 3-storey office environment accessed via internal stairs and the targets 53-60 are placed throughout a mock-up tunnel. These sections present a challenge to lidar SLAM systems due to their complexity and restricted view.
+To accurately estimate the position of the centre of a target, we used a tool developed by automap
+[
+31
+]
+to fly through the maps, find the target, and cast two rays toward it from sufficiently different viewpoints. This process has several advantages. First, it prevents selecting points that are not on the target plane. Secondly, it allows us to estimate position of the centre of targets even if the 3D map points are not dense enough around the centre.
+Once the targets’ centre is selected in the generated 3D map, we can register these targets with the survey points (as reference) to compute the distance error between correspondences. This evaluation process varies from point cloud to point cloud comparison (as we did in Sec.
+VI-B
+), which does not precisely show map accuracy due to the nearest neighbour procedure in data association.
+To obtain the best results for FAST-LIO2 and LIO-SAM, we tuned the parameters mentioned in Sec.
+VI-C
+since these methods are quite sensitive to the voxel filter parameters selected for indoor or outdoor scenarios. Hence, the results reported for these methods hereafter are for the best parameters chosen by observing the behaviour of these methods for different settings after several runs. On the contrary, Wildcat uses a single common set of voxel filter parameters for all datasets analysed in this paper.
+TABLE II:
+Accuracy evaluation over the estimated maps in the QCAT dataset. Note that in total there are 63 targets. All targets were marked in Wildcat’s map for evaluation . However, the results of LIO-SAM and FAST-LIO2 are only for subsets of targets that we could detect in their maps before these approaches failed (mainly in the tunnel).
+Absolute Error
+QCAT
+FlatPack
+QCAT
+SpinningPack
+SLAM
+mean (m)
+RMSE (m)
+std (m)
+# targets
+mean (m)
+RMSE (m)
+std (m)
+# targets
+LIO-SAM
+[
+3
+]
+0.92
+1.33
+0.97
+41
+1.69
+2.52
+1.90
+38
+FAST-LIO2
+[
+7
+]
+1.09
+1.38
+0.85
+53
+0.43
+0.64
+0.47
+53
+Wildcat (ours)
+0.42
+0.46
+0.19
+63
+0.34
+0.46
+0.31
+63
+(a)
+Wildcat (QCAT
+FlatPack
+)
+(b)
+LIO-SAM (QCAT
+FlatPack
+)
+(c)
+FAST-LIO2 (QCAT
+FlatPack
+)
+(d)
+Wildcat (QCAT
+SpinningPack
+)
+(e)
+LIO-SAM (QCAT
+SpinningPack
+)
+(f)
+FAST-LIO2 (QCAT
+SpinningPack
+)
+Fig. 13:
+Error histogram, corresponding to the error statistics reported in Table
+II
+, over the QCAT
+FlatPack
+dataset (top row) versus QCAT
+SpinningPack
+dataset (bottom row) for Wildcat (left), LIO-SAM (middle) and FAST-LIO2 (right). Number of targets being selected in each method is normalised for better comparison. Note that the results of LIO-SAM and FAST-LIO2 only include a subset of targets before these methods failed.
+(a)
+(b)
+Fig. 14:
+Slippage cases for LIO-SAM (left) and FAST-LIO2 (right) through the tunnel on the QCAT
+SpinningPack
+dataset.
+Table
+II
+and Fig.
+13
+show point-to-point distance errors between corresponding pairs of mapped and surveyed (ground truth) targets after an outlier-robust alignment using the M-estimator Sample Consensus (MSAC) method
+[
+32
+]
+.
+In addition to the mean and standard deviation (std) of error, Table
+II
+also includes root mean square error (RMSE) computed during alignment. The total number of targets across the QCAT dataset is 63. However, only a subset of these targets could be identified in the maps created by LIO-SAM and FAST-LIO2 due to the fact that both systems exhibited significant error through the tunnel; see
+Fig.
+14
+.
+Additionally, LIO-SAM generates very sparse maps compared to Wildcat and FAST-LIO2, hence some of the targets could not be accurately located. Therefore, despite their failures, in Table
+II
+and Fig.
+13
+for LIO-SAM and FAST-LIO2 we report error statistics only for those targets which were mapped accurately enough to be manually identified in the generated 3D maps (see the “number of targets” column in Table
+II
+).
+Unlike LIO-SAM and FAST-LIO2 which could not complete the QCAT experiments, Wildcat performed robustly in all regions and mapped all 63 targets.
+As shown in Table
+II
+, in the case of the QCAT
+FlatPack
+dataset, Wildcat’s average error is less than half of the average error of LIO-SAM and FAST-LIO2 (without taking into account significant errors in the remaining points after the tunnel). Similarly, on the QCAT
+SpinningPack
+dataset, Wildcat’s average error is about 80% and 20% less than that of LIO-SAM and FAST-LIO2, respectively. Furthermore, in both datasets Wildcat has the lowest error standard deviation. These results indicate that, although Wildcat’s performance is not dependent on a particular sensor configuration, it can leverage additional information provided by the
+SpinningPack
+compared to
+FlatPack
+to achieve better performance. By contrast, FAST-LIO2 performs poorly in comparison in the
+FlatPack
+dataset, and LIO-SAM’s performance even degrades in the
+SpinningPack
+dataset despite having richer data in comparison to the
+FlatPack
+dataset.
+Additionally, Fig.
+13
+shows error histograms normalised by the number of targets identified in each method’s map. These histograms show that Wildcat outperforms LIO-SAM and FAST-LIO2 in terms of the fraction of points whose error is below 0.5 m and also maximum error in both the
+FlatPack
+and
+SpinningPack
+datasets.
+VI-E
+Runtime and Memory Analysis
+In this part, we report and analyse the runtime and memory consumption of Wildcat in the QCAT
+SpinningPack
+dataset. The results reported here are collected on a laptop with an Intel Xeon W-10885M CPU.
+Fig.
+15
+shows the runtime of the main optimisation loop in the odometry module throughout the QCAT
+SpinningPack
+dataset. The average runtime is about 63.3 ms (approximately 15 Hz) which shows realtime performance.
+On the perception pack’s NVIDIA Jetson AGX Xavier onboard computer, the odometry module runs at about 1 to 4 Hz (which is fast enough for processing the current time window before the next one arrives).
+As we mentioned in Section
+V
+, one of the key features of our PGO module is the detection and merging of redundant nodes. This enables Wildcat to prevent unnecessary growth of the size of pose-graph optimisation problem over time.
+To demonstrate this, we report the total number of submaps generated and the number of nodes in the pose graph over time while running Wildcat online on the
+SpinningPack
+dataset. As shown in Fig.
+16
+, the total number of submaps is 1402 for the entire experiment, whereas at the end only 213 nodes (obtained by merging submaps) were included in the PGO, resulting in about 85% reduction of the pose graph size. This key feature thus enables our PGO module to efficiently operate in long-duration missions and large-scale environments. Fig.
+17
+also shows the distribution of all generated submaps (grey circles) and final set of pose graph nodes (green circles), as well as their corresponding edges.
+Finally, we report the memory consumption of the odometry and PGO modules when running Wildcat online on the QCAT
+SpinningPack
+dataset. As shown in Fig.
+18
+, the odometry memory usage plateaus at the beginning of the run at about 500 MiB. The PGO module consumes more memory than odometry as it needs to store the submaps as the robot explores new areas. However, the total memory consumed by the PGO module for the entire dataset is less than 3 GiB. Additionally, note that as the robot revisits previously explored areas, the memory usage plateaus out due to the fact that PGO merges nodes (and their surfel submaps), thus allowing Wildcat to map large-scale environments more efficiently.
+Fig. 15:
+Odometry runtime over the QCAT
+SpinningPack
+dataset.
+Fig. 16:
+Total number of generated submaps versus number of pose graph nodes over the QCAT
+SpinningPack
+dataset.
+Fig. 17:
+Wildcat pose graph generated online over the QCAT
+SpinningPack
+dataset. PGO effectively merge submaps (grey dots) into nodes (green dots) to reduce the pose graph. Nodes along with the odometry and loop closure edges (green lines) are only used in PGO.
+Fig. 18:
+Memory usage allocated for the odometry and PGO modules of Wildcat over the QCAT
+SpinningPack
+dataset.
+VII
+Conclusion and Future Work
+We presented Wildcat, an online 3D lidar-inertial SLAM system that estimates the robot’s 6-DoF motion and efficiently map large-scale environments.
+Moreover, we demonstrated its exceptional robustness and versatility over the state of the art across a wide range of environments and with different types of sensors (VLP-16 in two configurations and OS1-64) and on different platforms (legged, tracked, hand-held, car). Our results indicated that Wildcat outperforms two state-of-the-art methods, especially in challenging environments such as tunnels and corridors.
+The robustness of Wildcat had also been demonstrated at the SubT Challenge Final Event, where Wildcat running in a decentralised fashion on four robots produced the best SLAM results with “0% deviation” according to DARPA.
+As for the future work, we plan to improve the resilience and accuracy of the Wildcat odometry module across a wider range of environments and perception systems, incorporate deep learning-based place recognition approaches such as our recent work
+[
+33
+]
+into Wildcat for better loop-closure detection, and investigate scaling strategies that can strengthen Wildcat’s applicability for multi-agent deployments in larger environments with longer time scales.
+Acknowledgement
+The authors would like to thank the engineering team in the Robotics and Autonomous Systems Group, CSIRO Data61 for their support. We would also like to thank AutoMap
+5
+5
+5
+https://automap.io/
+for their help in target selection using AutoMap software. Technology described herein is the subject of International PCT Patent Application No.: PCT/AU2021/050871 entitled “Multi-Agent Map Generation”, filed in the name of Commonwealth Scientific and Industrial Research Organisation on August 09, 2021.
+References
+[1]
+W. Xu and F. Zhang, “FAST-LIO: A Fast, Robust LiDAR-inertial Odometry Package
+by Tightly-Coupled Iterated Kalman Filter,”
+IEEE Robotics and
+Automation Letters
+, vol. 6, no. 2, pp. 3317–3324, 2021.
+[2]
+M. Bosse, R. Zlot, and P. Flick, “Zebedee: Design of a Spring-Mounted
+3-D Range Sensor with Application to Mobile Mapping,”
+IEEE
+Transactions on Robotics
+, vol. 28, no. 5, pp. 1104–1119, 2012.
+[3]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus, “LIO-SAM:
+Tightly-coupled Lidar Inertial Odometry via Smoothing and Mapping,” in
+2020 IEEE/RSJ International Conference on Intelligent Robots and
+Systems (IROS)
+. IEEE, 2020, pp.
+5135–5142.
+[4]
+J. Behley and C. Stachniss, “Efficient Surfel-Based SLAM using 3D Laser Range
+Data in Urban Environments,” in
+Robotics: Science and Systems
+, vol.
+2018, 2018.
+[5]
+C. Park, P. Moghadam, S. Kim, A. Elfes, C. Fookes, and S. Sridharan, “Elastic
+LiDAR Fusion: Dense Map-Centric Continuous-Time SLAM,” in
+2018 IEEE
+International Conference on Robotics and Automation (ICRA)
+. IEEE, 2018, pp. 1206–1213.
+[6]
+N. Hudson, F. Talbot, M. Cox, J. Williams, T. Hines, A. Pitt, B. Wood,
+D. Frousheger, K. Lo Surdo, T. Molnar, R. Steindl, M. Wildie, I. Sa,
+N. Kottege, K. Stepanas, E. Hernandez, G. Catt, W. Docherty, B. Tidd, B. Tam,
+S. Murrell, M. Bessell, L. Hanson, L. Tychsen-Smith, H. Suzuki, L. Overs
+et al.
+, “Heterogeneous Ground and Air Platforms, Homogeneous
+Sensing: Team CSIRO Data61’s Approach to the DARPA Subterranean Challenge,”
+Field Robotics
+, vol. 2, pp. 557–594, 2022.
+[7]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, “Fast-lio2: Fast direct
+lidar-inertial odometry,”
+IEEE Transactions on Robotics
+, pp. 1–21,
+2022.
+[8]
+G. Kim, Y.-S. Park, Y. Cho, J. Jeong, and A. Kim, “MulRan: Multimodal Range
+Dataset for Urban Place Recognition,”
+2020 IEEE International
+Conference on Robotics and Automation (ICRA)
+, pp. 6246–6253, 2020.
+[9]
+J. Zhang and S. Singh, “LOAM: Lidar Odometry and Mapping in Real-time,” in
+Proceedings of Robotics: Science and Systems
+, Berkeley, USA, July
+2014.
+[10]
+——, “Low-drift and real-time lidar odometry and Mapping,”
+Autonomous Robots
+, vol. 41, pp. 401–416, 2017.
+[11]
+H. Wang, C. Wang, C.-L. Chen, and L. Xie, “F-LOAM: Fast LiDAR Odometry and
+Mapping,” in
+2021 IEEE/RSJ International Conference on Intelligent
+Robots and Systems (IROS)
+. IEEE,
+2021, pp. 4390–4396.
+[12]
+H. Ye, Y. Chen, and M. Liu, “Tightly coupled 3d lidar inertial odometry and
+mapping,” in
+2019 International Conference on Robotics and Automation
+(ICRA)
+. IEEE, 2019, pp. 3144–3150.
+[13]
+T. Shan and B. Englot, “LeGO-LOAM: Lightweight and Ground-Optimized LiDAR
+Odometry and Mapping on Variable Terrain,” in
+2018 IEEE/RSJ
+International Conference on Intelligent Robots and Systems (IROS)
+. IEEE, 2018, pp. 4758–4765.
+[14]
+G. Kim and A. Kim, “LT-mapper: A Modular Framework for LiDAR-based Lifelong
+Mapping,”
+arXiv preprint arXiv:2107.07712
+, 2021.
+[15]
+——, “Scan Context: Egocentric Spatial Descriptor for Place Recognition
+within 3D Point Cloud Map,” in
+Proceedings of the IEEE/RSJ
+International Conference on Intelligent Robots and Systems
+, Madrid, Oct.
+2018.
+[16]
+C. Le Gentil, T. Vidal-Calleja, and S. Huang, “IN2LAMA: INertial Lidar
+Localisation and MApping,” in
+2019 International Conference on
+Robotics and Automation (ICRA)
+. IEEE,
+2019, pp. 6388–6394.
+[17]
+C. Qin, H. Ye, C. E. Pranata, J. Han, S. Zhang, and M. Liu, “Lins: A
+lidar-inertial state estimator for robust and efficient navigation,” in
+2020 IEEE International Conference on Robotics and Automation
+(ICRA)
+. IEEE, 2020, pp. 8899–8906.
+[18]
+H. Alismail, L. D. Baker, and B. Browning, “Continuous Trajectory Estimation
+for 3D SLAM from Actuated Lidar,” in
+2014 IEEE International
+Conference on Robotics and Automation (ICRA)
+. IEEE, 2014, pp. 6096–6101.
+[19]
+A. Patron-Perez, S. Lovegrove, and G. Sibley, “A Spline-Based Trajectory
+Representation for Sensor Fusion and Rolling Shutter Cameras,”
+International Journal of Computer Vision
+, vol. 113, no. 3, pp.
+208–219, 2015.
+[20]
+P. Furgale, J. Rehder, and R. Siegwart, “Unified Temporal and Spatial
+Calibration for Multi-sensor Systems,” in
+2013 IEEE/RSJ International
+Conference on Intelligent Robots and Systems
+. IEEE, 2013, pp. 1280–1286.
+[21]
+C. Park, P. Moghadam, J. L. Williams, S. Kim, S. Sridharan, and C. Fookes,
+“Elasticity Meets Continuous-Time: Map-Centric Dense 3D LiDAR SLAM,”
+IEEE Transactions on Robotics
+, vol. 38, no. 2, pp. 978–997, 2022.
+[22]
+M. Bosse and R. Zlot, “Continuous 3D Scan-Matching with a Spinning 2D
+Laser,” in
+2009 IEEE International Conference on Robotics and
+Automation
+. IEEE, 2009, pp.
+4312–4319.
+[23]
+S. Lovegrove, A. Patron-Perez, and G. Sibley, “Spline Fusion: A
+continuous-time representation for visual-inertial fusion with application to
+rolling shutter cameras,” in
+BMVC
+, vol. 2, no. 5, 2013, p. 8.
+[24]
+C. H. Tong, P. Furgale, and T. D. Barfoot, “Gaussian Process Gauss–Newton
+for non-parametric simultaneous localization and mapping,”
+The
+International Journal of Robotics Research
+, vol. 32, no. 5, pp. 507–525,
+2013.
+[25]
+C. H. Tong, S. Anderson, H. Dong, and T. D. Barfoot, “Pose Interpolation for
+Laser-based Visual Odometry,”
+Journal of Field Robotics
+, vol. 31,
+no. 5, pp. 731–757, 2014.
+[26]
+D. Droeschel and S. Behnke, “Efficient Continuous-Time SLAM for 3D
+Lidar-Based Online Mapping,” in
+2018 IEEE International Conference on
+Robotics and Automation (ICRA)
+. IEEE,
+2018, pp. 5000–5007.
+[27]
+Z. Zhang, “Parameter estimation techniques: A tutorial with application to
+conic fitting,”
+Image and vision Computing
+, vol. 15, no. 1, pp.
+59–76, 1997.
+[28]
+A. Segal, D. Haehnel, and S. Thrun, “Generalized-icp.” in
+Robotics:
+science and systems
+, vol. 2, no. 4. Seattle, WA, 2009, p. 435.
+[29]
+A. Makadia, A. Patterson, and K. Daniilidis, “Fully automatic registration of
+3d point clouds,” in
+2006 IEEE Computer Society Conference on Computer
+Vision and Pattern Recognition (CVPR’06)
+, vol. 1. IEEE, 2006, pp. 1297–1304.
+[30]
+M. Grupp, “evo: Python package for the evaluation of odometry and slam.”
+https://github.com/MichaelGrupp/evo
+, 2017.
+[31]
+“Automap,”
+https://automap.io
+, accessed: 2022-02-22.
+[32]
+P. H. Torr and A. Zisserman, “MLESAC: A New Robust Estimator with Application
+to Estimating Image Geometry,”
+Computer vision and image
+understanding
+, vol. 78, no. 1, pp. 138–156, 2000.
+[33]
+K. Vidanapathirana, M. Ramezani, P. Moghadam, S. Sridharan, and C. Fookes,
+“LoGG3D-Net: Locally guided global descriptor learning for 3D place
+recognition,” in
+2022 International Conference on Robotics and
+Automation (ICRA)
+, 2022.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)

@@ -1,0 +1,64 @@
+{
+  "seq": "ParkingGarage1",
+  "algo": "fastlio2",
+  "run_dir": "/workspace/work/paper-online/runs/vag_auto_fl2_ParkingGarage1_m300",
+  "tum_file": "trajectory.tum",
+  "n_assoc": 2235,
+  "n_gt": 2239,
+  "coverage_pct": 99.8,
+  "dist_3d_m": 597.9,
+  "gt_z_span_m": 14.29,
+  "se3_ate_rmse_m": 0.178,
+  "se3_z_rmse_m": 0.146,
+  "yaw4dof_xy_rmse_m": 0.091,
+  "yaw4dof_z_rmse_m": 0.363,
+  "yaw4dof_z_max_m": 0.668,
+  "yaw4dof_z_end_err_m": -0.097,
+  "t0_z_rmse_m": 1.527,
+  "t0_z_end_err_m": -0.152,
+  "tilt_abs_rms_deg": 0.55,
+  "tilt_abs_end_deg": 0.413,
+  "tilt_drift_rms_deg": 2.532,
+  "tilt_drift_max_deg": 3.397,
+  "tilt_drift_end_deg": 2.655,
+  "roll_drift_end_deg": 0.949,
+  "pitch_drift_end_deg": -2.477,
+  "yaw_drift_end_deg": -0.16,
+  "reint_m300_3s_z_rmse_m": 0.582,
+  "reint_m300_3s_z_end_err_m": 1.878,
+  "reint_vcomp_1s_z_rmse_m": 0.253,
+  "reint_vcomp_1s_z_end_err_m": 0.653,
+  "state_info": {
+    "n_states": 2234,
+    "g_col": 51,
+    "g_init": [
+      -0.7069,
+      -0.0295,
+      -9.7835
+    ],
+    "g_end": [
+      -0.7069,
+      -0.0295,
+      -9.7835
+    ],
+    "g_tilt_drift_end_deg": 0.0,
+    "g_tilt_drift_max_deg": 0.0,
+    "ba_init": [
+      -0.0,
+      -0.0,
+      -0.0
+    ],
+    "ba_end": [
+      0.0106,
+      0.0234,
+      -0.0242
+    ],
+    "ba_max_norm": 0.05,
+    "ba_end_norm": 0.0353,
+    "bg_end_deg_s": [
+      0.0113,
+      0.0125,
+      0.0385
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "bag": "20260720_151037",
+  "source_hashes_unchanged": {
+    "/workspace/results/bunker/ground_truth/20260720_151037-enu-positions.txt": "6ab6c68499e56731c483b729b19940274ac45e25093cc8da5fe91ea451666625",
+    "/workspace/results/bunker/20261110T122250+0800-dlio-20260720_151037/trajectory.tum": "b5c8a422947b9b7d7b03894b4ebbe05a151a3827f3d4034b5ebc0e3066fa96a1",
+    "/workspace/results/bunker/20261110T123823+0800-fastlio2-20260720_151037/trajectory.tum": "0b08c4a3b2d6c47d80acb395702da2f9bdaf79b5cdf2466c3bf5eb33d0c2c14f",
+    "/workspace/results/bunker/20261110T125355+0800-bievr-lio-20260720_151037/trajectory.tum": "613ca61b7037050fc5c422ae5280d07388ca43dc2ad9f84e882d31b88db17b61",
+    "/workspace/results/kiss-icp/20261111T125919-20260720_151037/trajectory.tum": "5b2b3b6f8faa3f59b8cf48c4c539225891f280dee0260b4c7638f32fc4f69be4",
+    "/workspace/work/akf-diagnosis/results/20261112T183124+0800-akf-lio-20260720_151037-racefix/trajectory.tum": "a840b698895ca69b6919404db1d321c980d70869b50dc5a143ec6517781f56b6"
+  },
+  "metrics_verified": {
+    "dlio": {
+      "run": "/workspace/results/bunker/20261110T122250+0800-dlio-20260720_151037",
+      "matched_positions": 8315,
+      "ate_rmse_m": 213.97767390703476
+    },
+    "fastlio2": {
+      "run": "/workspace/results/bunker/20261110T123823+0800-fastlio2-20260720_151037",
+      "matched_positions": 9010,
+      "ate_rmse_m": 180.13527711110902
+    },
+    "bievr-lio": {
+      "run": "/workspace/results/bunker/20261110T125355+0800-bievr-lio-20260720_151037",
+      "matched_positions": 9043,
+      "ate_rmse_m": 183.5601465870302
+    },
+    "kiss-icp": {
+      "run": "/workspace/results/kiss-icp/20261111T125919-20260720_151037",
+      "matched_positions": 9046,
+      "ate_rmse_m": 77.79331352064823
+    },
+    "akf-racefix": {
+      "run": "/workspace/work/akf-diagnosis/results/20261112T183124+0800-akf-lio-20260720_151037-racefix",
+      "matched_positions": 9046,
+      "ate_rmse_m": 180.7298007446739
+    }
+  },
+  "protocol": "Unique closest timestamps <=0.05s; no time-offset/scale fitting; independent alignment per estimator",
+  "note": "AKF race fix is experimental; original catastrophic AKF baseline is retained in its original result directory."
+}

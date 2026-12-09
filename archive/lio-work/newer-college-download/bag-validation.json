@@ -1,0 +1,450 @@
+[
+  {
+    "file": "2021-07-01-10-40-50_0-stairs.bag",
+    "duration_seconds": 118.99764060974121,
+    "message_count": 139209,
+    "topics": {
+      "/alphasense_driver_ros/cam0/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 3570
+      },
+      "/alphasense_driver_ros/cam1/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 3569
+      },
+      "/alphasense_driver_ros/cam3/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 3570
+      },
+      "/alphasense_driver_ros/cam4/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 3571
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 23775
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 11899
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "count": 1190
+      },
+      "/os_node/imu_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 11899
+      },
+      "/os_node/lidar_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 76166
+      }
+    },
+    "samples": {
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "bag_time": 1625132455.0473552,
+        "header_time": 1625132454.9279726,
+        "frame_id": "os_sensor",
+        "fields": [
+          {
+            "name": "x",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "y",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "z",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "intensity",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "t",
+            "datatype": 6,
+            "count": 1
+          },
+          {
+            "name": "reflectivity",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "ring",
+            "datatype": 2,
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "range",
+            "datatype": 6,
+            "count": 1
+          }
+        ],
+        "points": 131072
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625132455.0025845,
+        "header_time": 1625132455.002352,
+        "frame_id": "os_imu"
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625132455.01194,
+        "header_time": 1625132454.998584,
+        "frame_id": "imu_sensor_frame"
+      }
+    },
+    "index_and_sensor_sample_check": "passed"
+  },
+  {
+    "file": "2021-07-01-10-37-38-quad-easy.bag",
+    "duration_seconds": 198.99925422668457,
+    "message_count": 232809,
+    "topics": {
+      "/alphasense_driver_ros/cam0/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5971
+      },
+      "/alphasense_driver_ros/cam1/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5970
+      },
+      "/alphasense_driver_ros/cam3/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5970
+      },
+      "/alphasense_driver_ros/cam4/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5971
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 39763
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 19902
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "count": 1991
+      },
+      "/os_node/imu_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 19899
+      },
+      "/os_node/lidar_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 127372
+      }
+    },
+    "samples": {
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "bag_time": 1625132069.0009367,
+        "header_time": 1625132068.858555,
+        "frame_id": "os_sensor",
+        "fields": [
+          {
+            "name": "x",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "y",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "z",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "intensity",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "t",
+            "datatype": 6,
+            "count": 1
+          },
+          {
+            "name": "reflectivity",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "ring",
+            "datatype": 2,
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "range",
+            "datatype": 6,
+            "count": 1
+          }
+        ],
+        "points": 131072
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625132069.0010157,
+        "header_time": 1625132068.9734714,
+        "frame_id": "os_imu"
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625132069.000842,
+        "header_time": 1625132068.9848173,
+        "frame_id": "imu_sensor_frame"
+      }
+    },
+    "index_and_sensor_sample_check": "passed"
+  },
+  {
+    "file": "2021-07-01-11-31-35_0-quad-medium.bag",
+    "duration_seconds": 190.9986436367035,
+    "message_count": 223429,
+    "topics": {
+      "/alphasense_driver_ros/cam0/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5730
+      },
+      "/alphasense_driver_ros/cam1/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5730
+      },
+      "/alphasense_driver_ros/cam3/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5730
+      },
+      "/alphasense_driver_ros/cam4/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5730
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 38158
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 19097
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "count": 1910
+      },
+      "/os_node/imu_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 19098
+      },
+      "/os_node/lidar_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 122246
+      }
+    },
+    "samples": {
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "bag_time": 1625135500.0099983,
+        "header_time": 1625135499.8887994,
+        "frame_id": "os_sensor",
+        "fields": [
+          {
+            "name": "x",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "y",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "z",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "intensity",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "t",
+            "datatype": 6,
+            "count": 1
+          },
+          {
+            "name": "reflectivity",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "ring",
+            "datatype": 2,
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "range",
+            "datatype": 6,
+            "count": 1
+          }
+        ],
+        "points": 131072
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625135500.0099392,
+        "header_time": 1625135500.0065355,
+        "frame_id": "os_imu"
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625135500.0000038,
+        "header_time": 1625135499.9872706,
+        "frame_id": "imu_sensor_frame"
+      }
+    },
+    "index_and_sensor_sample_check": "passed"
+  },
+  {
+    "file": "2021-07-01-11-35-14_0-quad-hard.bag",
+    "duration_seconds": 187.99827432632446,
+    "message_count": 219926,
+    "topics": {
+      "/alphasense_driver_ros/cam0/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5641
+      },
+      "/alphasense_driver_ros/cam1/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5640
+      },
+      "/alphasense_driver_ros/cam3/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5640
+      },
+      "/alphasense_driver_ros/cam4/compressed": {
+        "type": "sensor_msgs/CompressedImage",
+        "count": 5640
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 37560
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "count": 18799
+      },
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "count": 1880
+      },
+      "/os_node/imu_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 18799
+      },
+      "/os_node/lidar_packets": {
+        "type": "ouster_ros/PacketMsg",
+        "count": 120327
+      }
+    },
+    "samples": {
+      "/os_cloud_node/points": {
+        "type": "sensor_msgs/PointCloud2",
+        "bag_time": 1625135721.096781,
+        "header_time": 1625135720.976542,
+        "frame_id": "os_sensor",
+        "fields": [
+          {
+            "name": "x",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "y",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "z",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "intensity",
+            "datatype": 7,
+            "count": 1
+          },
+          {
+            "name": "t",
+            "datatype": 6,
+            "count": 1
+          },
+          {
+            "name": "reflectivity",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "ring",
+            "datatype": 2,
+            "count": 1
+          },
+          {
+            "name": "ambient",
+            "datatype": 4,
+            "count": 1
+          },
+          {
+            "name": "range",
+            "datatype": 6,
+            "count": 1
+          }
+        ],
+        "points": 131072
+      },
+      "/os_cloud_node/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625135721.0048862,
+        "header_time": 1625135721.004177,
+        "frame_id": "os_imu"
+      },
+      "/alphasense_driver_ros/imu": {
+        "type": "sensor_msgs/Imu",
+        "bag_time": 1625135721.011071,
+        "header_time": 1625135720.999211,
+        "frame_id": "imu_sensor_frame"
+      }
+    },
+    "index_and_sensor_sample_check": "passed"
+  }
+]

@@ -1,0 +1,4285 @@
+LODESTAR: Degeneracy-Aware LiDAR-Inertial Odometry with Adaptive Schmidt-Kalman Filter and Data Exploitation
+// Restore the saved color scheme preference, or
+  // enact the browser preference if "automatic", 
+  // without expecting DOM load to have completed.
+  //
+  // Also restore any saved readingmode and ToC display preferences.
+  function initializeReadingPreferences() {
+    let saved_theme = localStorage.getItem("ar5iv_theme") || "automatic";
+    if (saved_theme === "automatic") {
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        saved_theme = "dark";
+      }
+    }
+    if (saved_theme == "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+
+    const tocDisplay = localStorage.getItem('arxiv_html_paper_toc_display');
+    if (tocDisplay) {
+      document.documentElement.setAttribute("data-toc-display", tocDisplay);
+    }
+    const readingMode = localStorage.getItem('arxiv_html_paper_reading_mode');
+    if (readingMode) {
+      document.documentElement.setAttribute("data-reading-mode", readingMode);
+    }
+    // Pre-apply spinout-banner dismissal here, before the banner paints, so it
+    // never flashes in only to be hidden later by the deferred arxiv-header.js.
+    // Key matches arxiv-header.js: "arxiv-banner-dismissed:" + data-banner-name.
+    if (localStorage.getItem('arxiv-banner-dismissed:spinout-nonprofit')) {
+      document.documentElement.setAttribute("data-banner-dismissed", "");
+    }
+  }
+  // Run as soon as JS starts, to minimize repainting
+  initializeReadingPreferences();
+/* Banner pre-dismissal (set above before paint -> no flash-then-hide) and
+     reading-mode chrome hiding. */
+  html[data-banner-dismissed] .ds-announcement { display: none; }
+  html[data-reading-mode="enabled"] .ds-announcement,
+  html[data-reading-mode="enabled"] .ds-site-footer { display: none; }
+  /* Print keeps the reader header's logo, not its controls: the theme's own print rule
+     (header, nav { display: none }) sits in a layer that its header layer outranks. */
+  @media print { .arxiv-html-header .html-header-nav { display: none; } }
+  /* Keep the announcement text dark on the Open-Blue band in both colour themes
+     (otherwise it inherits the paper's warm-wash text in dark mode and washes out). */
+  .ds-announcement-text { color: var(--arxiv-ink, #1c1a17); }
+Report GitHub Issue
+×
+Title:
+Content selection saved. Describe the issue below:
+Description:
+Submit without GitHub
+Submit in GitHub
+arXiv is now an independent nonprofit!
+Learn more
+×
+Back to arXiv
+Why HTML?
+Report Issue
+Back to Abstract
+Download PDF
+Abstract
+I
+Introduction
+II
+Related Works
+III
+LODESTAR: Degeneracy-Aware LiDAR-Inertial Odometry
+III-A
+Overview
+III-B
+Filter Design
+III-C
+Degeneracy-Aware Adaptive Schmidt-Kalman Filter
+III-D
+Degeneracy-Aware Data Exploitation
+IV
+Experimental Results
+IV-A
+Experimental Setup
+IV-B
+Ablation Study: Effectiveness of DA-ASKF and DA-DE
+IV-C
+Comparison with State-of-the-Art Methods
+IV-D
+Computation Time Analysis
+V
+Conclusion
+References
+License: CC BY-NC-ND 4.0
+arXiv:2511.09142v1 [cs.RO] 12 Nov 2025
+LODESTAR: Degeneracy-Aware LiDAR-Inertial Odometry with Adaptive Schmidt-Kalman Filter and Data Exploitation
+Thanks:
+Manuscript received: July, 14, 2025; Revised October, 11, 2025; Accepted November, 1, 2025.
+This paper was recommended for publication by Editor Sven Behnke upon evaluation of the Associate Editor and Reviewers’ comments.
+(
+Corresponding author: Hyun Myung.
+)
+Thanks:
+Eungchang Mason Lee is with KAIST InnoCORE LLM, KAIST, Daejeon, 34141, Republic of Korea (e-mail: eungchang_mason@kaist.ac.kr).
+Thanks:
+Kevin Christiansen Marsim and Hyun Myung are with the School of Electrical Engineering, KAIST, Daejeon, 34141, Republic of Korea (e-mail: kevinmarsim@kaist.ac.kr; hmyung@kaist.ac.kr).
+Thanks:
+Digital Object Identifier (DOI): see top of this page.
+Eungchang Mason Lee
+Member, IEEE
+Kevin Christiansen Marsim
+Graduate Student Member, IEEE
+Affiliation:
+and Hyun Myung,
+Senior Member, IEEE
+Abstract
+LiDAR-inertial odometry (LIO) has been widely used in robotics due to its high accuracy.
+However, its performance degrades in degenerate environments, such as long corridors and high-altitude flights, where LiDAR measurements are imbalanced or sparse, leading to ill-posed state estimation.
+In this letter, we present LODESTAR, a novel LIO method that addresses these degeneracies through two key modules: degeneracy-aware adaptive Schmidt-Kalman filter (DA-ASKF) and degeneracy-aware data exploitation (DA-DE).
+DA-ASKF employs a sliding window to utilize past states and measurements as additional constraints.
+Specifically, it introduces degeneracy-aware sliding modes that adaptively classify states
+as active or fixed based on their degeneracy level.
+Using Schmidt-Kalman update, it partially optimizes active states while preserving fixed states.
+These fixed states influence the update of active states via their covariances,
+serving as reference anchors–akin to a lodestar.
+Additionally, DA-DE prunes less-informative measurements from active states
+and selectively exploits measurements from fixed states, based on their localizability contribution and the condition number of the Jacobian matrix.
+Consequently, DA-ASKF enables degeneracy-aware constrained optimization and
+mitigates measurement sparsity, while DA-DE addresses measurement imbalance.
+Experimental results show that LODESTAR outperforms existing LiDAR-based odometry
+methods and degeneracy-aware modules in terms of accuracy and robustness
+under various degenerate conditions.
+Index Terms:
+Localization, Mapping, SLAM, Degeneracy.
+I
+Introduction
+Mobile robots have been increasingly deployed to autonomously perform tasks in place of humans, including search and rescue, exploration, mapping, and structural inspection.
+These tasks often require mobile robots to operate in indoor spaces, high-altitude environments, or unstructured terrains,
+where accurate and robust self-localization becomes essential for reliable operation and navigation
+[
+29
+,
+8
+,
+19
+,
+27
+,
+30
+,
+28
+,
+3
+,
+15
+,
+17
+,
+20
+]
+.
+Fig. 1
+:
+Instances of LODESTAR under various degenerate conditions.
+In degenerate environments, LiDAR measurements are often sparse or imbalanced.
+LODESTAR mitigates these problems using DA-ASKF and DA-DE, which selectively utilize past states and measurements.
+States are classified into active and fixed based on their degeneracy level.
+Measurements from current and active states are pruned based on their localizability contribution.
+Then, measurements from fixed states in degenerate directions are exploited to resolve measurement imbalance.
+In particular, among various sensors, LiDAR has been steadily adopted due to its precise distance measurements,
+as a core sensor for odometry estimation such as LiDAR-only odometry (LO) and LiDAR-inertial odometry (LIO),
+the latter of which additionally utilizes IMUs
+[
+27
+,
+32
+,
+16
+,
+30
+,
+31
+,
+5
+,
+3
+,
+21
+,
+4
+,
+14
+,
+33
+,
+7
+,
+18
+,
+28
+]
+.
+Despite the highly accurate distance measurements, LiDAR-based odometry can easily fail under degenerate conditions,
+such as long corridors, unstructured caverns, and high-altitude flights, where LiDAR measurements are imbalanced or sparse–meaning that scanned points are unevenly distributed across directions (imbalance) or insufficient in quantity (sparsity).
+These conditions result in ill-posed estimation, causing odometry drift or divergence, which can lead to mission failure
+[
+29
+,
+21
+,
+28
+,
+8
+,
+4
+,
+14
+,
+18
+,
+7
+,
+33
+,
+34
+,
+13
+,
+9
+]
+.
+To overcome these degeneracies, various methods have been proposed, including degeneracy-aware constrained optimization to prevent the divergence
+[
+28
+,
+34
+,
+13
+]
+,
+LiDAR data weight adjustment to handle measurement imbalance
+[
+14
+,
+7
+,
+33
+]
+,
+and data augmentation to alleviate measurement sparsity
+[
+3
+,
+21
+,
+4
+,
+18
+]
+.
+However, these methods often address only one aspect of the degeneracy and thus may not be sufficient to handle various degenerate conditions.
+In this paper, we propose
+LODESTAR
+,
+L
+iDAR-inertial
+O
+dometry with
+D
+ata
+E
+xploitation and
+S
+chmid
+T
+-Kalman
+A
+daptive filte
+R
+,
+a novel LIO method that simultaneously addresses measurement imbalance, measurement sparsity, and degeneracy-aware constrained optimization,
+resulting in enhanced robustness and accuracy.
+LODESTAR builds upon the error-state iterative Kalman filter (ESIKF) framework
+[
+32
+]
+and proposes two key modules:
+(i) degeneracy-aware adaptive Schmidt-Kalman filter (DA-ASKF) that employs Schmidt-Kalman update
+[
+26
+]
+within a sliding window to adaptively utilize past states and measurements;
+(ii) degeneracy-aware data exploitation (DA-DE) that selectively exploits measurements based on their localizability contribution.
+Instances of LODESTAR in various degenerate scenarios are shown in Fig.
+1
+.
+The main contributions of this paper are as follows:
+•
+DA-ASKF
+that introduces adaptive degeneracy-aware sliding modes within a sliding window,
+classifying past states into active and fixed based on their degeneracy level,
+and leveraging past states and measurements as additional constraints to enhance robustness and accuracy.
+Through Schmidt-Kalman update, these fixed states guide updates of current and active states via their covariances,
+serving as reference anchors–akin to a lodestar.
+•
+DA-DE
+that selectively exploits LiDAR measurements based on their localizability contribution.
+Guided by the condition number of the Jacobian matrix, it incrementally exploits data from current, active, and fixed states
+until the optimization becomes numerically stable.
+•
+Extensive evaluation
+on multiple degenerate datasets, including imbalanced and sparse measurements from long corridors, unstructured caverns, and high-altitude flights.
+LODESTAR demonstrates improved or comparable accuracy and robustness relative to state-of-the-art LiDAR-based odometry methods and degeneracy-aware modules.
+•
+Open-source release and reproducibility
+including the full source code, experimental configurations, and our self-implemented baselines to facilitate reproducibility.
+II
+Related Works
+LiDAR-based odometry estimates the relative transformation between consecutive scans mainly using the point cloud registration methods, such as point-to-point
+[
+1
+]
+and point-to-plane
+[
+25
+]
+.
+These methods are typically formulated as nonlinear optimizations, where the objective is to minimize distances between the measured points and the correspondences from prior scans or the global map.
+The nonlinear optimization is typically solved using iterative methods, such as Gauss-Newton or Levenberg-Marquardt methods,
+where an inverse of Jacobian must be computed to update the state
+[
+23
+]
+.
+When measurements are sparse or imbalanced, Jacobian becomes (nearly) singular,
+leading to numerical instability or divergence, i.e.
+, degeneracy
+[
+28
+,
+34
+,
+13
+,
+9
+]
+.
+Under degeneracy, Hessian spectrum becomes highly anisotropic, flattening certain directions;
+state updates become slower and more sensitive
+[
+29
+]
+.
+Therefore, degeneracy is commonly quantified by either the minimum singular value
+[
+7
+,
+34
+,
+28
+]
+,
+or the condition number of the Jacobian
+[
+33
+,
+18
+,
+13
+]
+, which is defined as the ratio of the largest to the smallest singular value
+[
+6
+]
+.
+In this work, we adopt the condition number as a practical indicator rather than an absolute measure of solvability;
+a high condition number does not always imply failure,
+yet in real-time LIO, it reliably captures both sparsity and imbalance of measurements,
+where additional constraints can be beneficial.
+We are not focusing on an optimal solution, but try to provide a practical solution for real-time LIO.
+We detect degeneracy early and adapt updates to keep the filter stable during short-term low-information intervals with non-zero returns,
+acknowledging that prolonged zero-return intervals still cause IMU dead-reckoning drift as in most LIO systems.
+Consistent with this practical stance, existing degeneracy-aware odometry methods can be classified into:
+(i) degeneracy-aware constrained optimization; (ii) imbalance-aware weight adjustment;
+and (iii) sparsity-aware data augmentation.
+Degeneracy-aware constrained optimization:
+These methods add constraints to improve robustness to degeneracy.
+Zhang
+et al
+.
+[
+34
+]
+and Hinduja
+et al
+.
+[
+13
+]
+constrain state updates along degenerate directions to retain their previous values.
+X-ICP
+[
+28
+]
+classifies directions by localizability, updating states in localizable directions only, and holding states in non-localizable directions fixed;
+states in partially localizable directions are updated using additional constraints from resampled measurements.
+However, these methods forgo updates in degenerate directions,
+causing estimation errors to accumulate over time, potentially resulting in drift or divergence.
+Imbalance-aware weight adjustment:
+These methods adjust weights or covariances to compensate for measurements imbalance.
+LA-LIO
+[
+14
+]
+scales measurement covariance based on the number of points within local patches.
+NA-LOAM
+[
+33
+]
+performs singular value decomposition on the measurement matrix, scaling weights by the inverse of the maximum singular value.
+NV-LIOM
+[
+7
+]
+modifies covariances in pose graph optimization according to the singular values of Jacobian.
+Sparsity-aware data augmentation:
+These methods mitigate measurement sparsity by augmenting the scan or reference map for registration.
+DLO
+[
+3
+]
+and DLIO
+[
+4
+]
+adaptively spawn reference frames based on environment spaciousness.
+AdaLIO
+[
+21
+]
+adjusts the downsampling resolution of scans according to the number of points scanned at each frame.
+However, both categories above focus on either imbalance or sparsity, respectively, and do not guarantee robustness in degenerate environments.
+GenZ-ICP
+[
+18
+]
+addresses both imbalance and sparsity by combining point-to-point and point-to-plane registration with weight adjustment.
+However, it does not utilize measurements from past states at all.
+Our distinction:
+To our knowledge, LODESTAR is the first framework that simultaneously addresses degeneracy-aware constrained optimization, measurement sparsity, and imbalance.
+Unlike prior works, LODESTAR updates current and active states in both degenerate and non-degenerate directions, using fixed states as reference anchors.
+Its sliding window-based approach utilizes past measurements to mitigate sparsity, while the selective data exploitation resolves imbalance.
+Note that a few methods adopt a sliding window on ESIKF.
+SW-LIO
+[
+31
+]
+updates all states using all available measurements. PUMA-LIO
+[
+16
+]
+instead fixes all past states. However, both methods address neither degeneracy nor data exploitation.
+III
+LODESTAR: Degeneracy-Aware LiDAR-Inertial Odometry
+(a)
+(b)
+(c)
+Fig. 2
+:
+Overview and core components of the proposed LODESTAR.
+(a)
+Flowchart of LODESTAR.
+(b)
+Degeneracy-aware sliding modes in DA-ASKF (degeneracy-aware adaptive Schmidt-Kalman filter).
+(c)
+Selective data pruning and compensation in DA-DE (degeneracy-aware data exploitation).
+III-A
+Overview
+The overview of the proposed
+LODESTAR
+is illustrated in Fig.
+2
+(a).
+Following the ESIKF framework
+[
+32
+]
+,
+IMU measurements are first used to propagate the state and compensate for motion distortion in LiDAR scans.
+The degeneracy level of the current state is evaluated from the LiDAR scans.
+DA-DE selectively exploits measurements associated with the current and past states within the sliding window.
+The selected data is then used to iteratively update current and active error states through Schmidt-Kalman update in DA-ASKF,
+while fixed states contribute to the estimation as reference anchors.
+After the update, the current and active states are shifted by one frame,
+and the last active state is removed or transferred to the fixed state set, depending on its degeneracy level.
+III-B
+Filter Design
+TABLE I
+:
+Notation of States and Variables
+Symbol
+Description
+𝐱
+,
+𝐱
+^
+,
+𝐱
+¯
+\mathbf{x},\widehat{\mathbf{x}},\overline{\mathbf{x}}
+True, propagated, and updated states, respectively.
+𝐱
+~
+\widetilde{\mathbf{x}}
+Error state defined as
+𝐱
+~
+=
+𝐱
+⊟
+𝐱
+^
+\widetilde{\mathbf{x}}=\mathbf{x}\boxminus\widehat{\mathbf{x}}
+.
+𝐱
+i
+I
+{}^{I}\mathbf{x}_{i}
+,
+𝐱
+k
+L
+{}^{L}\mathbf{x}_{k}
+States at the
+i
+i
+-th IMU input and
+k
+k
+-th LiDAR scan, respectively.
+𝐱
+λ
+k
+L
+{}^{L}\mathbf{x}_{k}^{\lambda}
+State at the
+λ
+\lambda
+-th iteration of the
+k
+k
+-th LiDAR scan.
+(
+⋅
+)
+G
+,
+(
+⋅
+)
+L
+,
+(
+⋅
+)
+I
+{}^{G}(\cdot),{}^{L}(\cdot),{}^{I}(\cdot)
+Variables in global, LiDAR, and IMU frames, respectively.
+In this subsection, we briefly revisit the ESIKF
+[
+32
+]
+and highlight our degeneracy-aware extensions.
+Notations are summarized in Table
+I
+.
+Assuming the global frame is aligned with the first IMU frame, and the extrinsic transformation between the LiDAR and IMU frames is known,
+the full state
+𝐱
+\mathbf{x}
+on the compound manifold
+𝓜
+\boldsymbol{\mathcal{M}}
+consists of the current IMU state, active past states, and fixed past states as follows:
+𝐱
+\displaystyle\mathbf{x}
+≜
+[
+𝐱
+imu
+𝖳
+𝐱
+a
+1
+𝖳
+𝐱
+a
+2
+𝖳
+⋯
+𝐱
+s
+a
+𝖳
+𝐱
+f
+1
+𝖳
+𝐱
+f
+2
+𝖳
+⋯
+𝐱
+s
+f
+𝖳
+]
+𝖳
+∈
+𝓜
+,
+\displaystyle\triangleq\left[\mathbf{x}_{\text{imu}}^{\mathsf{T}}\ \mathbf{x}_{a_{1}}^{\mathsf{T}}\ \mathbf{x}_{a_{2}}^{\mathsf{T}}\cdots\,\mathbf{x}_{s_{a}}^{\mathsf{T}}\ \mathbf{x}_{f_{1}}^{\mathsf{T}}\ \mathbf{x}_{f_{2}}^{\mathsf{T}}\cdots\,\mathbf{x}_{s_{f}}^{\mathsf{T}}\right]^{\mathsf{T}}\in\boldsymbol{\mathcal{M}},
+(1)
+𝐱
+imu
+\displaystyle\mathbf{x}_{\text{imu}}
+≜
+[
+𝐑
+𝖳
+I
+G
+𝐩
+𝖳
+I
+G
+𝐯
+𝖳
+I
+G
+𝐛
+𝝎
+𝖳
+𝐛
+𝐚
+𝖳
+𝐠
+𝖳
+G
+]
+𝖳
+,
+\displaystyle\triangleq\left[{}^{G}\mathbf{R}_{I}^{\mathsf{T}}\ \ {}^{G}\mathbf{p}_{I}^{\mathsf{T}}\ \ {}^{G}\mathbf{v}_{I}^{\mathsf{T}}\ \ \mathbf{b}_{\boldsymbol{\omega}}^{\mathsf{T}}\ \ \mathbf{b}_{\mathbf{a}}^{\mathsf{T}}\ \ {}^{G}\mathbf{g}^{\mathsf{T}}\right]^{\mathsf{T}},
+𝓜
+\displaystyle\boldsymbol{\mathcal{M}}
+≜
+S
+​
+O
+​
+(
+3
+)
+×
+ℝ
+15
+×
+[
+S
+​
+O
+​
+(
+3
+)
+×
+ℝ
+3
+]
+s
+w
+,
+\displaystyle\triangleq SO(3)\times\mathbb{R}^{15}\times\left[SO(3)\times\mathbb{R}^{3}\right]^{s_{w}},
+𝐮
+\displaystyle\mathbf{u}
+≜
+[
+𝝎
+𝖳
+𝐚
+𝖳
+]
+𝖳
+,
+𝐰
+≜
+[
+𝐧
+𝝎
+𝖳
+𝐧
+𝐚
+𝖳
+𝐧
+𝐛
+​
+𝝎
+𝖳
+𝐧
+𝐛𝐚
+𝖳
+]
+𝖳
+,
+\displaystyle\triangleq\left[\boldsymbol{\omega}^{\mathsf{T}}\ \ \mathbf{a}^{\mathsf{T}}\right]^{\mathsf{T}},\ \ \mathbf{w}\triangleq\left[\mathbf{n}_{\boldsymbol{\omega}}^{\mathsf{T}}\ \ \mathbf{n}_{\mathbf{a}}^{\mathsf{T}}\ \ \mathbf{n}_{\mathbf{b}\boldsymbol{\omega}}^{\mathsf{T}}\ \ \mathbf{n}_{\mathbf{b}\mathbf{a}}^{\mathsf{T}}\right]^{\mathsf{T}},
+where
+𝐑
+I
+G
+{}^{G}\mathbf{R}_{I}
+,
+𝐩
+I
+G
+{}^{G}\mathbf{p}_{I}
+,
+𝐯
+I
+G
+{}^{G}\mathbf{v}_{I}
+,
+𝐛
+𝝎
+\mathbf{b}_{\boldsymbol{\omega}}
+,
+𝐛
+𝐚
+\mathbf{b}_{\mathbf{a}}
+,
+𝐠
+G
+{}^{G}\mathbf{g}
+denote the IMU rotation, position, velocity in the global frame, gyroscope bias, accelerometer bias, and gravity vector, respectively.
+The IMU input
+𝐮
+\mathbf{u}
+consists of the angular rate
+𝝎
+\boldsymbol{\omega}
+and acceleration
+𝐚
+\mathbf{a}
+, while the noise
+𝐰
+\mathbf{w}
+includes
+their corresponding noises
+𝐧
+𝝎
+\mathbf{n}_{\boldsymbol{\omega}}
+,
+𝐧
+𝐚
+\mathbf{n}_{\mathbf{a}}
+and bias noises
+𝐧
+𝐛
+​
+𝝎
+\mathbf{n}_{\mathbf{b}\boldsymbol{\omega}}
+,
+𝐧
+𝐛𝐚
+\mathbf{n}_{\mathbf{b}\mathbf{a}}
+.
+𝐱
+a
+i
+,
+𝐱
+f
+i
+≜
+[
+𝐑
+𝖳
+I
+i
+G
+​
+𝐩
+𝖳
+I
+i
+G
+]
+𝖳
+\mathbf{x}_{a_{i}},\mathbf{x}_{f_{i}}\!\triangleq\!\left[{}^{G}\mathbf{R}_{I_{i}}^{\mathsf{T}}\ {}^{G}\mathbf{p}_{I_{i}}^{\mathsf{T}}\right]^{\mathsf{T}}
+are the active and fixed states, respectively.
+s
+a
+s_{a}
+and
+s
+f
+s_{f}
+are the numbers of active and fixed states;
+s
+w
+=
+s
+a
++
+s
+f
+s_{w}\!=\!s_{a}+s_{f}
+is the window size.
+Between consecutive LiDAR scans, the state is propagated with the IMU input
+𝐮
+i
+\mathbf{u}_{i}
+and the noise
+𝐰
+i
+\mathbf{w}_{i}
+based on the IMU’s kinematic model as follows:
+𝐱
+^
+i
++
+1
+I
+\displaystyle{}^{I}\widehat{\mathbf{x}}_{i+1}
+=
+𝐱
+^
+i
+I
+⊞
+(
+𝐟
+⁡
+(
+𝐱
+^
+i
+I
+,
+𝐮
+i
+,
+𝟎
+)
+​
+Δ
+​
+t
+i
+)
+;
+𝐱
+^
+0
+I
+=
+𝐱
+¯
+k
+−
+1
+L
+,
+\displaystyle={}^{I}\widehat{\mathbf{x}}_{i}\boxplus\left(\mathbf{f}\left({}^{I}\widehat{\mathbf{x}}_{i},\mathbf{u}_{i},\mathbf{0}\right)\Delta t_{i}\right);\ \ {}^{I}\widehat{\mathbf{x}}_{0}={}^{L}\overline{\mathbf{x}}_{k\!-\!1},
+𝐏
+^
+i
++
+1
+\displaystyle\widehat{\mathbf{P}}_{i+1}
+=
+𝐅
+𝐱
+~
+i
+​
+𝐏
+^
+i
+​
+𝐅
+𝐱
+~
+i
+𝖳
++
+𝐅
+𝐰
+i
+​
+𝐐𝐅
+𝐰
+i
+𝖳
+;
+𝐏
+^
+0
+=
+𝐏
+¯
+k
+−
+1
+,
+\displaystyle=\mathbf{F}_{\widetilde{\mathbf{x}}_{i}}\widehat{\mathbf{P}}_{i}\mathbf{F}_{\widetilde{\mathbf{x}}_{i}}^{\mathsf{T}}+\mathbf{F}_{\mathbf{w}_{i}}\mathbf{Q}\mathbf{F}_{\mathbf{w}_{i}}^{\mathsf{T}};\ \ \widehat{\mathbf{P}}_{0}=\overline{\mathbf{P}}_{k\!-\!1},
+𝐟
+⁡
+(
+𝐱
+i
+I
+,
+𝐮
+i
+,
+𝐰
+i
+)
+\displaystyle\mathbf{f}({}^{I}\mathbf{x}_{i},\mathbf{u}_{i},\mathbf{w}_{i})
+=
+[
+𝝎
+i
+−
+𝐛
+𝝎
+i
+−
+𝐧
+𝝎
+i
+𝐯
+I
+i
+G
+𝐑
+I
+i
+G
+​
+(
+𝐚
+i
+−
+𝐛
+𝐚
+i
+−
+𝐧
+𝐚
+i
+)
++
+𝐠
+i
+G
+𝐧
+𝐛
+​
+𝝎
+i
+𝐧
+𝐛𝐚
+i
+𝟎
+(
+6
+​
+s
+w
++
+3
+)
+×
+1
+]
+,
+\displaystyle=\left[\begin{array}[]{c}\boldsymbol{\omega}_{i}-\mathbf{b}_{\boldsymbol{\omega}_{i}}-\mathbf{n}_{\boldsymbol{\omega}_{i}}\\
+{}^{G}\mathbf{v}_{I_{i}}\\
+{}^{G}\mathbf{R}_{I_{i}}\left(\mathbf{a}_{i}-\mathbf{b}_{\mathbf{a}_{i}}-\mathbf{n}_{\mathbf{a}_{i}}\right)+{}^{G}\mathbf{g}_{i}\\
+\mathbf{n}_{\mathbf{b}\boldsymbol{\omega}_{i}}\\
+\mathbf{n}_{\mathbf{b}\mathbf{a}_{i}}\\
+\mathbf{0}_{\left(6s_{w}+3\right)\times 1}\end{array}\right],
+where
+𝐱
+^
+i
++
+1
+I
+{}^{I}\widehat{\mathbf{x}}_{i+1}
+and
+𝐏
+^
+i
++
+1
+\widehat{\mathbf{P}}_{i+1}
+are the propagated state and covariance,
+𝐟
+\mathbf{f}
+is the state transition function,
+Δ
+​
+t
+i
+\Delta t_{i}
+is the IMU sample interval,
+𝐅
+𝐱
+~
+i
+\mathbf{F}_{\widetilde{\mathbf{x}}_{i}}
+and
+𝐅
+𝐰
+i
+\mathbf{F}_{\mathbf{w}_{i}}
+are Jacobians of
+𝐟
+\mathbf{f}
+with respect to the error state
+𝐱
+~
+i
+I
+{}^{I}\widetilde{\mathbf{x}}_{i}
+and noise
+𝐰
+i
+\mathbf{w}_{i}
+, respectively, as detailed in
+[
+32
+]
+.
+The operator
+⊞
+\boxplus
+denotes the addition on manifold
+[
+12
+]
+.
+The error state
+𝐱
+~
+λ
+k
+L
+{}^{L}\widetilde{\mathbf{x}}_{k}^{\lambda}
+is iteratively estimated by solving the following maximum-a-posteriori (MAP) problem:
+min
+𝐱
+~
+λ
+k
+L
+⁡
+(
+∥
+𝐱
+k
+L
+⊟
+𝐱
+^
+k
+L
+∥
+𝐏
+^
+k
+2
++
+∑
+j
+=
+1
+m
+∥
+𝐳
+k
+,
+j
+λ
++
+𝐇
+k
+,
+j
+λ
+​
+𝐱
+~
+λ
+k
+L
+∥
+𝐂
+j
+2
+)
+,
+\min_{{}^{L}\widetilde{\mathbf{x}}_{k}^{\lambda}}\left(\lVert{}^{L}\mathbf{x}_{k}\boxminus{}^{L}\widehat{\mathbf{x}}_{k}\rVert_{\widehat{\mathbf{P}}_{k}}^{2}+\sum_{j=1}^{m}\lVert\mathbf{z}_{k,j}^{\lambda}+\mathbf{H}_{k,j}^{\lambda}{}^{L}\widetilde{\mathbf{x}}_{k}^{\lambda}\rVert_{\mathbf{C}_{j}}^{2}\right),
+(8)
+where
+𝐳
+k
+,
+j
+λ
+\mathbf{z}^{\lambda}_{k,j}
+is the residual of the
+j
+j
+-th LiDAR point at the
+λ
+\lambda
+-th iteration,
+and
+𝐇
+k
+,
+j
+λ
+\mathbf{H}^{\lambda}_{k,j}
+is its Jacobian with respect to the state.
+The operator
+⊟
+\boxminus
+denotes the subtraction on manifold
+[
+12
+]
+.
+The
+λ
+\lambda
+-th iteration of the MAP problem is solved as follows:
+𝐏
+\displaystyle\mathbf{P}
+=
+𝐉
+−
+1
+​
+𝐏
+^
+i
++
+1
+​
+𝐉
+−
+𝖳
+,
+\displaystyle=\mathbf{J}^{-1}\widehat{\mathbf{P}}_{i+1}\mathbf{J}^{-\mathsf{T}},
+𝐊
+\displaystyle\mathbf{K}
+=
+(
+𝐇
+𝖳
+​
+𝐂
+−
+1
+​
+𝐇
++
+𝐏
+−
+1
+)
+−
+1
+​
+𝐇
+𝖳
+​
+𝐂
+−
+1
+,
+\displaystyle=\left(\mathbf{H}^{\mathsf{T}}\mathbf{C}^{-1}\mathbf{H}+\mathbf{P}^{-1}\right)^{-1}\mathbf{H}^{\mathsf{T}}\mathbf{C}^{-1},
+(9)
+𝐱
+^
+λ
++
+1
+k
+L
+\displaystyle{}^{L}\widehat{\mathbf{x}}_{k}^{\lambda+1}
+=
+𝐱
+^
+λ
+k
+L
+⊞
+(
+−
+𝐊𝐳
+−
+(
+𝐈
+−
+𝐊𝐇
+)
+​
+𝐉
+−
+1
+​
+(
+𝐱
+^
+λ
+k
+L
+⊟
+𝐱
+^
+k
+L
+)
+)
+,
+\displaystyle={}^{L}\widehat{\mathbf{x}}_{k}^{\lambda}\boxplus\left(-\mathbf{K}\mathbf{z}-(\mathbf{I}-\mathbf{K}\mathbf{H})\mathbf{J}^{-1}\left({}^{L}\widehat{\mathbf{x}}_{k}^{\lambda}\boxminus{}^{L}\widehat{\mathbf{x}}_{k}\right)\right),
+where
+𝐉
+=
+∂
+(
+(
+𝐱
+^
+λ
+k
+L
+⊞
+𝐱
+~
+λ
+k
+L
+)
+⊟
+𝐱
+^
+k
+L
+)
+/
+∂
+𝐱
+~
+λ
+k
+L
+\mathbf{J}\!=\!\partial\left(\left({}^{L}\widehat{\mathbf{x}}_{k}^{\lambda}\boxplus{}^{L}\widetilde{\mathbf{x}}_{k}^{\lambda}\right)\boxminus{}^{L}\widehat{\mathbf{x}}_{k}\right)\big/\partial{}^{L}\widetilde{\mathbf{x}}_{k}^{\lambda}
+is the corresponding Jacobian and
+𝐂
+\mathbf{C}
+is the diagonal measurement noise covariance matrix.
+𝐇
+\mathbf{H}
+and
+𝐳
+\mathbf{z}
+are stacked Jacobian and residual vectors, respectively.
+Note that super- and subscripts
+(
+⋅
+)
+k
+λ
+\left(\cdot\right)^{\lambda}_{k}
+of
+𝐏
+\mathbf{P}
+,
+𝐊
+\mathbf{K}
+,
+𝐇
+\mathbf{H}
+,
+𝐉
+\mathbf{J}
+and
+𝐳
+\mathbf{z}
+are omitted for simplicity.
+After the maximum iteration or the convergence, the state is updated as follows:
+𝐱
+¯
+k
+L
+\displaystyle{}^{L}\overline{\mathbf{x}}_{k}
+=
+𝐱
+^
+λ
++
+1
+k
+L
+,
+\displaystyle={}^{L}\widehat{\mathbf{x}}_{k}^{\lambda+1},
+(10)
+𝐏
+¯
+k
+\displaystyle\overline{\mathbf{P}}_{k}
+=
+(
+𝐈
+−
+𝐊𝐇
+)
+​
+𝐏
+​
+(
+𝐈
+−
+𝐇
+𝖳
+​
+𝐊
+𝖳
+)
++
+𝐊𝐂𝐊
+𝖳
+.
+\displaystyle=\left(\mathbf{I}-\mathbf{K}\mathbf{H}\right)\mathbf{P}\left(\mathbf{I}-\mathbf{H}^{\mathsf{T}}\mathbf{K}^{\mathsf{T}}\right)+\mathbf{KCK}^{\mathsf{T}}.
+The details of Schmidt-Kalman update, measurement models with the past states, and sliding modes are explained in the following subsection.
+III-C
+Degeneracy-Aware Adaptive Schmidt-Kalman Filter
+Measurement model with past states:
+Without additional coupling, the current state is independent from the previous measurements.
+Hence, we adopt a change term
+Δ
+​
+𝐱
+k
+\Delta\mathbf{x}_{k}
+between adjacent states, inspired by SW-LIO
+[
+31
+]
+as follows:
+Δ
+​
+𝐱
+k
+≜
+[
+𝐑
+^
+k
+𝐩
+^
+k
+]
+⊟
+[
+𝐑
+^
+k
+−
+1
+𝐩
+^
+k
+−
+1
+]
+=
+[
+Δ
+​
+𝜽
+^
+k
+Δ
+​
+𝐩
+^
+k
+]
+∈
+ℝ
+6
+.
+\Delta\mathbf{x}_{k}\triangleq\left[\begin{array}[]{c}\widehat{\mathbf{R}}_{k}\\
+\widehat{\mathbf{p}}_{k}\end{array}\right]\boxminus\left[\begin{array}[]{c}\widehat{\mathbf{R}}_{{k\!-\!1}}\\
+\widehat{\mathbf{p}}_{{k\!-\!1}}\end{array}\right]=\left[\begin{array}[]{c}\Delta\widehat{\boldsymbol{\theta}}_{k}\\
+\Delta\widehat{\mathbf{p}}_{k}\end{array}\right]\in\mathbb{R}^{6}.
+(11)
+Thus, the following equations can be formulated to couple the current and previous states:
+𝐑
+k
+−
+1
+\displaystyle\mathbf{R}_{{k\!-\!1}}
+=
+𝐑
+k
+​
+(
+Exp
+⁡
+(
+Δ
+​
+𝜽
+^
+k
+)
+)
+𝖳
+​
+Exp
+⁡
+(
+δ
+​
+𝜽
+k
+−
+1
+)
+,
+\displaystyle=\mathbf{R}_{k}\left(\operatorname{Exp}\left(\Delta\widehat{\boldsymbol{\theta}}_{k}\right)\right)^{\mathsf{T}}\operatorname{Exp}\left(\delta\boldsymbol{\theta}_{k\!-\!1}\right),
+(12)
+𝐩
+k
+−
+1
+\displaystyle\mathbf{p}_{k\!-\!1}
+=
+𝐩
+k
+−
+Δ
+​
+𝐩
+^
+k
++
+δ
+​
+𝐩
+k
+−
+1
+,
+\displaystyle=\mathbf{p}_{k}-\Delta\widehat{\mathbf{p}}_{k}+\delta\mathbf{p}_{k\!-\!1},
+where
+Exp
+⁡
+(
+⋅
+)
+\operatorname{Exp}(\cdot)
+maps a 3D rotation vector to a rotation matrix on
+S
+​
+O
+​
+(
+3
+)
+SO(3)
+[
+12
+]
+.
+δ
+​
+𝜽
+\delta\boldsymbol{\theta}
+and
+δ
+​
+𝐩
+\delta\mathbf{p}
+are the rotation and position error states expressed in the tangent space of manifold, respectively.
+Meanwhile, the point-to-plane residual
+𝐳
+k
+,
+j
+\mathbf{z}_{k,j}
+and the measurement function
+𝐡
+⁡
+(
+⋅
+)
+\mathbf{h}(\cdot)
+are defined as follows:
+𝐡
+j
+​
+(
+𝐱
+k
+,
+𝐧
+j
+L
+)
+\displaystyle\mathbf{h}_{j}\left(\mathbf{x}_{k},{}^{L}\mathbf{n}_{j}\right)
+≜
+𝐞
+𝖳
+j
+G
+​
+(
+𝐑
+k
+​
+𝐃
+j
++
+𝐩
+k
+−
+𝐪
+j
+G
+)
+,
+\displaystyle\triangleq{}^{G}\mathbf{e}_{j}^{{\mathsf{T}}}\left(\mathbf{R}_{k}\mathbf{D}_{j}+\mathbf{p}_{k}-{}^{G}\mathbf{q}_{j}\right),
+(13)
+𝐳
+k
+,
+j
+\displaystyle\mathbf{z}_{k,j}
+=
+𝐡
+j
+​
+(
+𝐱
+^
+k
+,
+𝟎
+)
+,
+\displaystyle=\mathbf{h}_{j}\left(\widehat{\mathbf{x}}_{k},\mathbf{0}\right),
+𝐃
+j
+\displaystyle\mathbf{D}_{j}
+=
+𝐑
+L
+I
+​
+(
+𝐝
+j
+L
++
+𝐧
+j
+L
+)
++
+𝐩
+L
+I
+,
+\displaystyle={}^{I}\mathbf{R}_{L}({}^{L}\mathbf{d}_{j}+{}^{L}\mathbf{n}_{j})+{}^{I}\mathbf{p}_{L},
+where
+𝐞
+j
+G
+{}^{G}\mathbf{e}_{j}
+and
+𝐧
+j
+L
+{}^{L}\mathbf{n}_{j}
+are the unit normal vector and noise of the
+j
+j
+-th measurement
+𝐝
+j
+\mathbf{d}_{j}
+,
+𝐑
+L
+I
+{}^{I}\mathbf{R}_{L}
+and
+𝐩
+L
+I
+{}^{I}\mathbf{p}_{L}
+are known IMU–LiDAR rotation and translation transformations, respectively.
+𝐪
+j
+G
+{}^{G}\mathbf{q}_{j}
+is a point on the nearest plane.
+By substituting (
+12
+) into (
+13
+) and solving equations,
+Jacobians
+𝐇
+k
+,
+j
+\mathbf{H}_{k,j}
+and
+𝐇
+k
+−
+N
+,
+j
+\mathbf{H}_{k\!-\!N,j}
+with respect to
+k
+k
+-th and
+(
+k
+−
+N
+)
+​
+-th
+(k\!-\!N)\text{-th}
+states can be calculated as follows:
+𝐇
+k
+,
+j
+\displaystyle\mathbf{H}_{k,j}
+=
+∂
+𝐡
+j
+​
+(
+𝐱
+^
+k
+⊞
+𝐱
+~
+k
+,
+𝐧
+j
+L
+)
+∂
+𝐱
+~
+k
+|
+𝐱
+~
+k
+=
+0
+\displaystyle=\left.\frac{\partial\mathbf{h}_{j}\left(\widehat{\mathbf{x}}_{k}\boxplus\widetilde{\mathbf{x}}_{k},\,{}^{L}\mathbf{n}_{j}\right)}{\partial\widetilde{\mathbf{x}}_{k}}\right|_{\widetilde{\mathbf{x}}_{k}=0}
+=
+𝐞
+⊤
+j
+G
+​
+[
+Θ
+0
+,
+0
+​
+𝐈
+3
+​
+0
+3
+×
+V
+0
+]
+,
+\displaystyle={}^{G}\mathbf{e}_{j}^{\top}\!\left[\,\Theta_{0,0}\ \,\mathbf{I}_{3}\ \,\mathbf{0}_{3\times V_{0}}\,\right],
+𝐇
+k
+−
+N
+,
+j
+\displaystyle\mathbf{H}_{k\!-\!N,j}
+=
+𝐞
+j
+⊤
+G
+[
+Θ
+0
+,
+N
+𝐈
+3
+⋯
+Θ
+N
+,
+N
+𝐈
+3
+0
+3
+×
+V
+N
+]
+,
+\displaystyle={}^{G}\mathbf{e}_{j}^{\top}\!\left[\,\Theta_{0,N}\ \,\mathbf{I}_{3}\ \cdots\ \Theta_{N,N}\ \,\mathbf{I}_{3}\ \,\mathbf{0}_{3\times V_{N}}\,\right],
+(14)
+Θ
+m
+,
+r
+\displaystyle\Theta_{m,r}
+≜
+−
+𝐑
+^
+k
+−
+m
+​
+[
+𝐑
+^
+k
+−
+m
+⊤
+​
+𝐑
+^
+k
+−
+r
+​
+𝐃
+j
+]
+×
+,
+\displaystyle\triangleq-\widehat{\mathbf{R}}_{k\!-\!m}\!\left[\,\widehat{\mathbf{R}}_{k\!-\!m}^{\top}\widehat{\mathbf{R}}_{k\!-\!r}\mathbf{D}_{j}\,\right]_{\times}\!,
+where
+V
+m
+=
+12
++
+6
+​
+(
+s
+w
+−
+m
+)
+V_{m}\!=\!12+6(s_{w}\!-\!m)
+,
+≤
+m
+≤
+r
+≤
+N
+≤
+s
+w
+0\!\leq\!m\!\leq\!r\!\leq\!N\!\leq\!s_{w}
+,
+m
+,
+r
+,
+N
+∈
+ℤ
+0
++
+m,r,N\!\in\!\mathbb{Z}^{0+}\!
+,
+[
+⋅
+]
+×
+[\cdot]_{\times}
+denotes the skew-symmetric operator, and
+𝐈
+3
+\mathbf{I}_{3}
+is the
+3
+×
+3
+3\times 3
+identity.
+Note that Jacobians of past residuals with respect to the current state are not zero.
+Hence, past states and their associated measurements can influence the current state estimation.
+In addition, augmented measurements mitigate the sparsity and thus reduce the risk of Jacobian singularity.
+Schmidt-Kalman update:
+Unlike the standard Kalman update, the Schmidt-Kalman update
+[
+26
+]
+is used to partially optimize the current and active states while preserving the fixed states.
+During the iterative state update in (
+9
+), Kalman gain of fixed states
+𝐊
+f
+\mathbf{K}_{f}
+is set to zero
+to treat the fixed states as nuisance parameters and not to update them, as follows:
+𝐊
+=
+[
+𝐊
+u
+𝐊
+f
+]
+=
+[
+𝐊
+u
+𝟎
+]
+,
+\mathbf{K}=\left[\begin{array}[]{c}\mathbf{K}_{u}\\
+\mathbf{K}_{f}\end{array}\right]=\left[\begin{array}[]{c}\mathbf{K}_{u}\\
+\mathbf{0}\end{array}\right],
+(15)
+where subscript
+f
+f
+and
+u
+u
+represent the fixed and updating (current and active) states, respectively.
+In (
+10
+), the covariance update is written in the Joseph form to ensure numerical stability and preserve symmetry
+[
+2
+,
+26
+]
+, as the Kalman gain is deliberately adjusted.
+Substituting (
+15
+) into (
+10
+) yields:
+𝐏
+\displaystyle\mathbf{P}
+=
+[
+𝐏
+u
+​
+u
+𝐏
+u
+​
+f
+𝐏
+f
+​
+u
+𝐏
+f
+​
+f
+]
+,
+\displaystyle={\left[\begin{array}[]{cc}\mathbf{P}_{uu}&\mathbf{P}_{uf}\\
+\mathbf{P}_{fu}&\mathbf{P}_{ff}\end{array}\right]},
+(16)
+𝐏
+¯
+k
+\displaystyle\overline{\mathbf{P}}_{k}
+=
+𝐏
+−
+[
+𝐊
+u
+​
+(
+𝐇𝐏𝐇
+𝖳
++
+𝐂
+)
+​
+𝐊
+u
+𝖳
+𝐊
+u
+​
+𝐇
+​
+[
+𝐏
+u
+​
+u
+𝐏
+f
+​
+u
+]
+[
+𝐏
+u
+​
+u
+𝐏
+f
+​
+u
+]
+𝖳
+​
+𝐇
+𝖳
+​
+𝐊
+u
+𝖳
+𝟎
+]
+.
+\displaystyle=\mathbf{P}-{\left[\begin{array}[]{cc}\mathbf{K}_{u}(\mathbf{H}\mathbf{P}\mathbf{H}^{\mathsf{T}}+\mathbf{C})\mathbf{K}_{u}^{\mathsf{T}}&\mathbf{K}_{u}\mathbf{H}\left[\begin{array}[]{c}\mathbf{P}_{uu}\\
+\mathbf{P}_{fu}\end{array}\right]\\
+\left[\begin{array}[]{c}\mathbf{P}_{uu}\\
+\mathbf{P}_{fu}\end{array}\right]^{\mathsf{T}}\mathbf{H}^{\mathsf{T}}\mathbf{K}_{u}^{\mathsf{T}}&\mathbf{0}\end{array}\right].}
+The covariances of fixed states remain unchanged but influence the covariance update of updating states,
+affecting the calculation of Kalman gain in (
+9
+).
+Consequently, fixed states guide the estimation of current and active states.
+Unlike the classic Schmidt-Kalman filter
+[
+26
+]
+which treats sensor biases as fixed nuisance parameters,
+our method applies this concept to poses.
+While PUMA-LIO
+[
+16
+]
+also fixes them, it fixes all past states without accounting for degeneracy,
+which may overly constrain the estimation.
+In contrast, we adaptively classify and slide states as shown in the following subsection.
+Degeneracy-aware sliding modes:
+As fixed states constrain the estimation of current and active states, only non-degenerate states should be kept in the fixed states set.
+As discussed in Section
+II
+, we adopt the condition number as a practical degeneracy indicator,
+as it captures both measurement sparsity and imbalance.
+The condition number is defined as follows:
+χ
+⁡
+(
+𝐇
+)
+≜
+σ
+​
+(
+𝐇
+)
+max
+σ
+​
+(
+𝐇
+)
+min
+∈
+ℝ
++
+,
+\chi(\mathbf{H})\triangleq\frac{\sigma(\mathbf{H})_{\text{max}}}{\sigma(\mathbf{H})_{\text{min}}}\in\mathbb{R}^{+},\\
+(17)
+where
+σ
+​
+(
+𝐇
+)
+max
+\sigma(\mathbf{H})_{\text{max}}
+and
+σ
+​
+(
+𝐇
+)
+min
+\sigma(\mathbf{H})_{\text{min}}
+are the maximum and minimum singular values of
+𝐇
+\mathbf{H}
+, respectively.
+DA-ASKF uses two sliding modes (see Fig.
+2
+(b)): full and partial.
+At each filter update, current and active states slide by one frame,
+and one sliding mode is chosen by the degeneracy level of the last active state
+𝐱
+s
+a
+\mathbf{x}_{s_{a}}
+.
+If the state is non-degenerate
+(
+χ
+⁡
+(
+𝐇
+⁡
+(
+𝐱
+s
+a
+)
+)
+<
+𝒯
+χ
+)
+\left(\chi(\mathbf{H}(\mathbf{x}_{s_{a}}))\!<\!\mathcal{T}_{\chi}\right)
+, it is transferred to the fixed state set (full sliding);
+otherwise, it is removed from the sliding window (partial sliding).
+𝒯
+χ
+\mathcal{T}_{\chi}
+denotes the user-defined threshold of the condition number.
+As a result, only non-degenerate states are retained in the fixed set, and degenerate states are removed from the window.
+Moreover, active states are further optimized until the last slot in the window, enhancing the reliability of fixed states.
+Effect of DA-ASKF:
+By leveraging Schmidt-Kalman update and degeneracy-aware sliding modes,
+DA-ASKF adaptively utilizes past states and measurements to constrain the estimation and mitigate measurement sparsity,
+improving robustness and accuracy.
+As noted in Section
+II
+, our stance is practical: stable under short-term degeneracy with non-zero measurements;
+yet, prolonged zero-return remains challenging.
+III-D
+Degeneracy-Aware Data Exploitation
+Goal of DA-DE:
+To accurately optimize the current and active states, DA-DE selectively exploits measurements with high localizability contribution.
+Furthermore, it reduces the risk of singularity in
+𝐇
+\mathbf{H}
+by compensating for imbalance using informative measurements from fixed states.
+The flow of DA-DE is illustrated in Fig.
+2
+(c).
+Localizability contribution:
+Since singular value decomposition (SVD) of
+𝐇
+\mathbf{H}
+is equivalent to eigenvalue decomposition of the Hessian matrix
+𝐇
+𝖳
+​
+𝐇
+\mathbf{H}^{\mathsf{T}}\mathbf{H}
+,
+we can separate
+𝐇
+\mathbf{H}
+into rotation and position components as follows:
+𝐇
+𝖳
+​
+𝐇
+=
+[
+𝐇
+𝐑
+𝖳
+​
+𝐇
+𝐑
+𝐇
+𝐑
+𝖳
+​
+𝐇
+𝐩
+𝐇
+𝐩
+𝖳
+​
+𝐇
+𝐑
+𝐇
+𝐩
+𝖳
+​
+𝐇
+𝐩
+]
+,
+\mathbf{H}^{\mathsf{T}}\mathbf{H}=\left[\begin{array}[]{cc}{\mathbf{H}}_{\mathbf{R}}^{\mathsf{T}}\mathbf{H}_{\mathbf{R}}&{\mathbf{H}}_{\mathbf{R}}^{\mathsf{T}}\mathbf{H}_{\mathbf{p}}\\
+{\mathbf{H}}_{\mathbf{p}}^{\mathsf{T}}\mathbf{H}_{\mathbf{R}}&{\mathbf{H}}_{\mathbf{p}}^{\mathsf{T}}\mathbf{H}_{\mathbf{p}}\end{array}\right],
+(18)
+where
+𝐇
+𝐑
+\mathbf{H}_{\mathbf{R}}
+and
+𝐇
+𝐩
+\mathbf{H}_{\mathbf{p}}
+are Jacobians with respect to rotation and position, respectively.
+Then, the SVDs of
+𝐇
+𝐑
+\mathbf{H}_{\mathbf{R}}
+and
+𝐇
+𝐩
+\mathbf{H}_{\mathbf{p}}
+, and the localizability contribution of
+𝐝
+j
+\mathbf{d}_{j}
+are computed as follows:
+𝐇
+𝐩
+\displaystyle\mathbf{H}_{\mathbf{p}}
+=
+𝐔
+𝐩
+𝚺
+𝐩
+𝐕
+𝐩
+𝖳
+,
+𝐇
+𝐑
+=
+𝐔
+𝐑
+𝚺
+𝐑
+𝐕
+𝐑
+𝖳
+,
+\displaystyle=\mathbf{U}_{\mathbf{p}}\mathbf{\Sigma}_{\mathbf{p}}\mathbf{V}_{\mathbf{p}}^{\mathsf{T}},\ \ \mathbf{H}_{\mathbf{R}}=\mathbf{U}_{\mathbf{R}}\mathbf{\Sigma}_{\mathbf{R}}\mathbf{V}_{\mathbf{R}}^{\mathsf{T}},
+(19)
+𝛀
+𝐩
+,
+j
+\displaystyle\boldsymbol{\Omega}_{\mathbf{p},j}
+=
+𝐞
+𝖳
+j
+G
+​
+𝐕
+𝐩
+∈
+ℝ
+3
+,
+\displaystyle={}^{G}\mathbf{e}_{j}^{\mathsf{T}}\mathbf{V}_{\mathbf{p}}\in\mathbb{R}^{3},
+𝛀
+𝐑
+,
+j
+\displaystyle\boldsymbol{\Omega}_{\mathbf{R},j}
+=
+−
+𝐞
+𝖳
+j
+G
+​
+𝐑
+^
+k
+​
+[
+𝐃
+j
+]
+×
+​
+𝐕
+𝐑
+∈
+ℝ
+3
+,
+\displaystyle=-{}^{G}\mathbf{e}_{j}^{\mathsf{T}}\widehat{\mathbf{R}}_{k}\left[\mathbf{D}_{j}\right]_{\times}\mathbf{V}_{\mathbf{R}}\in\mathbb{R}^{3},
+where
+𝐔
+\mathbf{U}
+,
+𝐕
+\mathbf{V}
+, and
+𝚺
+\mathbf{\Sigma}
+are left and right singular vector matrices and descending ordered singular value matrix of
+𝐇
+\mathbf{H}
+, respectively.
+The rotational and translational localizability contribution
+𝛀
+𝐑
+,
+j
+\boldsymbol{\Omega}_{\mathbf{R},j}
+and
+𝛀
+𝐩
+,
+j
+\boldsymbol{\Omega}_{\mathbf{p},j}
+of each measurement
+are computed by projecting the rotational and translational components
+of
+𝐇
+j
+\mathbf{H}_{j}
+(see (
+14
+)) onto
+𝐕
+𝐑
+\mathbf{V}_{\mathbf{R}}
+and
+𝐕
+𝐩
+\mathbf{V}_{\mathbf{p}}
+, respectively, similar to
+[
+28
+]
+.
+Data exploitation:
+The process consists of three steps:
+(i)
+Pruning:
+Measurements with low localizability contribution cannot be easily distinguished from the noise and the outliers
+[
+28
+]
+.
+Thus, only measurements with high contribution are retained for the current and active states, as follows:
+𝚿
+u
+=
+{
+𝐝
+j
+|
+max
+ℓ
+∈
+1
+,
+2
+,
+3
+​
+(
+max
+⁡
+(
+𝛀
+𝐩
+,
+j
+ℓ
+,
+𝛀
+𝐑
+,
+j
+ℓ
+)
+)
+>
+𝒯
+loc
+}
+,
+\mathbf{\Psi}_{u}=\left\{\mathbf{d}_{j}\,\middle|\,\underset{{\ell\in 1,2,3}}{\max}\left(\max\left(\boldsymbol{\Omega}_{\mathbf{p},j}^{\ell},\,\boldsymbol{\Omega}_{\mathbf{R},j}^{\ell}\right)\right)>\mathcal{T}_{\text{loc}}\right\},
+(20)
+where
+𝒯
+loc
+\mathcal{T}_{\text{loc}}
+is the user-defined threshold for the localizability contribution
+so that only measurements with strong geometric alignment are retained.
+(ii)
+SVD for condition number evaluation:
+The Jacobians from pruned data
+𝚿
+u
+\mathbf{\Psi}_{u}
+are stacked into
+𝐇
+¯
+\overline{\mathbf{H}}
+,
+and SVD is applied to compute the updated condition number
+χ
+⁡
+(
+𝐇
+¯
+)
+\chi(\overline{\mathbf{H}})
+as (
+17
+).
+χ
+⁡
+(
+𝐇
+¯
+)
+\chi(\overline{\mathbf{H}})
+reveals the degenerate directions of current and active states,
+corresponding to the singular vectors associated with the smallest singular values due to measurement imbalance.
+(iii)
+Compensating degenerate directions:
+Measurements from fixed states are sorted by their contribution along the degenerate directions
+𝐕
+¯
+𝐩
+3
+\overline{\mathbf{V}}_{\mathbf{p}}^{3}
+,
+𝐕
+¯
+𝐑
+3
+\overline{\mathbf{V}}_{\mathbf{R}}^{3}
+,
+and incrementally added in descending
+order until
+χ
+⁡
+(
+𝐇
+¯
+)
+\chi(\overline{\mathbf{H}})
+falls below
+𝒯
+χ
+\mathcal{T}_{\chi}
+, as follows:
+𝛀
+𝐩
+,
+j
+3
+\displaystyle\boldsymbol{\Omega}_{\mathbf{p},j}^{3}
+=
+𝐞
+𝖳
+j
+G
+​
+𝐕
+¯
+𝐩
+3
+∈
+ℝ
++
+,
+\displaystyle={}^{G}\mathbf{e}_{j}^{\mathsf{T}}\overline{\mathbf{V}}_{\mathbf{p}}^{3}\in\mathbb{R}^{+},
+(21)
+𝛀
+𝐑
+,
+j
+3
+\displaystyle\boldsymbol{\Omega}_{\mathbf{R},j}^{3}
+=
+−
+𝐞
+𝖳
+j
+G
+​
+𝐑
+^
+k
+​
+[
+𝐃
+j
+]
+×
+​
+𝐕
+¯
+𝐑
+3
+∈
+ℝ
++
+,
+\displaystyle=-{}^{G}\mathbf{e}_{j}^{\mathsf{T}}\widehat{\mathbf{R}}_{k}\left[\mathbf{D}_{j}\right]_{\times}\overline{\mathbf{V}}_{\mathbf{R}}^{3}\in\mathbb{R}^{+},
+𝚿
+f
+\displaystyle\mathbf{\Psi}_{f}
+←
+𝚿
+f
+​
+⋃
+{
+𝐝
+j
+|
+max
+⁡
+(
+𝛀
+𝐩
+,
+j
+3
+,
+𝛀
+𝐑
+,
+j
+3
+)
+>
+𝒯
+loc
+}
+.
+\displaystyle\leftarrow\mathbf{\Psi}_{f}\bigcup\left\{\mathbf{d}_{j}\,\middle|\,\max\left(\boldsymbol{\Omega}_{\mathbf{p},j}^{3},\,\boldsymbol{\Omega}_{\mathbf{R},j}^{3}\right)>\mathcal{T}_{\text{loc}}\right\}.
+The final set of exploited data used in the filter update is obtained as
+𝚿
+all
+=
+𝚿
+f
+​
+⋃
+𝚿
+u
+\mathbf{\Psi}_{\text{all}}=\mathbf{\Psi}_{f}\bigcup\mathbf{\Psi}_{u}
+.
+Effect of DA-DE:
+DA-DE only uses informative measurements, precisely identifies degenerate directions of states,
+and compensates for imbalance using measurements from reliable fixed states.
+This prevents the fixed states from over-constraining the estimation,
+reduces the condition number, and improves numerical stability and robustness.
+IV
+Experimental Results
+IV-A
+Experimental Setup
+To evaluate the performance of LODESTAR, we conduct extensive experiments on five public datasets:
+2021 HILTI
+[
+11
+]
+,
+2022 HILTI
+[
+35
+]
+,
+NTU-VIRAL
+[
+22
+]
+,
+Newer College
+[
+24
+]
+, and
+SubT-MRS
+[
+36
+]
+.
+For
+2021 HILTI
+, we use sequences from both confined indoor (
+Basement 1
+,
+Basement 4
+,
+Drone Arena
+)
+and open outdoor (
+Campus 2
+,
+Construction 2
+).
+For
+2022 HILTI
+, the
+Long Corridor
+sequence is selected.
+For
+NTU-VIRAL
+, we use
+SPMS
+sequences, which are collected in high-altitude outdoor environments.
+For
+SubT-MRS
+,
+Long Corridor
+and
+Cavern Handheld
+sequences are selected, which exhibit highly imbalanced and unstructured environments, respectively.
+The
+Newer College
+dataset is used as a representative of non-degenerate environments, collected in open campus areas.
+Note that only one LiDAR is used in multi-LiDAR datasets:
+Livox Mid-70 for
+2021 HILTI
+and horizontal OS1-16 for
+NTU-VIRAL
+.
+Similarly, other datasets utilize a single LiDAR:
+VLP-16 for
+SubT-MRS
+, PandarXT-32 for
+2022 HILTI
+, and OS1-64 for
+Newer College
+.
+Consequently, all datasets except
+Newer College
+exhibit substantial measurement imbalance and sparsity,
+due to both the small number of LiDAR channels and geometric degeneracy in the environments.
+To validate the contribution of the proposed DA-ASKF and DA-DE,
+we perform an ablation study by comparing with existing degeneracy-aware modules integrated with a common baseline (FAST-LIO2)
+[
+32
+]
+:
+NA-LOAM
+[
+33
+]
+(imbalance-aware weight adjustment);
+GenZ-ICP
+[
+18
+]
+and AdaLIO
+[
+21
+]
+(sparsity-aware data augmentation);
+and the method by Hinduja
+et al
+.
+[
+13
+]
+(degeneracy-aware constrained optimization).
+We also compare with two naive implementations: vanilla sliding window (Vanilla SW) that updates all states;
+and vanilla Schmidt-Kalman filter (Vanilla Schmidt) that fixes all past states.
+Both methods use all measurements without selection.
+Additionally, for comparison with state-of-the-art methods,
+we consider both LiDAR-only odometry (LO): KISS-ICP
+[
+30
+]
+, GenZ-ICP
+[
+18
+]
+, DLO
+[
+3
+]
+;
+and LiDAR-inertial odometry (LIO): LIO-SAM
+[
+27
+]
+, DLIO
+[
+4
+]
+, iG-LIO
+[
+5
+]
+, AdaLIO
+[
+21
+]
+.
+The absolute pose error (APE) with EVO
+[
+10
+]
+is used as the main metric to effectively capture the accumulated drift from degeneracy.
+For
+2022 HILTI
+and
+NTU-VIRAL
+, official evaluation tools are used
+[
+11
+,
+22
+]
+.
+Mapping results are qualitatively compared.
+The voxel resolution is set to 0.3 m for degenerate datasets (
+2021 HILTI
+,
+2022 HILTI
+,
+NTU-VIRAL
+, and
+SubT-MRS
+)
+and 0.5 m for the non-degenerate
+Newer College
+across all methods to ensure fair comparisons, given the sensitivity of LIO/LO methods to voxel size.
+Accordingly, results may differ from the original papers.
+Other parameters follow publicly released default values of each method (no sequence-specific tuning).
+All configurations and self-implemented degeneracy-aware modules are included in the supplementary material.
+We empirically set
+s
+a
+=
+2
+s_{a}\!=\!2
+and
+s
+f
+=
+2
+s_{f}\!=\!2
+for all datasets.
+IV-B
+Ablation Study: Effectiveness of DA-ASKF and DA-DE
+Threshold sensitivity:
+To examine the sensitivity of DA-ASKF and DA-DE to user-defined thresholds, we performed a small grid search on two imbalance or sparsity-dominant sequences
+with all other settings fixed (Table
+II
+).
+The APE is minimized at
+𝒯
+χ
+=
+1.5
+\mathcal{T}_{\chi}\!=\!1.5
+and
+𝒯
+loc
+=
+cos
+⁡
+35
+∘
+\mathcal{T}_{\text{loc}}\!=\!\cos 35^{\circ}
+.
+As
+𝒯
+χ
+=
+1
+\mathcal{T}_{\chi}\!=\!1
+implies ideal isotropy, a value of
+1.5
+1.5
+serves as a practical threshold–neither universal nor optimal–conservatively storing states as fixed.
+Similarly, deviating
+𝒯
+loc
+\mathcal{T}_{\text{loc}}
+either admits noisy, less-informative measurements or induces sparsity by over-pruning;
+cos
+⁡
+35
+∘
+\cos 35^{\circ}
+is a stable middle ground. We fix
+𝒯
+χ
+=
+1.5
+\mathcal{T}_{\chi}\!=\!1.5
+and
+𝒯
+loc
+=
+cos
+⁡
+35
+∘
+\mathcal{T}_{\text{loc}}\!=\!\cos 35^{\circ}
+for all datasets.
+Accuracy and robustness:
+The quantitative results are reported in Table
+III
+and Table
+IV
+.
+The NA-LOAM module did not show meaningful improvements and diverged in
+Cavern Handheld
+,
+as it arbitrarily adjusts the weights of measurements without considering their contribution.
+Although AdaLIO increases the number of points, it does not consider measurement imbalance and diverged in
+Cavern Handheld
+.
+GenZ-ICP combines point-to-plane with additional point-to-point registration,
+which is known to be susceptible to noise and outliers
+[
+25
+]
+, and therefore showed divergence and drift.
+The method by Hinduja
+et al
+.
+showed improvements only in
+Basement 4
+, as it simply avoids updating degenerate states.
+Vanilla SW showed slight improvement in
+Cavern Handheld
+and
+Basement 4
+, due to increased data.
+Similarly, Vanilla Schmidt showed improved accuracy in
+Basement 4
+.
+However, these methods over-constrain the estimation, resulting in degraded performance in the
+Long Corridor
+sequences.
+In particular, Vanilla Schmidt treats all past states as fixed references, which caused divergence in
+Cavern Handheld
+.
+TABLE II
+:
+Absolute Pose Errors with Different Thresholds
+SubT-MRS-Long Corridor
+2021 HILTI-Basement 4
+𝒯
+loc
+\mathcal{T}_{\text{loc}}
+𝒯
+loc
+\mathcal{T}_{\text{loc}}
+𝒯
+χ
+\mathcal{T}_{\chi}
+cos
+⁡
+30
+∘
+\cos 30^{\circ}
+cos
+⁡
+35
+∘
+\cos 35^{\circ}
+cos
+⁡
+45
+∘
+\cos 45^{\circ}
+cos
+⁡
+30
+∘
+\cos 30^{\circ}
+cos
+⁡
+35
+∘
+\cos 35^{\circ}
+cos
+⁡
+45
+∘
+\cos 45^{\circ}
+1.5
+1.551
+1.386
+1.775
+0.189
+0.089
+0.120
+2.0
+2.305
+2.291
+1.660
+0.246
+0.278
+0.276
+3.0
+2.486
+1.595
+2.259
+0.179
+0.124
+0.293
+The best result is shown in
+bold
+. Units are in meters.
+Fig. 3
+:
+Condition number comparison of different degeneracy-aware modules.
+Baseline + GenZ-ICP diverged in
+SubT-MRS
+–
+Long Corridor
+, and is thus excluded.
+The **** and ** denote that
+p
+-values of the paired
+t
+-test are less than
+10
+−
+4
+10^{-4}
+and
+10
+−
+2
+10^{-2}
+, respectively, indicating statistically significant differences.
+TABLE III
+:
+Absolute Pose Errors from Different Degeneracy-Aware Modules Across Three Sequences.
+SubT-MRS
+2021 HILTI
+Method
+Long Corridor
+Cavern Handheld
+Basement 4
+Baseline (FAST-LIO2)
+[
+32
+]
+3.113
+3.521
+0.503
+Baseline + NA-LOAM
+[
+33
+]
+3.325
+×
+\times
+0.497
+Baseline + GenZ-ICP
+[
+18
+]
+×
+\times
+×
+\times
+6.365
+Baseline + AdaLIO
+[
+21
+]
+3.160
+×
+\times
+0.492
+Baseline + Hinduja
+[
+13
+]
+3.674
+4.493
+0.385
+Baseline + Vanilla SW
+3.962
+1.460
+0.405
+Baseline + Vanilla Schmidt
+4.283
+×
+\times
+0.401
+Baseline + DA-ASKF
+1.833
+1.774
+0.192
+Baseline + DA-DE
+2.082
+3.899
+0.332
+LODESTAR
+1.386
+0.671
+0.089
+The best and second-best results are shown in
+bold
+and shaded
+gray
+, respectively. “
+×
+\times
+” indicates the divergence. Units are in meters.
+TABLE IV
+:
+Scores from Different Degeneracy-Aware Modules on The
+2022 HILTI
+-
+Long Corridor
+Sequence.
+Method
+<1 cm
+<3 cm
+<6 cm
+<10 cm
+>10 cm
+Score
+↑
+\uparrow
+Baseline (FAST-LIO2)
+[
+32
+]
+0
+1
+3
+2
+0
+28.33
+Baseline + NA-LOAM
+[
+33
+]
+0
+1
+2
+3
+0
+25.00
+Baseline + GenZ-ICP
+[
+18
+]
+0
+1
+2
+2
+1
+23.33
+Baseline + AdaLIO
+[
+21
+]
+0
+1
+2
+3
+0
+25.00
+Baseline + Hinduja
+[
+13
+]
+0
+0
+1
+3
+2
+10.00
+Baseline + Vanilla SW
+0
+0
+0
+0
+6
+0.00
+Baseline + Vanilla Schmidt
+0
+0
+0
+0
+6
+0.00
+Baseline + DA-ASKF
+0
+1
+1
+1
+3
+16.67
+Baseline + DA-DE
+0
+1
+0
+2
+3
+13.33
+LODESTAR
+0
+2
+2
+2
+0
+33.33
+The best and second-best results are shown in
+bold
+and shaded
+gray
+, respectively.
+In contrast, the proposed DA-ASKF and DA-DE modules effectively mitigate measurement sparsity and imbalance, respectively,
+yielding improved accuracy across all sequences in Table
+III
+, except for DA-DE in
+Cavern Handheld
+, which is discussed further below.
+For
+2022 HILTI
+(see Table
+IV
+), applying DA-ASKF alone over-constrained the estimation due to abundant measurements from the densely scanning LiDAR.
+Conversely, DA-DE alone was unable to fully address measurement imbalance, leading to suboptimal performance.
+These results highlight the importance of combining both modules to achieve balanced and adaptive constraints.
+DA-ASKF improves accuracy by leveraging adaptive Schmidt-Kalman update and fixing non-degenerate states,
+which serve as reference anchors that reliably constrain current and active states.
+DA-DE enhances robustness by selecting informative measurements, improving both balance and numerical stability.
+When combined, DA-ASKF and DA-DE enable LODESTAR to simultaneously handle measurement sparsity, imbalance,
+and degeneracy-aware constrained optimization, thereby achieving the best overall performance.
+Condition number analysis:
+We use the condition number as a practical degeneracy indicator–not a certificate of optimal solvability–as it reflects measurement sparsity, imbalance,
+and the risk of Jacobian singularity
+[
+29
+,
+33
+,
+18
+,
+6
+,
+34
+,
+13
+,
+28
+]
+.
+Across all sequences in Fig.
+3
+, LODESTAR yielded competitive maxima, medians, and interquartile ranges (IQRs):
+the narrowest IQR in
+Basement 4
+; the lowest medians in two
+Long Corridor
+sequences;
+and the lowest maxima among all modules except Baseline
++
+\,+\,
+DA-ASKF.
+Using DA-ASKF alone densifies measurements, thereby lowering maxima and narrowing the overall spread;
+however, its medians remain higher than LODESTAR’s, indicating unresolved imbalance.
+Using DA-DE alone enlarges the spread and maxima because aggressive selection increases measurement sparsity without fully resolving imbalance.
+By combining DA-ASKF (mitigating sparsity) and DA-DE (reducing imbalance),
+LODESTAR achieves consistently lower medians with small spreads.
+While low condition numbers do not optimally guarantee superior accuracy,
+the lower medians of LODESTAR align with the improved localization metrics in Table
+III
+and Table
+IV
+,
+supporting the condition number’s role as a practical indicator.
+TABLE V
+:
+Absolute Pose Errors and Average Computation Times of LODESTAR and State-of-the-Art Methods.
+LO
+LIO
+Dataset
+Sequence
+KISS-ICP
+[
+30
+]
+GenZ-ICP
+[
+18
+]
+DLO
+[
+3
+]
+LIO-SAM
+[
+27
+]
+DLIO
+[
+4
+]
+iG-LIO
+[
+5
+]
+AdaLIO
+[
+21
+]
+Baseline
+[
+32
+]
+LODESTAR
+SubT-
+MRS
+Long Corridor
+3.028
+1.982
+9.416
+2.959
+2.294
+3.136
+3.160
+3.113
+1.386
+Cavern Handheld
+9.525
+2.938
+3.891
+×
+\times
+0.585
+0.710
+×
+\times
+3.521
+0.671
+2021
+HILTI
+Basement 1
+7.718
+5.055
+7.811
+-
+3.052
+0.197
+0.168
+0.318
+0.174
+Basement 4
+2.337
+1.993
+1.880
+-
+2.123
+0.556
+0.492
+0.503
+0.089
+Campus 2
+18.058
+14.065
+15.279
+-
+0.228
+0.082
+0.060
+0.058
+0.052
+Construction 2
+7.773
+×
+\times
+21.799
+-
+0.779
+0.064
+0.167
+0.165
+0.078
+Drone Arena
+5.882
+8.575
+7.621
+-
+×
+\times
+0.221
+0.211
+0.211
+0.206
+NTU-
+VIRAL
+SPMS 01
+×
+\times
+×
+\times
+26.430
+1.296
+1.105
+0.237
+1.680
+2.002
+1.582
+SPMS 02
+×
+\times
+×
+\times
+28.119
+×
+\times
+1.171
+×
+\times
+2.863
+2.973
+0.610
+SPMS 03
+×
+\times
+×
+\times
+24.087
+×
+\times
+2.062
+×
+\times
+0.833
+0.839
+0.582
+Newer
+College
+Short exp
+0.744
+0.635
+0.368
+3.973
+0.460
+0.369
+0.430
+0.412
+0.429
+Long exp
+8.305
+×
+\times
+0.408
+7.621
+0.447
+0.428
+0.404
+0.392
+0.385
+Quad dynamics
+×
+\times
+0.125
+0.130
+0.153
+0.174
+0.122
+0.129
+0.125
+0.118
+Average computation time
+46.49
+22.31
+13.16
+33.09
+44.85
+9.96
+19.12
+21.04
+28.69
+The best and second-best results are shown in
+bold
+and shaded
+gray
+, respectively. “
+×
+\times
+” indicates the divergence. “-” denotes that the algorithm does not support the given sensor. Units for pose error and computation time are meters and milliseconds, respectively.
+Fig. 4
+:
+Mapping results of LODESTAR and the top three state-of-the-art methods on
+(a)
+SubT-MRS
+–
+Long Corridor
+and (b)
+NTU-VIRAL
+–
+SPMS 02
+sequences.
+Despite imbalanced or sparse measurements,
+LODESTAR consistently mapped the environment with minimal drift, whereas others exhibited noticeable drift.
+TABLE VI
+:
+Scores from LODESTAR and State-of-the-Art Methods on The
+2022 HILTI
+-
+Long Corridor
+Sequence.
+Type
+Method
+<1 cm
+<3 cm
+<6 cm
+<10 cm
+>10 cm
+Score
+↑
+\uparrow
+LO
+KISS-ICP
+[
+30
+]
+0
+0
+0
+0
+6
+0.00
+GenZ-ICP
+[
+18
+]
+0
+0
+0
+0
+6
+0.00
+DLO
+[
+3
+]
+0
+1
+0
+2
+3
+13.33
+LIO
+LIO-SAM
+[
+27
+]
+0
+0
+0
+0
+6
+0.00
+DLIO
+[
+4
+]
+0
+1
+2
+1
+2
+21.67
+iG-LIO
+[
+5
+]
+0
+1
+5
+0
+0
+35.00
+AdaLIO
+[
+21
+]
+0
+1
+2
+3
+0
+25.00
+Baseline
+[
+32
+]
+0
+1
+3
+2
+0
+28.33
+LODESTAR
+0
+2
+2
+2
+0
+33.33
+The best and second-best results are shown in
+bold
+and shaded
+gray
+, respectively.
+IV-C
+Comparison with State-of-the-Art Methods
+To further validate the performance of LODESTAR, we compared it with state-of-the-art methods.
+The quantitative results are reported in Table
+V
+and Table
+VI
+,
+and the qualitative mapping results are shown in Fig.
+4
+.
+Among LO methods, KISS-ICP struggled under degeneracy and failed in
+SPMS
+sequences.
+GenZ-ICP achieved notable result in
+SubT-MRS
+-
+Long Corridor
+, as it explicitly targets corridors,
+but does not generalize well to sparse or dynamic datasets like
+2021 HILTI
+and
+NTU-VIRAL
+.
+DLO is the only LO method that did not diverge across datasets,
+though it is mainly effective in dense datasets like
+2022 HILTI
+and
+Newer College
+.
+LIO methods generally showed higher robustness except for LIO-SAM, which diverged or drifted in most datasets.
+DLIO achieved competitive accuracy across most datasets.
+iG-LIO performed comparably but diverged in sparse and dynamic cases as it mainly focuses on faster computation.
+AdaLIO showed enhanced robustness to sparsity but failed in
+Cavern Handheld
+.
+In contrast, LODESTAR achieved high accuracy across the degenerate datasets
+by jointly addressing sparsity, imbalance, and constrained optimization through DA-ASKF and DA-DE.
+It also demonstrated comparable performance in the non-degenerate dataset.
+Qualitative mapping results showed improved consistency under degenerate conditions.
+IV-D
+Computation Time Analysis
+The computation time of LODESTAR compared with baseline and state-of-the-art methods is summarized in Table
+V
+and visualized in Fig.
+5
+.
+All tests were run on an Intel Core i9-13900K CPU with 32 GB RAM.
+LODESTAR achieved real-time performance on par with other methods,
+while introducing minimal overhead compared with the baseline.
+Slight increases were observed in filter propagation and update times, due to additional matrix operations from the increased number of states.
+However, DA-DE reduces the number of points used, which shortens the mapping time and mitigates further increases in the filter update.
+DA-ASKF introduces negligible overhead, as it mainly involves lightweight data copying.
+Fig. 5
+:
+Average computation time of LODESTAR and the baseline
+[
+32
+]
+.
+Overall, the computation time remains comparable to the baseline.
+V
+Conclusion
+In this letter, we proposed LODESTAR, a degeneracy-aware LIO framework with DA-ASKF and DA-DE modules.
+By enabling adaptive constrained optimization and selective data exploitation,
+LODESTAR effectively addresses measurement sparsity and imbalance in a unified manner.
+Extensive experiments validated its effectiveness across diverse degenerate scenarios,
+demonstrating improved or comparable accuracy and robustness compared with existing LiDAR-based odometry methods and degeneracy-aware modules.
+While LODESTAR handles short-term geometric degeneracy, it fails when LiDAR returns are absent.
+Future work will explore LiDAR-radar fusion that exploits Doppler velocity to handle zero or near-zero LiDAR returns and to enhance robustness in adverse weather conditions such as rain and fog.
+Please refer to the supplementary material for additional results, visualizations, and experimental configurations.
+References
+[1]
+P. J. Besl and N. D. McKay
+(1992)
+Method for registration of 3-D shapes
+.
+In
+Sensor Fusion IV: Control Paradigms and Data Structures
+,
+Vol.
+1611
+,
+pp. 586–606
+.
+Cited by:
+§II
+.
+[2]
+R. S. Bucy and P. D. Joseph
+(1968)
+Filtering for Stochastic Processes with Applications to Guidance
+.
+NY, USA: Interscience Publishers
+.
+Cited by:
+§III-C
+.
+[3]
+K. Chen, B. T. Lopez, A. Agha-mohammadi, and A. Mehta
+(2022)
+Direct LiDAR odometry: Fast localization with dense point clouds
+.
+IEEE Robot. Automat. Lett.
+7
+(
+2
+),
+pp. 2000–2007
+.
+Cited by:
+§I
+,
+§I
+,
+§I
+,
+§II
+,
+§IV-A
+,
+TABLE V
+,
+TABLE VI
+.
+[4]
+K. Chen, R. Nemiroff, and B. T. Lopez
+(2023)
+Direct LiDAR-inertial odometry: Lightweight LIO with continuous-time motion correction
+.
+In
+Proc. IEEE Int. Conf. Robot. Automat. (ICRA)
+,
+pp. 3983–3989
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§IV-A
+,
+TABLE V
+,
+TABLE VI
+.
+[5]
+Z. Chen, Y. Xu, S. Yuan, and L. Xie
+(2024)
+iG-LIO: An incremental GICP-based tightly-coupled LiDAR-inertial odometry
+.
+IEEE Robot. Automat. Lett.
+9
+(
+2
+),
+pp. 1883–1890
+.
+Cited by:
+§I
+,
+§IV-A
+,
+TABLE V
+,
+TABLE VI
+.
+[6]
+W. Cheney and D. Kincaid
+(1998)
+Numerical Mathematics and Computing
+.
+International Thomson Publishing
+.
+Cited by:
+§II
+,
+§IV-B
+.
+[7]
+D. Chung and J. Kim
+(2024)
+NV-LIOM: LiDAR-inertial odometry and mapping using normal vectors towards robust SLAM in multifloor environments
+.
+IEEE Robot. Automat. Lett.
+9
+(
+11
+),
+pp. 9375–9382
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§II
+.
+[8]
+K. Ebadi, L. Bernreiter, H. Biggie, G. Catt, Y. Chang, A. Chatterjee, C. E. Denniston, S. Deschênes, K. Harlow, S. Khattak,
+et al.
+(2023)
+Present and future of SLAM in extreme environments: The DARPA SubT challenge
+.
+IEEE Trans. Robot.
+40
+,
+pp. 936–959
+.
+Cited by:
+§I
+,
+§I
+.
+[9]
+N. Gelfand, L. Ikemoto, S. Rusinkiewicz, and M. Levoy
+(2003)
+Geometrically stable sampling for the ICP algorithm
+.
+In
+Proc. Int. Conf. 3-D Digit. Img. Model. (3DIM)
+,
+pp. 260–267
+.
+Cited by:
+§I
+,
+§II
+.
+[10]
+M. Grupp
+EVO: Python package for the evaluation of odometry and SLAM
+.
+Note:
+2017. [Online]. Available:
+https://github.com/MichaelGrupp/evo
+[Accessed: Apr. 10, 2025]
+Cited by:
+§IV-A
+.
+[11]
+M. Helmberger, K. Morin, B. Berner, N. Kumar, G. Cioffi, and D. Scaramuzza
+(2022)
+The HILTI SLAM challenge dataset
+.
+IEEE Robot. Automat. Lett.
+7
+(
+3
+),
+pp. 7518–7525
+.
+Cited by:
+§IV-A
+,
+§IV-A
+.
+[12]
+C. Hertzberg, R. Wagner, U. Frese, and L. Schröder
+(2013)
+Integrating generic sensor fusion algorithms with sound state representations through encapsulation of manifolds
+.
+Inf. Fusion
+14
+(
+1
+),
+pp. 57–77
+.
+Cited by:
+§III-B
+,
+§III-B
+,
+§III-C
+.
+[13]
+A. Hinduja, B. Ho, and M. Kaess
+(2019)
+Degeneracy-aware factors with applications to underwater SLAM
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 1293–1299
+.
+Cited by:
+§I
+,
+§II
+,
+§II
+,
+§II
+,
+§IV-A
+,
+§IV-B
+,
+TABLE III
+,
+TABLE IV
+.
+[14]
+J. Huang, Y. Zhang, Q. Xu, S. Wu, J. Liu, G. Wang, and W. Liu
+(2024)
+LA-LIO: Robust localizability-aware LiDAR-inertial odometry for challenging scenes
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 10145–10152
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+.
+[15]
+J. Jeon, S. Jung, E. Lee, D. Choi, and H. Myung
+(2021)
+Run your visual-inertial odometry on NVIDIA Jetson: Benchmark tests on a micro aerial vehicle
+.
+IEEE Robot. Automat. Lett.
+6
+(
+3
+),
+pp. 5332–5339
+.
+Cited by:
+§I
+.
+[16]
+B. Jiang and S. Shen
+(2022)
+A LiDAR-inertial odometry with principled uncertainty modeling
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 13292–13299
+.
+Cited by:
+§I
+,
+§II
+,
+§III-C
+.
+[17]
+Y. Kim, B. Yu, E. M. Lee, J. Kim, H. Park, and H. Myung
+(2022)
+STEP: State estimator for legged robots using a preintegrated foot velocity factor
+.
+IEEE Robot. Automat. Lett.
+7
+(
+2
+),
+pp. 4456–4463
+.
+Cited by:
+§I
+.
+[18]
+D. Lee, H. Lim, and S. Han
+(2024)
+GenZ-ICP: generalizable and degeneracy-robust LiDAR odometry using an adaptive weighting
+.
+IEEE Robot. Automat. Lett.
+10
+(
+1
+),
+pp. 152–159
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§II
+,
+§IV-A
+,
+§IV-A
+,
+§IV-B
+,
+TABLE III
+,
+TABLE IV
+,
+TABLE V
+,
+TABLE VI
+.
+[19]
+E. M. Lee, J. Choi, H. Lim, and H. Myung
+(2021)
+REAL: Rapid exploration with active loop-closing toward large-scale 3D mapping using UAVs
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 4194–4198
+.
+Cited by:
+§I
+.
+[20]
+H. Lim, B. Kim, D. Kim, E. M. Lee, and H. Myung
+(2024)
+Quatro++: Robust global registration exploiting ground segmentation for loop closing in LiDAR SLAM
+.
+Int. J. Robot. Res.
+43
+(
+5
+),
+pp. 685–715
+.
+Cited by:
+§I
+.
+[21]
+H. Lim, D. Kim, B. Kim, and H. Myung
+(2023)
+AdaLIO: Robust adaptive LiDAR-inertial odometry in degenerate indoor environments
+.
+In
+Proc. Int. Conf. Ubiquit. Robot. (UR)
+,
+pp. 48–53
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§IV-A
+,
+§IV-A
+,
+TABLE III
+,
+TABLE IV
+,
+TABLE V
+,
+TABLE VI
+.
+[22]
+T. Nguyen, S. Yuan, M. Cao, Y. Lyu, T. H. Nguyen, and L. Xie
+(2022)
+NTU VIRAL: A visual-inertial-ranging-LiDAR dataset, from an aerial vehicle viewpoint
+.
+Int. J. Robot. Res.
+41
+(
+3
+),
+pp. 270–280
+.
+Cited by:
+§IV-A
+,
+§IV-A
+.
+[23]
+J. Nocedal and S. J. Wright
+(1999)
+Numerical Optimization
+.
+Springer
+.
+Cited by:
+§II
+.
+[24]
+M. Ramezani, Y. Wang, M. Camurri, D. Wisth, M. Mattamala, and M. Fallon
+(2020)
+The Newer College Dataset: Handheld LiDAR, inertial and vision with ground truth
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 4353–4360
+.
+Cited by:
+§IV-A
+.
+[25]
+S. Rusinkiewicz and M. Levoy
+(2001)
+Efficient variants of the ICP algorithm
+.
+In
+Proc. Int. Conf. 3-D Digit. Img. Model. (3DIM)
+,
+pp. 145–152
+.
+Cited by:
+§II
+,
+§IV-B
+.
+[26]
+S. F. Schmidt
+(1966)
+Application of state-space methods to navigation problems
+.
+Elsevier
+.
+Cited by:
+§I
+,
+§III-C
+,
+§III-C
+,
+§III-C
+.
+[27]
+T. Shan, B. Englot, D. Meyers, W. Wang, C. Ratti, and D. Rus
+(2020)
+LIO-SAM: Tightly-coupled LiDAR inertial odometry via smoothing and mapping
+.
+In
+Proc. IEEE/RSJ Int. Conf. Intell. Robot. Syst. (IROS)
+,
+pp. 5135–5142
+.
+Cited by:
+§I
+,
+§I
+,
+§IV-A
+,
+TABLE V
+,
+TABLE VI
+.
+[28]
+T. Tuna, J. Nubert, Y. Nava, S. Khattak, and M. Hutter
+(2023)
+X-ICP: Localizability-aware LiDAR registration for robust localization in extreme environments
+.
+IEEE Trans. Robot.
+40
+,
+pp. 452–471
+.
+Cited by:
+§I
+,
+§I
+,
+§I
+,
+§II
+,
+§II
+,
+§II
+,
+§III-D
+,
+§III-D
+,
+§IV-B
+.
+[29]
+T. Tuna, J. Nubert, P. Pfreundschuh, C. Cadena, S. Khattak, and M. Hutter
+(2025)
+Informed, constrained, aligned: A field analysis on degeneracy-aware point cloud registration in the wild
+.
+IEEE Trans. Field Robot.
+2
+,
+pp. 485–515
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§IV-B
+.
+[30]
+I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss
+(2023)
+KISS-ICP: In defense of point-to-point ICP–simple, accurate, and robust registration if done the right way
+.
+IEEE Robot. Automat. Lett.
+8
+(
+2
+),
+pp. 1029–1036
+.
+Cited by:
+§I
+,
+§I
+,
+§IV-A
+,
+TABLE V
+,
+TABLE VI
+.
+[31]
+Z. Wang, X. Liu, L. Yang, and F. Gao
+(2023)
+SW-LIO: A sliding window based tightly coupled LiDAR-inertial odometry
+.
+IEEE Robot. Automat. Lett.
+8
+(
+10
+),
+pp. 6675–6682
+.
+Cited by:
+§I
+,
+§II
+,
+§III-C
+.
+[32]
+W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang
+(2022)
+FAST-LIO2: Fast direct LiDAR-inertial odometry
+.
+IEEE Trans. Robot.
+38
+(
+4
+),
+pp. 2053–2073
+.
+Cited by:
+§I
+,
+§I
+,
+§III-A
+,
+§III-B
+,
+§III-B
+,
+Fig. 5
+,
+Fig. 5
+,
+§IV-A
+,
+TABLE III
+,
+TABLE IV
+,
+TABLE V
+,
+TABLE VI
+.
+[33]
+F. Yang, W. Li, and L. Zhao
+(2024)
+NA-LOAM: Normal-based adaptive LiDAR odometry and mapping
+.
+IEEE Sensors Journal
+24
+(
+19
+),
+pp. 30715–30725
+.
+Cited by:
+§I
+,
+§I
+,
+§II
+,
+§II
+,
+§IV-A
+,
+§IV-B
+,
+TABLE III
+,
+TABLE IV
+.
+[34]
+J. Zhang, M. Kaess, and S. Singh
+(2016)
+On degeneracy of optimization-based state estimation problems
+.
+In
+Proc. IEEE Int. Conf. Robot. Automat. (ICRA)
+,
+pp. 809–816
+.
+Cited by:
+§I
+,
+§II
+,
+§II
+,
+§II
+,
+§IV-B
+.
+[35]
+L. Zhang, M. Helmberger, L. F. T. Fu, D. Wisth, M. Camurri, D. Scaramuzza, and M. Fallon
+(2022)
+HILTI-Oxford Dataset: A millimeter-accurate benchmark for simultaneous localization and mapping
+.
+IEEE Robot. Automat. Lett.
+8
+(
+1
+),
+pp. 408–415
+.
+Cited by:
+§IV-A
+.
+[36]
+S. Zhao, Y. Gao, T. Wu, D. Singh, R. Jiang, H. Sun, M. Sarawata, Y. Qiu, W. Whittaker, I. Higgins,
+et al.
+(2024)
+SubT-MRS dataset: Pushing SLAM towards all-weather environments
+.
+In
+Proc. IEEE/CVF Conf. Comput. Vis. Pattern Recognit. (CVPR)
+,
+pp. 22647–22657
+.
+Cited by:
+§IV-A
+.
+Experimental support, please
+view the build logs
+for errors. Generated by
+L
+A
+T
+E
+xml
+.
+Instructions for reporting errors
+We are continuing to improve HTML versions of papers, and your feedback helps enhance accessibility and mobile
+      support. To report errors in the HTML that will help us improve conversion and rendering, choose any of the
+      methods listed below:
+Click the "Report Issue"
+(
+)
+button, located in the page header.
+Tip:
+You can select the relevant text first, to include it in your report.
+Our team has already identified
+the following issues
+. We appreciate your time reviewing and reporting rendering errors we
+      may not have found yet. Your efforts will help us improve the HTML versions for all readers, because disability
+      should not be a barrier to accessing research. Thank you for your continued support in championing open access for
+      all.
+Have a free development cycle? Help support accessibility at arXiv! Our collaborators at LaTeXML maintain a
+list of packages that need conversion
+, and welcome
+developer contributions
+.
+We gratefully acknowledge support from
+        our
+major funders
+,
+member institutions
+,
+,
+        and all contributors.
+About
+·
+Help
+·
+Contact
+·
+Subscribe
+·
+Copyright
+·
+Privacy
+·
+Accessibility
+·
+Operational Status
+(opens in new tab)
+Major funding support from

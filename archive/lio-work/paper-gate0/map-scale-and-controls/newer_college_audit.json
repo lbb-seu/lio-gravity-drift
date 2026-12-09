@@ -1,0 +1,1822 @@
+{
+  "gt_files": {},
+  "newer_college": {
+    "fastlio2": {},
+    "dlio": {},
+    "bievr-lio": {},
+    "kiss-icp": {}
+  },
+  "existing_summaries": {
+    "fastlio2": {
+      "generated_at": "2026-11-07T17:07:27.668660+00:00",
+      "source_lock": {
+        "source": "https://github.com/hku-mars/FAST_LIO",
+        "commit": "7cc4175de6f8ba2edf34bab02a42195b141027e9",
+        "acquisition": "official codeload archive; git transport timed out",
+        "submodules": {
+          "include/ikd-Tree": "e2e3f4e9d3b95a9e66b1ba83dc98d4a05ed8a3c4"
+        },
+        "livox_message_source": "https://github.com/Livox-SDK/livox_ros_driver",
+        "livox_commit": "3d240d5666129e1a3052e78ee8487a04b08fdda3",
+        "archives": {
+          "FAST_LIO-main.tar.gz": "da3c0baaadaf21a2abc343078250814d2d05dc60497570cd9f2c8efd5d13094e",
+          "ikd-Tree.tar.gz": "74f6e20d5b8e369bd20fede7bef2735d0e263658ee0b912a1f126dc5f63f7d59",
+          "livox_ros_driver-master.tar.gz": "f12052128ac1956e0a070cf04956281b5a9d980700a923c6a9b147669a971b59"
+        }
+      },
+      "source_files_verified_at_finalization": true,
+      "recommended_profile": "os0-near",
+      "profile_selection": "Fixed blind=0.5 before near-profile scoring; all optimizer/noise/voxel parameters unchanged; no GT threshold search",
+      "single_task_sequential_rate": 1,
+      "runs": [
+        {
+          "run_id": "20261107T212151+0800-quad-easy",
+          "profile": "baseline",
+          "sequence": "quad-easy",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 209.69908936299998,
+          "input_clouds": 1991,
+          "odom_poses": 1987,
+          "associated_poses": 1951,
+          "ate_rmse_m": 0.07012981073969317,
+          "rpe_translation_1s_rmse_m": 0.03498665483249192,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T212151+0800-quad-easy/fastlio2_map.pcd",
+                "bytes": 1181244959,
+                "sha256": "2cc9bdc90437d00fc36279498de7f3e388eca544b49681fde8bedddfb86fc4d3"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 2,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625132068.858555,
+            "last_input_header": 1625132267.8413587,
+            "input_scans_inspected": 1991,
+            "expected_last_scan_end": 1625132267.9281754,
+            "last_raw_retained_t_seconds": 0.00858188819885254,
+            "last_scan_uses_mean_fallback": true,
+            "historical_mean_scan_seconds": 0.08681681016545162,
+            "mean_fallback_occurrences": 923,
+            "last_odom_stamp": 1625132267.9281754,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.4095444679260254,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212151+0800-quad-easy/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "6db2c0ea88dd344f0aed23ccd682901f5b18c5c06051c4e414610097306c5226",
+            "metrics.json": "8e6c4c80ee83929680b8ec7071bc5deae9001647fdbf6a0d5137b12542b76baf",
+            "validation-current.json": "8aff10225278a37c6d8b03ee7d76bafc33c726e329f68191fff568470aadf4a5",
+            "coverage.json": "fba6e8974aa8c85a58cfd7b5eca777b4150582bef65586584bc9dbea5af3ffce"
+          }
+        },
+        {
+          "run_id": "20261107T212528+0800-stairs",
+          "profile": "baseline",
+          "sequence": "stairs",
+          "state": "completed",
+          "accuracy_observation": "severe divergence; failed baseline",
+          "wall_seconds": 129.18197326899997,
+          "input_clouds": 1190,
+          "odom_poses": 1081,
+          "associated_poses": 1058,
+          "ate_rmse_m": 1675.2304245552164,
+          "rpe_translation_1s_rmse_m": 67.68375395631081,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T212528+0800-stairs/fastlio2_map.pcd",
+                "bytes": 47647837,
+                "sha256": "df61e883c09db61d84b6dd750e4ab6d6869a579be9a4ec014f00dc3b94703bf1"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 1335,
+            "No point, skip this scan!": 107,
+            "Too few input point cloud!": 75
+          },
+          "coverage": {
+            "first_input_header": 1625132454.9279726,
+            "last_input_header": 1625132573.8191595,
+            "input_scans_inspected": 1190,
+            "expected_last_scan_end": 1625132573.9163437,
+            "last_raw_retained_t_seconds": 0.09718425750732422,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.07673403227022849,
+            "mean_fallback_occurrences": 373,
+            "last_odom_stamp": 1625132573.9163437,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.39742231369018555,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T212528+0800-stairs/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T212528+0800-stairs/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T212528+0800-stairs/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T212528+0800-stairs/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T212528+0800-stairs/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212528+0800-stairs/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "6408889f1190bd72db2f501896763e02e74550b193888d6494631ae55fe6c4ac",
+            "metrics.json": "63aa273fcb87946a98f72f53c70e70710aae1cfa5a9ad8b60de2c1b7c9e1b90b",
+            "validation-current.json": "115e9d2d20bf85837b1efe99017b087c84d69d813c245dccd74ad49525d758fa",
+            "coverage.json": "916660b8474cefe4b46061f5288b1df3548c65f9902c466142d026c3b4e64197"
+          }
+        },
+        {
+          "run_id": "20261107T212740+0800-quad-medium",
+          "profile": "baseline",
+          "sequence": "quad-medium",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 201.677350381,
+          "input_clouds": 1910,
+          "odom_poses": 1906,
+          "associated_poses": 1868,
+          "ate_rmse_m": 0.06101623627740888,
+          "rpe_translation_1s_rmse_m": 0.03880019832051633,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T212740+0800-quad-medium/fastlio2_map.pcd",
+                "bytes": 1031432351,
+                "sha256": "bb3270cc6107b3706962ea10d41f2efa283e1e0e9170aea0c3f05e16e4ca2dec"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 2,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625135499.8887994,
+            "last_input_header": 1625135690.7783017,
+            "input_scans_inspected": 1910,
+            "expected_last_scan_end": 1625135690.8740036,
+            "last_raw_retained_t_seconds": 0.09570201873779297,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.08788580288686934,
+            "mean_fallback_occurrences": 933,
+            "last_odom_stamp": 1625135690.8740036,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.43959999084472656,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T212740+0800-quad-medium/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "3606fe32367c66c24640549975aef0bc56777f9d554d64d5275393b6802e32c5",
+            "metrics.json": "566c541e5ef641e73805711c90a10ee2e532e9ff84dc693a7e37cb7a8334a441",
+            "validation-current.json": "2920e912cca655715ec97003604e2d4572165d899a4790de736f9606e8cb31c4",
+            "coverage.json": "af7c0c84c5737cb90bca37e95183ed9b6012f8cdc66d389829cf45dce47bd3ba"
+          }
+        },
+        {
+          "run_id": "20261107T213105+0800-quad-hard",
+          "profile": "baseline",
+          "sequence": "quad-hard",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 198.67353223700002,
+          "input_clouds": 1880,
+          "odom_poses": 1877,
+          "associated_poses": 1704,
+          "ate_rmse_m": 0.08742676723550866,
+          "rpe_translation_1s_rmse_m": 0.05509163391147192,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T213105+0800-quad-hard/fastlio2_map.pcd",
+                "bytes": 844627743,
+                "sha256": "045db9245d40a8dbc4defa612d185f7a9bfb2da150a70bf98e254acc323bf0cd"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 1,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625135720.976542,
+            "last_input_header": 1625135908.864806,
+            "input_scans_inspected": 1880,
+            "expected_last_scan_end": 1625135908.9540212,
+            "last_raw_retained_t_seconds": 0.005069056034088135,
+            "last_scan_uses_mean_fallback": true,
+            "historical_mean_scan_seconds": 0.08921525029467939,
+            "mean_fallback_occurrences": 781,
+            "last_odom_stamp": 1625135908.9540212,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.35303759574890137,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213105+0800-quad-hard/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "704e6265d997998c677ca5ee41d4604af15b098b80589e680c6bb1fd2e7e6fbe",
+            "metrics.json": "88c7c05fe11151c41a4590971350f2ddf07f1f7ac8bde08d4f299e9eba719f0a",
+            "validation-current.json": "a79fb421db316f46be5c8c39e66483004d18d668e848308f51e1997630976357",
+            "coverage.json": "3f98e3fce996352ba0d3260e317e198815f5f9af9b390a5d00b9e0d54eb7c066"
+          }
+        },
+        {
+          "run_id": "20261107T213430+0800-stairs-os0-near",
+          "profile": "os0-near",
+          "sequence": "stairs",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 129.60777831899986,
+          "input_clouds": 1190,
+          "odom_poses": 1187,
+          "associated_poses": 1186,
+          "ate_rmse_m": 0.24766902046503847,
+          "rpe_translation_1s_rmse_m": 0.0991709940406402,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T213430+0800-stairs-os0-near/fastlio2_map.pcd",
+                "bytes": 937409631,
+                "sha256": "2a546a5820063a5528a78ee25a24e7e752bec4e82f632d1af2caedf45c22a86a"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 1,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625132454.9279726,
+            "last_input_header": 1625132573.8191595,
+            "input_scans_inspected": 1190,
+            "expected_last_scan_end": 1625132573.9073043,
+            "last_raw_retained_t_seconds": 0.0881448974609375,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.09218142101384008,
+            "mean_fallback_occurrences": 0,
+            "last_odom_stamp": 1625132573.9073043,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.39781737327575684,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213430+0800-stairs-os0-near/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "41b4629a9091111db440b9b1b452e268e4e89860217247aad67bc9fd2545e449",
+            "metrics.json": "0b6e11fa722bbe94cd000974f90d7df7eb0b32c91d8573b3187fa8280e70d598",
+            "validation-current.json": "a175685fa41a3b1be6a33532c3253d24018f733a6a4c1e9e792832eb4ba9207b",
+            "coverage.json": "6a0f1354dfc97b963ea77b3e7592ffa6edbdf461ae96bfd8451b894dddc04e67"
+          }
+        },
+        {
+          "run_id": "20261107T213719+0800-quad-easy-os0-near",
+          "profile": "os0-near",
+          "sequence": "quad-easy",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 209.9936374219999,
+          "input_clouds": 1991,
+          "odom_poses": 1987,
+          "associated_poses": 1986,
+          "ate_rmse_m": 0.0685067305295302,
+          "rpe_translation_1s_rmse_m": 0.027931876256264074,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T213719+0800-quad-easy-os0-near/fastlio2_map.pcd",
+                "bytes": 1557031455,
+                "sha256": "45250855de35f0a3f2f924a7b9e7920ff79fa2508611c58c4aa2017a9a3630fa"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 2,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625132068.858555,
+            "last_input_header": 1625132267.8413587,
+            "input_scans_inspected": 1991,
+            "expected_last_scan_end": 1625132267.9260721,
+            "last_raw_retained_t_seconds": 0.08471347045898438,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.09048455200501872,
+            "mean_fallback_occurrences": 0,
+            "last_odom_stamp": 1625132267.9260721,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.49685025215148926,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T213719+0800-quad-easy-os0-near/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "7b28fd0c6c8336c43e554d8934b07cc7e4a1699573a936683bb3f169107861fd",
+            "metrics.json": "bd2a874584446df88ebf7ec28af03f151181cb77b135579e9fdb86f3ac2266c4",
+            "validation-current.json": "36588fc365f9c8cb7fc2e499f64b85def20169ad670318225f732cd810f31eb7",
+            "coverage.json": "b1edce266cb8276ebf9819e752d7e8ec00a15bc344b854223dd062b231599e0f"
+          }
+        },
+        {
+          "run_id": "20261107T214053+0800-quad-medium-os0-near",
+          "profile": "os0-near",
+          "sequence": "quad-medium",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 201.7822799800001,
+          "input_clouds": 1910,
+          "odom_poses": 1906,
+          "associated_poses": 1905,
+          "ate_rmse_m": 0.05862402128076068,
+          "rpe_translation_1s_rmse_m": 0.032641012807848126,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T214053+0800-quad-medium-os0-near/fastlio2_map.pcd",
+                "bytes": 1429541567,
+                "sha256": "d6d4f56ca77e41beaff48c2a63efee2e85c47ac8c44ed5b7edcf4edfc35e5e74"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 2,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625135499.8887994,
+            "last_input_header": 1625135690.7783017,
+            "input_scans_inspected": 1910,
+            "expected_last_scan_end": 1625135690.8740036,
+            "last_raw_retained_t_seconds": 0.09570201873779297,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.0940603869293371,
+            "mean_fallback_occurrences": 0,
+            "last_odom_stamp": 1625135690.8740036,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.4880356788635254,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T214053+0800-quad-medium-os0-near/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "7fcc4b6feda8feab4f03cfece3f4fe2c0b6678562090b1e21a3720c606d6bd88",
+            "metrics.json": "7f9d4a15b07be14e3a31dee1fcf35fcf4dedd6d0335cd60f15019972b1ca7995",
+            "validation-current.json": "5636b8dc286476f737ece5e41ce2f3905405c28cab48cade4c21b271c8298472",
+            "coverage.json": "573c9a8070842b859b09c7f142a150d7e3e429012dc9de02f6b6adeec9b8e9ef"
+          }
+        },
+        {
+          "run_id": "20261107T214419+0800-quad-hard-os0-near",
+          "profile": "os0-near",
+          "sequence": "quad-hard",
+          "state": "completed",
+          "accuracy_observation": "finite aligned trajectory; see metrics, no paper threshold claimed",
+          "wall_seconds": 198.86880636799992,
+          "input_clouds": 1880,
+          "odom_poses": 1877,
+          "associated_poses": 1721,
+          "ate_rmse_m": 0.04986606461921805,
+          "rpe_translation_1s_rmse_m": 0.05418534455854319,
+          "map_points": null,
+          "map_status": "not_retained",
+          "map_validated": false,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/fastlio2/20261107T214419+0800-quad-hard-os0-near/fastlio2_map.pcd",
+                "bytes": 1494389855,
+                "sha256": "b3b6de1b1416bb95203647e838419259b57ba8036beaa6b7eeebed02bc5e6bef"
+              }
+            ]
+          },
+          "warning_occurrences_not_frame_counts": {
+            "No Effective Points!": 0,
+            "No point, skip this scan!": 1,
+            "Too few input point cloud!": 0
+          },
+          "coverage": {
+            "first_input_header": 1625135720.976542,
+            "last_input_header": 1625135908.864806,
+            "input_scans_inspected": 1880,
+            "expected_last_scan_end": 1625135908.961141,
+            "last_raw_retained_t_seconds": 0.09633510589599609,
+            "last_scan_uses_mean_fallback": false,
+            "historical_mean_scan_seconds": 0.09568726453172405,
+            "mean_fallback_occurrences": 0,
+            "last_odom_stamp": 1625135908.961141,
+            "absolute_stamp_difference_s": 0.0,
+            "final_input_scan_processed": true,
+            "initial_odom_delay_from_first_scan_header_s": 0.3964390754699707,
+            "method": "Reconstruct upstream Ouster every-fourth point and range filtering and sync_packages running-mean fallback over all input scans; no GT or time offset fitting"
+          },
+          "files": {
+            "manifest.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/manifest.json",
+            "metrics.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/metrics.json",
+            "validation-current.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/validation-current.json",
+            "coverage.json": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/coverage.json",
+            "trajectory.tum": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/trajectory.tum",
+            "fastlio2.log": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/fastlio2.log",
+            "playback.log": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/playback.log",
+            "rosparams.yaml": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/rosparams.yaml",
+            "trajectory-comparison.png": "/workspace/results/fastlio2/20261107T214419+0800-quad-hard-os0-near/trajectory-comparison.png"
+          },
+          "snapshot_hashes": {
+            "manifest.json": "fa15181025c1781567d684d444246820cc4639b3546d6fe9bca28cd8570e2fb2",
+            "metrics.json": "5bccf6d5367487d14e7d715f29a2057b5c00e18412adb7e3f1925737cbdd0ee2",
+            "validation-current.json": "55b4c7241bf3fc6f1001c4c867ae4727b79af270d6f35b1cf056c377736b44ae",
+            "coverage.json": "e4633094813d600bd82448cb00cd5b094e4b9964ba86ef21969c3b533ec89295"
+          }
+        }
+      ],
+      "limitations": [
+        "Single run per sequence/profile; not full paper reproduction",
+        "Wall times include startup, playback, drain, and PCD write; no default per-frame compute timing",
+        "ikd-Tree pinned submodule has no independent license declaration; standalone licensing remains unconfirmed",
+        "No empty-container reinstall or evo cross-check"
+      ]
+    },
+    "bievr-lio": {
+      "algorithm": "BIEVR-LIO",
+      "source_lock": {
+        "repository": "https://github.com/ethz-asl/BIEVR-LIO",
+        "commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+        "archive_sha256": "b94291a7ac8ca932a5729091fb58cf19f0c5bb5077f918b2c963ee37772884c8",
+        "license": "BSD-3-Clause",
+        "submodules": []
+      },
+      "runs": [
+        {
+          "run_dir": "results/bievr-lio/20261107T160616+0000-quad-easy",
+          "state": "completed",
+          "sequence": "quad-easy",
+          "duration_limit": 15.0,
+          "excluded_from_full_runs": true,
+          "wall_seconds": 24.9838974459999,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "quad-easy",
+            "poses": 148,
+            "associated_poses": 148,
+            "max_association_dt_s": 0.00011014938354492188,
+            "coverage_start_s": 1625132069.2590096,
+            "coverage_end_s": 1625132083.9585917,
+            "trajectory_length_m": 13.874160082523247,
+            "ate_rmse_m": 0.03658491567432444,
+            "ate_median_m": 0.02134639298012326,
+            "ate_max_m": 0.10665359306827132,
+            "rpe_translation_1s_rmse_m": 0.028616609661908148,
+            "rpe_pairs": 138,
+            "rpe_actual_interval_range_s": [
+              0.9980955123901367,
+              1.0019121170043945
+            ],
+            "alignment_R": [
+              [
+                0.5476554488436516,
+                -0.8362904308123306,
+                0.026302560399783858
+              ],
+              [
+                0.8363480064985597,
+                0.5480687732934981,
+                0.011942854200058924
+              ],
+              [
+                -0.024403306696883856,
+                0.015457524778759689,
+                0.9995826846989544
+              ]
+            ],
+            "alignment_t": [
+              6.463281664321172,
+              -56.20070805417783,
+              0.9634024992257659
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-easy",
+            "run_dir": "/workspace/results/bievr-lio/20261107T160616+0000-quad-easy",
+            "input_clouds": 1991,
+            "path_poses": 148,
+            "input_minus_path": 1843,
+            "max_path_gap_s": 0.10097312927246094,
+            "map_points": 14873999,
+            "map_bytes": 178488122,
+            "ate_rmse_m": 0.03658491567432444,
+            "rpe_translation_1s_rmse_m": 0.028616609661908148,
+            "associated_poses": 148,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 8.4 Max: 18.7        |"
+            ]
+          },
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-easy",
+            "run_dir": "/workspace/results/bievr-lio/20261107T160616+0000-quad-easy",
+            "input_clouds": 1991,
+            "path_poses": 148,
+            "input_minus_path": 1843,
+            "max_path_gap_s": 0.10097312927246094,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.03658491567432444,
+            "rpe_translation_1s_rmse_m": 0.028616609661908148,
+            "associated_poses": 148,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 8.4 Max: 18.7        |"
+            ]
+          },
+          "coverage": null,
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/bievr-lio/20261107T160616+0000-quad-easy/bievr_map.pcd",
+                "bytes": 178488122,
+                "sha256": "8a22581725a23e19aed4b5845052ac0fc50e03abfd7c273dbc5c7eaf66ef1ef4"
+              }
+            ]
+          },
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 680,
+              "sha256": "4a453d72192fbec4b7a6151049fdb4524e97b214c92aa80acfe7ff1a96178b92"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 15782,
+              "sha256": "bab0d7706f41e73002c3db64fb42d0b83e4d7c524d3bcf928f02254e91653807"
+            },
+            "manifest.json": {
+              "bytes": 16262,
+              "sha256": "e0f5111077f2f36caa22c37386c0a869255ccba050b38b618955c618561c3ddf"
+            },
+            "validation.json": {
+              "bytes": 631,
+              "sha256": "49afa33a3c4e9ffaa913647cde1cef24893ecf71af531b2a966f6808bd50ee4c"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1386,
+              "sha256": "e58d151a2bf708d2f08225da40776ed7720ca3f389a7b6184a340c6cf28ed56b"
+            },
+            "processed-cloud-stamps.json": {
+              "bytes": 2921,
+              "sha256": "4796f6b90899cf3612f67eb175aac506f475d45258ceae890336f58728948f3e"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "effbc742e9b3338f64ad9265b16b6250eec4af1dc9701aa15200764be10ac593"
+            }
+          }
+        },
+        {
+          "run_dir": "results/bievr-lio/20261107T160721+0000-quad-easy",
+          "state": "completed",
+          "sequence": "quad-easy",
+          "duration_limit": null,
+          "excluded_from_full_runs": false,
+          "wall_seconds": 209.5798657760006,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "quad-easy",
+            "poses": 1988,
+            "associated_poses": 1987,
+            "max_association_dt_s": 0.000110626220703125,
+            "coverage_start_s": 1625132069.2590096,
+            "coverage_end_s": 1625132267.941708,
+            "trajectory_length_m": 246.914922365034,
+            "ate_rmse_m": 0.06752715579540572,
+            "ate_median_m": 0.05180252936111968,
+            "ate_max_m": 0.17659112821931816,
+            "rpe_translation_1s_rmse_m": 0.025774192339975445,
+            "rpe_pairs": 1977,
+            "rpe_actual_interval_range_s": [
+              0.9978692531585693,
+              1.002000093460083
+            ],
+            "alignment_R": [
+              [
+                0.5521276283312266,
+                -0.8336352589393876,
+                0.014399204366785164
+              ],
+              [
+                0.8334174569457463,
+                0.5523134564396408,
+                0.019109900412687852
+              ],
+              [
+                -0.023883561112636818,
+                0.001449444292904905,
+                0.999713696325014
+              ]
+            ],
+            "alignment_t": [
+              6.402651894476861,
+              -56.22248564389699,
+              1.060449377826067
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-easy",
+            "run_dir": "/workspace/results/bievr-lio/20261107T160721+0000-quad-easy",
+            "input_clouds": 1991,
+            "path_poses": 1988,
+            "input_minus_path": 3,
+            "max_path_gap_s": 0.10159564018249512,
+            "map_points": 194766574,
+            "map_bytes": 2337199024,
+            "ate_rmse_m": 0.06752715579540572,
+            "rpe_translation_1s_rmse_m": 0.025774192339975445,
+            "associated_poses": 1987,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 9.6 Max: 34.6        |"
+            ]
+          },
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-easy",
+            "run_dir": "/workspace/results/bievr-lio/20261107T160721+0000-quad-easy",
+            "input_clouds": 1991,
+            "path_poses": 1988,
+            "input_minus_path": 3,
+            "max_path_gap_s": 0.10159564018249512,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.06752715579540572,
+            "rpe_translation_1s_rmse_m": 0.025774192339975445,
+            "associated_poses": 1987,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 9.6 Max: 34.6        |"
+            ]
+          },
+          "coverage": {
+            "input_scans": 1991,
+            "odom_count": 1988,
+            "input_scans_matched_by_native_scan_end": 1988,
+            "first_input_header": 1625132068.858555,
+            "first_input_end": 1625132068.9583962,
+            "last_input_end": 1625132267.941708,
+            "last_output": 1625132267.941708,
+            "last_output_minus_last_input_end_s": 0.0,
+            "last_imu": 1625132267.9982007,
+            "last_scan_has_imu_coverage": true,
+            "unmatched_input_indices": [
+              0,
+              1,
+              2
+            ],
+            "registered_clouds_received": 1988,
+            "input_fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6
+              }
+            ],
+            "rule": "header + max UINT32 t <= .2s; min/max range filter preserves end_stamp; synchronizer requires IMU >= end"
+          },
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/bievr-lio/20261107T160721+0000-quad-easy/bievr_map.pcd",
+                "bytes": 2337199024,
+                "sha256": "9a6216973b4948dcfd9f61f6610e98d2aa0f9fbc002f97ade47469c13c4143d7"
+              }
+            ]
+          },
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 679,
+              "sha256": "621999322991a3725b0e407c64b827a072266e1aa325dcfdea3f9736b8b0140c"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 215423,
+              "sha256": "787f16b9c838aa307179dca2956434d423e568ea98920623d677455323ed48c8"
+            },
+            "manifest.json": {
+              "bytes": 16273,
+              "sha256": "b7d9d3c99a37dc45107b968a57558c5d54856f07836305aa6b041314c86be8d7"
+            },
+            "validation.json": {
+              "bytes": 632,
+              "sha256": "2f5c747b8b6c2503e9fc3f01571d53581a00d6cefd51cd7aa94e237bf88f522c"
+            },
+            "coverage.json": {
+              "bytes": 1287,
+              "sha256": "45c76acdddf2bc8a6a1e0b7368005e691f60896948bc8c7ea255235592c5029c"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1381,
+              "sha256": "3a62ae1ce1674e82a04e349775170015533f0efa46b4ece138743dc4c6a34748"
+            },
+            "processed-cloud-stamps.json": {
+              "bytes": 39222,
+              "sha256": "36502946c1e0d5be8252dbf6b04d18c31c23105658cc41d6212a827d1651205a"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "d13e5448952fa4b863226a59c2fd57b27830f3d2e21ef5d7f7ab4c4c0d6cd532"
+            }
+          }
+        },
+        {
+          "run_dir": "results/bievr-lio/20261108T001223+0800-stairs",
+          "state": "completed",
+          "sequence": "stairs",
+          "duration_limit": null,
+          "excluded_from_full_runs": false,
+          "wall_seconds": 128.97285999400083,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "stairs",
+            "poses": 1188,
+            "associated_poses": 1187,
+            "max_association_dt_s": 0.00010991096496582031,
+            "coverage_start_s": 1625132455.2286785,
+            "coverage_end_s": 1625132573.9193869,
+            "trajectory_length_m": 56.73392219997695,
+            "ate_rmse_m": 0.05212457674160928,
+            "ate_median_m": 0.04445468397019624,
+            "ate_max_m": 0.12328850018727221,
+            "rpe_translation_1s_rmse_m": 0.025387754740511137,
+            "rpe_pairs": 1177,
+            "rpe_actual_interval_range_s": [
+              0.9957225322723389,
+              1.0050194263458252
+            ],
+            "alignment_R": [
+              [
+                0.7680522779732635,
+                -0.6402561530607228,
+                0.01295209511876684
+              ],
+              [
+                0.6397165562759562,
+                0.7680164069116355,
+                0.03022459827644211
+              ],
+              [
+                -0.02929890657537411,
+                -0.014928401871112051,
+                0.9994592122198194
+              ]
+            ],
+            "alignment_t": [
+              1.5495677011607576,
+              1.7616292993907048,
+              0.8325415309275233
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "stairs",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001223+0800-stairs",
+            "input_clouds": 1190,
+            "path_poses": 1188,
+            "input_minus_path": 2,
+            "max_path_gap_s": 0.10151886940002441,
+            "map_points": 117300051,
+            "map_bytes": 1407600748,
+            "ate_rmse_m": 0.05212457674160928,
+            "rpe_translation_1s_rmse_m": 0.025387754740511137,
+            "associated_poses": 1187,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 5.6 Max: 11.4        |"
+            ]
+          },
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "stairs",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001223+0800-stairs",
+            "input_clouds": 1190,
+            "path_poses": 1188,
+            "input_minus_path": 2,
+            "max_path_gap_s": 0.10151886940002441,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.05212457674160928,
+            "rpe_translation_1s_rmse_m": 0.025387754740511137,
+            "associated_poses": 1187,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 5.6 Max: 11.4        |"
+            ]
+          },
+          "coverage": {
+            "input_scans": 1190,
+            "odom_count": 1188,
+            "input_scans_matched_by_native_scan_end": 1188,
+            "first_input_header": 1625132454.9279726,
+            "first_input_end": 1625132455.0275712,
+            "last_input_end": 1625132573.9193869,
+            "last_output": 1625132573.9193869,
+            "last_output_minus_last_input_end_s": 0.0,
+            "last_imu": 1625132573.9911861,
+            "last_scan_has_imu_coverage": true,
+            "unmatched_input_indices": [
+              0,
+              1
+            ],
+            "registered_clouds_received": 1188,
+            "input_fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6
+              }
+            ],
+            "rule": "header + max UINT32 t <= .2s; min/max range filter preserves end_stamp; synchronizer requires IMU >= end"
+          },
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/bievr-lio/20261108T001223+0800-stairs/bievr_map.pcd",
+                "bytes": 1407600748,
+                "sha256": "80419923c669e0a50eb29f508d76f1ec102157f447ef690978584af8fec61b9c"
+              }
+            ]
+          },
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 673,
+              "sha256": "79f43f5b6ac84d97c057368150814f836888384bc716c298e00b6bd4ec82d8b2"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 127756,
+              "sha256": "8af0f40f70f6b0b9d5ae6946748e955482af9e88a1377db2dbdd032c75805ec5"
+            },
+            "manifest.json": {
+              "bytes": 16290,
+              "sha256": "5352827ee495f1afa0dc857498b4cfa6d9076bb612f3e342717b9b72720c2979"
+            },
+            "validation.json": {
+              "bytes": 626,
+              "sha256": "1cd6b712127e282dae5d56ae7597a44785815726c02ac94ba3063d8a5d0ec57e"
+            },
+            "coverage.json": {
+              "bytes": 1283,
+              "sha256": "eff523bba8406ae3f6ffedcea5d3b9461b178aac17e5dd5c875077e6425e0cd8"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1384,
+              "sha256": "b50bef9eb96c4b60b41792fea3f079d7e5e7e6517ae6367e3da5dfe2478ce11b"
+            },
+            "processed-cloud-stamps.json": {
+              "bytes": 23456,
+              "sha256": "35eeb719cc92aa1d4fc41bf1fa85cfb9969558266739c25aabf19822ab47b4d5"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "3299222a1423049185c86efd13edb904b561242d0c81c28f7e2dde1033f8f4a2"
+            }
+          }
+        },
+        {
+          "run_dir": "results/bievr-lio/20261108T001443+0800-quad-medium",
+          "state": "completed",
+          "sequence": "quad-medium",
+          "duration_limit": null,
+          "excluded_from_full_runs": false,
+          "wall_seconds": 201.77615498500018,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "quad-medium",
+            "poses": 1907,
+            "associated_poses": 1906,
+            "max_association_dt_s": 0.00011110305786132812,
+            "coverage_start_s": 1625135500.2884603,
+            "coverage_end_s": 1625135690.8782132,
+            "trajectory_length_m": 260.66432635948445,
+            "ate_rmse_m": 0.057339657910085454,
+            "ate_median_m": 0.03942034604005519,
+            "ate_max_m": 0.16609867975420678,
+            "rpe_translation_1s_rmse_m": 0.0316813343426949,
+            "rpe_pairs": 1896,
+            "rpe_actual_interval_range_s": [
+              0.9935486316680908,
+              1.0055480003356934
+            ],
+            "alignment_R": [
+              [
+                0.47005951779789196,
+                -0.8821477460488631,
+                0.029315590877963985
+              ],
+              [
+                0.8822333089973694,
+                0.47058809797047435,
+                0.01453377253448013
+              ],
+              [
+                -0.026616502835020178,
+                0.019031452636137296,
+                0.9994645394346882
+              ]
+            ],
+            "alignment_t": [
+              6.257204999323804,
+              -56.4348193599281,
+              1.0127421337552465
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-medium",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001443+0800-quad-medium",
+            "input_clouds": 1910,
+            "path_poses": 1907,
+            "input_minus_path": 3,
+            "max_path_gap_s": 0.10330080986022949,
+            "map_points": 178809960,
+            "map_bytes": 2145719656,
+            "ate_rmse_m": 0.057339657910085454,
+            "rpe_translation_1s_rmse_m": 0.0316813343426949,
+            "associated_poses": 1906,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 8.0 Max: 28.6        |"
+            ]
+          },
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-medium",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001443+0800-quad-medium",
+            "input_clouds": 1910,
+            "path_poses": 1907,
+            "input_minus_path": 3,
+            "max_path_gap_s": 0.10330080986022949,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.057339657910085454,
+            "rpe_translation_1s_rmse_m": 0.0316813343426949,
+            "associated_poses": 1906,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 8.0 Max: 28.6        |"
+            ]
+          },
+          "coverage": {
+            "input_scans": 1910,
+            "odom_count": 1907,
+            "input_scans_matched_by_native_scan_end": 1907,
+            "first_input_header": 1625135499.8887994,
+            "first_input_end": 1625135499.988549,
+            "last_input_end": 1625135690.8782132,
+            "last_output": 1625135690.8782132,
+            "last_output_minus_last_input_end_s": 0.0,
+            "last_imu": 1625135690.9817972,
+            "last_scan_has_imu_coverage": true,
+            "unmatched_input_indices": [
+              0,
+              1,
+              2
+            ],
+            "registered_clouds_received": 1907,
+            "input_fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6
+              }
+            ],
+            "rule": "header + max UINT32 t <= .2s; min/max range filter preserves end_stamp; synchronizer requires IMU >= end"
+          },
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/bievr-lio/20261108T001443+0800-quad-medium/bievr_map.pcd",
+                "bytes": 2145719656,
+                "sha256": "f54f939c8d96f0d04c599303046720142083cc49d412be9cca19e8330e788f01"
+              }
+            ]
+          },
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 682,
+              "sha256": "2b7be621461e666ba0e7bf6d357095c9d99e70de7642c9209d4214d66e8eacb9"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 206324,
+              "sha256": "7698e86bdcbd8d3953451cade918e7706171c78d7562b081ffe57f3b2cfd3107"
+            },
+            "manifest.json": {
+              "bytes": 16311,
+              "sha256": "9319276b66bb5bfcf80cf579807811c3665b81fd5c725e244ad1831c7b68c67c"
+            },
+            "validation.json": {
+              "bytes": 635,
+              "sha256": "f123d449adbc972fa4f80536d4bf4f246b1cab0f293eaf4efcda0eaf2693e425"
+            },
+            "coverage.json": {
+              "bytes": 1289,
+              "sha256": "b13c71b3abe5c919ce80d0f1cc227097cb98544e734077c6598a5e0bd59d3c67"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1390,
+              "sha256": "897a221a63893c4e8ef15e7804d447a62f2f8295cd8a4adb8ff1d671b37327b4"
+            },
+            "processed-cloud-stamps.json": {
+              "bytes": 37647,
+              "sha256": "17b3d6462e3949d27e8ce96c6e0963335aaa8b17bbd3d7e6876073da3cbe3970"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "cca8b4efaec2658a6391469aaf9d3570fe6f4643f2a53b4cf6bee5c600511885"
+            }
+          }
+        },
+        {
+          "run_dir": "results/bievr-lio/20261108T001825+0800-quad-hard",
+          "state": "completed",
+          "sequence": "quad-hard",
+          "duration_limit": null,
+          "excluded_from_full_runs": false,
+          "wall_seconds": 198.62411726500068,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "quad-hard",
+            "poses": 1878,
+            "associated_poses": 1722,
+            "max_association_dt_s": 0.00011110305786132812,
+            "coverage_start_s": 1625135721.2763772,
+            "coverage_end_s": 1625135908.9645474,
+            "trajectory_length_m": 233.0970240713985,
+            "ate_rmse_m": 0.05222993421951083,
+            "ate_median_m": 0.04427359957078546,
+            "ate_max_m": 0.15851883700974606,
+            "rpe_translation_1s_rmse_m": 0.05038983319719549,
+            "rpe_pairs": 1575,
+            "rpe_actual_interval_range_s": [
+              0.9892973899841309,
+              1.0113635063171387
+            ],
+            "alignment_R": [
+              [
+                0.42678009200426675,
+                -0.9043479432144625,
+                0.0036811238229983753
+              ],
+              [
+                0.9038475867550124,
+                0.4266732896952081,
+                0.03177174496009076
+              ],
+              [
+                -0.030303349418326676,
+                -0.010232373353240181,
+                0.9994883718931351
+              ]
+            ],
+            "alignment_t": [
+              6.43911121159042,
+              -56.48960539046558,
+              1.106740023636347
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-hard",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001825+0800-quad-hard",
+            "input_clouds": 1880,
+            "path_poses": 1878,
+            "input_minus_path": 2,
+            "max_path_gap_s": 0.10224056243896484,
+            "map_points": 186929104,
+            "map_bytes": 2243149384,
+            "ate_rmse_m": 0.05222993421951083,
+            "rpe_translation_1s_rmse_m": 0.05038983319719549,
+            "associated_poses": 1722,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 7.6 Max: 52.6        |"
+            ]
+          },
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-hard",
+            "run_dir": "/workspace/results/bievr-lio/20261108T001825+0800-quad-hard",
+            "input_clouds": 1880,
+            "path_poses": 1878,
+            "input_minus_path": 2,
+            "max_path_gap_s": 0.10224056243896484,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.05222993421951083,
+            "rpe_translation_1s_rmse_m": 0.05038983319719549,
+            "associated_poses": 1722,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 7.6 Max: 52.6        |"
+            ]
+          },
+          "coverage": {
+            "input_scans": 1880,
+            "odom_count": 1878,
+            "input_scans_matched_by_native_scan_end": 1878,
+            "first_input_header": 1625135720.976542,
+            "first_input_end": 1625135721.0763884,
+            "last_input_end": 1625135908.9645474,
+            "last_output": 1625135908.9645474,
+            "last_output_minus_last_input_end_s": 0.0,
+            "last_imu": 1625135908.9992278,
+            "last_scan_has_imu_coverage": true,
+            "unmatched_input_indices": [
+              0,
+              1
+            ],
+            "registered_clouds_received": 1878,
+            "input_fields": [
+              {
+                "name": "x",
+                "offset": 0,
+                "datatype": 7
+              },
+              {
+                "name": "y",
+                "offset": 4,
+                "datatype": 7
+              },
+              {
+                "name": "z",
+                "offset": 8,
+                "datatype": 7
+              },
+              {
+                "name": "intensity",
+                "offset": 16,
+                "datatype": 7
+              },
+              {
+                "name": "t",
+                "offset": 20,
+                "datatype": 6
+              },
+              {
+                "name": "reflectivity",
+                "offset": 24,
+                "datatype": 4
+              },
+              {
+                "name": "ring",
+                "offset": 26,
+                "datatype": 2
+              },
+              {
+                "name": "ambient",
+                "offset": 28,
+                "datatype": 4
+              },
+              {
+                "name": "range",
+                "offset": 32,
+                "datatype": 6
+              }
+            ],
+            "rule": "header + max UINT32 t <= .2s; min/max range filter preserves end_stamp; synchronizer requires IMU >= end"
+          },
+          "post_run_cleanup": {
+            "timestamp": "2026-11-08T01:04:56.503631+08:00",
+            "pointcloud_status": "deleted_by_user_request",
+            "audit": "results/pointcloud-cleanup-audit.json",
+            "removed_files": [
+              {
+                "path": "results/bievr-lio/20261108T001825+0800-quad-hard/bievr_map.pcd",
+                "bytes": 2243149384,
+                "sha256": "0a1ae19710cbc07adae0c3331440d8852cc20366305de32117f2778035d52ac2"
+              }
+            ]
+          },
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 678,
+              "sha256": "fbb2542856888cb06cac7c024f25a796ed739f045268b25fe4ee2c9985c8b270"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 203301,
+              "sha256": "38d41bf29ccd81ba4da420b41fd23190cfa39f062e0fba71ccf3e4c56fb3eb18"
+            },
+            "manifest.json": {
+              "bytes": 16301,
+              "sha256": "517abf4f62b41f9f3810f8fcafaacc7983d9886cd6ef30070df9bd59f4e48037"
+            },
+            "validation.json": {
+              "bytes": 631,
+              "sha256": "1b3ed640267b4a5cde33fc70a8d537841c72137c81c1b548fe81c2af6b6f7ea9"
+            },
+            "coverage.json": {
+              "bytes": 1282,
+              "sha256": "2b8a329469f9b4af32844b85a4f98bba45570c6c6240ad0de1827ac42beb117b"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1387,
+              "sha256": "6bdf9606ba414a3fef883583d3b15f003425d345eae9f91241f83dc670ecfc48"
+            },
+            "processed-cloud-stamps.json": {
+              "bytes": 37031,
+              "sha256": "1d27cf468f64cf9bb0e69792a6c55aac066405f62b90f7a22021b0687c363187"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "dab24f46e14762f7964674821a66d0b62d6fed53c43551a690e267455f11246e"
+            }
+          }
+        },
+        {
+          "run_dir": "results/bievr-lio/20261108T010623+0800-quad-easy",
+          "state": "completed",
+          "sequence": "quad-easy",
+          "duration_limit": 15.0,
+          "excluded_from_full_runs": true,
+          "wall_seconds": 24.960186041998895,
+          "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+          "metrics": {
+            "protocol": "All published IMU odometry; unique nearest timestamps <=0.05 s; no time offset fitting; official composed T_base_imu lever arm; SE(3) alignment without scale",
+            "source_commit": "2306022e341e98ce84244f92ba7d26f047b41dbc",
+            "sequence": "quad-easy",
+            "poses": 148,
+            "associated_poses": 148,
+            "max_association_dt_s": 0.00011014938354492188,
+            "coverage_start_s": 1625132069.2590096,
+            "coverage_end_s": 1625132083.9585917,
+            "trajectory_length_m": 13.874160082523247,
+            "ate_rmse_m": 0.03658491567432444,
+            "ate_median_m": 0.02134639298012326,
+            "ate_max_m": 0.10665359306827132,
+            "rpe_translation_1s_rmse_m": 0.028616609661908148,
+            "rpe_pairs": 138,
+            "rpe_actual_interval_range_s": [
+              0.9980955123901367,
+              1.0019121170043945
+            ],
+            "alignment_R": [
+              [
+                0.5476554488436516,
+                -0.8362904308123306,
+                0.026302560399783858
+              ],
+              [
+                0.8363480064985597,
+                0.5480687732934981,
+                0.011942854200058924
+              ],
+              [
+                -0.024403306696883856,
+                0.015457524778759689,
+                0.9995826846989544
+              ]
+            ],
+            "alignment_t": [
+              6.463281664321172,
+              -56.20070805417783,
+              0.9634024992257659
+            ],
+            "paper_result_reproduced": false,
+            "limitations": [
+              "Single run; upstream odometry stamped at scan end",
+              "Default online IMU calibration kept; no tuning against GT",
+              "Not all paper sequences/protocols tested"
+            ]
+          },
+          "validation": null,
+          "validation-current": {
+            "warning_occurrences_not_frame_counts": {
+              "No Effective Points!": 0,
+              "No point, skip this scan!": 0,
+              "Too few input point cloud!": 0
+            },
+            "sequence": "quad-easy",
+            "run_dir": "/workspace/results/bievr-lio/20261108T010623+0800-quad-easy",
+            "input_clouds": 1991,
+            "path_poses": 148,
+            "input_minus_path": 1843,
+            "max_path_gap_s": 0.10097312927246094,
+            "map_status": "not_retained",
+            "map_validated": false,
+            "map_points": null,
+            "map_bytes": null,
+            "ate_rmse_m": 0.03658491567432444,
+            "rpe_translation_1s_rmse_m": 0.028616609661908148,
+            "associated_poses": 148,
+            "performance_log": [
+              "Computation Time     [ms] : Avg: 9.3 Max: 21.1        |"
+            ]
+          },
+          "coverage": null,
+          "post_run_cleanup": null,
+          "map_present": false,
+          "artifacts": {
+            "newer-college.yaml": {
+              "bytes": 356,
+              "sha256": "6452810f9cba13b3bed0dfb2aa8991f777db8c5fb5c8660e1dd9235e26357f2f"
+            },
+            "validation-current.json": {
+              "bytes": 680,
+              "sha256": "66d00a2de84c368bb5074a9536825aaafa23d80fb41da536ddfb449cfb961316"
+            },
+            "params.yaml": {
+              "bytes": 1227,
+              "sha256": "315ccdb250be36a460ebd7c924e3758744d4fef15982455bcc2f34ce31c6b426"
+            },
+            "source-lock.json": {
+              "bytes": 252,
+              "sha256": "7b3457d20b7bdc75988f636651fc8f3a0da3f1d089a12d7fccdecf98682ef883"
+            },
+            "trajectory.tum": {
+              "bytes": 15782,
+              "sha256": "bab0d7706f41e73002c3db64fb42d0b83e4d7c524d3bcf928f02254e91653807"
+            },
+            "manifest.json": {
+              "bytes": 15863,
+              "sha256": "4eb7521fc88e283ef08e3768937be777c611ca151aa5a5f1b9031f3684c079a8"
+            },
+            "calibration-provenance.json": {
+              "bytes": 587,
+              "sha256": "50a10dd0be1f7174570aa82f849b75b59cc0958c51ae108667b42d92cfcdbcdd"
+            },
+            "metrics.json": {
+              "bytes": 1386,
+              "sha256": "e58d151a2bf708d2f08225da40776ed7720ca3f389a7b6184a340c6cf28ed56b"
+            },
+            "newer-college-transforms.yaml": {
+              "bytes": 1071,
+              "sha256": "f84daf669b266603e620e0240a2d60478d9301fe7746e719c48667b3e22e50e9"
+            },
+            "rosparams.yaml": {
+              "bytes": 183,
+              "sha256": "2957b5d6157c5f1eb640e742da4302fb478a759ad5256e308b4436e325f1c4f5"
+            }
+          }
+        }
+      ],
+      "protocol": "sequential single task 1x; all IMU-origin odom transformed to Base; unique nearest <=.05s; no fitted time offset; no-scale SE3 ATE; approximately 1s RPE",
+      "map": "PCD intentionally not retained; historical validation describes pre-cleanup files; validation-current records current trajectory checks",
+      "limitations": [
+        "one run per sequence; no repeated statistics",
+        "only quad-hard and stairs overlap paper Table II; other paper sequences not downloaded",
+        "paper 10m RE is different from this project 1s RPE",
+        "collection subscriber consumes resources; wall time is not estimator compute time",
+        "Ceres/source bootstrap tested in existing environment, clean-container install unverified"
+      ],
+      "checks": {
+        "guard-invalid-rate.log": "usage: run.py [-h] [--rate RATE] [--port PORT] [--duration DURATION]\n              [{quad-easy,stairs,quad-medium,quad-hard}]\nrun.py: error: rate/duration must be positive\n",
+        "guard-existing-master.log": "Locked BIEVR-LIO source verified\nTraceback (most recent call last):\n  File \"/workspace/scripts/bievr-lio/run.py\", line 40, in <module>\n    else:raise RuntimeError('ROS master already running; refusing to mix experiments')\nRuntimeError: ROS master already running; refusing to mix experiments\n\nPASS: existing-master rejection; no experiment started\n",
+        "guard-lock.log": "Traceback (most recent call last):\n  File \"/workspace/scripts/bievr-lio/run.py\", line 22, in <module>\n    try:fcntl.flock(lock_handle,fcntl.LOCK_EX|fcntl.LOCK_NB)\nBlockingIOError: [Errno 11] Resource temporarily unavailable\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/workspace/scripts/bievr-lio/run.py\", line 23, in <module>\n    except BlockingIOError:raise RuntimeError('BIEVR-LIO already running; single-task measurements require exclusive execution')\nRuntimeError: BIEVR-LIO already running; single-task measurements require exclusive execution\n",
+        "guard-owned-roscore.log": "\u001b[31mWARNING: ROS_MASTER_URI port [11321] does not match this roscore [11499]\u001b[0m\n... logging to /workspace/home/.ros/log/68d907a8-dac7-11f1-9c85-8a0dfe39cfd6/roslaunch-479438be94a3-8512.log\nChecking log directory for disk usage. This may take a while.\nPress Ctrl-C to interrupt\nDone checking log file disk usage. Usage is <1GB.\n\u001b]2;roscore\u0007\n\u001b[1mstarted roslaunch server http://127.0.0.1:46315/\u001b[0m\nros_comm version 1.17.4\n\n\nSUMMARY\n========\n\nPARAMETERS\n * /rosdistro: noetic\n * /rosversion: 1.17.4\n\nNODES\n\nauto-starting new master\n\u001b[1mprocess[master]: started with pid [8520]\u001b[0m\n\u001b[1mROS_MASTER_URI=http://127.0.0.1:11499/\u001b[0m\n\u001b]2;roscore http://127.0.0.1:11499/\u0007\n\u001b[1msetting /run_id to 68d907a8-dac7-11f1-9c85-8a0dfe39cfd6\u001b[0m\n\u001b[1mprocess[rosout-1]: started with pid [8530]\u001b[0m\nstarted core service [/rosout]\n[rosout-1] killing on exit\n[master] killing on exit\nshutting down processing monitor...\n... shutting down processing monitor complete\n\u001b[1mdone\u001b[0m\n"
+      }
+    }
+  },
+  "disk_df": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme1n1p1  469G  217G  247G  47% /mnt/nvme\n/dev/sda1       440G  7.3G  428G   2% /mnt/sata\n/dev/nvme0n1p1  915G  462G  408G  54% /workspace\n",
+  "mulran_check": {
+    "https://sites.google.com/view/mulran-pr/download": {
+      "status": 200
+    },
+    "https://rpm.kaist.ac.kr/": {
+      "error": "URLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:1145)'))"
+    }
+  }
+}
